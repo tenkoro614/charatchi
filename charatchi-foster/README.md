@@ -45,9 +45,9 @@ with Google and every account gets its own pet, memories, diaries, and forms (`d
 5. Put the values in `.env`:
 
    ```bash
-   FIREBASE_PROJECT_ID=charatchi-xxxxx
+   FIREBASE_PROJECT_ID=your-project-id
    FIREBASE_API_KEY=AIza...
-   FIREBASE_AUTH_DOMAIN=charatchi-xxxxx.firebaseapp.com
+   FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
    FIREBASE_APP_ID=1:1234:web:abcd
    # optional: only these Google accounts may play (keeps AI costs in check)
    ALLOWED_EMAILS=you@gmail.com,friend@gmail.com
