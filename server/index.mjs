@@ -5,6 +5,7 @@ import { createApp, PUBLIC_DIR } from "./app.mjs";
 import { createLlm, DEFAULT_MODEL } from "./llm.mjs";
 import { createFal } from "./fal.mjs";
 import { createAuth, firebaseConfigFromEnv } from "./auth.mjs";
+import { withAlerts } from "./alerts.mjs";
 
 const env = process.env;
 const host = env.HOST || "127.0.0.1";
@@ -24,7 +25,12 @@ const firebase = firebaseConfigFromEnv(env);
 const auth = await createAuth({ firebase, dataDir, env });
 
 const cronSecret = env.CRON_SECRET || "";
-const app = createApp({ config: { dataDir, turbo, loopbackOnly, cronSecret }, llm, fal, auth });
+const app = createApp({
+  config: { dataDir, turbo, loopbackOnly, cronSecret },
+  llm: withAlerts(llm, "llm", ["json"]),
+  fal: withAlerts(fal, "image", ["editImage", "editRoom"]),
+  auth,
+});
 await app.loadAll();
 
 app.server.listen(port, host, () => {

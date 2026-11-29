@@ -378,7 +378,13 @@ function renderClock() {
   const now = gameNow();
   const hour = hourOf(now);
   const h = Math.floor(hour);
-  $("clock-icon").textContent = h >= 16 && h < 19 ? "🌇" : h >= 6 && h < 18 ? "☀️" : "🌙";
+  // Only touch the icon when it changes: rewriting it makes icons.js redraw it, which shows as a blink.
+  const icon = h >= 16 && h < 19 ? "🌇" : h >= 6 && h < 18 ? "☀️" : "🌙";
+  const iconEl = $("clock-icon");
+  if (iconEl.dataset.icon !== icon) {
+    iconEl.dataset.icon = icon;
+    iconEl.textContent = icon;
+  }
   $("clock-time").textContent = fmtTime(now);
   const stage = $("stage");
   stage.dataset.time = timeOfDay(hour);

@@ -456,3 +456,20 @@ test("POSTs through a proxy are checked against X-Forwarded-Host", () =>
     assert.equal((await ctx.post("/api/pat", {}, proxied)).status, 200);
     assert.equal((await ctx.post("/api/pat", {}, { ...proxied, origin: "https://evil.example" })).body.error, "origin");
   }));
+
+test("AI failures are reported as one structured log line; refusals and missing keys are not", async () => {
+  const { withAlerts } = await import("../server/alerts.mjs");
+  const lines = [];
+  const llm = withAlerts(fakeLlm({ fail: () => new AppError("provider", { detail: "500 boom" }) }), "llm", ["json"], (l) => lines.push(JSON.parse(l)));
+  assert.equal(llm.configured, true);
+  await assert.rejects(() => llm.json({ schema: { properties: {} } }), /provider/);
+  assert.equal(lines.length, 1);
+  assert.deepEqual(
+    { alert: lines[0].alert, provider: lines[0].provider, code: lines[0].code, detail: lines[0].detail, severity: lines[0].severity },
+    { alert: "ai-error", provider: "llm", code: "provider", detail: "500 boom", severity: "ERROR" },
+  );
+  const fal = withAlerts(fakeFal({ fail: () => new AppError("blocked") }), "image", ["editImage", "editRoom"], (l) => lines.push(l));
+  await assert.rejects(() => fal.editImage({}), /blocked/);
+  assert.equal(lines.length, 1);
+  assert.equal((await fal.editRoom({})).length > 0, true);
+});
