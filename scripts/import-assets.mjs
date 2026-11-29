@@ -22,7 +22,7 @@ const BADGES = ["cat", "dog", "bird", "magical-hero", "color-ranger", "martial-a
 const candidates = [
   process.argv[2],
   process.env.CHARATCHI_ASSET_SOURCE,
-  path.join(ROOT, "..", "charatchi-replication-kit.zip"),
+  path.join(ROOT, "charatchi-replication-kit.zip"),
   path.join(os.homedir(), "Downloads", "charatchi-images-and-demo-2026-11-27.zip"),
 ].filter(Boolean);
 const source = candidates.find((c) => existsSync(c));
