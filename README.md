@@ -29,28 +29,20 @@ structured outputs guarantee the JSON. Image generation is unchanged from the sp
 feeding and chat show a localized "key not set" message; without `FAL_KEY` the diary is still written and the evolution
 shows a retry button.
 
-## Google login (optional)
+## Google login
 
-Without Firebase settings the game is single-player on this computer, exactly like the spec. With them, players sign in
-with Google and every account gets its own pet, memories, diaries, and forms (`data/users/<hashed uid>/`).
+Players sign in with Google, and every account gets its own pet, memories, diaries, and forms
+(`data/users/<hashed uid>/`). Login is on by default with the `charatchi` Firebase project whose web config is in
+`firebase.config.json` (public by design). Set `CHARATCHI_LOGIN=off` for a single local player like the spec, or
+`FIREBASE_PROJECT_ID` / `FIREBASE_API_KEY` / `FIREBASE_AUTH_DOMAIN` / `FIREBASE_APP_ID` to use another project.
 
-1. In the [Firebase console](https://console.firebase.google.com), with the Google account you want to own it, choose
-   **Add project** (for example `charatchi`). Google Analytics is not needed.
-2. **Build → Authentication → Get started → Sign-in method → Google → Enable**, pick a support email, **Save**.
-3. **Project settings → General → Your apps → Web (`</>`)**, register an app (no Hosting needed) and copy `apiKey`,
-   `authDomain`, `projectId`, and `appId` from the config it shows.
-4. **Authentication → Settings → Authorized domains**: `localhost` is there already; add the domain you host the game
-   on, if any.
-5. Put the values in `.env`:
+One-time setup in the [Firebase console](https://console.firebase.google.com/project/your-project-id/authentication):
 
-   ```bash
-   FIREBASE_PROJECT_ID=your-project-id
-   FIREBASE_API_KEY=AIza...
-   FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
-   FIREBASE_APP_ID=1:1234:web:abcd
-   # optional: only these Google accounts may play (keeps AI costs in check)
-   ALLOWED_EMAILS=you@gmail.com,friend@gmail.com
-   ```
+1. **Authentication → Get started**, then **Sign-in method → Google → Enable**, pick a support email, **Save**.
+2. **Authentication → Settings → Authorized domains**: `localhost` is there already; add the domain you host the
+   game on, if any.
+3. Optional, in `.env`: `ALLOWED_EMAILS=you@gmail.com,friend@gmail.com` so only those Google accounts can play (keeps
+   AI costs in check).
 
 No service account or Admin SDK is needed: the browser signs in with Firebase, sends the ID token once, and the server
 checks it against Google's public keys and issues its own HttpOnly session cookie (`SESSION_SECRET`, or a random

@@ -5,7 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { HOUR } from "../server/rules.mjs";
 import { AppError } from "../server/errors.mjs";
-import { createAuth } from "../server/auth.mjs";
+import { createAuth, firebaseConfigFromEnv } from "../server/auth.mjs";
 import { startApp, at, tinyJpegDataUrl, fakeLlm, fakeFal, settle, tempDir } from "./helpers.mjs";
 
 async function withApp(options, fn) {
@@ -344,4 +344,15 @@ test("kicking the job runner with no jobs does not block later jobs", () =>
 
 test("at() helper sanity", () => {
   assert.ok(at(2026, 11, 28, 9) < at(2026, 11, 28, 10));
+});
+
+test("Firebase config comes from firebase.config.json, env overrides it, CHARATCHI_LOGIN=off disables it", () => {
+  const file = { apiKey: "file-key", projectId: "charatchi", appId: "1:1:web:1" };
+  assert.deepEqual(firebaseConfigFromEnv({}, file), {
+    apiKey: "file-key", projectId: "charatchi", authDomain: "charatchi.firebaseapp.com", appId: "1:1:web:1", sdkVersion: "12.18.0",
+  });
+  assert.equal(firebaseConfigFromEnv({ FIREBASE_PROJECT_ID: "other", FIREBASE_API_KEY: "k" }, file).projectId, "other");
+  assert.equal(firebaseConfigFromEnv({ CHARATCHI_LOGIN: "off" }, file), null);
+  assert.equal(firebaseConfigFromEnv({}, null), null);
+  assert.equal(firebaseConfigFromEnv({}).projectId, "charatchi");
 });

@@ -31,7 +31,7 @@ app.server.listen(port, host, () => {
   console.log(`キャラっち is running at http://${shown}:${port}`);
   console.log(`  Claude (chat, tasting, diary): ${llm.configured ? `on (${llm.model})` : "off — set ANTHROPIC_API_KEY"}`);
   console.log(`  fal (evolution art): ${fal.configured ? `on (${fal.imageModel})` : "off — set FAL_KEY"}`);
-  console.log(`  Google login: ${firebase ? `on (Firebase project ${firebase.projectId})` : "off — single local player (set FIREBASE_PROJECT_ID + FIREBASE_API_KEY)"}`);
+  console.log(`  Google login: ${firebase ? `on (Firebase project ${firebase.projectId})` : "off — single local player"}`);
   console.log(`  Turbo mode: ${turbo ? "available" : "disabled"}`);
   if (!loopbackOnly && !firebase) {
     console.warn("  ⚠ Listening beyond this computer without Google login: everyone who can reach it shares one save.");

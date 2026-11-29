@@ -3,8 +3,10 @@
 // The server verifies the token against Google's public keys (no extra dependency) and sets a signed,
 // HttpOnly session cookie. Every API and media request is then scoped to that player's own save folder.
 import crypto from "node:crypto";
+import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { AppError } from "./errors.mjs";
 
 const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
@@ -13,17 +15,33 @@ const SESSION_DAYS = 14;
 
 const b64url = (buf) => Buffer.from(buf).toString("base64url");
 
-export function firebaseConfigFromEnv(env = process.env) {
-  const projectId = env.FIREBASE_PROJECT_ID?.trim();
-  const apiKey = env.FIREBASE_API_KEY?.trim();
+/**
+ * Firebase web config: FIREBASE_* env vars win, otherwise the committed firebase.config.json (public by design).
+ * CHARATCHI_LOGIN=off turns Google login off (single local player).
+ */
+export function firebaseConfigFromEnv(env = process.env, fileConfig = readFileConfig()) {
+  if (/^(0|off|false|no)$/i.test(env.CHARATCHI_LOGIN ?? "")) return null;
+  const pick = (name, key) => env[name]?.trim() || (typeof fileConfig?.[key] === "string" ? fileConfig[key].trim() : "");
+  const projectId = pick("FIREBASE_PROJECT_ID", "projectId");
+  const apiKey = pick("FIREBASE_API_KEY", "apiKey");
   if (!projectId || !apiKey) return null;
   return {
     apiKey,
     projectId,
-    authDomain: env.FIREBASE_AUTH_DOMAIN?.trim() || `${projectId}.firebaseapp.com`,
-    appId: env.FIREBASE_APP_ID?.trim() || undefined,
+    authDomain: pick("FIREBASE_AUTH_DOMAIN", "authDomain") || `${projectId}.firebaseapp.com`,
+    appId: pick("FIREBASE_APP_ID", "appId") || undefined,
     sdkVersion: env.FIREBASE_SDK_VERSION?.trim() || "12.18.0",
   };
+}
+
+export const FIREBASE_CONFIG_FILE = fileURLToPath(new URL("../firebase.config.json", import.meta.url));
+
+function readFileConfig(file = FIREBASE_CONFIG_FILE) {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 /** Stable, filesystem-safe folder name for a Firebase uid. */
