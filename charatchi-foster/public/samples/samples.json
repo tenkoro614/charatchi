@@ -1,0 +1,83 @@
+[
+  {
+    "id": "strawberry-cake",
+    "title": {
+      "ja": "いちごのショートケーキ",
+      "en": "Strawberry shortcake"
+    },
+    "image": "/samples/strawberry-cake.jpg",
+    "thumb": "/samples/strawberry-cake_t.jpg"
+  },
+  {
+    "id": "ramen",
+    "title": {
+      "ja": "ほかほかラーメン",
+      "en": "Steaming ramen"
+    },
+    "image": "/samples/ramen.jpg",
+    "thumb": "/samples/ramen_t.jpg"
+  },
+  {
+    "id": "sunset-beach",
+    "title": {
+      "ja": "ゆうやけの海",
+      "en": "Sunset beach"
+    },
+    "image": "/samples/sunset-beach.jpg",
+    "thumb": "/samples/sunset-beach_t.jpg"
+  },
+  {
+    "id": "cherry-blossoms",
+    "title": {
+      "ja": "さくらの並木道",
+      "en": "Cherry blossom path"
+    },
+    "image": "/samples/cherry-blossoms.jpg",
+    "thumb": "/samples/cherry-blossoms_t.jpg"
+  },
+  {
+    "id": "mt-fuji",
+    "title": {
+      "ja": "富士山と湖",
+      "en": "Mt. Fuji and the lake"
+    },
+    "image": "/samples/mt-fuji.jpg",
+    "thumb": "/samples/mt-fuji_t.jpg"
+  },
+  {
+    "id": "cat-nap",
+    "title": {
+      "ja": "ひなたぼっこの猫",
+      "en": "Napping cat"
+    },
+    "image": "/samples/cat-nap.jpg",
+    "thumb": "/samples/cat-nap_t.jpg"
+  },
+  {
+    "id": "fireworks",
+    "title": {
+      "ja": "夏の花火",
+      "en": "Summer fireworks"
+    },
+    "image": "/samples/fireworks.jpg",
+    "thumb": "/samples/fireworks_t.jpg"
+  },
+  {
+    "id": "jellyfish",
+    "title": {
+      "ja": "水族館のクラゲ",
+      "en": "Aquarium jellyfish"
+    },
+    "image": "/samples/jellyfish.jpg",
+    "thumb": "/samples/jellyfish_t.jpg"
+  },
+  {
+    "id": "rainy-window",
+    "title": {
+      "ja": "雨の日のまど",
+      "en": "Rainy day window"
+    },
+    "image": "/samples/rainy-window.jpg",
+    "thumb": "/samples/rainy-window_t.jpg"
+  }
+]

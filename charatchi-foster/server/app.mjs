@@ -1,0 +1,501 @@
+// HTTP server: routes, JSON parsing, security headers, static + media serving, per-player games, turbo settle.
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { RULES, stageForAge } from "./rules.mjs";
+import { gameTime, setSpeed, settleTurbo, nextChange } from "./clock.mjs";
+import { AppError } from "./errors.mjs";
+import {
+  createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat,
+  assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView,
+} from "./sim.mjs";
+import { createStore } from "./store.mjs";
+import { createJobRunner } from "./jobs.mjs";
+import { decodeDataUrl, preparePhoto } from "./images.mjs";
+import { personaContext } from "./context.mjs";
+import { FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat } from "./prompts.mjs";
+import { playerDirName } from "./auth.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const PUBLIC_DIR = path.resolve(HERE, "..", "public");
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".gif": "image/gif",
+  ".jpg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json",
+  ".ico": "image/x-icon",
+};
+
+const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const MEDIA = /^\/media\/(forms\/(\d{1,6})\/([a-z-]+)\.png|memories\/(m\d+)(_t)?\.jpg)$/;
+const FORM_FILES = new Set(["happy", "sad", "sick", "sleepy", "in-bed", "hungry", "playing", "angry", "neutral", "sheet"]);
+
+function csp(auth) {
+  const fb = auth.enabled ? auth.clientConfig : null;
+  const script = ["'self'", ...(fb ? ["https://www.gstatic.com", "https://apis.google.com"] : [])];
+  const connect = [
+    "'self'",
+    ...(fb
+      ? ["https://identitytoolkit.googleapis.com", "https://securetoken.googleapis.com", "https://www.googleapis.com", "https://www.gstatic.com"]
+      : []),
+  ];
+  const parts = [
+    "default-src 'self'",
+    `img-src 'self' data: blob:${fb ? " https://lh3.googleusercontent.com" : ""}`,
+    "style-src 'self'",
+    `script-src ${script.join(" ")}`,
+    `connect-src ${connect.join(" ")}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'none'",
+  ];
+  if (fb) parts.push(`frame-src https://${fb.authDomain} https://accounts.google.com https://apis.google.com`);
+  return parts.join("; ");
+}
+
+export function createApp({ config, llm, fal, auth, now = Date.now, log = console }) {
+  const dataDir = path.resolve(config.dataDir);
+  const publicDir = config.publicDir ?? PUBLIC_DIR;
+  const assetsDir = path.join(publicDir, "assets");
+  const players = new Map(); // dirName → player
+  const loading = new Map();
+
+  const providers = () => ({
+    llm: llm.configured,
+    fal: fal.configured,
+    llmModel: llm.model,
+    falModel: fal.imageModel,
+    turbo: Boolean(config.turbo),
+  });
+
+  // ------------------------------------------------------------ players
+
+  function playerDir(user) {
+    return user.local ? dataDir : path.join(dataDir, "users", playerDirName(user.uid));
+  }
+
+  async function getPlayer(user) {
+    const dir = playerDir(user);
+    const key = path.relative(dataDir, dir) || ".";
+    if (players.has(key)) return players.get(key);
+    if (loading.has(key)) return loading.get(key);
+    const promise = (async () => {
+      const store = createStore(dir, { log });
+      const player = { key, store, state: null, feeding: false, chats: 0 };
+      player.state = await store.load(now());
+      player.jobs = createJobRunner({
+        getState: () => player.state,
+        store,
+        llm,
+        fal,
+        assetsDir,
+        now,
+        log,
+      });
+      player.jobs.recover();
+      players.set(key, player);
+      if (!user.local && user.email) {
+        await fs.mkdir(dir, { recursive: true });
+        await fs.writeFile(path.join(dir, "profile.json"), JSON.stringify({ uid: user.uid, email: user.email })).catch(() => {});
+      }
+      return player;
+    })();
+    loading.set(key, promise);
+    try {
+      return await promise;
+    } finally {
+      loading.delete(key);
+    }
+  }
+
+  /** Load every saved player so bedtime/morning and night jobs run even when nobody has the page open. */
+  async function loadAll() {
+    if (!auth.enabled) {
+      await getPlayer({ uid: "local", local: true });
+      return;
+    }
+    let entries = [];
+    try {
+      entries = await fs.readdir(path.join(dataDir, "users"), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !entry.name.startsWith("u-")) continue;
+      const key = path.join("users", entry.name);
+      if (players.has(key)) continue;
+      const store = createStore(path.join(dataDir, key), { log });
+      const player = { key, store, state: await store.load(now()).catch(() => null), feeding: false, chats: 0 };
+      if (!player.state) continue;
+      player.jobs = createJobRunner({ getState: () => player.state, store, llm, fal, assetsDir, now, log });
+      player.jobs.recover();
+      players.set(key, player);
+    }
+  }
+
+  function sync(player, { visit = true } = {}) {
+    const state = player.state;
+    if (!state) return;
+    const realNow = now();
+    settleTurbo(state.clock, realNow);
+    if (visit) state.clock.seen = realNow;
+    const target = gameTime(state.clock, realNow);
+    advance(state, target);
+    if (player.jobs.hasQueued()) player.jobs.kick();
+    player.store.save(state);
+  }
+
+  function requireState(player) {
+    if (!player.state) throw new AppError("noPet");
+    return player.state;
+  }
+
+  const view = (player) => publicState(player.state, now(), providers());
+
+  // ------------------------------------------------------------ HTTP helpers
+
+  function send(res, status, body, headers = {}) {
+    const data = Buffer.from(JSON.stringify(body));
+    res.writeHead(status, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": data.length,
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      ...headers,
+    });
+    res.end(data);
+  }
+
+  async function readJson(req, limit) {
+    const type = String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+    if (type !== "application/json") throw new AppError("invalid", { status: 415 });
+    const declared = Number(req.headers["content-length"] ?? 0);
+    if (declared > limit) throw new AppError("tooLarge");
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > limit) throw new AppError("tooLarge");
+      chunks.push(chunk);
+    }
+    const text = Buffer.concat(chunks).toString("utf8").trim();
+    if (!text) return {};
+    let body;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      throw new AppError("invalid");
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new AppError("invalid");
+    return body;
+  }
+
+  const langOf = (body) => (body.lang === "en" ? "en" : "ja");
+  const isSecure = (req) => req.socket.encrypted || String(req.headers["x-forwarded-proto"] ?? "") === "https";
+
+  // ------------------------------------------------------------ API
+
+  async function handleApi(req, res, url) {
+    const route = `${req.method} ${url.pathname}`;
+    const post = req.method === "POST";
+    const body = post ? await readJson(req, url.pathname === "/api/feed" ? 12 * 1024 * 1024 : 32 * 1024) : {};
+
+    // Routes that work without a signed-in player.
+    if (route === "GET /api/config") {
+      const user = auth.userFor(req);
+      return send(res, 200, {
+        auth: auth.clientConfig,
+        user: user && !user.local ? { name: user.name, email: user.email } : null,
+        providers: providers(),
+      });
+    }
+    if (route === "POST /api/session") {
+      const { user, cookie } = await auth.signIn(body.idToken);
+      return send(res, 200, { user: { name: user.name, email: user.email } }, {
+        "Set-Cookie": auth.cookieHeader(cookie, { secure: isSecure(req) }),
+      });
+    }
+    if (route === "POST /api/logout") {
+      return send(res, 200, { ok: true }, { "Set-Cookie": auth.cookieHeader("", { clear: true, secure: isSecure(req) }) });
+    }
+
+    const user = auth.userFor(req);
+    if (!user) throw new AppError("auth");
+    const player = await getPlayer(user);
+    sync(player);
+
+    switch (route) {
+      case "GET /api/state":
+        if (!player.state) return send(res, 200, { pet: null, providers: providers() });
+        return send(res, 200, view(player));
+
+      case "POST /api/pet": {
+        if (player.state && body.reset !== true) throw new AppError("petExists");
+        if (player.state) {
+          player.state = null;
+          await player.store.reset();
+        }
+        player.state = createSave({ name: body.name, realNow: now() });
+        await player.store.save(player.state, { immediate: true });
+        return send(res, 200, view(player));
+      }
+
+      case "POST /api/pet/name": {
+        const state = requireState(player);
+        state.pet.name = cleanName(body.name);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, view(player));
+      }
+
+      case "POST /api/feed":
+        return send(res, 200, await feed(player, body));
+
+      case "POST /api/chat":
+        return send(res, 200, await chat(player, body));
+
+      case "POST /api/play": {
+        const state = requireState(player);
+        const { delta } = applyPlay(state, state.sim.t, body.game, body.result);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { delta, state: view(player) });
+      }
+
+      case "POST /api/pat": {
+        const state = requireState(player);
+        const { delta } = applyPat(state, state.sim.t, now());
+        player.store.save(state);
+        return send(res, 200, { delta, state: view(player) });
+      }
+
+      case "POST /api/clock": {
+        const state = requireState(player);
+        if (!config.turbo) throw new AppError("speed", { status: 403 });
+        const realNow = now();
+        if (body.jump !== undefined) {
+          if (body.jump !== "next") throw new AppError("invalid");
+          const target = nextChange(state.sim.t);
+          advance(state, target, { frozen: true });
+          state.clock.anchorGame = target;
+          state.clock.anchorReal = realNow;
+        } else {
+          const speed = Number(body.speed);
+          if (!RULES.speeds.includes(speed)) throw new AppError("speed");
+          setSpeed(state.clock, speed, realNow);
+        }
+        state.clock.seen = realNow;
+        if (player.jobs.hasQueued()) player.jobs.kick();
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, view(player));
+      }
+
+      case "GET /api/journal": {
+        const state = requireState(player);
+        return send(res, 200, journalView(state));
+      }
+
+      case "POST /api/evolution/retry": {
+        const state = requireState(player);
+        if (typeof body.dayKey !== "string") throw new AppError("invalid");
+        player.jobs.retry(body.dayKey);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, view(player));
+      }
+
+      default:
+        throw new AppError("notFound");
+    }
+  }
+
+  async function feed(player, body) {
+    const state = requireState(player);
+    assertCanFeed(state, state.sim.t);
+    if (!llm.configured) throw new AppError("noLlm");
+    if (player.feeding) throw new AppError("busy");
+    player.feeding = true;
+    try {
+      const photo = await preparePhoto(decodeDataUrl(body.image));
+      const caption = [...String(body.caption ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()]
+        .slice(0, RULES.limits.caption).join("");
+      const lang = langOf(body);
+      const t = state.sim.t;
+      const age = petAge(state, t);
+      const context = personaContext(state, t, lang);
+      const raw = await llm.json({
+        system: feedSystem({ name: state.pet.name, form: currentForm(state), stage: stageForAge(age), lang }),
+        images: [{ mediaType: "image/jpeg", data: photo.vision }],
+        text: feedUser({ caption, status: context.status }),
+        schema: FEED_SCHEMA,
+        maxTokens: 4096,
+        effort: "low",
+        timeoutMs: 45_000,
+      });
+      const taste = readFeed(raw);
+      if (player.state !== state) throw new AppError("noPet");
+      sync(player); // the clock may have crossed 22:00 during the call
+      assertCanFeed(state, state.sim.t);
+      const memoryId = nextId(state, "m");
+      await player.store.writeMemory(memoryId, photo.full, photo.thumb);
+      const { memory, delta } = applyFeed(state, state.sim.t, { memoryId, caption, taste });
+      await player.store.save(state, { immediate: true });
+      return { memory: memoryView(memory), mood: memory.mood, delta, state: view(player) };
+    } finally {
+      player.feeding = false;
+    }
+  }
+
+  async function chat(player, body) {
+    const state = requireState(player);
+    const text = [...String(body.text ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].join("");
+    if (!text || [...text].length > RULES.limits.message) throw new AppError("invalid");
+    assertAwake(state.sim.t);
+    if (!llm.configured) throw new AppError("noLlm");
+    if (player.chats >= 2) throw new AppError("busy");
+    player.chats += 1;
+    try {
+      const lang = langOf(body);
+      const t = state.sim.t;
+      const context = personaContext(state, t, lang);
+      const recent = state.chat.slice(-12).map((c) => ({ from: c.role === "user" ? "player" : "me", text: c.text }));
+      const raw = await llm.json({
+        system: chatSystem({ name: state.pet.name, form: currentForm(state), stage: context.stage, lang, olderTraits: context.olderTraits }),
+        text: chatUser({ context, recent, message: text }),
+        schema: CHAT_SCHEMA,
+        maxTokens: 2048,
+        effort: "low",
+        timeoutMs: 45_000,
+      });
+      const { reply, mood } = readChat(raw);
+      if (player.state !== state) throw new AppError("noPet");
+      sync(player);
+      assertAwake(state.sim.t);
+      const { delta } = applyChat(state, state.sim.t, { text, reply, mood });
+      player.store.save(state);
+      return { reply, mood, delta, state: view(player) };
+    } finally {
+      player.chats -= 1;
+    }
+  }
+
+  // ------------------------------------------------------------ static + media
+
+  async function serveFile(req, res, file, headers) {
+    let data;
+    try {
+      const stat = await fs.stat(file);
+      if (!stat.isFile()) throw new Error("not a file");
+      data = req.method === "HEAD" ? null : await fs.readFile(file);
+      res.writeHead(200, { "Content-Length": stat.size, "X-Content-Type-Options": "nosniff", ...headers });
+      res.end(data ?? undefined);
+    } catch {
+      sendError(res, new AppError("notFound"));
+    }
+  }
+
+  async function handleStatic(req, res, url) {
+    let rel;
+    try {
+      rel = decodeURIComponent(url.pathname);
+    } catch {
+      throw new AppError("notFound");
+    }
+    if (rel === "/") rel = "/index.html";
+    const segments = rel.split("/").filter(Boolean);
+    if (rel.includes("\0") || segments.some((s) => s.startsWith(".") || s.includes("\\"))) throw new AppError("notFound");
+    const file = path.resolve(publicDir, ...segments);
+    if (!file.startsWith(publicDir + path.sep)) throw new AppError("notFound");
+    const ext = path.extname(file).toLowerCase();
+    if (!TYPES[ext]) throw new AppError("notFound");
+    const headers = { "Content-Type": TYPES[ext], "Cache-Control": "no-cache" };
+    if (ext === ".html") {
+      headers["Content-Security-Policy"] = csp(auth);
+      headers["Referrer-Policy"] = "no-referrer";
+    }
+    return serveFile(req, res, file, headers);
+  }
+
+  async function handleMedia(req, res, url) {
+    const match = MEDIA.exec(url.pathname);
+    if (!match) throw new AppError("notFound");
+    if (match[3] && !FORM_FILES.has(match[3])) throw new AppError("notFound");
+    const user = auth.userFor(req);
+    if (!user) throw new AppError("auth");
+    const player = await getPlayer(user);
+    const rel = match[2] ? path.join("forms", match[2], `${match[3]}.png`) : path.join("memories", `${match[4]}${match[5] ?? ""}.jpg`);
+    return serveFile(req, res, player.store.mediaPath(rel), {
+      "Content-Type": match[2] ? "image/png" : "image/jpeg",
+      "Cache-Control": "private, max-age=31536000, immutable",
+    });
+  }
+
+  function sendError(res, error) {
+    if (res.headersSent) {
+      res.destroy();
+      return;
+    }
+    const appError = error instanceof AppError ? error : new AppError("generic");
+    if (!(error instanceof AppError)) log.error(error);
+    send(res, appError.status, appError.body);
+  }
+
+  async function handler(req, res) {
+    try {
+      const host = String(req.headers.host ?? "");
+      if (config.loopbackOnly && !LOOPBACK.test(host)) throw new AppError("host");
+      const url = new URL(req.url, "http://localhost");
+      if (url.pathname.startsWith("/api/")) {
+        if (req.method === "POST") {
+          const origin = req.headers.origin;
+          if (origin && origin !== `http://${host}` && origin !== `https://${host}`) throw new AppError("origin");
+        } else if (req.method !== "GET") {
+          throw new AppError("notFound", { status: 405 });
+        }
+        return await handleApi(req, res, url);
+      }
+      if (req.method !== "GET" && req.method !== "HEAD") throw new AppError("notFound", { status: 405 });
+      if (url.pathname.startsWith("/media/")) return await handleMedia(req, res, url);
+      return await handleStatic(req, res, url);
+    } catch (error) {
+      sendError(res, error);
+    }
+  }
+
+  const server = http.createServer(handler);
+
+  return {
+    server,
+    handler,
+    players,
+    loadAll,
+    getPlayer,
+    /** Background tick: advance every player's clock (not a visit) so night events happen with no page open. */
+    tick() {
+      for (const player of players.values()) {
+        try {
+          sync(player, { visit: false });
+        } catch (error) {
+          log.error("tick failed:", error);
+        }
+      }
+    },
+    kickAll() {
+      for (const player of players.values()) if (player.jobs.hasQueued()) player.jobs.kick();
+    },
+    async flush() {
+      await Promise.all([...players.values()].map((p) => p.store.flush()));
+    },
+    async idle() {
+      await Promise.all([...players.values()].map((p) => p.jobs.running));
+    },
+  };
+}
+

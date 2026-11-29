@@ -1,0 +1,1527 @@
+// Main client controller: state sync, rendering, interactions, dialogs, cutscene, Google login.
+import { api, ApiError } from "./api.js";
+import { t, pick, local, lang, setLang, onLangChange, applyStatic } from "./i18n.js";
+import { CharacterView, setLayout, formImage } from "./character.js";
+import { wait, el, replay, confetti, countUp } from "./fx.js";
+import { startAcchimuite } from "./games/acchimuite.js";
+import { startStarcatch } from "./games/starcatch.js";
+
+const $ = (id) => document.getElementById(id);
+
+// ------------------------------------------------------------------ app state
+
+let state = null; // PublicState
+let fetchedAt = 0;
+let lastPetId = null;
+let lastAsleep = null;
+let busy = false;
+let resetMode = false;
+let nameTouched = false;
+let lastInteraction = 0;
+let pollTimer = null;
+let authConfig = { enabled: false };
+let user = null;
+let cutscenePlaying = false;
+const cutsceneQueue = [];
+let tapIndex = -1;
+let samplesLoaded = false;
+let samples = [];
+let feedPhoto = null;
+let selectedSample = null;
+let pendingStageReaction = null;
+let gameAbort = null;
+let currentGame = null;
+let journalTab = "diary";
+let journalData = null;
+
+const petView = new CharacterView($("character-view"));
+const welcomeView = new CharacterView($("welcome-character"));
+
+// ------------------------------------------------------------------ motion preference
+
+function initMotion() {
+  let pref = null;
+  try {
+    pref = localStorage.getItem("charatchi-motion");
+  } catch {
+    /* ignore */
+  }
+  const reduce = pref ? pref === "reduce" : window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.dataset.motion = reduce ? "reduce" : "full";
+  $("motion-toggle").checked = Boolean(reduce);
+}
+
+const reducedMotion = () => document.documentElement.dataset.motion === "reduce";
+
+// ------------------------------------------------------------------ time helpers (server-local clock)
+
+const gameNow = () => (state ? state.gameNow + (performance.now() - fetchedAt) * state.clock.speed : Date.now());
+const zoned = (ms) => new Date(ms + (state?.clock?.tzOffsetMin ?? -new Date(ms).getTimezoneOffset()) * 60_000);
+const pad2 = (n) => String(n).padStart(2, "0");
+const hourOf = (ms) => zoned(ms).getUTCHours() + zoned(ms).getUTCMinutes() / 60;
+const fmtTime = (ms) => {
+  const d = zoned(ms);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+};
+const fmtShortDate = (ms) => {
+  const d = zoned(ms);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+};
+function fmtDayKey(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  if (lang() === "en") return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return `${m}月${d}日`;
+}
+
+// ------------------------------------------------------------------ toast, bubble, fx
+
+let toastTimer = null;
+function toast(text) {
+  const node = $("toast");
+  node.textContent = text;
+  node.hidden = false;
+  replay(node, "toast");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (node.hidden = true), 3600);
+}
+
+let bubbleTimer = null;
+let typeTimer = null;
+function hideBubble() {
+  clearTimeout(bubbleTimer);
+  clearInterval(typeTimer);
+  $("bubble").hidden = true;
+  $("bubble").classList.remove("thinking");
+}
+
+function say(text, { ms = 5200, typing = true } = {}) {
+  const bubble = $("bubble");
+  const p = $("bubble-text");
+  clearTimeout(bubbleTimer);
+  clearInterval(typeTimer);
+  bubble.classList.remove("thinking");
+  bubble.hidden = false;
+  replay(bubble, "bubble");
+  const chars = [...text];
+  if (typing && !reducedMotion()) {
+    let i = 0;
+    p.textContent = "";
+    typeTimer = setInterval(() => {
+      i += 1;
+      p.textContent = chars.slice(0, i).join("");
+      if (i >= chars.length) clearInterval(typeTimer);
+    }, 38);
+  } else {
+    p.textContent = text;
+  }
+  $("speech-live").textContent = `${state?.pet?.name ?? ""}: ${text}`;
+  if (Number.isFinite(ms)) bubbleTimer = setTimeout(hideBubble, ms + 45 * chars.length);
+}
+
+function thinking() {
+  clearTimeout(bubbleTimer);
+  clearInterval(typeTimer);
+  const bubble = $("bubble");
+  $("bubble-text").textContent = "";
+  bubble.hidden = false;
+  bubble.classList.add("thinking");
+}
+
+function headPoint() {
+  const stage = $("stage").getBoundingClientRect();
+  const box = $("character").getBoundingClientRect();
+  return {
+    x: ((box.left + box.width * 0.5 - stage.left) / stage.width) * 100,
+    y: ((box.top + box.height * 0.32 - stage.top) / stage.height) * 100,
+  };
+}
+
+function burst(symbols, { count = 3 } = {}) {
+  const layer = $("fx-layer");
+  const { x, y } = headPoint();
+  for (let i = 0; i < count; i++) {
+    const node = el("span", "fx", symbols[i % symbols.length]);
+    node.style.left = `${x + (Math.random() * 36 - 18)}%`;
+    node.style.top = `${y + (Math.random() * 16 - 8)}%`;
+    node.style.animationDelay = `${i * 90}ms`;
+    layer.append(node);
+    setTimeout(() => node.remove(), 1500 + i * 90);
+  }
+}
+
+function floatDelta(kind, n) {
+  if (!n) return;
+  const layer = $("fx-layer");
+  const { x, y } = headPoint();
+  const node = el("span", "fx delta", t(`delta.${kind}`, { n: n > 0 ? `+${n}` : n }));
+  node.style.left = `${x}%`;
+  node.style.top = `${y - 6}%`;
+  layer.append(node);
+  setTimeout(() => node.remove(), 1500);
+}
+
+const MOTIONS = ["hop", "chew", "shake", "wiggle", "bounce"];
+let motionTimer = null;
+function motion(name, ms = 650) {
+  const node = $("character-motion");
+  clearTimeout(motionTimer);
+  node.classList.remove(...MOTIONS);
+  if (!name) return;
+  void node.offsetWidth;
+  node.classList.add(name);
+  if (Number.isFinite(ms)) motionTimer = setTimeout(() => node.classList.remove(name), ms);
+}
+
+const FACE_FX = {
+  happy: ["hop", ["💗", "💕"]],
+  excited: ["hop", ["✨", "🌟"]],
+  playing: ["bounce", ["🎵", "🎶"]],
+  proud: ["bounce", ["✨"]],
+  embarrassed: ["wiggle", ["💦", "💗"]],
+  neutral: ["hop", ["✨"]],
+  hungry: ["wiggle", ["🍙"]],
+  surprised: ["shake", ["❗"]],
+  curious: ["wiggle", ["❓"]],
+  calm: ["hop", ["🌸"]],
+  angry: ["shake", ["💢"]],
+  sad: ["wiggle", ["💧"]],
+  sleepy: ["wiggle", ["💤"]],
+};
+const faceFx = (face) => FACE_FX[face] ?? ["hop", ["💗", "💕"]];
+
+// ------------------------------------------------------------------ boot + login
+
+async function boot() {
+  applyStatic();
+  initMotion();
+  try {
+    setLayout(await (await fetch("/assets/character-layout.json")).json());
+  } catch {
+    setLayout(null);
+  }
+  bindUi();
+  try {
+    const config = await api("/api/config");
+    authConfig = config.auth ?? { enabled: false };
+    user = config.user;
+  } catch (error) {
+    showWelcome(error.message);
+    return;
+  }
+  if (authConfig.enabled && !user) {
+    showLogin();
+    return;
+  }
+  await startGame();
+}
+
+async function startGame() {
+  hideLogin();
+  try {
+    apply(await api("/api/state"));
+  } catch (error) {
+    if (error.code === "auth") return showLogin();
+    showWelcome(error.message);
+  }
+  schedulePoll();
+  const warm = () => state?.form && CharacterView.warm(state.form, ["happy", "hungry", "sleepy", "in-bed", "excited", "surprised"]);
+  if ("requestIdleCallback" in window) requestIdleCallback(warm);
+  else setTimeout(warm, 1500);
+}
+
+let loginSection = null;
+function showLogin(message) {
+  $("home").hidden = true;
+  $("welcome").hidden = true;
+  setTopButtons(false);
+  clearTimeout(pollTimer);
+  if (!loginSection) {
+    loginSection = el("section", "welcome");
+    const card = el("div", "welcome-card");
+    const hero = el("div", "welcome-hero");
+    const heroChar = el("div");
+    hero.append(heroChar);
+    const view = new CharacterView(heroChar);
+    view.setForm({ id: 0, kind: "original" });
+    view.setMood("happy");
+    const title = el("h1");
+    title.dataset.i18n = "app.title";
+    const tagline = el("p", "tagline");
+    tagline.dataset.i18n = "app.tagline";
+    const lead = el("p", "lead");
+    lead.dataset.i18n = "login.lead";
+    const form = el("div", "welcome-form");
+    const button = el("button", "primary-btn");
+    button.type = "button";
+    button.id = "login-btn";
+    button.dataset.i18n = "login.button";
+    const error = el("p", "error");
+    error.id = "login-error";
+    error.setAttribute("role", "alert");
+    error.hidden = true;
+    form.append(button, error);
+    card.append(hero, title, tagline, lead, form);
+    loginSection.append(card);
+    $("welcome").after(loginSection);
+    button.addEventListener("click", doLogin);
+    applyStatic(loginSection);
+  }
+  loginSection.hidden = false;
+  const error = $("login-error");
+  error.hidden = !message;
+  error.textContent = message ?? "";
+}
+
+function hideLogin() {
+  if (loginSection) loginSection.hidden = true;
+}
+
+async function doLogin() {
+  const button = $("login-btn");
+  const error = $("login-error");
+  button.disabled = true;
+  button.textContent = t("login.busy");
+  error.hidden = true;
+  try {
+    const { signInWithGoogle } = await import("./login.js").catch(() => {
+      throw new ApiError("network", t("login.unavailable"));
+    });
+    let idToken;
+    try {
+      idToken = await signInWithGoogle(authConfig);
+    } catch (e) {
+      if (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/cancelled-popup-request") return;
+      throw new ApiError("login", t(e?.code === "login/unavailable" ? "login.unavailable" : "login.failed"));
+    }
+    const result = await api("/api/session", { idToken });
+    user = result.user;
+    await startGame();
+  } catch (e) {
+    error.textContent = e?.message || t("login.failed");
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
+    button.textContent = t("login.button");
+  }
+}
+
+async function doLogout() {
+  try {
+    await api("/api/logout", {});
+  } catch {
+    /* ignore */
+  }
+  try {
+    const { signOutGoogle } = await import("./login.js");
+    await signOutGoogle(authConfig);
+  } catch {
+    /* ignore */
+  }
+  location.reload();
+}
+
+// ------------------------------------------------------------------ apply / render
+
+function setTopButtons(visible) {
+  $("help-btn").hidden = !visible;
+  $("settings-btn").hidden = !visible;
+  $("turbo-btn").hidden = !visible || !state?.providers?.turbo;
+}
+
+function apply(data) {
+  state = data;
+  fetchedAt = performance.now();
+  if (!data.pet || resetMode) {
+    showWelcome();
+    return;
+  }
+  $("welcome").hidden = true;
+  $("home").hidden = false;
+  setTopButtons(true);
+  const samePet = lastPetId === data.pet.id;
+  if (samePet && lastAsleep !== null && lastAsleep !== data.pet.asleep) {
+    petView.clearReaction();
+    motion(null);
+    removeMemoryCard();
+    say(data.pet.asleep ? t("sleep.night") : t("sleep.morning", { n: data.pet.age }), { ms: 3200 });
+  }
+  lastPetId = data.pet.id;
+  lastAsleep = data.pet.asleep;
+  render();
+  handleEvents(data.events ?? []);
+}
+
+function showWelcome(errorText) {
+  $("home").hidden = true;
+  $("welcome").hidden = false;
+  hideLogin();
+  setTopButtons(false);
+  $("welcome-cancel").hidden = !resetMode;
+  welcomeView.setForm({ id: 0, kind: "original" });
+  welcomeView.setMood("excited");
+  if (!nameTouched) $("welcome-name").value = t("welcome.defaultName");
+  renderWelcomeText(errorText);
+}
+
+function renderWelcomeText(errorText) {
+  const rules = state?.rules ?? { sleepHour: 22, wakeHour: 7 };
+  $("welcome-diary").textContent = t("welcome.how.diary", { sleep: rules.sleepHour, wake: rules.wakeHour });
+  const providers = state?.providers;
+  $("welcome-providers").textContent = errorText
+    ? errorText
+    : providers
+      ? t("welcome.keys", {
+          llm: providers.llm ? t("welcome.on") : t("welcome.off"),
+          fal: providers.fal ? t("welcome.on") : t("welcome.off"),
+        })
+      : "";
+}
+
+function timeOfDay(hour) {
+  if (hour >= 5 && hour < 7) return "dawn";
+  if (hour >= 7 && hour < 16) return "day";
+  if (hour >= 16 && hour < 19) return "evening";
+  if (hour >= 19 && hour < 21) return "dusk";
+  return "night";
+}
+
+function renderClock() {
+  if (!state?.pet) return;
+  const now = gameNow();
+  const hour = hourOf(now);
+  const h = Math.floor(hour);
+  $("clock-icon").textContent = h >= 16 && h < 19 ? "🌇" : h >= 6 && h < 18 ? "☀️" : "🌙";
+  $("clock-time").textContent = fmtTime(now);
+  const stage = $("stage");
+  stage.dataset.time = timeOfDay(hour);
+  const day = hour >= 6 && hour < 18;
+  const p = day ? (hour - 6) / 12 : ((hour + 6) % 24) / 12;
+  const celestial = $("celestial");
+  celestial.classList.toggle("moon", !day);
+  celestial.style.left = `${6 + 88 * p}%`;
+  celestial.style.top = `${34 - 26 * Math.sin(p * Math.PI)}%`;
+}
+
+function untilText(ms) {
+  const minutes = Math.max(0, Math.ceil(ms / 60_000));
+  return t("time.until", { h: Math.floor(minutes / 60), m: minutes % 60 });
+}
+
+function renderStatusLine() {
+  const line = $("status-line");
+  const pet = state.pet;
+  const rules = state.rules;
+  if (pet.asleep) {
+    let text = t("line.asleep", { wake: rules.wakeHour, until: untilText(state.clock.nextChangeAt - gameNow()) });
+    if (pet.evolutionWaiting) text += ` ${t("line.evolveMorning")}`;
+    line.textContent = text;
+    line.classList.add("asleep");
+    return;
+  }
+  line.classList.remove("asleep");
+  const counts = state.today.counts;
+  let tonight;
+  if (counts.feeds > 0) tonight = t("line.evolveTonight", { n: counts.feeds, sleep: rules.sleepHour });
+  else if (counts.plays > 0 || counts.chats > 0 || (state.today.care?.pats ?? 0) > 0) tonight = t("line.diaryTonight", { sleep: rules.sleepHour });
+  else tonight = t("line.nothingYet");
+  line.textContent = `${t(`line.${pet.status}`)} ${tonight}`;
+}
+
+function renderMeter(id, value) {
+  const meter = $(id);
+  const hearts = meter.querySelector(".hearts");
+  const filled = Math.ceil(value / 25);
+  hearts.replaceChildren(...[0, 1, 2, 3].map((i) => (i < filled ? el("span", "", "♥") : el("span", "off", "♡"))));
+  const bar = meter.querySelector(".meter-bar");
+  const label = t(id === "meter-fullness" ? "stat.fullness" : "stat.happiness");
+  bar.setAttribute("aria-valuenow", String(value));
+  bar.setAttribute("aria-label", `${label} ${value}/100`);
+  meter.querySelector(".meter-fill").style.width = `${value}%`;
+  meter.classList.toggle("low", value < state.rules.low);
+}
+
+function renderChips() {
+  const pet = state.pet;
+  const chips = [];
+  if (pet.asleep) chips.push(el("span", "chip", t("status.asleep")));
+  else {
+    if (pet.status === "hungry" || pet.status === "both") chips.push(el("span", "chip warn", t("status.hungry")));
+    if (pet.status === "bored" || pet.status === "both") chips.push(el("span", "chip warn", t("status.bored")));
+    if (pet.full) chips.push(el("span", "chip", t("status.full")));
+  }
+  $("status-chips").replaceChildren(...chips);
+}
+
+function renderHint() {
+  const hint = $("stage-hint");
+  const jobs = state.jobs ?? [];
+  const active = jobs.find((j) => j.status === "running" || j.status === "queued");
+  const failed = jobs.find((j) => j.status === "failed");
+  let text = "";
+  if (active) text = t(active.step === "drawing" ? "hint.drawing" : "hint.writing");
+  else if (failed) text = t("hint.failed");
+  hint.textContent = text;
+  hint.hidden = !text;
+}
+
+function render() {
+  if (!state?.pet) return;
+  const pet = state.pet;
+  const form = state.form;
+  $("pet-name").textContent = pet.name;
+  $("form-name").textContent = `${local(form.name)} · ${t(`stage.${pet.stage}`)}`;
+  $("character-label").textContent = `${pet.name} (${local(form.name)})`;
+  $("day-label").textContent = t("day.label", { n: pet.age });
+  renderClock();
+  renderMeter("meter-fullness", pet.fullness);
+  renderMeter("meter-happiness", pet.happiness);
+  renderChips();
+  renderStatusLine();
+  $("stage").classList.toggle("asleep", pet.asleep);
+  petView.setForm(form);
+  petView.setMood(pet.mood);
+
+  const feedBtn = $("feed-btn");
+  const playBtn = $("play-btn");
+  for (const btn of [feedBtn, playBtn]) {
+    btn.classList.toggle("locked", pet.asleep);
+    btn.disabled = pet.asleep;
+  }
+  feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
+  playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
+
+  const input = $("chat-input");
+  input._i18nParams = { name: pet.name };
+  input.disabled = pet.asleep || busy;
+  $("chat-send").disabled = pet.asleep || busy;
+  const placeholder = pet.asleep ? t("chat.asleep", { name: pet.name }) : t("chat.placeholder", { name: pet.name });
+  input.placeholder = placeholder;
+  input.setAttribute("aria-label", placeholder);
+
+  const turbo = $("turbo-btn");
+  turbo.hidden = !state.providers.turbo;
+  turbo.classList.toggle("on", state.clock.speed > 1);
+  $("turbo-tag").hidden = state.clock.speed <= 1;
+  $("turbo-tag").textContent = `×${state.clock.speed}`;
+
+  renderHint();
+  if (pet.asleep) {
+    if ($("feed-dialog").open) $("feed-dialog").close();
+    if ($("play-dialog").open) $("play-dialog").close();
+  }
+  if ($("turbo-dialog").open) renderTurbo();
+  if ($("chat-dialog").open) renderChatLog();
+}
+
+// ------------------------------------------------------------------ polling + ticker
+
+function schedulePoll(delay) {
+  clearTimeout(pollTimer);
+  let ms = delay;
+  if (ms === undefined) {
+    if (!state?.pet) ms = 20_000;
+    else if (state.clock.speed > 1 || (state.jobs ?? []).some((j) => j.status !== "failed")) ms = 2000;
+    else ms = 15_000;
+  }
+  pollTimer = setTimeout(poll, ms);
+}
+
+async function poll() {
+  if (document.hidden || busy || resetMode) return schedulePoll();
+  try {
+    apply(await api("/api/state"));
+  } catch (error) {
+    if (error.code === "auth" && authConfig.enabled) return showLogin();
+  }
+  schedulePoll();
+}
+
+let changeRefreshAt = 0;
+setInterval(() => {
+  if (!state?.pet || $("home").hidden) return;
+  renderClock();
+  if (state.pet.asleep) renderStatusLine();
+  if (gameNow() >= state.clock.nextChangeAt && changeRefreshAt !== state.clock.nextChangeAt && !busy) {
+    changeRefreshAt = state.clock.nextChangeAt;
+    poll();
+  }
+}, 500);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state) poll();
+});
+
+// ------------------------------------------------------------------ server events
+
+function eventNumber(id) {
+  return Number(String(id).replace(/\D/g, "")) || 0;
+}
+
+function handleEvents(events) {
+  if (!state?.pet || !events.length) return;
+  const key = `charatchi-seen-${state.pet.id}`;
+  let seen = null;
+  try {
+    seen = localStorage.getItem(key);
+  } catch {
+    /* ignore */
+  }
+  const highest = Math.max(...events.map((e) => eventNumber(e.id)));
+  const store = (n) => {
+    try {
+      localStorage.setItem(key, String(n));
+    } catch {
+      /* ignore */
+    }
+  };
+  if (seen === null) {
+    store(highest);
+    return;
+  }
+  const last = Number(seen) || 0;
+  const fresh = events.filter((e) => eventNumber(e.id) > last).sort((a, b) => eventNumber(a.id) - eventNumber(b.id));
+  if (!fresh.length) return;
+  store(highest);
+  for (const event of fresh) {
+    if (event.type === "evolved") {
+      cutsceneQueue.push(event);
+    } else if (event.type === "diary") {
+      toast(t("toast.diary"));
+      $("diary-dot").hidden = false;
+      $("diary-btn").classList.add("attention");
+      setTimeout(() => $("diary-btn").classList.remove("attention"), 6000);
+    }
+  }
+  playCutscenes();
+}
+
+// ------------------------------------------------------------------ tap / pat
+
+function tapLines() {
+  const voice = state.form.voice?.tap;
+  if (Array.isArray(voice) && voice.length) return voice.map((v) => ({ face: v.face, text: local(v) }));
+  return t("tap.default").map(([face, text]) => ({ face, text }));
+}
+
+async function onTap() {
+  if (!state?.pet || busy || cutscenePlaying) return;
+  lastInteraction = Date.now();
+  if (state.pet.asleep) {
+    burst(["💤"], { count: 2 });
+    say(t("sleep.shh", { wake: state.rules.wakeHour }), { ms: 1800, typing: false });
+    return;
+  }
+  const lines = tapLines();
+  let index = Math.floor(Math.random() * lines.length);
+  if (lines.length > 1 && index === tapIndex) index = (index + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length;
+  tapIndex = index;
+  const { face, text } = lines[index];
+  const [move, symbols] = faceFx(face);
+  burst(symbols, { count: 3 });
+  petView.react(face, 2400);
+  motion(move, 650);
+  say(text, { ms: 1800, typing: false });
+  try {
+    const result = await api("/api/pat", {});
+    const before = state.pet.happiness;
+    apply(result.state);
+    if (result.state.pet.happiness > before) floatDelta("happiness", result.delta.happiness);
+  } catch {
+    /* cooldown etc.: the reaction already played */
+  }
+}
+
+// ------------------------------------------------------------------ idle chatter
+
+setInterval(() => {
+  if (!state?.pet || busy || cutscenePlaying || document.hidden || $("home").hidden) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (Date.now() - lastInteraction < 25_000) return;
+  if (!$("bubble").hidden) return;
+  if (Math.random() > 0.55) return;
+  const status = state.pet.status;
+  const own = state.form.voice?.idle;
+  let text;
+  if ((status === "ok" || status === "happy") && Array.isArray(own) && own.length) {
+    text = local(own[Math.floor(Math.random() * own.length)]);
+  } else {
+    text = pick(`idle.${status}`);
+  }
+  say(text, { ms: 4200 });
+}, 9000);
+
+// ------------------------------------------------------------------ chat
+
+async function onChat(event) {
+  event.preventDefault();
+  if (!state?.pet || state.pet.asleep || busy) return;
+  const input = $("chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+  busy = true;
+  lastInteraction = Date.now();
+  input.value = "";
+  input.disabled = true;
+  $("chat-send").disabled = true;
+  thinking();
+  try {
+    const before = state.pet.happiness;
+    const result = await api("/api/chat", { text, lang: lang() });
+    busy = false;
+    apply(result.state);
+    petView.react(result.mood, 5000);
+    say(result.reply, { ms: 6000 });
+    if (result.state.pet.happiness > before) floatDelta("happiness", result.delta.happiness);
+  } catch (error) {
+    busy = false;
+    input.value = text;
+    petView.react("worried", 2500);
+    say(error.message, { ms: 5000, typing: false });
+    if (error.code === "auth" && authConfig.enabled) showLogin();
+  } finally {
+    busy = false;
+    if (state?.pet && !state.pet.asleep) {
+      input.disabled = false;
+      $("chat-send").disabled = false;
+      input.focus({ preventScroll: true });
+    }
+  }
+}
+
+function renderChatLog() {
+  const list = $("chat-log");
+  const entries = state?.chat ?? [];
+  if (!entries.length) {
+    list.replaceChildren(el("li", "empty", t("chat.empty")));
+    return;
+  }
+  list.replaceChildren(...entries.map((c) => el("li", c.role === "user" ? "user" : "pet", c.text)));
+  requestAnimationFrame(() => {
+    const dialog = $("chat-dialog");
+    dialog.scrollTop = dialog.scrollHeight;
+  });
+}
+
+// ------------------------------------------------------------------ feeding
+
+function resetFeedForm() {
+  feedPhoto = null;
+  selectedSample = null;
+  $("feed-file").value = "";
+  $("feed-caption").value = "";
+  $("feed-preview").hidden = true;
+  $("feed-preview").removeAttribute("src");
+  $("photo-drop").classList.remove("has-photo", "dragging");
+  setChooseLabel();
+  $("feed-error").hidden = true;
+  $("feed-submit").disabled = true;
+  for (const b of $("sample-grid").querySelectorAll(".sample")) b.setAttribute("aria-pressed", "false");
+}
+
+function setChooseLabel() {
+  const has = $("photo-drop").classList.contains("has-photo");
+  const label = $("feed-choose").lastElementChild;
+  label.dataset.i18n = has ? "feed.change" : "feed.choose";
+  label.textContent = t(label.dataset.i18n);
+}
+
+async function loadSamples() {
+  if (samplesLoaded) return;
+  samplesLoaded = true;
+  try {
+    samples = await (await fetch("/samples/samples.json")).json();
+  } catch {
+    samples = [];
+  }
+  renderSamples();
+}
+
+function renderSamples() {
+  const grid = $("sample-grid");
+  $("feed-samples").hidden = !samples.length;
+  grid.replaceChildren(
+    ...samples.map((s) => {
+      const b = el("button", "sample");
+      b.type = "button";
+      b.dataset.id = s.id;
+      b.setAttribute("aria-pressed", String(selectedSample === s.id));
+      const img = el("img");
+      img.src = s.thumb;
+      img.alt = "";
+      img.loading = "lazy";
+      b.append(img, el("span", "", local(s.title)));
+      b.addEventListener("click", () => chooseSample(s));
+      return b;
+    }),
+  );
+}
+
+async function preparePhoto(blob) {
+  if (blob.size > 25 * 1024 * 1024) throw new Error(t("feed.tooBig"));
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error(t("feed.unreadable"));
+  }
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  return canvas.toDataURL("image/jpeg", 0.88);
+}
+
+function showFeedError(text) {
+  $("feed-error").textContent = text;
+  $("feed-error").hidden = !text;
+}
+
+async function usePhoto(blob, sampleId = null) {
+  showFeedError("");
+  try {
+    feedPhoto = await preparePhoto(blob);
+  } catch (error) {
+    feedPhoto = null;
+    $("feed-submit").disabled = true;
+    showFeedError(error.message);
+    return;
+  }
+  selectedSample = sampleId;
+  for (const b of $("sample-grid").querySelectorAll(".sample")) b.setAttribute("aria-pressed", String(b.dataset.id === sampleId));
+  $("feed-preview").src = feedPhoto;
+  $("feed-preview").hidden = false;
+  $("photo-drop").classList.add("has-photo");
+  setChooseLabel();
+  $("feed-submit").disabled = false;
+}
+
+async function chooseSample(sample) {
+  try {
+    const blob = await (await fetch(sample.image)).blob();
+    await usePhoto(blob, sample.id);
+  } catch {
+    showFeedError(t("feed.unreadable"));
+  }
+}
+
+function openFeed() {
+  if (!state?.pet || state.pet.asleep || busy) return;
+  lastInteraction = Date.now();
+  if (state.pet.full) {
+    petView.react("proud", 2200);
+    motion("shake", 600);
+    say(t("feed.full"), { ms: 2600 });
+    return;
+  }
+  resetFeedForm();
+  $("feed-dialog").showModal();
+  loadSamples();
+}
+
+function mouthY() {
+  const stage = $("stage").getBoundingClientRect();
+  const box = $("character").getBoundingClientRect();
+  const mouth = box.top + box.height * 0.6;
+  return `${((stage.bottom - mouth) / stage.height) * 100}%`;
+}
+
+function removeMemoryCard() {
+  for (const card of $("stage").querySelectorAll(".memory-pop")) card.remove();
+}
+
+async function onFeedSubmit(event) {
+  event.preventDefault();
+  if (!feedPhoto || busy) return;
+  const image = feedPhoto;
+  const caption = $("feed-caption").value.trim();
+  $("feed-dialog").close();
+  busy = true;
+  lastInteraction = Date.now();
+  removeMemoryCard();
+  hideBubble();
+  const stage = $("stage");
+  const food = el("img", "food");
+  food.src = image;
+  food.alt = "";
+  food.style.setProperty("--mouth-y", mouthY());
+  stage.append(food);
+  petView.react("hungry", Infinity);
+  let munchTimer = null;
+  const munchStart = setTimeout(
+    () => {
+      food.remove();
+      motion("chew", Infinity);
+      say(t("feed.eating"), { ms: Infinity, typing: false });
+      const munch = () => {
+        const { x, y } = headPoint();
+        const node = el("span", "fx munch", pick("feed.munch"));
+        node.style.left = `${x + (Math.random() * 30 - 15)}%`;
+        node.style.top = `${y + 14}%`;
+        $("fx-layer").append(node);
+        setTimeout(() => node.remove(), 1400);
+      };
+      munch();
+      munchTimer = setInterval(munch, 650);
+    },
+    reducedMotion() ? 0 : 1000,
+  );
+  const stopMunching = () => {
+    clearTimeout(munchStart);
+    clearInterval(munchTimer);
+    food.remove();
+    motion(null);
+  };
+  try {
+    const result = await api("/api/feed", { image, caption, lang: lang() });
+    stopMunching();
+    busy = false;
+    apply(result.state);
+    petView.react(result.mood, 7000);
+    motion("hop", 600);
+    burst(["😋", "✨", "💛"]);
+    replay($("meter-fullness"), "bump");
+    hideBubble();
+    showMemoryCard(result.memory);
+  } catch (error) {
+    stopMunching();
+    busy = false;
+    petView.react("worried", 3000);
+    say(error.message, { ms: 6000, typing: false });
+    if (error.code === "auth" && authConfig.enabled) showLogin();
+  } finally {
+    busy = false;
+  }
+}
+
+function showMemoryCard(memory) {
+  const card = el("div", "memory-pop");
+  card.setAttribute("role", "status");
+  card.tabIndex = 0;
+  const img = el("img");
+  img.src = memory.image;
+  img.alt = local(memory.title);
+  const info = el("div", "memory-info");
+  const tags = el("div", "tags");
+  tags.append(
+    el("span", "tag", t("feed.flavor", { flavor: t(`flavor.${memory.flavor}`) })),
+    el("span", "tag tummy", t("delta.fullness", { n: `+${memory.nutrition}` })),
+  );
+  const taste = local(memory.taste);
+  info.append(el("small", "", t("feed.ate")), el("h3", "", local(memory.title)), tags, el("p", "", taste));
+  card.append(img, info, el("span", "gain", `+${memory.nutrition}`));
+  $("stage").append(card);
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    card.classList.add("out");
+    setTimeout(() => card.remove(), 380);
+    say(pick("feed.thanks"), { ms: 3000 });
+  };
+  const timer = setTimeout(close, 7000 + 45 * [...taste].length);
+  card.addEventListener("click", close);
+  card.addEventListener("keydown", (e) => {
+    if (["Enter", " ", "Escape"].includes(e.key)) {
+      e.preventDefault();
+      close();
+    }
+  });
+  card.focus({ preventScroll: true });
+}
+
+// ------------------------------------------------------------------ play
+
+function openPlay() {
+  if (!state?.pet || state.pet.asleep || busy) return;
+  lastInteraction = Date.now();
+  showPicker();
+  $("play-dialog").showModal();
+}
+
+function showPicker() {
+  gameAbort?.abort();
+  gameAbort = null;
+  currentGame = null;
+  $("game-picker").hidden = false;
+  $("game-area").hidden = true;
+  $("game-area").replaceChildren();
+  $("play-title").textContent = t("play.title");
+}
+
+function gameContext(signal) {
+  return {
+    name: state.pet.name,
+    form: state.form,
+    signal,
+    reducedMotion,
+    sprite: formImage(state.form, "playing", { still: true }),
+  };
+}
+
+async function runGame(game) {
+  gameAbort?.abort();
+  const controller = new AbortController();
+  gameAbort = controller;
+  currentGame = game;
+  $("game-picker").hidden = true;
+  const area = $("game-area");
+  area.hidden = false;
+  $("play-title").textContent = t(`play.${game}`);
+  const before = { ...state.pet };
+  let result;
+  try {
+    result = await (game === "acchimuite" ? startAcchimuite : startStarcatch)(area, gameContext(controller.signal));
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    throw error;
+  }
+  if (!result || controller.signal.aborted) return;
+  let response;
+  try {
+    response = await api("/api/play", { game, result });
+  } catch (error) {
+    area.append(el("p", "error", error.message));
+    return;
+  }
+  if (controller.signal.aborted) return;
+  apply(response.state);
+  showReward(game, result, before, response);
+}
+
+function showReward(game, result, before, response) {
+  const area = $("game-area");
+  $("play-title").textContent = t("play.resultTitle");
+  const after = response.state.pet;
+  const petWon = game === "acchimuite" && result.player < 3;
+  const mood = petWon ? "proud" : "excited";
+  let line;
+  if (game === "acchimuite") line = t(petWon ? "react.acchimuite.lose" : "react.acchimuite.win");
+  else line = t(result.score >= 30 ? "react.starcatch.great" : "react.starcatch.ok", { n: result.score });
+  pendingStageReaction = { mood, line };
+
+  const card = el("div", "reward pop");
+  const fxStage = el("div", "fx-stage");
+  const face = el("div", "reward-face");
+  const faceRoot = el("div");
+  face.append(faceRoot);
+  const view = new CharacterView(faceRoot);
+  view.setForm(state.form);
+  view.setMood(mood);
+  const rows = el("div", "reward-rows");
+  const addRow = (kind, label, from, to) => {
+    const row = el("div", `reward-row ${kind}`);
+    const bar = el("span", "bar");
+    const fill = el("span");
+    fill.style.width = `${from}%`;
+    bar.append(fill);
+    const gain = to - from;
+    const num = el("span", `num${gain > 0 ? " up" : gain < 0 ? " down" : ""}`, gain === 0 && to >= 100 ? t("reward.max") : "+0");
+    row.append(el("span", "label", label), bar, num);
+    rows.append(row);
+    requestAnimationFrame(() => requestAnimationFrame(() => (fill.style.width = `${to}%`)));
+    if (gain !== 0) countUp(num, 0, gain, { ms: 1000, format: (n) => (n > 0 ? `+${n}` : String(n)) });
+    else if (to < 100) num.textContent = "+0";
+  };
+  addRow("mood", t("stat.happiness"), before.happiness, after.happiness);
+  if (after.fullness !== before.fullness) addRow("tummy", t("stat.fullness"), before.fullness, after.fullness);
+  const buttons = el("div", "row");
+  const again = el("button", "ghost-btn", t("play.again"));
+  again.type = "button";
+  const done = el("button", "primary-btn", t("play.done"));
+  done.type = "button";
+  again.addEventListener("click", () => runGame(game));
+  done.addEventListener("click", () => $("play-dialog").close());
+  buttons.append(again, done);
+  card.append(fxStage, face, el("p", "reward-line", line), rows, buttons);
+  area.replaceChildren(card);
+  if (after.happiness > before.happiness) confetti(fxStage, 26);
+  done.focus({ preventScroll: true });
+}
+
+function onPlayClosed() {
+  gameAbort?.abort();
+  gameAbort = null;
+  currentGame = null;
+  $("game-area").replaceChildren();
+  if (pendingStageReaction && state?.pet && !state.pet.asleep) {
+    const { mood, line } = pendingStageReaction;
+    petView.react(mood, 6000);
+    motion("hop", 600);
+    say(line, { ms: 4500 });
+    burst(["🎈", "✨", "💖"]);
+  }
+  pendingStageReaction = null;
+}
+
+// ------------------------------------------------------------------ journal
+
+async function openJournal() {
+  $("diary-dot").hidden = true;
+  $("diary-btn").classList.remove("attention");
+  journalData = null;
+  $("journal").replaceChildren();
+  $("diary-dialog").showModal();
+  selectTab(journalTab);
+  await loadJournal();
+}
+
+async function loadJournal() {
+  try {
+    journalData = await api("/api/journal");
+  } catch (error) {
+    $("journal").replaceChildren(el("p", "error", error.message));
+    return;
+  }
+  renderJournal();
+}
+
+function selectTab(tab) {
+  journalTab = tab;
+  for (const b of document.querySelectorAll("#diary-dialog [role=tab]")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  renderJournal();
+}
+
+function thumbsOf(memories) {
+  const wrap = el("div", "thumbs");
+  for (const m of memories) {
+    const img = el("img");
+    img.src = m.thumb;
+    img.alt = local(m.title);
+    img.title = local(m.title);
+    wrap.append(img);
+  }
+  return wrap;
+}
+
+function countsText(day) {
+  return t("diary.counts", { plays: day.counts.plays, chats: day.counts.chats, pats: day.care?.pats ?? 0 });
+}
+
+function renderJournal() {
+  const root = $("journal");
+  if (!journalData || !state) return;
+  const sleep = state.rules.sleepHour;
+  const formsById = new Map(journalData.forms.map((f) => [f.id, f]));
+  if (journalTab === "diary") {
+    const nodes = [];
+    const today = state.today;
+    const todayCard = el("article", "entry today");
+    const head = el("div", "entry-head");
+    head.append(el("span", "", t("diary.today", { n: today.age })));
+    todayCard.append(
+      head,
+      el("p", "", today.counts.feeds > 0 ? t("diary.todayEvolve", { n: today.counts.feeds, sleep }) : t("diary.todayNote", { sleep })),
+    );
+    if (today.memories.length) todayCard.append(thumbsOf(today.memories));
+    todayCard.append(el("div", "meta", countsText(today)));
+    nodes.push(todayCard);
+    for (const day of journalData.days) nodes.push(diaryEntry(day, formsById));
+    if (!journalData.days.length) nodes.push(el("p", "empty", t("diary.empty", { sleep })));
+    root.replaceChildren(...nodes);
+  } else if (journalTab === "memories") {
+    if (!journalData.memories.length) {
+      root.replaceChildren(el("p", "empty", t("memories.empty")));
+      return;
+    }
+    const grid = el("div", "memory-grid");
+    for (const m of journalData.memories) {
+      const card = el("article", "memory-card");
+      const img = el("img");
+      img.src = m.thumb;
+      img.alt = "";
+      img.loading = "lazy";
+      const body = el("div");
+      body.append(
+        el("strong", "", local(m.title)),
+        el("small", "", `${fmtDayKey(m.dayKey)} · ${t("feed.flavor", { flavor: t(`flavor.${m.flavor}`) })} · +${m.nutrition}`),
+      );
+      if (m.caption) body.append(el("small", "", `“${m.caption}”`));
+      body.append(el("p", "", local(m.taste)));
+      card.append(img, body);
+      grid.append(card);
+    }
+    root.replaceChildren(grid);
+  } else {
+    const list = el("div", "form-list");
+    for (const f of journalData.forms) {
+      const card = el("article", `form-card${f.id === journalData.currentFormId ? " current" : ""}`);
+      const portrait = el("div", "portrait");
+      const portraitRoot = el("div");
+      portrait.append(portraitRoot);
+      const view = new CharacterView(portraitRoot);
+      view.setForm(f);
+      view.setMood("neutral");
+      const body = el("div");
+      const age = f.kind === "original" ? null : journalData.days.find((d) => d.key === f.dayKey)?.age;
+      body.append(
+        el("small", "", f.kind === "original" ? t("forms.first") : t("forms.from", { n: age ?? "?" })),
+        el("strong", "", local(f.name)),
+        el("p", "", local(f.description)),
+      );
+      if (f.personality) body.append(el("span", "badge-tag", `✨ ${local(f.personality)}`));
+      if (f.id === journalData.currentFormId) body.append(el("span", "badge-tag", t("forms.current")));
+      card.append(portrait, body);
+      list.append(card);
+    }
+    root.replaceChildren(list);
+  }
+}
+
+function diaryEntry(day, formsById) {
+  const card = el("article", "entry");
+  if (day.diary?.sticker) {
+    const sticker = el("img", "sticker");
+    sticker.src = `/assets/badges/${day.diary.sticker}.png`;
+    sticker.alt = t("diary.sticker");
+    card.append(sticker);
+  }
+  const head = el("div", "entry-head");
+  head.append(el("span", "", `${t("diary.day", { n: day.age })} · ${fmtDayKey(day.key)}`));
+  card.append(head);
+  if (day.diary) {
+    card.append(el("h3", "", local(day.diary.title)), el("p", "", local(day.diary.body)));
+  } else {
+    card.append(el("p", "", t(`diary.status.${day.diaryStatus}`) || ""));
+  }
+  if (day.memories.length) card.append(thumbsOf(day.memories));
+  card.append(el("div", "meta", countsText(day)));
+
+  const evo = day.evolution;
+  const line = el("div", "evo-line");
+  const retry = () => {
+    const b = el("button", "pill-btn", t("diary.retry"));
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        apply(await api("/api/evolution/retry", { dayKey: day.key }));
+        schedulePoll(1500);
+        await loadJournal();
+      } catch (error) {
+        toast(error.message);
+        b.disabled = false;
+      }
+    });
+    return b;
+  };
+  if (day.diaryStatus === "failed") {
+    line.classList.add("failed");
+    line.append(el("span", "status", t("diary.status.failed")), retry());
+  } else if (evo?.status === "done" && formsById.has(evo.formId)) {
+    const f = formsById.get(evo.formId);
+    const img = el("img");
+    img.src = f.cells?.neutral ?? formImage(f, "neutral", { still: true });
+    img.alt = "";
+    line.append(img, el("span", "status", t("evolution.became", { name: local(f.name) })));
+  } else if (evo?.status === "failed") {
+    line.classList.add("failed");
+    line.append(el("span", "status", t("evolution.status.failed")), retry());
+  } else if (evo?.status === "queued" || evo?.status === "drawing") {
+    line.append(el("span", "status", t(`evolution.status.${evo.status}`)));
+  } else if (day.diaryStatus === "queued" || day.diaryStatus === "writing") {
+    line.append(el("span", "status", t(`diary.status.${day.diaryStatus}`)));
+  } else {
+    line.classList.add("quiet");
+    line.append(el("span", "status", t("evolution.status.none")));
+  }
+  card.append(line);
+  return card;
+}
+
+// ------------------------------------------------------------------ turbo, help, settings
+
+function renderTurbo() {
+  if (!state?.pet) return;
+  for (const b of $("turbo-speeds").querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.speed) === state.clock.speed));
+  }
+  const next = state.clock.nextChangeAt;
+  const params = { date: fmtShortDate(next), hour: state.pet.asleep ? state.rules.wakeHour : state.rules.sleepHour };
+  $("jump-next-day").textContent = state.pet.asleep ? t("turbo.toMorning", params) : t("turbo.toBed", params);
+}
+
+async function turboAction(body, close = false) {
+  const error = $("turbo-error");
+  error.hidden = true;
+  try {
+    apply(await api("/api/clock", body));
+    schedulePoll();
+    if (close) $("turbo-dialog").close();
+    else renderTurbo();
+  } catch (e) {
+    error.textContent = e.message;
+    error.hidden = false;
+  }
+}
+
+function renderHelp() {
+  const r = state?.rules ?? { decay: { fullness: 4, happiness: 3 }, low: 30, high: 70, sleepHour: 22, wakeHour: 7 };
+  const rows = [
+    ["🍙", t("help.feed", { n: r.decay.fullness })],
+    ["🎾", t("help.play", { n: r.decay.happiness })],
+    ["😊", t("help.face", { low: r.low, high: r.high })],
+    ["🌙", t("help.sleep", { sleep: r.sleepHour, wake: r.wakeHour })],
+    ["📔", t("help.diary", { sleep: r.sleepHour })],
+    ["✨", t("help.evolve", { wake: r.wakeHour })],
+    ["⚡", t("help.turbo")],
+  ];
+  $("help-rules").replaceChildren(
+    ...rows.map(([icon, text]) => {
+      const li = el("li");
+      const i = el("span", "", icon);
+      i.setAttribute("aria-hidden", "true");
+      li.append(i, el("span", "", text));
+      return li;
+    }),
+  );
+}
+
+let accountBlock = null;
+function renderSettings() {
+  if (!state?.pet) return;
+  $("rename-input").value = state.pet.name;
+  $("motion-toggle").checked = reducedMotion();
+  const p = state.providers;
+  $("provider-list").replaceChildren(
+    el("li", "", t("settings.llm", { model: p.llm ? p.llmModel : t("settings.notSet") })),
+    el("li", "", t("settings.fal", { model: p.fal ? p.falModel : t("settings.notSet") })),
+  );
+  if (authConfig.enabled && user) {
+    if (!accountBlock) {
+      accountBlock = el("div");
+      $("reset-btn").before(accountBlock);
+    }
+    const logout = el("button", "ghost-btn", t("account.logout"));
+    logout.type = "button";
+    logout.addEventListener("click", doLogout);
+    accountBlock.replaceChildren(
+      el("h3", "", t("account.title")),
+      el("p", "fineprint", t("account.signedIn", { who: user.email || user.name || "Google" })),
+      logout,
+    );
+  }
+}
+
+// ------------------------------------------------------------------ evolution cutscene
+
+async function playCutscenes() {
+  if (cutscenePlaying) return;
+  while (cutsceneQueue.length) {
+    cutscenePlaying = true;
+    try {
+      await playCutscene(cutsceneQueue.shift());
+    } catch {
+      /* keep going */
+    }
+  }
+  cutscenePlaying = false;
+}
+
+async function playCutscene(event) {
+  const scene = $("evolution-scene");
+  // Show the overlay before any await so the new form is never seen early.
+  scene.hidden = false;
+  scene.classList.remove("flashing", "reveal");
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  hideBubble();
+  $("evo-text").textContent = "";
+  $("evo-desc").textContent = "";
+  $("evo-ok").hidden = true;
+  const quick = reducedMotion();
+  const step = (ms) => wait(quick ? 600 : ms);
+  let forms = [];
+  try {
+    forms = (await api("/api/journal")).forms;
+  } catch {
+    /* fall back to state */
+  }
+  const from = forms.find((f) => f.id === event.from) ?? { id: 0, kind: "original" };
+  const to = forms.find((f) => f.id === event.to) ?? state.form;
+  const oldView = new CharacterView($("evo-old"));
+  oldView.setForm(from);
+  oldView.setMood("neutral");
+  const newView = new CharacterView($("evo-new"));
+  newView.setForm(to);
+  newView.setMood("neutral");
+  const name = state.pet.name;
+  $("evo-text").textContent = t("evolve.huh");
+  await step(1300);
+  $("evo-text").textContent = t("evolve.lead", { name });
+  await step(1200);
+  if (!quick) {
+    scene.classList.add("flashing");
+    await wait(2800);
+    scene.classList.remove("flashing");
+  }
+  newView.setMood("happy");
+  scene.classList.add("reveal");
+  $("evo-text").textContent = t("evolve.done", { name, form: local(to.name) });
+  const personality = to.personality ? `\n✨ ${local(to.personality)}` : "";
+  $("evo-desc").textContent = `${local(to.description)}${personality}`;
+  const ok = $("evo-ok");
+  ok.hidden = false;
+  ok.focus({ preventScroll: true });
+  await new Promise((resolve) => ok.addEventListener("click", resolve, { once: true }));
+  scene.hidden = true;
+  scene.classList.remove("flashing", "reveal");
+  if (state?.pet) {
+    petView.setForm(state.form);
+    petView.react("happy", 4000);
+    motion("hop", 600);
+    burst(["✨", "🌟", "💖"]);
+  }
+}
+
+// ------------------------------------------------------------------ welcome
+
+async function onWelcomeSubmit(event) {
+  event.preventDefault();
+  const name = $("welcome-name").value.trim() || t("welcome.defaultName");
+  const button = event.submitter ?? $("welcome-form").querySelector("[type=submit]");
+  button.disabled = true;
+  try {
+    const wasReset = resetMode;
+    const data = await api("/api/pet", { name, reset: wasReset });
+    resetMode = false;
+    nameTouched = false;
+    try {
+      localStorage.removeItem(`charatchi-seen-${data.pet.id}`);
+    } catch {
+      /* ignore */
+    }
+    apply(data);
+    petView.setForm(data.form);
+    petView.react("excited", 3500);
+    say(pick("idle.happy"));
+    burst(["✨", "💖", "🌟"]);
+    schedulePoll();
+  } catch (error) {
+    if (error.code === "auth" && authConfig.enabled) return showLogin();
+    renderWelcomeText(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// ------------------------------------------------------------------ bindings
+
+function bindUi() {
+  for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
+  onLangChange(() => {
+    if (loginSection) applyStatic(loginSection);
+    if (state?.pet && !resetMode) render();
+    if (!$("welcome").hidden) {
+      if (!nameTouched) $("welcome-name").value = t("welcome.defaultName");
+      renderWelcomeText();
+    }
+    if ($("diary-dialog").open) renderJournal();
+    if (samplesLoaded) renderSamples();
+    if ($("feed-dialog").open) setChooseLabel();
+    if ($("play-dialog").open && !currentGame) $("play-title").textContent = t("play.title");
+    if ($("help-dialog").open) renderHelp();
+    if ($("settings-dialog").open) renderSettings();
+  });
+
+  $("character").addEventListener("click", onTap);
+  $("chat-form").addEventListener("submit", onChat);
+  $("chat-log-btn").addEventListener("click", () => {
+    renderChatLog();
+    $("chat-dialog").showModal();
+  });
+  $("feed-btn").addEventListener("click", openFeed);
+  $("play-btn").addEventListener("click", openPlay);
+  $("diary-btn").addEventListener("click", openJournal);
+
+  // Feed sheet
+  $("feed-file").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) usePhoto(file);
+  });
+  const drop = $("photo-drop");
+  drop.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    drop.classList.add("dragging");
+  });
+  drop.addEventListener("dragleave", () => drop.classList.remove("dragging"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("dragging");
+    const file = e.dataTransfer?.files?.[0];
+    if (file) usePhoto(file);
+  });
+  $("feed-form").addEventListener("submit", onFeedSubmit);
+
+  // Play sheet
+  for (const card of document.querySelectorAll("#game-picker .game-card")) {
+    card.addEventListener("click", () => runGame(card.dataset.game));
+  }
+  $("play-dialog").addEventListener("close", onPlayClosed);
+
+  // Journal
+  for (const tab of document.querySelectorAll("#diary-dialog [role=tab]")) {
+    tab.addEventListener("click", () => selectTab(tab.dataset.tab));
+  }
+
+  // Turbo
+  $("turbo-btn").addEventListener("click", () => {
+    renderTurbo();
+    $("turbo-error").hidden = true;
+    $("turbo-dialog").showModal();
+  });
+  for (const b of $("turbo-speeds").querySelectorAll("button")) {
+    b.addEventListener("click", () => turboAction({ speed: Number(b.dataset.speed) }));
+  }
+  $("jump-next-day").addEventListener("click", () => turboAction({ jump: "next" }, true));
+
+  // Help & settings
+  $("help-btn").addEventListener("click", () => {
+    renderHelp();
+    $("help-dialog").showModal();
+  });
+  $("settings-btn").addEventListener("click", () => {
+    renderSettings();
+    $("settings-dialog").showModal();
+  });
+  $("rename-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      apply(await api("/api/pet/name", { name: $("rename-input").value }));
+      $("settings-dialog").close();
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+  $("motion-toggle").addEventListener("change", (e) => {
+    const reduce = e.target.checked;
+    document.documentElement.dataset.motion = reduce ? "reduce" : "full";
+    try {
+      localStorage.setItem("charatchi-motion", reduce ? "reduce" : "full");
+    } catch {
+      /* ignore */
+    }
+    petView.render();
+  });
+  $("reset-btn").addEventListener("click", () => {
+    if (!confirm(t("settings.resetConfirm"))) return;
+    $("settings-dialog").close();
+    resetMode = true;
+    nameTouched = false;
+    showWelcome();
+  });
+
+  // Welcome
+  $("welcome-form").addEventListener("submit", onWelcomeSubmit);
+  $("welcome-name").addEventListener("input", () => (nameTouched = true));
+  $("welcome-cancel").addEventListener("click", () => {
+    resetMode = false;
+    if (state?.pet) apply(state);
+  });
+}
+
+boot();

@@ -1,0 +1,192 @@
+{
+  "canvasSize": 512,
+  "poseHeight": 380,
+  "groundY": 460,
+  "animation": {
+    "frameCount": 12,
+    "frameDelayMs": 400,
+    "loopCount": 0
+  },
+  "states": {
+    "happy": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 53,
+        "y": 45,
+        "width": 416,
+        "height": 414
+      },
+      "scale": 0.9178743961352657,
+      "x": 16.434782608695656,
+      "y": 38.69565217391306,
+      "badge": {
+        "width": 92,
+        "x": 260,
+        "y": 220
+      }
+    },
+    "sad": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 56,
+        "y": 46,
+        "width": 400,
+        "height": 413
+      },
+      "scale": 0.9200968523002422,
+      "x": 20.455205811138,
+      "y": 37.67554479418885,
+      "badge": {
+        "width": 92,
+        "x": 262,
+        "y": 262
+      }
+    },
+    "sick": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 58,
+        "y": 45,
+        "width": 400,
+        "height": 415
+      },
+      "scale": 0.9156626506024096,
+      "x": 19.759036144578317,
+      "y": 38.79518072289159,
+      "badge": {
+        "width": 92,
+        "x": 212,
+        "y": 58
+      }
+    },
+    "sleepy": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 61,
+        "y": 47,
+        "width": 402,
+        "height": 411
+      },
+      "scale": 0.9245742092457421,
+      "x": 13.761557177615572,
+      "y": 36.545012165450146,
+      "badge": {
+        "width": 92,
+        "x": 264,
+        "y": 312
+      }
+    },
+    "in-bed": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 41,
+        "y": 49,
+        "width": 434,
+        "height": 409
+      },
+      "scale": 0.9290953545232273,
+      "x": 16.29339853300735,
+      "y": 34.47432762836189,
+      "badge": {
+        "width": 92,
+        "x": 378,
+        "y": 62
+      }
+    },
+    "hungry": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 97,
+        "y": 66,
+        "width": 341,
+        "height": 378
+      },
+      "scale": 1.0052910052910053,
+      "x": -12.915343915343954,
+      "y": 13.650793650793617,
+      "badge": {
+        "width": 92,
+        "x": 228,
+        "y": 260
+      }
+    },
+    "playing": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 63,
+        "y": 65,
+        "width": 370,
+        "height": 379
+      },
+      "scale": 1.0026385224274406,
+      "x": 7.345646437994731,
+      "y": 14.828496042216386,
+      "badge": {
+        "width": 92,
+        "x": 262,
+        "y": 212
+      }
+    },
+    "angry": {
+      "sourceSize": {
+        "width": 512,
+        "height": 512
+      },
+      "poseBounds": {
+        "x": 79,
+        "y": 65,
+        "width": 379,
+        "height": 379
+      },
+      "scale": 1.0026385224274406,
+      "x": -13.208443271767806,
+      "y": 14.828496042216386,
+      "badge": {
+        "width": 92,
+        "x": 228,
+        "y": 312
+      }
+    },
+    "neutral": {
+      "sourceSize": {
+        "width": 1024,
+        "height": 768
+      },
+      "poseBounds": {
+        "x": 229,
+        "y": 95,
+        "width": 566,
+        "height": 578
+      },
+      "scale": 1.314878892733564,
+      "x": -80.60899653979237,
+      "y": -66.60899653979232,
+      "badge": {
+        "width": 70,
+        "x": 252,
+        "y": 231
+      }
+    }
+  }
+}

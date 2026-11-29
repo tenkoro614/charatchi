@@ -1,0 +1,184 @@
+// Google login via Firebase Authentication.
+// The browser signs in with Firebase (Google provider) and posts the Firebase ID token once to /api/session.
+// The server verifies the token against Google's public keys (no extra dependency) and sets a signed,
+// HttpOnly session cookie. Every API and media request is then scoped to that player's own save folder.
+import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { AppError } from "./errors.mjs";
+
+const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+export const SESSION_COOKIE = "charatchi_session";
+const SESSION_DAYS = 14;
+
+const b64url = (buf) => Buffer.from(buf).toString("base64url");
+
+export function firebaseConfigFromEnv(env = process.env) {
+  const projectId = env.FIREBASE_PROJECT_ID?.trim();
+  const apiKey = env.FIREBASE_API_KEY?.trim();
+  if (!projectId || !apiKey) return null;
+  return {
+    apiKey,
+    projectId,
+    authDomain: env.FIREBASE_AUTH_DOMAIN?.trim() || `${projectId}.firebaseapp.com`,
+    appId: env.FIREBASE_APP_ID?.trim() || undefined,
+    sdkVersion: env.FIREBASE_SDK_VERSION?.trim() || "12.18.0",
+  };
+}
+
+/** Stable, filesystem-safe folder name for a Firebase uid. */
+export function playerDirName(uid) {
+  return `u-${crypto.createHash("sha256").update(String(uid)).digest("hex").slice(0, 32)}`;
+}
+
+async function loadSecret(dataDir, env) {
+  if (env.SESSION_SECRET && env.SESSION_SECRET.length >= 16) return env.SESSION_SECRET;
+  const file = path.join(dataDir, ".session-secret");
+  try {
+    const existing = (await fs.readFile(file, "utf8")).trim();
+    if (existing.length >= 32) return existing;
+  } catch {
+    /* create below */
+  }
+  const secret = crypto.randomBytes(32).toString("hex");
+  await fs.mkdir(dataDir, { recursive: true });
+  await fs.writeFile(file, secret, { mode: 0o600 });
+  return secret;
+}
+
+export function parseCookies(header) {
+  const out = {};
+  for (const part of String(header ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+/**
+ * createAuth({firebase, dataDir, env, now, fetchImpl, verifyIdToken?})
+ * firebase === null → auth disabled (single local player, like the original spec).
+ */
+export async function createAuth({ firebase, dataDir, env = process.env, now = Date.now, fetchImpl = fetch, verifyIdToken }) {
+  const enabled = Boolean(firebase);
+  const secret = await loadSecret(dataDir, env);
+  const allowed = String(env.ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  let keys = null;
+  let keysUntil = 0;
+
+  async function publicKeys() {
+    if (keys && now() < keysUntil) return keys;
+    let response;
+    try {
+      response = await fetchImpl(JWKS_URL, { signal: AbortSignal.timeout(10_000) });
+    } catch {
+      throw new AppError("network");
+    }
+    if (!response.ok) throw new AppError("provider", { detail: `jwks ${response.status}` });
+    const body = await response.json();
+    keys = new Map(body.keys.map((k) => [k.kid, crypto.createPublicKey({ key: k, format: "jwk" })]));
+    const maxAge = Number(/max-age=(\d+)/.exec(response.headers.get("cache-control") ?? "")?.[1] ?? 3600);
+    keysUntil = now() + Math.min(maxAge, 6 * 3600) * 1000;
+    return keys;
+  }
+
+  async function verifyFirebaseToken(token) {
+    const parts = String(token ?? "").split(".");
+    if (parts.length !== 3) throw new AppError("invalid");
+    let header, payload;
+    try {
+      header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+      payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    } catch {
+      throw new AppError("invalid");
+    }
+    if (header.alg !== "RS256" || !header.kid) throw new AppError("auth");
+    let key = (await publicKeys()).get(header.kid);
+    if (!key) {
+      keysUntil = 0; // keys rotated: refresh once
+      key = (await publicKeys()).get(header.kid);
+    }
+    if (!key) throw new AppError("auth");
+    const ok = crypto.verify("RSA-SHA256", Buffer.from(`${parts[0]}.${parts[1]}`), key, Buffer.from(parts[2], "base64url"));
+    if (!ok) throw new AppError("auth");
+    const nowSec = Math.floor(now() / 1000);
+    if (
+      payload.aud !== firebase.projectId ||
+      payload.iss !== `https://securetoken.google.com/${firebase.projectId}` ||
+      typeof payload.sub !== "string" || !payload.sub || payload.sub.length > 128 ||
+      !(payload.exp > nowSec) || !(payload.iat <= nowSec + 300) || !(payload.auth_time <= nowSec + 300)
+    ) {
+      throw new AppError("auth");
+    }
+    if (payload.firebase?.sign_in_provider !== "google.com") throw new AppError("auth");
+    return { uid: payload.sub, email: payload.email ?? null, name: payload.name ?? null, emailVerified: !!payload.email_verified };
+  }
+
+  const verify = verifyIdToken ?? verifyFirebaseToken;
+
+  function sign(data) {
+    return crypto.createHmac("sha256", secret).update(data).digest("base64url");
+  }
+
+  function makeCookie(user) {
+    const payload = b64url(JSON.stringify({ uid: user.uid, email: user.email, name: user.name, exp: now() + SESSION_DAYS * 864e5 }));
+    return `${payload}.${sign(payload)}`;
+  }
+
+  function readCookie(value) {
+    if (!value) return null;
+    const [payload, mac] = value.split(".");
+    if (!payload || !mac) return null;
+    const expected = sign(payload);
+    if (mac.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
+    try {
+      const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+      if (!(data.exp > now()) || typeof data.uid !== "string") return null;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  return {
+    enabled,
+    /** Public client config (Firebase web config is not secret). */
+    clientConfig: enabled
+      ? {
+          enabled: true,
+          apiKey: firebase.apiKey,
+          authDomain: firebase.authDomain,
+          projectId: firebase.projectId,
+          appId: firebase.appId ?? null,
+          sdkVersion: firebase.sdkVersion,
+        }
+      : { enabled: false },
+
+    /** The signed-in player for a request, or null. With auth disabled everyone is the local player. */
+    userFor(req) {
+      if (!enabled) return { uid: "local", email: null, name: null, local: true };
+      return readCookie(parseCookies(req.headers.cookie)[SESSION_COOKIE]);
+    },
+
+    /** Verify a Firebase ID token and return { user, cookie }. */
+    async signIn(idToken) {
+      if (!enabled) throw new AppError("invalid");
+      const user = await verify(idToken);
+      if (allowed.length && !(user.email && user.emailVerified && allowed.includes(user.email.toLowerCase()))) {
+        throw new AppError("forbiddenUser");
+      }
+      return { user, cookie: makeCookie(user) };
+    },
+
+    cookieHeader(value, { secure = false, clear = false } = {}) {
+      const attrs = [`${SESSION_COOKIE}=${clear ? "" : value}`, "Path=/", "HttpOnly", "SameSite=Lax"];
+      attrs.push(clear ? "Max-Age=0" : `Max-Age=${SESSION_DAYS * 86400}`);
+      if (secure) attrs.push("Secure");
+      return attrs.join("; ");
+    },
+  };
+}

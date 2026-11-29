@@ -1,0 +1,509 @@
+// Save model + pure rules: advance, actions, status, views, migration.
+import {
+  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, ORIGINAL_FORM, FORM_CELLS, stageForAge, clamp,
+} from "./rules.mjs";
+import { newClock, gameTime, dayKey, isAsleep, nextBoundary, nextChange, atHour, ageOn } from "./clock.mjs";
+import { AppError } from "./errors.mjs";
+
+export const SAVE_VERSION = 2;
+
+// ---------------------------------------------------------------- creation
+
+export function cleanName(name) {
+  const text = String(name ?? "")
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, "")
+    .trim();
+  return [...text].slice(0, RULES.limits.name).join("") || DEFAULT_NAME;
+}
+
+export function createSave({ name, realNow }) {
+  const clock = newClock(realNow);
+  const t = gameTime(clock, realNow);
+  const state = {
+    version: SAVE_VERSION,
+    seq: 0,
+    createdAt: realNow,
+    clock,
+    sim: { t },
+    pet: {
+      name: cleanName(name),
+      bornAt: t,
+      bornKey: dayKey(t),
+      fullness: RULES.startStats.fullness,
+      happiness: RULES.startStats.happiness,
+      formId: 0,
+      pendingFormId: null,
+      gains: { hour: null, chat: 0, pat: 0 },
+      lastPatReal: 0,
+    },
+    forms: [structuredClone(ORIGINAL_FORM)],
+    days: {},
+    memories: [],
+    chat: [],
+    jobs: [],
+    events: [],
+  };
+  ensureDay(state, dayKey(t));
+  return state;
+}
+
+export function nextId(state, prefix) {
+  state.seq += 1;
+  return `${prefix}${state.seq}`;
+}
+
+export function ensureDay(state, key) {
+  let day = state.days[key];
+  if (!day) {
+    day = {
+      key,
+      age: ageOn(state.pet.bornKey, key),
+      events: [],
+      care: { minutes: 0, fullness: 0, happiness: 0, hungry: 0, bored: 0, pats: 0 },
+      closed: false,
+      diaryStatus: "open",
+      diary: null,
+      evolution: null,
+    };
+    state.days[key] = day;
+  }
+  return day;
+}
+
+// ---------------------------------------------------------------- status
+
+export function petStatus(pet, t) {
+  if (isAsleep(t)) return "asleep";
+  const hungry = pet.fullness < RULES.low;
+  const bored = pet.happiness < RULES.low;
+  if (hungry && bored) return "both";
+  if (hungry) return "hungry";
+  if (bored) return "bored";
+  if (pet.fullness >= RULES.high && pet.happiness >= RULES.high) return "happy";
+  return "ok";
+}
+
+const BASE_MOOD = { asleep: "in-bed", both: "hungry", hungry: "hungry", bored: "sad", happy: "happy", ok: "neutral" };
+
+export function baseMood(status) {
+  return BASE_MOOD[status] ?? "neutral";
+}
+
+export function petAge(state, t) {
+  return ageOn(state.pet.bornKey, dayKey(t));
+}
+
+export function currentForm(state) {
+  return state.forms.find((f) => f.id === state.pet.formId) ?? state.forms[0];
+}
+
+// ---------------------------------------------------------------- simulation
+
+function clampMeters(pet) {
+  pet.fullness = clamp(pet.fullness, 0, 100);
+  pet.happiness = clamp(pet.happiness, 0, 100);
+}
+
+/**
+ * Advance the simulation from state.sim.t to target in steps of ≤ 10 game minutes, split exactly at 22:00/07:00.
+ * frozen: meters and care don't change (turbo skip), but bedtime/morning logic still runs.
+ * Returns what happened: { closed: dayKeys, revealed: formId|null }.
+ */
+export function advance(state, target, { frozen = false } = {}) {
+  const result = { closed: [], revealed: null };
+  const pet = state.pet;
+  while (state.sim.t < target) {
+    const from = state.sim.t;
+    const to = Math.min(target, from + RULES.step, nextBoundary(from));
+    const minutes = (to - from) / MINUTE;
+    if (!frozen && !isAsleep(from)) {
+      const hours = minutes / 60;
+      const day = ensureDay(state, dayKey(from));
+      // Care tracking uses the meters at the start of the step.
+      day.care.minutes += minutes;
+      day.care.fullness += pet.fullness * minutes;
+      day.care.happiness += pet.happiness * minutes;
+      if (pet.fullness < RULES.low) day.care.hungry += minutes;
+      if (pet.happiness < RULES.low) day.care.bored += minutes;
+      pet.fullness -= RULES.decay.fullness * hours;
+      pet.happiness -= RULES.decay.happiness * hours;
+      clampMeters(pet);
+    }
+    state.sim.t = to;
+    if (to === atHour(to, RULES.sleepHour)) {
+      if (closeDay(state, dayKey(to), to)) result.closed.push(dayKey(to));
+    } else if (to === atHour(to, RULES.wakeHour)) {
+      const revealed = revealPending(state, to);
+      if (revealed != null) result.revealed = revealed;
+    }
+  }
+  return result;
+}
+
+function dayCounts(day) {
+  const counts = { feeds: 0, plays: 0, chats: 0 };
+  for (const e of day.events) {
+    if (e.type === "feed") counts.feeds += 1;
+    else if (e.type === "play") counts.plays += 1;
+    else if (e.type === "chat") counts.chats += 1;
+  }
+  return counts;
+}
+
+/** Bedtime: close the day, queue diary (+ evolution if it ate photos). Returns true if a job was queued. */
+export function closeDay(state, key, t) {
+  const day = ensureDay(state, key);
+  if (day.closed) return false;
+  day.closed = true;
+  day.closedAt = t;
+  const active = day.care.pats > 0 || day.events.length > 0;
+  if (!active) {
+    day.diaryStatus = "none";
+    day.evolution = { status: "none" };
+    return false;
+  }
+  const evolve = day.events.some((e) => e.type === "feed");
+  day.diaryStatus = "queued";
+  day.evolution = { status: evolve ? "queued" : "none" };
+  state.jobs.push({
+    id: nextId(state, "j"),
+    dayKey: key,
+    status: "queued",
+    step: "diary",
+    evolve,
+    createdAt: t,
+    attempts: 0,
+    error: null,
+  });
+  return true;
+}
+
+export function pushEvent(state, event) {
+  const full = { id: nextId(state, "e"), ...event };
+  state.events.push(full);
+  if (state.events.length > RULES.limits.events) state.events.splice(0, state.events.length - RULES.limits.events);
+  return full;
+}
+
+function revealPending(state, t) {
+  const pending = state.pet.pendingFormId;
+  if (pending == null) return null;
+  const from = state.pet.formId;
+  state.pet.formId = pending;
+  state.pet.pendingFormId = null;
+  pushEvent(state, { type: "evolved", at: t, from, to: pending });
+  return pending;
+}
+
+/** A new form is ready: pending until 07:00 if asleep, otherwise revealed immediately. */
+export function addForm(state, form, t) {
+  state.forms.push(form);
+  if (isAsleep(t)) {
+    state.pet.pendingFormId = form.id;
+  } else {
+    const from = state.pet.formId;
+    state.pet.formId = form.id;
+    state.pet.pendingFormId = null;
+    pushEvent(state, { type: "evolved", at: t, from, to: form.id });
+  }
+}
+
+// ---------------------------------------------------------------- actions
+
+export function assertAwake(t) {
+  if (isAsleep(t)) throw new AppError("sleeping");
+}
+
+function rollGainWindow(pet, t) {
+  const hour = Math.floor(t / HOUR);
+  if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0 };
+}
+
+export function assertCanFeed(state, t) {
+  assertAwake(t);
+  if (state.pet.fullness >= RULES.fullAt) throw new AppError("full");
+}
+
+export function clampNutrition(n) {
+  const value = Math.round(Number(n));
+  if (!Number.isFinite(value)) return RULES.feed.defaultNutrition;
+  return clamp(value, RULES.feed.minNutrition, RULES.feed.maxNutrition);
+}
+
+/** taste = { title, taste, flavor, nutrition, mood, motif } from the AI. */
+export function applyFeed(state, t, { memoryId, caption, taste }) {
+  assertCanFeed(state, t);
+  const pet = state.pet;
+  const nutrition = clampNutrition(taste.nutrition);
+  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  pet.fullness += nutrition;
+  clampMeters(pet);
+  const key = dayKey(t);
+  const memory = {
+    id: memoryId,
+    at: t,
+    dayKey: key,
+    caption: caption ?? "",
+    title: taste.title,
+    taste: taste.taste,
+    flavor: taste.flavor,
+    nutrition,
+    mood: taste.mood,
+    motif: taste.motif,
+  };
+  state.memories.push(memory);
+  ensureDay(state, key).events.push({ type: "feed", at: t, memoryId });
+  return { memory, delta: deltaOf(before, pet) };
+}
+
+function deltaOf(before, pet) {
+  return {
+    fullness: Math.round(pet.fullness) - Math.round(before.fullness),
+    happiness: Math.round(pet.happiness) - Math.round(before.happiness),
+  };
+}
+
+const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+
+export function validatePlay(game, result) {
+  if (!GAMES.includes(game) || !result || typeof result !== "object") throw new AppError("invalid");
+  if (game === "acchimuite") {
+    const { player, pet } = result;
+    if (!isInt(player, 0, 3) || !isInt(pet, 0, 3) || Math.max(player, pet) !== 3 || player === pet) {
+      throw new AppError("invalid");
+    }
+    return { gain: 20 + 4 * player, summary: { player, pet, won: player === 3 } };
+  }
+  const { score, caught, missed } = result;
+  if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");
+  return { gain: clamp(12 + Math.floor(score / 2), 12, 35), summary: { score, caught } };
+}
+
+export function applyPlay(state, t, game, result) {
+  assertAwake(t);
+  const { gain, summary } = validatePlay(game, result);
+  const pet = state.pet;
+  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  pet.happiness += gain;
+  clampMeters(pet);
+  ensureDay(state, dayKey(t)).events.push({ type: "play", at: t, game, ...summary });
+  return { delta: deltaOf(before, pet) };
+}
+
+export function assertCanChat(t) {
+  assertAwake(t);
+}
+
+export function applyChat(state, t, { text, reply, mood }) {
+  assertAwake(t);
+  const pet = state.pet;
+  rollGainWindow(pet, t);
+  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const gain = Math.min(RULES.chat.gain, RULES.chat.capPerHour - pet.gains.chat);
+  if (gain > 0) {
+    pet.gains.chat += gain;
+    pet.happiness += gain;
+    clampMeters(pet);
+  }
+  const day = ensureDay(state, dayKey(t));
+  const chatsToday = day.events.filter((e) => e.type === "chat").length;
+  const event = { type: "chat", at: t };
+  if (chatsToday < RULES.limits.dayChats) {
+    event.text = [...text].slice(0, 80).join("");
+    event.reply = [...reply].slice(0, 80).join("");
+  }
+  day.events.push(event);
+  state.chat.push({ role: "user", text, at: t }, { role: "pet", text: reply, mood, at: t });
+  if (state.chat.length > RULES.limits.chatLog) state.chat.splice(0, state.chat.length - RULES.limits.chatLog);
+  return { delta: deltaOf(before, pet) };
+}
+
+export function applyPat(state, t, realNow) {
+  assertAwake(t);
+  const pet = state.pet;
+  if (realNow - pet.lastPatReal < RULES.pat.cooldownMs) throw new AppError("cooldown");
+  pet.lastPatReal = realNow;
+  rollGainWindow(pet, t);
+  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const gain = Math.min(RULES.pat.gain, RULES.pat.capPerHour - pet.gains.pat);
+  if (gain > 0) {
+    pet.gains.pat += gain;
+    pet.happiness += gain;
+    clampMeters(pet);
+  }
+  ensureDay(state, dayKey(t)).care.pats += 1;
+  return { delta: deltaOf(before, pet) };
+}
+
+// ---------------------------------------------------------------- care summary
+
+export function careSummary(day) {
+  const c = day.care;
+  const minutes = c.minutes || 0;
+  return {
+    averageFullness: minutes ? Math.round(c.fullness / minutes) : null,
+    averageHappiness: minutes ? Math.round(c.happiness / minutes) : null,
+    hungryHours: Math.round((c.hungry / 60) * 10) / 10,
+    boredHours: Math.round((c.bored / 60) * 10) / 10,
+    pats: c.pats,
+  };
+}
+
+// ---------------------------------------------------------------- views
+
+export function formCells(form) {
+  if (form.kind !== "evolved") return null;
+  return Object.fromEntries(FORM_CELLS.map((cell) => [cell, `/media/forms/${form.id}/${cell}.png`]));
+}
+
+export function formView(state, form) {
+  return {
+    id: form.id,
+    kind: form.kind,
+    name: form.name,
+    description: form.description,
+    personality: form.personality ?? null,
+    voice: form.voice ?? null,
+    dayKey: form.kind === "original" ? state.pet.bornKey : form.dayKey ?? null,
+    cells: formCells(form),
+    sheet: form.kind === "evolved" ? `/media/forms/${form.id}/sheet.png` : null,
+  };
+}
+
+export function memoryView(memory) {
+  return {
+    id: memory.id,
+    dayKey: memory.dayKey,
+    at: memory.at,
+    title: memory.title,
+    taste: memory.taste,
+    flavor: memory.flavor,
+    nutrition: memory.nutrition,
+    caption: memory.caption,
+    image: `/media/memories/${memory.id}.jpg`,
+    thumb: `/media/memories/${memory.id}_t.jpg`,
+  };
+}
+
+export function dayView(state, day) {
+  const ids = new Set(day.events.filter((e) => e.type === "feed").map((e) => e.memoryId));
+  return {
+    key: day.key,
+    age: day.age,
+    closed: day.closed,
+    diaryStatus: day.diaryStatus,
+    diary: day.diary,
+    evolution: day.evolution
+      ? { status: day.evolution.status, formId: day.evolution.formId ?? null, error: day.evolution.error ?? null }
+      : null,
+    care: careSummary(day),
+    counts: dayCounts(day),
+    memories: state.memories.filter((m) => ids.has(m.id)).map(memoryView),
+  };
+}
+
+export function publicState(state, realNow, providers) {
+  const t = gameTime(state.clock, realNow);
+  const now = Math.max(t, state.sim.t);
+  const pet = state.pet;
+  const status = petStatus(pet, now);
+  const age = petAge(state, now);
+  const today = ensureDay(state, dayKey(now));
+  const evolutionWaiting =
+    pet.pendingFormId != null ||
+    Object.values(state.days).some((d) => d.evolution && ["queued", "drawing"].includes(d.evolution.status));
+  return {
+    realNow,
+    gameNow: now,
+    clock: {
+      speed: state.clock.speed,
+      speeds: [...RULES.speeds],
+      nextChangeAt: nextChange(now),
+      // The game runs on the server's local time; the page shows clock times in that same zone.
+      tzOffsetMin: -new Date(now).getTimezoneOffset(),
+    },
+    providers,
+    pet: {
+      id: state.createdAt,
+      name: pet.name,
+      age,
+      stage: stageForAge(age),
+      fullness: Math.round(pet.fullness),
+      happiness: Math.round(pet.happiness),
+      asleep: status === "asleep",
+      status,
+      mood: baseMood(status),
+      full: pet.fullness >= RULES.fullAt,
+      evolutionWaiting,
+    },
+    form: formView(state, currentForm(state)),
+    today: dayView(state, today),
+    jobs: state.jobs
+      .filter((j) => j.status !== "done")
+      .map((j) => ({ id: j.id, dayKey: j.dayKey, status: j.status, step: j.step, error: j.error ?? null })),
+    events: state.events.slice(-20),
+    chat: state.chat.slice(-40),
+    rules: {
+      low: RULES.low,
+      high: RULES.high,
+      fullAt: RULES.fullAt,
+      decay: { ...RULES.decay },
+      sleepHour: RULES.sleepHour,
+      wakeHour: RULES.wakeHour,
+    },
+  };
+}
+
+export function journalView(state) {
+  const days = Object.values(state.days)
+    .filter((d) => d.closed && d.diaryStatus !== "none")
+    .sort((a, b) => (a.key < b.key ? 1 : -1))
+    .map((d) => dayView(state, d));
+  const forms = [...state.forms].sort((a, b) => b.id - a.id).map((f) => formView(state, f));
+  const memories = [...state.memories].sort((a, b) => b.at - a.at).map(memoryView);
+  return { days, forms, memories, currentFormId: state.pet.formId };
+}
+
+// ---------------------------------------------------------------- migration
+
+/** Migrate an older save (version < 2: sickness, 21:00 day boundary) to the current rule set. */
+export function migrate(save, realNow) {
+  if (save?.version === SAVE_VERSION) return { state: save, migrated: false };
+  const fresh = createSave({ name: save?.pet?.name, realNow });
+  const forms = Array.isArray(save?.forms) && save.forms.length ? save.forms : fresh.forms;
+  fresh.forms = forms.map((f, i) => ({
+    ...f,
+    id: Number.isInteger(f.id) ? f.id : i,
+    kind: f.kind ?? (i === 0 ? "original" : "evolved"),
+    voice: f.voice ?? null,
+    personality: f.personality ?? null,
+  }));
+  if (!fresh.forms.some((f) => f.id === 0)) fresh.forms.unshift(structuredClone(ORIGINAL_FORM));
+  const wanted = save?.pet?.pendingFormId ?? save?.pet?.formId ?? 0;
+  fresh.pet.formId = fresh.forms.some((f) => f.id === wanted) ? wanted : 0;
+  fresh.chat = Array.isArray(save?.chat) ? save.chat.slice(-RULES.limits.chatLog) : [];
+  const now = fresh.sim.t;
+  fresh.memories = (Array.isArray(save?.memories) ? save.memories : []).map((m) => {
+    const at = Math.min(Number(m.at) || now, now);
+    return { ...m, at, dayKey: m.dayKey ?? dayKey(at) };
+  });
+  // Keep finished diaries.
+  for (const [key, day] of Object.entries(save?.days ?? {})) {
+    if (!day?.diary) continue;
+    if (key > fresh.pet.bornKey) continue;
+    fresh.days[key] = {
+      key,
+      age: 1,
+      events: [],
+      care: { minutes: 0, fullness: 0, happiness: 0, hungry: 0, bored: 0, pats: 0 },
+      closed: true,
+      closedAt: day.closedAt ?? now,
+      diaryStatus: "done",
+      diary: day.diary,
+      evolution: day.evolution?.formId != null ? { status: "done", formId: day.evolution.formId } : { status: "none" },
+    };
+  }
+  if (Number.isInteger(save?.seq) && save.seq > fresh.seq) fresh.seq = save.seq;
+  if (save?.createdAt) fresh.createdAt = save.createdAt;
+  return { state: fresh, migrated: true };
+}
