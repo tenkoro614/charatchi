@@ -1,0 +1,50 @@
+# キャラっち marketing plan (zero ad spend)
+
+Goal: get the first 50–100 real players and learn which channel and message brings people who come back on day 2.
+
+## The catch: marketing is free, players are not
+
+Every player who chats, feeds a photo, or evolves spends Anthropic and fal credits. Sign-in is open and turbo mode
+lets anyone evolve once a minute. Before posting anywhere, decide one of:
+
+1. Set hard monthly spending limits in the Anthropic and fal dashboards (recommended), or
+2. Turn turbo off for the public site, or
+3. Accept the spend.
+
+## Assets (in `marketing/assets/`)
+
+| File | Use |
+|---|---|
+| `share-1200x630.png` (also served at `/share.png`) | Link preview on X, Slack, LINE, Discord; Product Hunt gallery |
+| `evolution-1200x675.png` | Lead image for every post |
+| `home-awake-ja.png` | Second image: what the game looks like |
+| `home-asleep-ja.png` | "It sleeps at 22:00 and evolves overnight" screenshot |
+
+`evolution-1200x675.png` is the lead image: three real photos and the forms the pet evolved into after eating them
+(`node scripts/make-evolution-image.mjs <player folder> m1:1 m5:2 m10:3`).
+
+## Channels, in order
+
+| # | Channel | Why | Post |
+|---|---|---|---|
+| 1 | X, Japanese | Home audience; cute + AI + たまごっち-style nostalgia travels well | `posts.md` A |
+| 2 | X, English | Indie-game and AI-art crowd | `posts.md` B |
+| 3 | Zenn or note article (Japanese) | "How I built it" with Claude + image generation; long-lived search traffic | outline in `posts.md` C |
+| 4 | Hacker News "Show HN" | One shot; best on a weekday morning US time | `posts.md` D |
+| 5 | Reddit r/WebGames, r/SideProject | Read each subreddit's self-promotion rule first | `posts.md` E |
+| 6 | Product Hunt | Last, once the evolution before/after exists | — |
+
+One channel every day or two, not all at once, so results can be told apart.
+
+## Measuring (free)
+
+- Every link carries `?ref=<channel>` (for example `https://charatchi.web.app/?ref=x-ja`). Cloud Run's request log
+  records it, so visits per channel can be counted with a log query.
+- Players = save folders in the storage bucket. Day-2 retention = saves with a second day in them.
+- AI errors arrive by email (alert already set up).
+
+## Loop
+
+1. Post on one channel.
+2. After 48 hours: visits by `ref`, new players, players with a second day, AI spend.
+3. Keep the message that worked, change one thing (image, first line, or time of day), move to the next channel.

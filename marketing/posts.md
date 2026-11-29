@@ -1,0 +1,48 @@
+# Draft posts (nothing here has been posted)
+
+## A. X, Japanese — attach `evolution-1200x675.png` and `home-awake-ja.png`
+
+写真を「ごはん」にして育てるウェブのペット、キャラっちを作りました🍡
+
+・写真をあげると「おもいで」として食べる
+・毎晩22時に日記を書いて寝る
+・寝ている間に、食べた写真をもとに自分だけの姿に進化
+
+ブラウザだけで遊べます（Googleログイン）
+https://charatchi.web.app/?ref=x-ja
+
+#個人開発 #AI
+
+## B. X, English — attach `evolution-1200x675.png` and `home-awake-ja.png`
+
+I made Charatchi: a tiny web pet that eats your photos.
+
+Feed it a photo and it "tastes" the memory. At 22:00 it writes a diary and goes to bed. Overnight it redraws itself
+(and its room) based on what it ate that day.
+
+Runs in the browser, JP/EN.
+https://charatchi.web.app/?ref=x-en
+
+#indiedev #buildinpublic
+
+## C. Zenn / note article outline (Japanese)
+
+Title: 写真を食べて進化するバーチャルペットを Claude と画像生成で作った話
+1. どんなゲームか（スクリーンショット、進化の before/after）
+2. しくみ：Claude が写真の「味」と日記を書き、画像生成が 3×3 のスプライトシートを描く
+3. 夜だけ動くサーバー：Cloud Run を眠らせたまま、30分ごとのスケジューラで進化させる
+4. プレイヤーごとのタイムゾーン
+5. かかった費用と、困ったこと
+Link: https://charatchi.web.app/?ref=zenn
+
+## D. Hacker News
+
+Title: Show HN: Charatchi – a web virtual pet that eats your photos and evolves overnight
+URL: https://charatchi.web.app/?ref=hn
+First comment: what it is in two sentences; how the nightly diary + sprite-sheet generation works; that it needs
+Google sign-in and why (each player has a private save); what feedback you want.
+
+## E. Reddit (r/WebGames, r/SideProject)
+
+Title: I made a browser pet that eats your photos and redraws itself overnight based on them
+Body: two sentences on the loop, one screenshot, link with `?ref=reddit`, and a note that it needs Google sign-in.
