@@ -51,9 +51,25 @@ secret saved in `data/.session-secret`). The Firebase web config is public by de
 ## Hosting for other people
 
 - `HOST=0.0.0.0` (the loopback `Host` check turns off automatically) behind an HTTPS reverse proxy that sets
-  `X-Forwarded-Proto: https`.
-- The game clock uses the server's local time zone (22:00 bedtime, 07:00 wake-up). Set `TZ=Asia/Tokyo` (or yours).
+  `X-Forwarded-Proto: https` (and `X-Forwarded-Host` if it rewrites `Host`).
+- Every pet lives in the time zone of the browser that created it (22:00 bedtime, 07:00 wake-up). Saves from before
+  time zones existed, and browsers that report no zone, use the server's zone (`TZ`).
 - Consider `CHARATCHI_TURBO=off` so players can't skip time, and `ALLOWED_EMAILS` to limit who can use your API keys.
+
+## Deployed on Firebase + Cloud Run
+
+Live at <https://charatchi.web.app>. `./deploy.sh` builds the `Dockerfile` with Cloud Build, deploys the `charatchi`
+Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which forwards every request to it.
+
+- **Saves** are in the bucket `your-saves-bucket`, mounted at `/data`. The service must stay at one
+  instance: each player's state is held in memory and written to that folder.
+- **Secrets** (Secret Manager): `anthropic-api-key`, `fal-key`, `session-secret`, `cron-secret`.
+- **Night jobs**: the server sleeps when nobody is playing, so the Cloud Scheduler job `charatchi-tick` calls
+  `POST /api/cron/tick` (header `X-Cron-Secret`) at :01 and :31 of every hour. It catches every player's clock up,
+  and stays open until their diary and evolution jobs are done.
+- **While a page is open**, it holds `GET /api/wait` during a running job so the work keeps going and the page hears
+  the moment it finishes.
+- The session cookie is named `__session` because Firebase Hosting forwards no other cookie.
 
 ## Layout
 

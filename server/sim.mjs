@@ -2,7 +2,9 @@
 import {
   RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
 } from "./rules.mjs";
-import { newClock, gameTime, dayKey, isAsleep, nextBoundary, nextChange, atHour, ageOn } from "./clock.mjs";
+import {
+  newClock, gameTime, dayKey, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
+} from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 
 export const SAVE_VERSION = 2;
@@ -16,8 +18,11 @@ export function cleanName(name) {
   return [...text].slice(0, RULES.limits.name).join("") || DEFAULT_NAME;
 }
 
-export function createSave({ name, realNow }) {
-  const clock = newClock(realNow);
+/** The player's time zone (older saves have none and use the server's). */
+export const tzOf = (state) => state.clock.tz;
+
+export function createSave({ name, realNow, tz }) {
+  const clock = newClock(realNow, tz);
   const t = gameTime(clock, realNow);
   const state = {
     version: SAVE_VERSION,
@@ -28,7 +33,7 @@ export function createSave({ name, realNow }) {
     pet: {
       name: cleanName(name),
       bornAt: t,
-      bornKey: dayKey(t),
+      bornKey: dayKey(t, clock.tz),
       fullness: RULES.startStats.fullness,
       happiness: RULES.startStats.happiness,
       formId: 0,
@@ -43,7 +48,7 @@ export function createSave({ name, realNow }) {
     jobs: [],
     events: [],
   };
-  ensureDay(state, dayKey(t));
+  ensureDay(state, dayKey(t, clock.tz));
   return state;
 }
 
@@ -72,8 +77,8 @@ export function ensureDay(state, key) {
 
 // ---------------------------------------------------------------- status
 
-export function petStatus(pet, t) {
-  if (isAsleep(t)) return "asleep";
+export function petStatus(pet, t, tz) {
+  if (isAsleep(t, tz)) return "asleep";
   const hungry = pet.fullness < RULES.low;
   const bored = pet.happiness < RULES.low;
   if (hungry && bored) return "both";
@@ -90,7 +95,7 @@ export function baseMood(status) {
 }
 
 export function petAge(state, t) {
-  return ageOn(state.pet.bornKey, dayKey(t));
+  return ageOn(state.pet.bornKey, dayKey(t, tzOf(state)));
 }
 
 export function currentForm(state) {
@@ -112,13 +117,14 @@ function clampMeters(pet) {
 export function advance(state, target, { frozen = false } = {}) {
   const result = { closed: [], revealed: null };
   const pet = state.pet;
+  const tz = tzOf(state);
   while (state.sim.t < target) {
     const from = state.sim.t;
-    const to = Math.min(target, from + RULES.step, nextBoundary(from));
+    const to = Math.min(target, from + RULES.step, nextBoundary(from, tz));
     const minutes = (to - from) / MINUTE;
-    if (!frozen && !isAsleep(from)) {
+    if (!frozen && !isAsleep(from, tz)) {
       const hours = minutes / 60;
-      const day = ensureDay(state, dayKey(from));
+      const day = ensureDay(state, dayKey(from, tz));
       // Care tracking uses the meters at the start of the step.
       day.care.minutes += minutes;
       day.care.fullness += pet.fullness * minutes;
@@ -130,9 +136,9 @@ export function advance(state, target, { frozen = false } = {}) {
       clampMeters(pet);
     }
     state.sim.t = to;
-    if (to === atHour(to, RULES.sleepHour)) {
-      if (closeDay(state, dayKey(to), to)) result.closed.push(dayKey(to));
-    } else if (to === atHour(to, RULES.wakeHour)) {
+    if (to === atHour(to, RULES.sleepHour, 0, tz)) {
+      if (closeDay(state, dayKey(to, tz), to)) result.closed.push(dayKey(to, tz));
+    } else if (to === atHour(to, RULES.wakeHour, 0, tz)) {
       const revealed = revealPending(state, to);
       if (revealed != null) result.revealed = revealed;
     }
@@ -209,14 +215,14 @@ function revealPending(state, t) {
 /** A new form is ready: pending until 07:00 if asleep, otherwise revealed immediately. */
 export function addForm(state, form, t) {
   state.forms.push(form);
-  if (isAsleep(t)) state.pet.pendingFormId = form.id;
+  if (isAsleep(t, tzOf(state))) state.pet.pendingFormId = form.id;
   else revealForm(state, form, t);
 }
 
 // ---------------------------------------------------------------- actions
 
-export function assertAwake(t) {
-  if (isAsleep(t)) throw new AppError("sleeping");
+export function assertAwake(t, tz) {
+  if (isAsleep(t, tz)) throw new AppError("sleeping");
 }
 
 function rollGainWindow(pet, t) {
@@ -225,7 +231,7 @@ function rollGainWindow(pet, t) {
 }
 
 export function assertCanFeed(state, t) {
-  assertAwake(t);
+  assertAwake(t, tzOf(state));
   if (state.pet.fullness >= RULES.fullAt) throw new AppError("full");
 }
 
@@ -243,7 +249,7 @@ export function applyFeed(state, t, { memoryId, caption, taste }) {
   const before = { fullness: pet.fullness, happiness: pet.happiness };
   pet.fullness += nutrition;
   clampMeters(pet);
-  const key = dayKey(t);
+  const key = dayKey(t, tzOf(state));
   const memory = {
     id: memoryId,
     at: t,
@@ -285,22 +291,22 @@ export function validatePlay(game, result) {
 }
 
 export function applyPlay(state, t, game, result) {
-  assertAwake(t);
+  assertAwake(t, tzOf(state));
   const { gain, summary } = validatePlay(game, result);
   const pet = state.pet;
   const before = { fullness: pet.fullness, happiness: pet.happiness };
   pet.happiness += gain;
   clampMeters(pet);
-  ensureDay(state, dayKey(t)).events.push({ type: "play", at: t, game, ...summary });
+  ensureDay(state, dayKey(t, tzOf(state))).events.push({ type: "play", at: t, game, ...summary });
   return { delta: deltaOf(before, pet) };
 }
 
-export function assertCanChat(t) {
-  assertAwake(t);
+export function assertCanChat(t, tz) {
+  assertAwake(t, tz);
 }
 
 export function applyChat(state, t, { text, reply, mood }) {
-  assertAwake(t);
+  assertAwake(t, tzOf(state));
   const pet = state.pet;
   rollGainWindow(pet, t);
   const before = { fullness: pet.fullness, happiness: pet.happiness };
@@ -310,7 +316,7 @@ export function applyChat(state, t, { text, reply, mood }) {
     pet.happiness += gain;
     clampMeters(pet);
   }
-  const day = ensureDay(state, dayKey(t));
+  const day = ensureDay(state, dayKey(t, tzOf(state)));
   const chatsToday = day.events.filter((e) => e.type === "chat").length;
   const event = { type: "chat", at: t };
   if (chatsToday < RULES.limits.dayChats) {
@@ -324,7 +330,7 @@ export function applyChat(state, t, { text, reply, mood }) {
 }
 
 export function applyPat(state, t, realNow) {
-  assertAwake(t);
+  assertAwake(t, tzOf(state));
   const pet = state.pet;
   if (realNow - pet.lastPatReal < RULES.pat.cooldownMs) throw new AppError("cooldown");
   pet.lastPatReal = realNow;
@@ -336,7 +342,7 @@ export function applyPat(state, t, realNow) {
     pet.happiness += gain;
     clampMeters(pet);
   }
-  ensureDay(state, dayKey(t)).care.pats += 1;
+  ensureDay(state, dayKey(t, tzOf(state))).care.pats += 1;
   return { delta: deltaOf(before, pet) };
 }
 
@@ -421,9 +427,10 @@ export function publicState(state, realNow, providers) {
   const t = gameTime(state.clock, realNow);
   const now = Math.max(t, state.sim.t);
   const pet = state.pet;
-  const status = petStatus(pet, now);
+  const tz = tzOf(state);
+  const status = petStatus(pet, now, tz);
   const age = petAge(state, now);
-  const today = ensureDay(state, dayKey(now));
+  const today = ensureDay(state, dayKey(now, tz));
   const evolutionWaiting =
     pet.pendingFormId != null ||
     Object.values(state.days).some((d) => d.evolution && ["queued", "drawing"].includes(d.evolution.status));
@@ -433,9 +440,10 @@ export function publicState(state, realNow, providers) {
     clock: {
       speed: state.clock.speed,
       speeds: [...RULES.speeds],
-      nextChangeAt: nextChange(now),
-      // The game runs on the server's local time; the page shows clock times in that same zone.
-      tzOffsetMin: -new Date(now).getTimezoneOffset(),
+      nextChangeAt: nextChange(now, tz),
+      // The game runs in the player's time zone; the page shows clock times in that same zone.
+      tz: tz ?? SERVER_TZ,
+      tzOffsetMin: Math.round(tzOffsetMs(now, tz) / 60_000),
     },
     providers,
     pet: {
@@ -499,7 +507,7 @@ export function journalView(state) {
 /** Migrate an older save (version < 2: sickness, 21:00 day boundary) to the current rule set. */
 export function migrate(save, realNow) {
   if (save?.version === SAVE_VERSION) return { state: save, migrated: false };
-  const fresh = createSave({ name: save?.pet?.name, realNow });
+  const fresh = createSave({ name: save?.pet?.name, realNow, tz: save?.clock?.tz });
   const forms = Array.isArray(save?.forms) && save.forms.length ? save.forms : fresh.forms;
   fresh.forms = forms.map((f, i) => ({
     ...f,
@@ -515,7 +523,7 @@ export function migrate(save, realNow) {
   const now = fresh.sim.t;
   fresh.memories = (Array.isArray(save?.memories) ? save.memories : []).map((m) => {
     const at = Math.min(Number(m.at) || now, now);
-    return { ...m, at, dayKey: m.dayKey ?? dayKey(at) };
+    return { ...m, at, dayKey: m.dayKey ?? dayKey(at, tzOf(fresh)) };
   });
   // Keep finished diaries.
   for (const [key, day] of Object.entries(save?.days ?? {})) {

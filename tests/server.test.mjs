@@ -399,3 +399,60 @@ test("Firebase config comes from firebase.config.json, env overrides it, CHARATC
   assert.equal(firebaseConfigFromEnv({}, null), null);
   assert.equal(firebaseConfigFromEnv({}).projectId, "charatchi");
 });
+
+test("time zones: each pet keeps the bedtime of the zone it was created in", () =>
+  withApp({ now: Date.UTC(2026, 10, 28, 12, 0) }, async (ctx) => {
+    // 12:00 UTC is 21:00 in Tokyo (awake) …
+    let state = (await ctx.post("/api/pet", { name: "a", tz: "Asia/Tokyo" })).body;
+    assert.equal(state.clock.tz, "Asia/Tokyo");
+    assert.equal(state.clock.tzOffsetMin, 540);
+    assert.equal(state.pet.asleep, false);
+    assert.equal(state.today.key, "2026-11-28");
+    assert.equal(state.clock.nextChangeAt, Date.UTC(2026, 10, 28, 13, 0));
+    // … and 02:00 in Honolulu (asleep until 07:00 there).
+    state = (await ctx.post("/api/pet", { name: "b", reset: true, tz: "Pacific/Honolulu" })).body;
+    assert.equal(state.clock.tzOffsetMin, -600);
+    assert.equal(state.pet.asleep, true);
+    assert.equal(state.clock.nextChangeAt, Date.UTC(2026, 10, 28, 17, 0));
+    assert.equal((await ctx.post("/api/pat")).body.error, "sleeping");
+    // A zone the server does not know falls back to the server's own.
+    state = (await ctx.post("/api/pet", { name: "c", reset: true, tz: "Mars/Olympus" })).body;
+    assert.equal(state.clock.tz, new Intl.DateTimeFormat().resolvedOptions().timeZone);
+  }));
+
+test("scheduled tick: needs the secret, then runs night jobs for players who are away", () =>
+  withApp({ now: Date.UTC(2026, 10, 28, 3, 0), config: { cronSecret: "s".repeat(24), cronWaitMs: 5000 } }, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ", tz: "Asia/Tokyo" }); // 12:00 in Tokyo
+    const { dataUrl } = await tinyJpegDataUrl();
+    assert.equal((await ctx.post("/api/feed", { image: dataUrl })).status, 200);
+    ctx.advance(11 * HOUR); // 23:00 in Tokyo, nobody visits
+    assert.equal((await ctx.post("/api/cron/tick")).status, 404);
+    assert.equal((await ctx.post("/api/cron/tick", {}, { "x-cron-secret": "wrong".repeat(5) })).status, 404);
+    const res = await ctx.post("/api/cron/tick", {}, { "x-cron-secret": "s".repeat(24) });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, { players: 1, jobs: 1, unfinished: 0 });
+    const player = [...ctx.app.players.values()][0];
+    assert.equal(player.state.days["2026-11-28"].evolution.status, "done");
+    assert.equal(player.state.pet.pendingFormId, 1);
+    const saved = JSON.parse(await fs.readFile(path.join(ctx.dataDir, "save.json"), "utf8"));
+    assert.equal(saved.pet.pendingFormId, 1);
+  }));
+
+test("/api/wait answers when the running job has finished", () =>
+  withApp({ now: Date.UTC(2026, 10, 28, 3, 0) }, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ", tz: "Asia/Tokyo" });
+    const { dataUrl } = await tinyJpegDataUrl();
+    await ctx.post("/api/feed", { image: dataUrl });
+    ctx.advance(11 * HOUR);
+    const state = (await ctx.get("/api/wait")).body;
+    assert.deepEqual(state.jobs, []);
+    assert.equal(state.pet.evolutionWaiting, true); // drawn, shown at 07:00
+  }));
+
+test("POSTs through a proxy are checked against X-Forwarded-Host", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    const proxied = { origin: "https://charatchi.web.app", "x-forwarded-host": "charatchi.web.app" };
+    assert.equal((await ctx.post("/api/pat", {}, proxied)).status, 200);
+    assert.equal((await ctx.post("/api/pat", {}, { ...proxied, origin: "https://evil.example" })).body.error, "origin");
+  }));

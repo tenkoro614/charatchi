@@ -230,3 +230,21 @@ test("care tracking counts hungry minutes", () => {
   assert.ok(care.fullness / care.minutes < 20);
   assert.equal(MINUTE * 10, RULES.step);
 });
+
+test("clock: zones, including a daylight-saving night", async () => {
+  const { atHour, hhmm } = await import("../server/clock.mjs");
+  const t = Date.UTC(2026, 10, 28, 12, 30);
+  assert.equal(dayKey(t, "Asia/Tokyo"), "2026-11-28");
+  assert.equal(dayKey(t, "Pacific/Kiritimati"), "2026-11-29");
+  assert.equal(hhmm(t, "Asia/Kolkata"), "18:00");
+  assert.equal(isAsleep(t, "Asia/Tokyo"), false);
+  assert.equal(isAsleep(t, "America/New_York"), false); // 07:30
+  assert.equal(isAsleep(t, "America/Los_Angeles"), true); // 04:30
+  const bed = atHour(t, 22, 0, "Asia/Kolkata");
+  assert.equal(bed, Date.UTC(2026, 10, 28, 16, 30));
+  assert.equal(atHour(bed, 22, 0, "Asia/Kolkata"), bed);
+  // New York springs forward on 2026-03-08: 23:00 EST → 07:00 EDT is only 7 real hours.
+  const night = Date.UTC(2026, 2, 8, 4, 0);
+  assert.equal(hhmm(night, "America/New_York"), "23:00");
+  assert.equal(nextChange(night, "America/New_York"), Date.UTC(2026, 2, 8, 11, 0));
+});

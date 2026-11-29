@@ -1,14 +1,15 @@
 // HTTP server: routes, JSON parsing, security headers, static + media serving, per-player games, turbo settle.
 import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { RULES, stageForAge } from "./rules.mjs";
-import { gameTime, setSpeed, settleTurbo, nextChange } from "./clock.mjs";
+import { gameTime, setSpeed, settleTurbo, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
   createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat,
-  assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView,
+  assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
@@ -163,7 +164,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
 
   // ------------------------------------------------------------ HTTP helpers
 
-  function send(res, status, body, headers = {}) {
+  function reply(res, status, body, headers = {}) {
     const data = Buffer.from(JSON.stringify(body));
     res.writeHead(status, {
       "Content-Type": "application/json; charset=utf-8",
@@ -205,8 +206,51 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
 
   // ------------------------------------------------------------ API
 
+  /** One pass for every saved player: catch clocks up, start night jobs, wait for them (up to maxWaitMs). */
+  async function runCron(maxWaitMs) {
+    await loadAll();
+    tickAll();
+    const active = () => [...players.values()].filter((p) => p.jobs.running);
+    const started = active().length;
+    const deadline = now() + maxWaitMs;
+    while (active().length && now() < deadline) {
+      let timer;
+      await Promise.race([
+        Promise.all(active().map((p) => p.jobs.running)).catch(() => {}),
+        new Promise((resolve) => { timer = setTimeout(resolve, Math.max(0, Math.min(5000, deadline - now()))); }),
+      ]);
+      clearTimeout(timer);
+    }
+    await Promise.all([...players.values()].map((p) => p.store.flush()));
+    return { players: players.size, jobs: started, unfinished: active().length };
+  }
+
+  function tickAll() {
+    for (const player of players.values()) {
+      try {
+        sync(player, { visit: false });
+      } catch (error) {
+        log.error("tick failed:", error);
+      }
+    }
+  }
+
+  function cronAllowed(req) {
+    const secret = String(config.cronSecret ?? "");
+    const given = String(req.headers["x-cron-secret"] ?? "");
+    if (secret.length < 16 || given.length !== secret.length) return false;
+    return crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret));
+  }
+
   async function handleApi(req, res, url) {
     const route = `${req.method} ${url.pathname}`;
+    let player = null;
+    // Saves are written before a POST is answered: a host that pauses the CPU between requests
+    // (Cloud Run) would otherwise leave a debounced save waiting until the next request.
+    const send = async (response, status, payload, headers) => {
+      if (req.method === "POST" && player) await player.store.flush();
+      return reply(response, status, payload, headers);
+    };
     const post = req.method === "POST";
     const body = post ? await readJson(req, url.pathname === "/api/feed" ? 12 * 1024 * 1024 : 32 * 1024) : {};
 
@@ -229,12 +273,36 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
       return send(res, 200, { ok: true }, { "Set-Cookie": auth.cookieHeader("", { clear: true, secure: isSecure(req) }) });
     }
 
+    if (route === "POST /api/cron/tick") {
+      if (!cronAllowed(req)) throw new AppError("notFound");
+      return send(res, 200, await runCron(config.cronWaitMs ?? 25 * 60_000));
+    }
+
     const user = auth.userFor(req);
     if (!user) throw new AppError("auth");
-    const player = await getPlayer(user);
+    player = await getPlayer(user);
     sync(player);
 
     switch (route) {
+      // Held open while this player's diary/evolution job runs, so the page hears the moment it is done
+      // (and a host that only gives CPU to open requests keeps working on it).
+      case "GET /api/wait": {
+        if (!player.state) return send(res, 200, { pet: null, providers: providers() });
+        const running = player.jobs.running;
+        if (running) {
+          let timer;
+          await Promise.race([
+            running.catch(() => {}),
+            new Promise((resolve) => { timer = setTimeout(resolve, config.waitMs ?? 40_000); }),
+            new Promise((resolve) => req.once("close", resolve)),
+          ]);
+          clearTimeout(timer);
+          if (!player.state) return send(res, 200, { pet: null, providers: providers() });
+          sync(player);
+        }
+        return send(res, 200, view(player));
+      }
+
       case "GET /api/state":
         if (!player.state) return send(res, 200, { pet: null, providers: providers() });
         return send(res, 200, view(player));
@@ -245,7 +313,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
           player.state = null;
           await player.store.reset();
         }
-        player.state = createSave({ name: body.name, realNow: now() });
+        player.state = createSave({ name: body.name, realNow: now(), tz: cleanTz(body.tz) ?? undefined });
         await player.store.save(player.state, { immediate: true });
         return send(res, 200, view(player));
       }
@@ -283,7 +351,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
         const realNow = now();
         if (body.jump !== undefined) {
           if (body.jump !== "next") throw new AppError("invalid");
-          const target = nextChange(state.sim.t);
+          const target = nextChange(state.sim.t, tzOf(state));
           advance(state, target, { frozen: true });
           state.clock.anchorGame = target;
           state.clock.anchorReal = realNow;
@@ -357,7 +425,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
     const state = requireState(player);
     const text = [...String(body.text ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].join("");
     if (!text || [...text].length > RULES.limits.message) throw new AppError("invalid");
-    assertAwake(state.sim.t);
+    assertAwake(state.sim.t, tzOf(state));
     if (!llm.configured) throw new AppError("noLlm");
     if (player.chats >= 2) throw new AppError("busy");
     player.chats += 1;
@@ -377,7 +445,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
       const { reply, mood } = readChat(raw);
       if (player.state !== state) throw new AppError("noPet");
       sync(player);
-      assertAwake(state.sim.t);
+      assertAwake(state.sim.t, tzOf(state));
       const { delta } = applyChat(state, state.sim.t, { text, reply, mood });
       player.store.save(state);
       return { reply, mood, delta, state: view(player) };
@@ -448,7 +516,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
     }
     const appError = error instanceof AppError ? error : new AppError("generic");
     if (!(error instanceof AppError)) log.error(error);
-    send(res, appError.status, appError.body);
+    reply(res, appError.status, appError.body);
   }
 
   async function handler(req, res) {
@@ -459,7 +527,9 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
       if (url.pathname.startsWith("/api/")) {
         if (req.method === "POST") {
           const origin = req.headers.origin;
-          if (origin && origin !== `http://${host}` && origin !== `https://${host}`) throw new AppError("origin");
+          // Behind a proxy (Firebase Hosting → Cloud Run) the public host arrives as X-Forwarded-Host.
+          const hosts = [host, ...String(req.headers["x-forwarded-host"] ?? "").split(",").map((h) => h.trim())].filter(Boolean);
+          if (origin && !hosts.some((h) => origin === `http://${h}` || origin === `https://${h}`)) throw new AppError("origin");
         } else if (req.method !== "GET") {
           throw new AppError("notFound", { status: 405 });
         }
@@ -482,15 +552,8 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
     loadAll,
     getPlayer,
     /** Background tick: advance every player's clock (not a visit) so night events happen with no page open. */
-    tick() {
-      for (const player of players.values()) {
-        try {
-          sync(player, { visit: false });
-        } catch (error) {
-          log.error("tick failed:", error);
-        }
-      }
-    },
+    tick: tickAll,
+    runCron,
     kickAll() {
       for (const player of players.values()) if (player.jobs.hasQueued()) player.jobs.kick();
     },

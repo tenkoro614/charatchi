@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 import { AppError } from "./errors.mjs";
 
 const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-export const SESSION_COOKIE = "charatchi_session";
+// Firebase Hosting forwards only a cookie with this exact name to Cloud Run.
+export const SESSION_COOKIE = "__session";
 const SESSION_DAYS = 14;
 
 const b64url = (buf) => Buffer.from(buf).toString("base64url");

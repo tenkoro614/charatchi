@@ -1,8 +1,8 @@
-// Game clock, calendar day keys, and sleep-window helpers. All hours are server-local time.
+// Game clock, calendar day keys, and sleep-window helpers. Hours are in the player's time zone (clock.tz).
 import { RULES, DAY } from "./rules.mjs";
 
-export function newClock(realNow) {
-  return { anchorReal: realNow, anchorGame: realNow, speed: 1, seen: realNow };
+export function newClock(realNow, tz) {
+  return { anchorReal: realNow, anchorGame: realNow, speed: 1, seen: realNow, tz: cleanTz(tz) ?? SERVER_TZ };
 }
 
 export function gameTime(clock, realNow) {
@@ -37,48 +37,99 @@ export function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
-export function dayKey(t) {
-  const d = new Date(t);
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+// ---------------------------------------------------------------- time zones
+// Every player lives in their own IANA time zone (state.clock.tz). A missing zone means the server's own zone.
+
+export const SERVER_TZ = new Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+const formatters = new Map();
+const offsets = new Map();
+const QUARTER = 15 * 60_000; // zone offsets only ever change on a quarter-hour of UTC
+
+/** A valid IANA zone name, or null. */
+export function cleanTz(tz) {
+  if (typeof tz !== "string" || !tz || tz.length > 64) return null;
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: tz }).resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
 }
 
-export function hourOf(t) {
-  return new Date(t).getHours();
+function formatterFor(tz) {
+  let f = formatters.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", second: "numeric",
+    });
+    formatters.set(tz, f);
+  }
+  return f;
 }
 
-export function isAsleep(t) {
-  const h = hourOf(t);
+/** Milliseconds to add to a UTC timestamp to get the wall clock in tz. */
+export function tzOffsetMs(t, tz = SERVER_TZ) {
+  const bucket = Math.floor(t / QUARTER);
+  const key = `${tz}|${bucket}`;
+  let offset = offsets.get(key);
+  if (offset === undefined) {
+    const at = bucket * QUARTER;
+    const p = {};
+    for (const part of formatterFor(tz).formatToParts(at)) p[part.type] = Number(part.value);
+    offset = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - at;
+    if (offsets.size > 20_000) offsets.clear();
+    offsets.set(key, offset);
+  }
+  return offset;
+}
+
+/** A Date whose UTC fields read as the wall clock in tz. */
+function wall(t, tz) {
+  return new Date(t + tzOffsetMs(t, tz));
+}
+
+export function dayKey(t, tz) {
+  const d = wall(t, tz);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+export function hourOf(t, tz) {
+  return wall(t, tz).getUTCHours();
+}
+
+export function isAsleep(t, tz) {
+  const h = hourOf(t, tz);
   return h >= RULES.sleepHour || h < RULES.wakeHour;
 }
 
-/** Local timestamp for the given day (offset from t's day) at hour:00. */
-export function atHour(t, hour, dayOffset = 0) {
-  const d = new Date(t);
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + dayOffset);
-  d.setHours(hour, 0, 0, 0);
-  return d.getTime();
+/** Timestamp of hour:00 on t's day in tz (offset by dayOffset days). */
+export function atHour(t, hour, dayOffset = 0, tz = SERVER_TZ) {
+  const d = wall(t, tz);
+  const target = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + dayOffset, hour);
+  const guess = target - tzOffsetMs(t, tz);
+  return target - tzOffsetMs(guess, tz);
 }
 
 /** The next 22:00 or 07:00 strictly after t. */
-export function nextBoundary(t) {
+export function nextBoundary(t, tz) {
   const candidates = [
-    atHour(t, RULES.wakeHour, 0),
-    atHour(t, RULES.sleepHour, 0),
-    atHour(t, RULES.wakeHour, 1),
-    atHour(t, RULES.sleepHour, 1),
+    atHour(t, RULES.wakeHour, 0, tz),
+    atHour(t, RULES.sleepHour, 0, tz),
+    atHour(t, RULES.wakeHour, 1, tz),
+    atHour(t, RULES.sleepHour, 1, tz),
   ].filter((c) => c > t);
   return Math.min(...candidates);
 }
 
 /** The next change the player cares about: 07:00 if asleep, else 22:00. */
-export function nextChange(t) {
-  if (isAsleep(t)) {
-    const wakeToday = atHour(t, RULES.wakeHour, 0);
-    return wakeToday > t ? wakeToday : atHour(t, RULES.wakeHour, 1);
+export function nextChange(t, tz) {
+  if (isAsleep(t, tz)) {
+    const wakeToday = atHour(t, RULES.wakeHour, 0, tz);
+    return wakeToday > t ? wakeToday : atHour(t, RULES.wakeHour, 1, tz);
   }
-  const bed = atHour(t, RULES.sleepHour, 0);
-  return bed > t ? bed : atHour(t, RULES.sleepHour, 1);
+  const bed = atHour(t, RULES.sleepHour, 0, tz);
+  return bed > t ? bed : atHour(t, RULES.sleepHour, 1, tz);
 }
 
 /** Whole calendar days between two day keys (b − a). */
@@ -94,7 +145,7 @@ export function ageOn(bornKey, key) {
   return daysBetween(bornKey, key) + 1;
 }
 
-export function hhmm(t) {
-  const d = new Date(t);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+export function hhmm(t, tz) {
+  const d = wall(t, tz);
+  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
 }

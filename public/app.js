@@ -48,7 +48,7 @@ function initMotion() {
 
 const reducedMotion = () => document.documentElement.dataset.motion === "reduce";
 
-// ------------------------------------------------------------------ time helpers (server-local clock)
+// ------------------------------------------------------------------ time helpers (the pet's time zone)
 
 const gameNow = () => (state ? state.gameNow + (performance.now() - fetchedAt) * state.clock.speed : Date.now());
 const zoned = (ms) => new Date(ms + (state?.clock?.tzOffsetMin ?? -new Date(ms).getTimezoneOffset()) * 60_000);
@@ -516,12 +516,16 @@ function schedulePoll(delay) {
 
 async function poll() {
   if (document.hidden || busy || resetMode) return schedulePoll();
+  // While a diary/evolution job is running, /api/wait stays open until it finishes (or ~40 s pass).
+  const working = (state?.jobs ?? []).some((j) => j.status === "queued" || j.status === "running");
+  const started = performance.now();
   try {
-    apply(await api("/api/state"));
+    apply(await api(working ? "/api/wait" : "/api/state"));
   } catch (error) {
     if (error.code === "auth" && authConfig.enabled) return showLogin();
   }
-  schedulePoll();
+  // /api/wait normally answers slowly; if it came straight back, keep the usual pace.
+  schedulePoll(working && performance.now() - started > 1500 ? 300 : undefined);
 }
 
 let changeRefreshAt = 0;
@@ -1362,7 +1366,13 @@ async function onWelcomeSubmit(event) {
   button.disabled = true;
   try {
     const wasReset = resetMode;
-    const data = await api("/api/pet", { name, reset: wasReset });
+    let tz;
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      /* the server falls back to its own zone */
+    }
+    const data = await api("/api/pet", { name, reset: wasReset, tz });
     resetMode = false;
     nameTouched = false;
     try {

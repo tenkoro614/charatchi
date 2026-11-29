@@ -114,12 +114,12 @@ export function fakeFal({ fail = null } = {}) {
   };
 }
 
-export async function startApp({ dataDir, llm = fakeLlm(), fal = fakeFal(), now, turbo = true, auth } = {}) {
+export async function startApp({ dataDir, llm = fakeLlm(), fal = fakeFal(), now, turbo = true, auth, config = {} } = {}) {
   dataDir ??= await tempDir();
   const clock = { t: now ?? at(2026, 11, 28, 9) };
   const theAuth = auth ?? (await createAuth({ firebase: null, dataDir, env: {} }));
   const app = createApp({
-    config: { dataDir, turbo, loopbackOnly: true },
+    config: { dataDir, turbo, loopbackOnly: true, ...config },
     llm,
     fal,
     auth: theAuth,

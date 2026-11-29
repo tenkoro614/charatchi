@@ -26,7 +26,8 @@ function lastDiary(state, beforeKey) {
 export function personaContext(state, t, lang, { includeToday = true, stage } = {}) {
   const form = currentForm(state);
   const age = petAge(state, t);
-  const key = dayKey(t);
+  const tz = state.clock.tz;
+  const key = dayKey(t, tz);
   const pet = state.pet;
   const memoriesById = new Map(state.memories.map((m) => [m.id, m]));
   const context = {
@@ -46,7 +47,7 @@ export function personaContext(state, t, lang, { includeToday = true, stage } = 
       happiness: Math.round(pet.happiness),
       hungry: pet.fullness < RULES.low,
       wantsToPlay: pet.happiness < RULES.low,
-      time: hhmm(t),
+      time: hhmm(t, tz),
       dayOfLife: age,
     };
     context.today = {

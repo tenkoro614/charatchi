@@ -23,7 +23,8 @@ const fal = createFal({
 const firebase = firebaseConfigFromEnv(env);
 const auth = await createAuth({ firebase, dataDir, env });
 
-const app = createApp({ config: { dataDir, turbo, loopbackOnly }, llm, fal, auth });
+const cronSecret = env.CRON_SECRET || "";
+const app = createApp({ config: { dataDir, turbo, loopbackOnly, cronSecret }, llm, fal, auth });
 await app.loadAll();
 
 app.server.listen(port, host, () => {
@@ -33,6 +34,7 @@ app.server.listen(port, host, () => {
   console.log(`  fal (evolution art): ${fal.configured ? `on (${fal.imageModel})` : "off — set FAL_KEY"}`);
   console.log(`  Google login: ${firebase ? `on (Firebase project ${firebase.projectId})` : "off — single local player"}`);
   console.log(`  Turbo mode: ${turbo ? "available" : "disabled"}`);
+  console.log(`  Scheduled tick (POST /api/cron/tick): ${cronSecret.length >= 16 ? "on" : "off — set CRON_SECRET"}`);
   if (!loopbackOnly && !firebase) {
     console.warn("  ⚠ Listening beyond this computer without Google login: everyone who can reach it shares one save.");
   }
