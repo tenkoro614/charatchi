@@ -37,10 +37,6 @@ export const MOODS = Object.freeze([
   "embarrassed", "sad", "worried", "bored", "angry", "sleepy", "hungry",
 ]);
 
-export const BADGES = Object.freeze([
-  "cat", "dog", "bird", "magical-hero", "color-ranger", "martial-artist", "programmer", "doctor", "chef",
-]);
-
 export const FLAVORS = Object.freeze([
   "sweet", "salty", "sour", "bitter", "spicy", "savory", "fluffy", "crunchy", "warm", "cool",
 ]);
@@ -65,6 +61,17 @@ export const ORIGINAL_FORM = Object.freeze({
   },
   personality: null,
   voice: null,
+});
+
+/** The room the original form lives in (public/assets/room.svg). Every evolution redraws the room. */
+export const DEFAULT_ROOM = Object.freeze({
+  description: {
+    ja: "クリームいろの かべの ちいさな へや。ピンクの カーテンの まど、ハートの え、はちうえと 本の たな、ピンクの まるい ラグ、みどりの クッション、きいろの ボールが あるよ。",
+    en: "A small cream-walled room with a pink-curtained window, a heart picture, a shelf with a potted plant and books, a round pink rug, a green cushion, and a yellow ball.",
+  },
+  visual:
+    "Cozy small room: cream polka-dot wallpaper, window with pink curtains on the left wall, framed heart picture and a wooden shelf with a potted plant and three books on the right, light wooden plank floor, round pink rug in the centre, mint cushion at left, yellow toy ball at right.",
+  imageFormId: null,
 });
 
 export function stageForAge(age) {

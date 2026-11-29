@@ -52,6 +52,21 @@ export async function smallJpeg(buffer, size = 512) {
     .jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 }
 
+/** A generated room, normalized to a 1024 px square JPEG. */
+export async function roomJpeg(buffer) {
+  try {
+    return await sharp(buffer).resize(1024, 1024, { fit: "cover" }).flatten({ background: "#fdecd8" })
+      .jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+  } catch {
+    throw new AppError("sheet", { detail: "undecodable room" });
+  }
+}
+
+/** The first room (an SVG drawing) as a PNG, to hand to the image model as a reference. */
+export async function rasterRoom(svgFile) {
+  return sharp(svgFile).resize(1024, 1024).png().toBuffer();
+}
+
 // ------------------------------------------------------------------ sheet splitting
 
 function colorDistance(data, i, c) {

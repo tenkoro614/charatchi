@@ -141,6 +141,20 @@ export function createFal({
         output_format: "png",
       });
     },
+    /** Redraws a room from reference images. Returns an opaque square image Buffer. */
+    async editRoom({ prompt, images }) {
+      const image_urls = images.map((img) => `data:${img.mediaType};base64,${img.data.toString("base64")}`);
+      log.info?.(`fal: drawing a room with ${imageModel} (quality ${quality})`);
+      return run(imageModel, {
+        prompt,
+        image_urls,
+        image_size: { width: 1024, height: 1024 },
+        background: "opaque",
+        quality,
+        reasoning_effort: "medium",
+        output_format: "jpeg",
+      });
+    },
     async textToImage({ prompt, quality: q = "medium", size = { width: 1024, height: 768 } }) {
       return run(textModel, {
         prompt,

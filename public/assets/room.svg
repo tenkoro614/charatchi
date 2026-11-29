@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The first room: where the original mochi form lives. Later forms get a redrawn room (forms/<id>/room.jpg). -->
+  <defs>
+    <pattern id="dots" width="96" height="96" patternUnits="userSpaceOnUse">
+      <circle cx="24" cy="24" r="7" fill="#fbdcc4"/>
+      <circle cx="72" cy="72" r="7" fill="#fbdcc4"/>
+    </pattern>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8dcf7"/>
+      <stop offset="1" stop-color="#e6f5fc"/>
+    </linearGradient>
+  </defs>
+
+  <!-- wall -->
+  <rect width="1024" height="700" fill="#fdecd8"/>
+  <rect width="1024" height="700" fill="url(#dots)"/>
+
+  <!-- floor -->
+  <rect y="690" width="1024" height="334" fill="#f4cfa6"/>
+  <g stroke="#e3b488" stroke-width="5" stroke-linecap="round">
+    <path d="M0 770h1024M0 860h1024M0 950h1024"/>
+    <path d="M180 690v80M560 690v80M900 690v80M60 770v90M400 770v90M760 770v90M240 860v90M620 860v90M960 860v90M120 950v74M480 950v74M820 950v74"/>
+  </g>
+
+  <g stroke="#5a3a2c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- baseboard -->
+    <rect x="-20" y="660" width="1064" height="40" fill="#fff7ec"/>
+
+    <!-- window -->
+    <rect x="120" y="130" width="330" height="330" rx="26" fill="url(#sky)"/>
+    <path d="M196 356a34 34 0 0 1 6-67 46 46 0 0 1 88-8 38 38 0 0 1 2 75z" fill="#fffdf8" stroke-width="7"/>
+    <path d="M285 130v330M120 295h330" fill="none"/>
+    <rect x="96" y="452" width="378" height="34" rx="14" fill="#fff7ec"/>
+    <!-- curtains -->
+    <path d="M92 104h386" fill="none" stroke-width="12"/>
+    <path d="M104 108q70 150-6 330h78q40-170 14-330z" fill="#f9b7c6"/>
+    <path d="M466 108q-70 150 6 330h-78q-40-170-14-330z" fill="#f9b7c6"/>
+
+    <!-- picture frame -->
+    <g transform="translate(-40 -50)">
+      <rect x="640" y="150" width="190" height="160" rx="16" fill="#fffdf8"/>
+      <path d="M735 276c-44-30-58-52-58-72a29 29 0 0 1 58-10 29 29 0 0 1 58 10c0 20-14 42-58 72z" fill="#f59bb0" stroke-width="7"/>
+    </g>
+
+    <!-- shelf with a plant and books -->
+    <rect x="590" y="430" width="330" height="26" rx="10" fill="#e9b98b"/>
+    <path d="M770 430l-12-66h84l-12 66z" fill="#ffc48a"/>
+    <path d="M800 364c-6-50-34-66-58-64 4 34 26 56 58 64zM800 364c6-58 36-78 62-74-2 38-28 64-62 74zM800 364c-2-40 4-70 2-96" fill="#a9dfc4"/>
+    <rect x="620" y="366" width="34" height="64" rx="6" fill="#bfe3f7"/>
+    <rect x="654" y="350" width="30" height="80" rx="6" fill="#d8cdf4"/>
+    <rect x="684" y="374" width="36" height="56" rx="6" fill="#ffe08a"/>
+
+    <!-- rug -->
+    <ellipse cx="512" cy="890" rx="360" ry="96" fill="#fde1e8"/>
+    <ellipse cx="512" cy="890" rx="292" ry="66" fill="none" stroke="#f59bb0" stroke-width="7" stroke-dasharray="4 26"/>
+
+    <!-- cushion -->
+    <path d="M52 800q-18-74 62-70 82-6 74 62 10 62-70 56-70 6-66-48z" fill="#a9dfc4"/>
+    <path d="M96 776q22 10 46 0" fill="none" stroke-width="6"/>
+
+    <!-- toy ball -->
+    <circle cx="930" cy="806" r="46" fill="#ffe08a"/>
+    <path d="M896 776q34 30 0 62M964 776q-34 30 0 62" fill="none" stroke-width="6"/>
+  </g>
+</svg>

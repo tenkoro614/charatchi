@@ -4,10 +4,10 @@ import path from "node:path";
 import { gameTime } from "./clock.mjs";
 import { stageForAge, RULES } from "./rules.mjs";
 import { AppError, errorCode } from "./errors.mjs";
-import { currentForm, careSummary, addForm, pushEvent } from "./sim.mjs";
+import { currentForm, careSummary, addForm, pushEvent, roomOf } from "./sim.mjs";
 import { personaContext, describeGame, L } from "./context.mjs";
-import { DIARY_SCHEMA, diarySystem, diaryUser, readDiary, evolutionPrompt } from "./prompts.mjs";
-import { smallJpeg, splitSheet } from "./images.mjs";
+import { DIARY_SCHEMA, diarySystem, diaryUser, readDiary, evolutionPrompt, roomPrompt } from "./prompts.mjs";
+import { smallJpeg, splitSheet, roomJpeg, rasterRoom } from "./images.mjs";
 
 export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Date.now, onChange = () => {}, log = console }) {
   let running = null;
@@ -67,6 +67,37 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
     return { mediaType: "image/png", data: await fs.readFile(path.join(assetsDir, "game-neutral-base.png")) };
   }
 
+  /**
+   * Redraws the pet's room for its new form, starting from the room it lives in now.
+   * The room is a nice-to-have: if it can't be drawn, the new form keeps the old room and still evolves.
+   */
+  async function drawRoom(state, form, newFormId, plan) {
+    const current = roomOf(form);
+    const keep = { description: current.description, visual: current.visual, imageFormId: current.imageFormId ?? null };
+    if (!plan.room || typeof fal.editRoom !== "function") return keep;
+    try {
+      let reference;
+      try {
+        reference = current.imageFormId != null
+          ? { mediaType: "image/jpeg", data: await store.readRoom(current.imageFormId) }
+          : null;
+      } catch {
+        reference = null;
+      }
+      reference ??= { mediaType: "image/png", data: await rasterRoom(path.join(assetsDir, "room.svg")) };
+      const drawn = await fal.editRoom({
+        prompt: roomPrompt({ visual: plan.room.visual, formName: L(plan.name, "en") }),
+        images: [reference],
+      });
+      if (getState() !== state) return keep;
+      await store.writeRoom(newFormId, await roomJpeg(drawn));
+      return { description: plan.room.description, visual: plan.room.visual, imageFormId: newFormId };
+    } catch (error) {
+      log.warn?.(`room for form ${newFormId} was not drawn (${error.message}); keeping the current room`);
+      return keep;
+    }
+  }
+
   async function runJob(state, job) {
     const day = state.days[job.dayKey];
     if (!day) throw new AppError("jobState");
@@ -122,7 +153,8 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
       day.diary = diary;
       day.plan = plan;
       day.diaryStatus = "done";
-      pushEvent(state, { type: "diary", at: gameTime(state.clock, now()), dayKey: day.key });
+      // On an evolving day the diary is announced later, together with the new form (see revealForm).
+      if (!job.evolve) pushEvent(state, { type: "diary", at: gameTime(state.clock, now()), dayKey: day.key });
       await store.save(state, { immediate: true });
       onChange();
     }
@@ -159,6 +191,8 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
     if (getState() !== state) return;
     const newFormId = Math.max(...state.forms.map((f) => f.id)) + 1;
     await store.writeForm(newFormId, cells, sheet);
+    const room = await drawRoom(state, form, newFormId, day.plan);
+    if (getState() !== state) return;
     const newForm = {
       id: newFormId,
       kind: "evolved",
@@ -168,6 +202,7 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
       personality: day.plan.personality,
       voice: day.plan.voice,
       visual: day.plan.visual,
+      room,
       dayKey: day.key,
       memoryIds: artMemories.map((m) => m.id),
     };

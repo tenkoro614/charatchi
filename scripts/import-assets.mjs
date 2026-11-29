@@ -17,7 +17,6 @@ const EXPRESSIONS = [
   "confident", "worried", "curious", "bored", "proud", "embarrassed", "tell-look-away-3", "tell-smirk-2",
   "tell-flustered-2", "tell-hesitation-2", "tell-confidence-2", "tell-poker-face-2",
 ];
-const BADGES = ["cat", "dog", "bird", "magical-hero", "color-ranger", "martial-artist", "programmer", "doctor", "chef"];
 
 const candidates = [
   process.argv[2],
@@ -57,7 +56,6 @@ if (!assets) {
   console.error(`Could not find assets/neutral.gif inside ${source}`);
   process.exit(1);
 }
-await fs.mkdir(path.join(OUT, "badges"), { recursive: true });
 const files = [];
 const copy = async (from, to) => {
   await fs.copyFile(path.join(assets, from), path.join(OUT, to));
@@ -67,10 +65,6 @@ const copy = async (from, to) => {
 for (const id of EXPRESSIONS) {
   await copy(`${id}.gif`, `${id}.gif`);
   await copy(`${id}.png`, `${id}.png`);
-}
-for (const id of BADGES) {
-  const from = existsSync(path.join(assets, `badge-${id}.png`)) ? `badge-${id}.png` : path.join("badges", `${id}.png`);
-  await copy(from, path.join("badges", `${id}.png`));
 }
 for (const extra of ["neutral-foreground-mask.png", "game-neutral-base.png", "character-layout.json"]) await copy(extra, extra);
 

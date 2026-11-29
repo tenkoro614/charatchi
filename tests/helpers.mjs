@@ -67,7 +67,6 @@ export function fakeLlm({ fail = null } = {}) {
         title: { ja: "たのしい日", en: "A fun day" },
         body: { ja: "ケーキを たべたよ。", en: "I ate cake." },
         mood: "happy",
-        sticker: "chef",
         evolution: {
           name: { ja: "ショートモチ", en: "Shortcake Mochi" },
           description: { ja: "いちごの もようが ついた。", en: "Strawberry spots appeared." },
@@ -86,6 +85,10 @@ export function fakeLlm({ fail = null } = {}) {
             { ja: "クリーム…", en: "Cream…" },
             { ja: "いちご！", en: "Strawberry!" },
           ],
+          room: {
+            description: { ja: "いちごの かべがみの へや。", en: "A room with strawberry wallpaper." },
+            visual: "Strawberry-print wallpaper, a cream-colored rug, a cake-shaped cushion.",
+          },
         },
       };
     },
@@ -102,6 +105,11 @@ export function fakeFal({ fail = null } = {}) {
       calls.push(input);
       if (fail) throw fail();
       return syntheticSheet({ size: 900 });
+    },
+    roomCalls: [],
+    async editRoom(input) {
+      this.roomCalls.push(input);
+      return sharp({ create: { width: 64, height: 64, channels: 3, background: "#fdecd8" } }).jpeg().toBuffer();
     },
   };
 }

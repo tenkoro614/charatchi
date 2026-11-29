@@ -3,6 +3,7 @@ import { api, ApiError } from "./api.js";
 import { t, pick, local, lang, setLang, onLangChange, applyStatic } from "./i18n.js";
 import { CharacterView, setLayout, formImage } from "./character.js";
 import { wait, el, replay, confetti, countUp } from "./fx.js";
+import { watchIcons } from "./icons.js";
 import { startAcchimuite } from "./games/acchimuite.js";
 import { startStarcatch } from "./games/starcatch.js";
 
@@ -39,16 +40,10 @@ const welcomeView = new CharacterView($("welcome-character"));
 
 // ------------------------------------------------------------------ motion preference
 
+/** Follows the device's "reduce motion" setting; there is no in-game switch. */
 function initMotion() {
-  let pref = null;
-  try {
-    pref = localStorage.getItem("charatchi-motion");
-  } catch {
-    /* ignore */
-  }
-  const reduce = pref ? pref === "reduce" : window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   document.documentElement.dataset.motion = reduce ? "reduce" : "full";
-  $("motion-toggle").checked = Boolean(reduce);
 }
 
 const reducedMotion = () => document.documentElement.dataset.motion === "reduce";
@@ -192,6 +187,7 @@ const faceFx = (face) => FACE_FX[face] ?? ["hop", ["💗", "💕"]];
 // ------------------------------------------------------------------ boot + login
 
 async function boot() {
+  watchIcons();
   applyStatic();
   initMotion();
   try {
@@ -366,15 +362,7 @@ function showWelcome(errorText) {
 function renderWelcomeText(errorText) {
   const rules = state?.rules ?? { sleepHour: 22, wakeHour: 7 };
   $("welcome-diary").textContent = t("welcome.how.diary", { sleep: rules.sleepHour, wake: rules.wakeHour });
-  const providers = state?.providers;
-  $("welcome-providers").textContent = errorText
-    ? errorText
-    : providers
-      ? t("welcome.keys", {
-          llm: providers.llm ? t("welcome.on") : t("welcome.off"),
-          fal: providers.fal ? t("welcome.on") : t("welcome.off"),
-        })
-      : "";
+  $("welcome-providers").textContent = errorText ?? "";
 }
 
 function timeOfDay(hour) {
@@ -394,12 +382,11 @@ function renderClock() {
   $("clock-time").textContent = fmtTime(now);
   const stage = $("stage");
   stage.dataset.time = timeOfDay(hour);
-  const day = hour >= 6 && hour < 18;
-  const p = day ? (hour - 6) / 12 : ((hour + 6) % 24) / 12;
-  const celestial = $("celestial");
-  celestial.classList.toggle("moon", !day);
-  celestial.style.left = `${6 + 88 * p}%`;
-  celestial.style.top = `${34 - 26 * Math.sin(p * Math.PI)}%`;
+}
+
+/** The pet's room (redrawn at every evolution) is the backdrop of the stage and the mini-games. */
+function setRoom(form) {
+  document.documentElement.style.setProperty("--room", `url("${form?.room?.image ?? "/assets/room.svg"}")`);
 }
 
 function untilText(ms) {
@@ -479,6 +466,7 @@ function render() {
   renderStatusLine();
   $("stage").classList.toggle("asleep", pet.asleep);
   petView.setForm(form);
+  setRoom(form);
   petView.setMood(pet.mood);
 
   const feedBtn = $("feed-btn");
@@ -1175,12 +1163,6 @@ function renderJournal() {
 
 function diaryEntry(day, formsById) {
   const card = el("article", "entry");
-  if (day.diary?.sticker) {
-    const sticker = el("img", "sticker");
-    sticker.src = `/assets/badges/${day.diary.sticker}.png`;
-    sticker.alt = t("diary.sticker");
-    card.append(sticker);
-  }
   const head = el("div", "entry-head");
   head.append(el("span", "", `${t("diary.day", { n: day.age })} · ${fmtDayKey(day.key)}`));
   card.append(head);
@@ -1285,13 +1267,6 @@ function renderHelp() {
 let accountBlock = null;
 function renderSettings() {
   if (!state?.pet) return;
-  $("rename-input").value = state.pet.name;
-  $("motion-toggle").checked = reducedMotion();
-  const p = state.providers;
-  $("provider-list").replaceChildren(
-    el("li", "", t("settings.llm", { model: p.llm ? p.llmModel : t("settings.notSet") })),
-    el("li", "", t("settings.fal", { model: p.fal ? p.falModel : t("settings.notSet") })),
-  );
   if (authConfig.enabled && user) {
     if (!accountBlock) {
       accountBlock = el("div");
@@ -1487,25 +1462,6 @@ function bindUi() {
   $("settings-btn").addEventListener("click", () => {
     renderSettings();
     $("settings-dialog").showModal();
-  });
-  $("rename-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      apply(await api("/api/pet/name", { name: $("rename-input").value }));
-      $("settings-dialog").close();
-    } catch (error) {
-      toast(error.message);
-    }
-  });
-  $("motion-toggle").addEventListener("change", (e) => {
-    const reduce = e.target.checked;
-    document.documentElement.dataset.motion = reduce ? "reduce" : "full";
-    try {
-      localStorage.setItem("charatchi-motion", reduce ? "reduce" : "full");
-    } catch {
-      /* ignore */
-    }
-    petView.render();
   });
   $("reset-btn").addEventListener("click", () => {
     if (!confirm(t("settings.resetConfirm"))) return;

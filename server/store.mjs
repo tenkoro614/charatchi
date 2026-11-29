@@ -116,6 +116,16 @@ export function createStore(dir, { log = console } = {}) {
       await fs.writeFile(path.join(folder, "sheet.png"), sheet);
     },
 
+    async writeRoom(formId, jpeg) {
+      const folder = path.join(dir, "forms", String(formId));
+      await fs.mkdir(folder, { recursive: true });
+      await fs.writeFile(path.join(folder, "room.jpg"), jpeg);
+    },
+
+    async readRoom(formId) {
+      return fs.readFile(path.join(dir, "forms", String(formId), "room.jpg"));
+    },
+
     async readFormCell(formId, cell) {
       return fs.readFile(path.join(dir, "forms", String(formId), `${cell}.png`));
     },

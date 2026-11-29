@@ -101,10 +101,11 @@ test("bedtime diary → locked while asleep → wakes up evolved with the new fo
     res = await ctx.get("/api/state");
     assert.equal(res.body.form.kind, "original");
     assert.equal(res.body.pet.evolutionWaiting, true);
-    assert.ok(res.body.events.some((e) => e.type === "diary"));
-    const journal = (await ctx.get("/api/journal")).body;
-    assert.equal(journal.days[0].diary.sticker, "chef");
-    assert.equal(journal.days[0].evolution.status, "done");
+    // The diary and the new form stay out of sight until the pet wakes up evolved.
+    assert.ok(!res.body.events.some((e) => e.type === "diary"));
+    let journal = (await ctx.get("/api/journal")).body;
+    assert.equal(journal.days.length, 0);
+    assert.deepEqual(journal.forms.map((f) => f.id), [0]);
     assert.equal(ctx.fal.calls.length, 1);
     assert.equal(ctx.fal.calls[0].images.length, 2);
 
@@ -112,7 +113,24 @@ test("bedtime diary → locked while asleep → wakes up evolved with the new fo
     res = await ctx.get("/api/state");
     assert.equal(res.body.pet.asleep, false);
     assert.equal(res.body.form.id, 1);
-    assert.equal(res.body.events.at(-1).type, "evolved");
+    assert.deepEqual(res.body.events.slice(-2).map((e) => e.type), ["evolved", "diary"]);
+    journal = (await ctx.get("/api/journal")).body;
+    assert.equal(journal.days[0].diary.title.en, "A fun day");
+    assert.equal(journal.days[0].diary.sticker, undefined);
+    assert.equal(journal.days[0].evolution.status, "done");
+    assert.deepEqual(journal.forms.map((f) => f.id), [1, 0]);
+
+    // The room was redrawn from the first room for the new form, and the pet now knows it lives there.
+    assert.equal(ctx.fal.roomCalls.length, 1);
+    assert.equal(ctx.fal.roomCalls[0].images.length, 1);
+    assert.match(ctx.fal.roomCalls[0].prompt, /Strawberry-print wallpaper/);
+    assert.deepEqual(journal.forms.map((f) => f.room.image), ["/media/forms/1/room.jpg", "/assets/room.svg"]);
+    assert.equal(res.body.form.room.description.en, "A room with strawberry wallpaper.");
+    const room = await ctx.get(res.body.form.room.image);
+    assert.equal(room.status, 200);
+    assert.equal((await sharp(room.raw).metadata()).width, 1024);
+    assert.equal((await ctx.post("/api/chat", { text: "hi", lang: "en" })).status, 200);
+    assert.match(ctx.llm.calls.at(-1).system, /You live indoors.*A room with strawberry wallpaper\./);
     const voice = res.body.form.voice;
     assert.equal(voice.tap.length, 6);
     assert.ok(voice.tap.every((l) => l.ja && l.en));
@@ -122,6 +140,27 @@ test("bedtime diary → locked while asleep → wakes up evolved with the new fo
     assert.equal(cell.status, 200);
     assert.equal((await sharp(cell.raw).metadata()).width, 512);
   }));
+
+test("when the room can't be drawn the pet still evolves and keeps its room", async () => {
+  const fal = fakeFal();
+  fal.editRoom = async () => {
+    throw new AppError("provider");
+  };
+  await withApp({ fal }, async (ctx) => {
+    await createPet(ctx);
+    const { dataUrl } = await tinyJpegDataUrl();
+    ctx.advance(3 * HOUR);
+    await ctx.post("/api/feed", { image: dataUrl });
+    ctx.advance(10 * HOUR);
+    await ctx.get("/api/state");
+    await settle(ctx);
+    ctx.advance(9 * HOUR);
+    const res = await ctx.get("/api/state");
+    assert.equal(res.body.form.id, 1);
+    assert.equal(res.body.form.room.image, "/assets/room.svg");
+    assert.match(res.body.form.room.description.en, /cream-walled room/);
+  });
+});
 
 test("a day without photos gets a diary but no evolution", () =>
   withApp({}, async (ctx) => {
@@ -157,13 +196,17 @@ test("a failed evolution can be retried and continues from the drawing step", as
     assert.equal(journal.days[0].evolution.status, "failed");
     const diaryCalls = ctx.llm.calls.length;
     failing = false;
-    const res = await ctx.post("/api/evolution/retry", { dayKey: journal.days[0].key });
+    const key = journal.days[0].key;
+    const res = await ctx.post("/api/evolution/retry", { dayKey: key });
     assert.equal(res.status, 200);
     await settle(ctx);
+    assert.equal((await ctx.get("/api/journal")).body.days.length, 0); // drawn, but hidden until morning
+    assert.equal(ctx.llm.calls.length, diaryCalls); // diary not rewritten
+    assert.equal((await ctx.post("/api/evolution/retry", { dayKey: key })).body.error, "jobState");
+    ctx.advance(9 * HOUR); // 07:00
+    await ctx.get("/api/state");
     journal = (await ctx.get("/api/journal")).body;
     assert.equal(journal.days[0].evolution.status, "done");
-    assert.equal(ctx.llm.calls.length, diaryCalls); // diary not rewritten
-    assert.equal((await ctx.post("/api/evolution/retry", { dayKey: journal.days[0].key })).body.error, "jobState");
   });
 });
 

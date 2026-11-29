@@ -48,13 +48,7 @@
       </section>
 
       <section class="stage" id="stage" data-time="day">
-        <div class="sky" aria-hidden="true">
-          <div class="stars"></div>
-          <div class="celestial" id="celestial"></div>
-          <div class="cloud cloud-a"></div>
-          <div class="cloud cloud-b"></div>
-        </div>
-        <div class="hills" aria-hidden="true"></div>
+        <div class="room-light" aria-hidden="true"></div>
         <div class="bubble" id="bubble" hidden aria-hidden="true"><p id="bubble-text"></p></div>
         <p class="visually-hidden" id="speech-live" aria-live="polite"></p>
         <button type="button" class="character" id="character">
@@ -139,7 +133,6 @@
       <input id="feed-caption" maxlength="80" data-i18n-attr="placeholder:feed.captionPlaceholder">
       <p class="error" id="feed-error" role="alert" hidden></p>
       <button type="submit" class="primary-btn" id="feed-submit" data-i18n="feed.submit" disabled>食べさせる</button>
-      <p class="fineprint" data-i18n="feed.privacy"></p>
     </form>
   </dialog>
 
@@ -208,14 +201,6 @@
       <h2 id="settings-title" data-i18n="settings.title">せってい</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
-    <form id="rename-form" class="inline-form">
-      <label for="rename-input" data-i18n="settings.rename">なまえ</label>
-      <input id="rename-input" maxlength="12" required>
-      <button type="submit" class="pill-btn" data-i18n="settings.save">ほぞん</button>
-    </form>
-    <label class="toggle"><input type="checkbox" id="motion-toggle"><span data-i18n="settings.motion">うごきを へらす</span></label>
-    <h3 data-i18n="settings.ai">AI の せってい</h3>
-    <ul class="provider-list" id="provider-list"></ul>
     <button type="button" class="danger-btn" id="reset-btn" data-i18n="settings.reset">さいしょから はじめる</button>
   </dialog>
 

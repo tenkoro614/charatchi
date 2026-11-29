@@ -35,7 +35,7 @@ const TYPES = {
 };
 
 const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
-const MEDIA = /^\/media\/(forms\/(\d{1,6})\/([a-z-]+)\.png|memories\/(m\d+)(_t)?\.jpg)$/;
+const MEDIA = /^\/media\/(forms\/(\d{1,6})\/([a-z-]+)\.png|memories\/(m\d+)(_t)?\.jpg|forms\/(\d{1,6})\/room\.jpg)$/;
 const FORM_FILES = new Set(["happy", "sad", "sick", "sleepy", "in-bed", "hungry", "playing", "angry", "neutral", "sheet"]);
 
 function csp(auth) {
@@ -430,7 +430,11 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
     const user = auth.userFor(req);
     if (!user) throw new AppError("auth");
     const player = await getPlayer(user);
-    const rel = match[2] ? path.join("forms", match[2], `${match[3]}.png`) : path.join("memories", `${match[4]}${match[5] ?? ""}.jpg`);
+    const rel = match[2]
+      ? path.join("forms", match[2], `${match[3]}.png`)
+      : match[6]
+        ? path.join("forms", match[6], "room.jpg")
+        : path.join("memories", `${match[4]}${match[5] ?? ""}.jpg`);
     return serveFile(req, res, player.store.mediaPath(rel), {
       "Content-Type": match[2] ? "image/png" : "image/jpeg",
       "Cache-Control": "private, max-age=31536000, immutable",

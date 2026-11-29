@@ -1,6 +1,6 @@
 // Save model + pure rules: advance, actions, status, views, migration.
 import {
-  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, ORIGINAL_FORM, FORM_CELLS, stageForAge, clamp,
+  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
 } from "./rules.mjs";
 import { newClock, gameTime, dayKey, isAsleep, nextBoundary, nextChange, atHour, ageOn } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
@@ -185,27 +185,32 @@ export function pushEvent(state, event) {
   return full;
 }
 
+/** The pet shows its new form; only now does the diary of the day that caused it become readable. */
+function revealForm(state, form, t) {
+  const from = state.pet.formId;
+  state.pet.formId = form.id;
+  state.pet.pendingFormId = null;
+  pushEvent(state, { type: "evolved", at: t, from, to: form.id });
+  if (form.dayKey && state.days[form.dayKey]?.diary) pushEvent(state, { type: "diary", at: t, dayKey: form.dayKey });
+}
+
 function revealPending(state, t) {
   const pending = state.pet.pendingFormId;
   if (pending == null) return null;
-  const from = state.pet.formId;
-  state.pet.formId = pending;
-  state.pet.pendingFormId = null;
-  pushEvent(state, { type: "evolved", at: t, from, to: pending });
+  const form = state.forms.find((f) => f.id === pending);
+  if (!form) {
+    state.pet.pendingFormId = null;
+    return null;
+  }
+  revealForm(state, form, t);
   return pending;
 }
 
 /** A new form is ready: pending until 07:00 if asleep, otherwise revealed immediately. */
 export function addForm(state, form, t) {
   state.forms.push(form);
-  if (isAsleep(t)) {
-    state.pet.pendingFormId = form.id;
-  } else {
-    const from = state.pet.formId;
-    state.pet.formId = form.id;
-    state.pet.pendingFormId = null;
-    pushEvent(state, { type: "evolved", at: t, from, to: form.id });
-  }
+  if (isAsleep(t)) state.pet.pendingFormId = form.id;
+  else revealForm(state, form, t);
 }
 
 // ---------------------------------------------------------------- actions
@@ -356,7 +361,13 @@ export function formCells(form) {
   return Object.fromEntries(FORM_CELLS.map((cell) => [cell, `/media/forms/${form.id}/${cell}.png`]));
 }
 
+/** The room a form lives in. Forms saved before rooms existed, and the original form, use the first room. */
+export function roomOf(form) {
+  return form?.room?.description ? form.room : DEFAULT_ROOM;
+}
+
 export function formView(state, form) {
+  const room = roomOf(form);
   return {
     id: form.id,
     kind: form.kind,
@@ -367,6 +378,10 @@ export function formView(state, form) {
     dayKey: form.kind === "original" ? state.pet.bornKey : form.dayKey ?? null,
     cells: formCells(form),
     sheet: form.kind === "evolved" ? `/media/forms/${form.id}/sheet.png` : null,
+    room: {
+      description: room.description,
+      image: room.imageFormId != null ? `/media/forms/${room.imageFormId}/room.jpg` : "/assets/room.svg",
+    },
   };
 }
 
@@ -454,12 +469,27 @@ export function publicState(state, realNow, providers) {
   };
 }
 
+/**
+ * A day that ends in an evolution keeps its diary to itself until the new form has been revealed.
+ * Failed days stay visible, because the retry button lives in the diary.
+ */
+function diaryHeldBack(state, day) {
+  if (day.diaryStatus === "failed") return false;
+  const evo = day.evolution;
+  if (!evo) return false;
+  if (evo.status === "queued" || evo.status === "drawing") return true;
+  return evo.status === "done" && evo.formId != null && evo.formId === state.pet.pendingFormId;
+}
+
 export function journalView(state) {
   const days = Object.values(state.days)
-    .filter((d) => d.closed && d.diaryStatus !== "none")
+    .filter((d) => d.closed && d.diaryStatus !== "none" && !diaryHeldBack(state, d))
     .sort((a, b) => (a.key < b.key ? 1 : -1))
     .map((d) => dayView(state, d));
-  const forms = [...state.forms].sort((a, b) => b.id - a.id).map((f) => formView(state, f));
+  const forms = [...state.forms]
+    .filter((f) => f.id !== state.pet.pendingFormId)
+    .sort((a, b) => b.id - a.id)
+    .map((f) => formView(state, f));
   const memories = [...state.memories].sort((a, b) => b.at - a.at).map(memoryView);
   return { days, forms, memories, currentFormId: state.pet.formId };
 }
