@@ -1,4 +1,5 @@
 // Mini-game: ほしキャッチ / Star Catch (30 s).
+import { play } from "../sound.js";
 import { t } from "../i18n.js";
 import { wait, el, countUp, nextButton, replay } from "../fx.js";
 
@@ -201,9 +202,11 @@ export async function startStarcatch(root, ctx) {
     overlay.classList.add("dim");
     for (const n of ["3", "2", "1"]) {
       overlay.replaceChildren(el("span", "count", n));
+      play("count");
       await wait(650, signal);
     }
     overlay.replaceChildren(el("span", "count", t("game.start")));
+    play("go");
     await wait(550, signal);
     overlay.classList.remove("dim");
     overlay.replaceChildren();
@@ -264,6 +267,7 @@ export async function startStarcatch(root, ctx) {
             const pts = KINDS[item.kind].points;
             s.score = Math.max(0, s.score + pts);
             s.texts.push({ text: pts > 0 ? `+${pts}` : `${pts}`, x: item.x, y: item.y - 10, life: 0.8, color: pts > 0 ? "#fff3a0" : "#9cc3ff" });
+            play(item.kind);
             if (item.kind === "cloud") {
               s.stunUntil = now + 600;
               replay(wrap, "shake");
@@ -292,6 +296,7 @@ export async function startStarcatch(root, ctx) {
     });
 
     // Finish overlay
+    play("finish");
     timeEl.classList.remove("hurry");
     overlay.classList.add("dim");
     const result = el("div", "star-result");

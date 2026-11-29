@@ -1,4 +1,4 @@
-// Generate the 9 realistic sample photos with fal (OpenAI GPT Image text-to-image). Keeps existing files.
+// Generate the 9 realistic, deliberately odd and fun sample photos with fal (OpenAI GPT Image text-to-image). Keeps existing files.
 // The repository already ships them in public/samples/; this is only needed to make new ones.
 import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -12,15 +12,15 @@ const OUT = path.join(ROOT, "public", "samples");
 const STYLE =
   "A realistic, candid smartphone photo with natural light, true-to-life colors, and gentle depth of field. No people, no faces, no hands, no text, no logos, no watermark.";
 const SAMPLES = [
-  ["strawberry-cake", "いちごのショートケーキ", "Strawberry shortcake", "A slice of Japanese strawberry shortcake with whipped cream and fresh strawberries on a small white plate, a fork beside it, on a wooden café table by a sunny window."],
-  ["ramen", "ほかほかラーメン", "Steaming ramen", "A bowl of shoyu ramen with chashu pork, a soft-boiled egg, nori and green onions, steam rising, on the wooden counter of a small ramen shop."],
-  ["sunset-beach", "ゆうやけの海", "Sunset beach", "The sun setting over a calm ocean, an orange and pink sky reflected on wet sand, small gentle waves, a few footprints along the shore."],
-  ["cherry-blossoms", "さくらの並木道", "Cherry blossom path", "A quiet park path under cherry trees in full bloom, pink petals drifting down and covering the ground, blue spring sky."],
-  ["mt-fuji", "富士山と湖", "Mt. Fuji and the lake", "Snow-capped Mount Fuji reflected in a calm lake in the early morning, red maple leaves in the foreground."],
-  ["cat-nap", "ひなたぼっこの猫", "Napping cat", "A fluffy ginger cat curled up asleep in a warm patch of sunlight on a wooden floor in a cozy living room."],
-  ["fireworks", "夏の花火", "Summer fireworks", "Big colorful fireworks bursting over a river on a summer night, sparkling reflections on the water, distant city lights."],
-  ["jellyfish", "水族館のクラゲ", "Aquarium jellyfish", "Translucent moon jellyfish gently glowing in a dark blue aquarium tank, soft light from above."],
-  ["rainy-window", "雨の日のまど", "Rainy day window", "Raindrops on a window pane with blurry evening city lights behind it, a steaming mug of cocoa on the windowsill."],
+  ["capybara-onsen", "ゆず湯のカピバラ", "Capybara in a hot spring", "A relaxed capybara soaking up to its chin in a steaming outdoor hot spring with bright yellow yuzu fruits floating around it, one yuzu balanced on its head, mossy rocks and a little snow behind."],
+  ["rubber-duck", "おおきなアヒルちゃん", "Giant rubber duck", "A gigantic bright yellow rubber duck, as tall as a building, floating in a city harbor on a clear day, tiny boats beside it for scale, blue sky."],
+  ["dinosaur-bones", "きょうりゅうの化石", "Dinosaur skeleton", "A towering tyrannosaurus skeleton with a huge toothy skull in a grand natural history museum hall, warm light from tall arched windows, seen from below."],
+  ["tin-robot", "ブリキのロボット", "Tin toy robot", "A vintage red and turquoise tin toy robot with a square head, round dial eyes, a wind-up key on its back and a small antenna, standing on a wooden shelf among old toys."],
+  ["takoyaki", "あつあつ たこやき", "Piping hot takoyaki", "A paper boat of six round takoyaki glazed with dark sauce and zigzag mayonnaise, dancing bonito flakes and green seaweed on top, steam rising, at a lantern-lit night festival stall."],
+  ["disco-ball", "ギラギラ ミラーボール", "Sparkly disco ball", "A large mirrored disco ball hanging from a ceiling, throwing hundreds of pink, blue and gold light dots across a dark empty dance floor."],
+  ["cotton-candy", "にじいろ わたあめ", "Rainbow cotton candy", "A huge fluffy rainbow cotton candy on a paper stick, pink, yellow, mint and lavender layers shaped like a cloud, in front of a blurry colorful amusement park with a ferris wheel."],
+  ["rocket-launch", "ロケットはっしゃ", "Rocket launch", "A white rocket lifting off from a launch pad by the sea at dawn, a brilliant orange flame and enormous billowing clouds of smoke, seen from far away."],
+  ["hot-air-balloons", "そらとぶ ききゅう", "Hot air balloons", "Dozens of colorful striped hot air balloons floating over a valley of strange cone-shaped rocks at sunrise, golden light, seen from another balloon's height."],
 ];
 
 const fal = createFal({ key: process.env.FAL_KEY, textModel: process.env.FAL_TEXT_MODEL || undefined });

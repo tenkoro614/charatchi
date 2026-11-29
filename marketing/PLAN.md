@@ -17,10 +17,12 @@ lets anyone evolve once a minute. Before posting anywhere, decide one of:
 |---|---|
 | `share-1200x630.png` (also served at `/share.png`) | Link preview on X, Slack, LINE, Discord; Product Hunt gallery |
 | `evolution-1200x675.png` | Lead image for every post |
+| `evolution-2-1200x675.png` | Same idea with a second pet (takoyaki → dinosaur → rocket) |
+| `tiktok-evolution-ja.mp4`, `tiktok-evolution-en.mp4` | 22 s vertical "guess the evolution" video with retro sound (sushi → torii → rocket). Posted 2026-11-29 on TikTok (@amiai614) and YouTube Shorts (Amiai channel) |
 | `home-awake-ja.png` | Second image: what the game looks like |
 | `home-asleep-ja.png` | "It sleeps at 22:00 and evolves overnight" screenshot |
 
-`evolution-1200x675.png` is the lead image: three real photos and the forms the pet evolved into after eating them
+`evolution-1200x675.png` (and `evolution-2-1200x675.png`, a second pet) is the lead image: one pet fed nothing but odd sample photos for three days, and what it became each morning
 (`node scripts/make-evolution-image.mjs <player folder> m1:1 m5:2 m10:3`).
 
 ## Channels, in order

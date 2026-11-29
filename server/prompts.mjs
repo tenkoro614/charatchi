@@ -280,10 +280,10 @@ ${careDirection(care)} ${STAGE_DIRECTION[stage]}
 Make the change obvious even as a solid silhouette: reshape the head contour, body proportions, or base following the plan. New features are part of the body, not a hat, prop, sticker, or clothing.
 Carry forward recognizable traits from IMAGE 1; it must still clearly be the same creature.
 Keep: dot eyes, tiny mouth, soft pink cheeks, NO eyebrows, exactly two tiny arms and two tiny feet, smooth rounded cocoa-brown outline of even weight, soft pastel fills, minimal kawaii sticker style, light soft shading only.
-Design the evolved body once, then use the SAME design, palette, and scale in all nine cells.
+Every cell shows exactly two arms and two hands in total, never three or four. Design the evolved body once, then use the SAME design, palette, and scale in all nine cells.
 Layout: an invisible 3-column by 3-row grid of equal square cells. One complete character centered in each cell with generous transparent margin; nothing touches or crosses a cell edge.
 Top row, left to right: Happy (big open smile, arms up), Sad (one tear, frown), Sick (flushed cheeks, small thermometer).
-Middle row: Sleepy (heavy eyelids, yawning), In bed (asleep under a small blanket on a pillow, evolved head visible), Hungry (droopy eyes, mouth open with a little drool, both hands holding its tummy, small rumble marks beside the tummy).
+Middle row: Sleepy (heavy eyelids, yawning), In bed (asleep under a small blanket on a pillow, evolved head visible), Hungry (droopy eyes, mouth open with a little drool, its same two arms bent inward so the hands rest on its tummy, no arms left at its sides, small rumble marks beside the tummy).
 Bottom row: Playing (joyful, with one small ball), Angry (narrow eyes, small frown, puffed cheeks, no eyebrows), Neutral (relaxed, small smile, whole body and both feet visible, no props).
 Transparent background. Only a small soft shadow under the feet. No text, letters, numbers, borders, frames, photos, or extra characters.`;
 }

@@ -1,4 +1,5 @@
 // Mini-game: あっちむいてホイ / Look That Way! (first to 3 points).
+import { play } from "../sound.js";
 import { t } from "../i18n.js";
 import { CharacterView } from "../character.js";
 import { wait, el, stamp, clearStamps, confetti, nextButton, replay } from "../fx.js";
@@ -124,11 +125,14 @@ export async function startAcchimuite(root, ctx) {
       petHand.classList.add("shaking");
       if (tie) {
         setExplain(t("acchi.aiko"));
+        play("count");
         await wait(450, signal);
       } else {
         setExplain(t("acchi.jan"));
+        play("count");
         await wait(450, signal);
         setExplain(t("acchi.ken"));
+        play("count");
         await wait(450, signal);
       }
       playerHand.classList.remove("shaking");
@@ -138,6 +142,7 @@ export async function startAcchimuite(root, ctx) {
       replay(playerHand, "pop");
       replay(petHand, "pop");
       setExplain(t(tie ? "game.sho" : "game.pon"));
+      play("pon");
       await wait(750, signal);
 
       // 2. Tie
@@ -147,6 +152,7 @@ export async function startAcchimuite(root, ctx) {
         replay(playerHand, "tie");
         replay(petHand, "tie");
         stamp(fxStage, t("acchi.stamp.tie"), "neutral");
+        play("tie");
         setExplain(t("acchi.tieHead"), [t("acchi.sameHands", { hand: handLabel(mine) })]);
         await wait(1900, signal);
         tie = true;
@@ -161,6 +167,7 @@ export async function startAcchimuite(root, ctx) {
       playerHand.classList.add(playerWon ? "winner" : "loser");
       petHand.classList.add(playerWon ? "loser" : "winner");
       stamp(fxStage, t(playerWon ? "acchi.stamp.win" : "acchi.stamp.lose"), playerWon ? "good" : "bad");
+      play(playerWon ? "good" : "bad");
       const [w, l] = playerWon ? [mine, theirs] : [theirs, mine];
       setExplain(t(playerWon ? "acchi.youWonJanken" : "acchi.petWonJanken", { name }), [
         t("acchi.beats", { a: handLabel(w), b: handLabel(l) }),
@@ -200,6 +207,7 @@ export async function startAcchimuite(root, ctx) {
       waiting();
       const petDir = randomOf(["left", "right"]);
       setExplain(t("game.acchi"));
+      play("shake");
       pointerHand.classList.add("wiggle");
       await wait(900, signal);
       pointerHand.classList.remove("wiggle");
@@ -215,6 +223,7 @@ export async function startAcchimuite(root, ctx) {
         view.setMood("confidence");
       }
       stamp(fxStage, t("game.hoi"), "neutral", "sm");
+      play("hoi");
       setExplain(t("game.hoi"));
       await wait(1100, signal);
 
@@ -232,12 +241,14 @@ export async function startAcchimuite(root, ctx) {
         score[who] += 1;
         updateScore(who);
         stamp(fxStage, t("acchi.stamp.point"), playerWon ? "good" : "bad");
+        play(playerWon ? "point" : "bad");
         setExplain(t(playerWon ? "game.playerPoint" : "game.petPoint", { name }), list);
         view.look(null);
         view.setMood(playerWon ? "embarrassed" : "excited");
         if (playerWon) confetti(fxStage, 18);
       } else {
         stamp(fxStage, t("acchi.stamp.safe"), "neutral");
+        play("safe");
         setExplain(t("acchi.safeHead"), list);
         view.look(null);
         view.setMood(playerWon ? "smirk" : "flustered");
@@ -254,6 +265,7 @@ export async function startAcchimuite(root, ctx) {
     const won = score.player >= 3;
     stamp(fxStage, won ? t("game.youWin") : t("game.petWin", { name }), won ? "good" : "bad", "lg");
     if (won) confetti(fxStage, 40);
+    play(won ? "win" : "lose");
     view.setMood(won ? "happy" : "proud");
     setExplain(t(won ? "acchi.finalWin" : "acchi.finalLose", { name }), [
       t("game.score", { a: score.player, b: score.pet, name }),

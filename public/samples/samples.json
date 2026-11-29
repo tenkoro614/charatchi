@@ -1,83 +1,83 @@
 [
   {
-    "id": "strawberry-cake",
+    "id": "capybara-onsen",
     "title": {
-      "ja": "いちごのショートケーキ",
-      "en": "Strawberry shortcake"
+      "ja": "ゆず湯のカピバラ",
+      "en": "Capybara in a hot spring"
     },
-    "image": "/samples/strawberry-cake.jpg",
-    "thumb": "/samples/strawberry-cake_t.jpg"
+    "image": "/samples/capybara-onsen.jpg",
+    "thumb": "/samples/capybara-onsen_t.jpg"
   },
   {
-    "id": "ramen",
+    "id": "rubber-duck",
     "title": {
-      "ja": "ほかほかラーメン",
-      "en": "Steaming ramen"
+      "ja": "おおきなアヒルちゃん",
+      "en": "Giant rubber duck"
     },
-    "image": "/samples/ramen.jpg",
-    "thumb": "/samples/ramen_t.jpg"
+    "image": "/samples/rubber-duck.jpg",
+    "thumb": "/samples/rubber-duck_t.jpg"
   },
   {
-    "id": "sunset-beach",
+    "id": "dinosaur-bones",
     "title": {
-      "ja": "ゆうやけの海",
-      "en": "Sunset beach"
+      "ja": "きょうりゅうの化石",
+      "en": "Dinosaur skeleton"
     },
-    "image": "/samples/sunset-beach.jpg",
-    "thumb": "/samples/sunset-beach_t.jpg"
+    "image": "/samples/dinosaur-bones.jpg",
+    "thumb": "/samples/dinosaur-bones_t.jpg"
   },
   {
-    "id": "cherry-blossoms",
+    "id": "tin-robot",
     "title": {
-      "ja": "さくらの並木道",
-      "en": "Cherry blossom path"
+      "ja": "ブリキのロボット",
+      "en": "Tin toy robot"
     },
-    "image": "/samples/cherry-blossoms.jpg",
-    "thumb": "/samples/cherry-blossoms_t.jpg"
+    "image": "/samples/tin-robot.jpg",
+    "thumb": "/samples/tin-robot_t.jpg"
   },
   {
-    "id": "mt-fuji",
+    "id": "takoyaki",
     "title": {
-      "ja": "富士山と湖",
-      "en": "Mt. Fuji and the lake"
+      "ja": "あつあつ たこやき",
+      "en": "Piping hot takoyaki"
     },
-    "image": "/samples/mt-fuji.jpg",
-    "thumb": "/samples/mt-fuji_t.jpg"
+    "image": "/samples/takoyaki.jpg",
+    "thumb": "/samples/takoyaki_t.jpg"
   },
   {
-    "id": "cat-nap",
+    "id": "disco-ball",
     "title": {
-      "ja": "ひなたぼっこの猫",
-      "en": "Napping cat"
+      "ja": "ギラギラ ミラーボール",
+      "en": "Sparkly disco ball"
     },
-    "image": "/samples/cat-nap.jpg",
-    "thumb": "/samples/cat-nap_t.jpg"
+    "image": "/samples/disco-ball.jpg",
+    "thumb": "/samples/disco-ball_t.jpg"
   },
   {
-    "id": "fireworks",
+    "id": "cotton-candy",
     "title": {
-      "ja": "夏の花火",
-      "en": "Summer fireworks"
+      "ja": "にじいろ わたあめ",
+      "en": "Rainbow cotton candy"
     },
-    "image": "/samples/fireworks.jpg",
-    "thumb": "/samples/fireworks_t.jpg"
+    "image": "/samples/cotton-candy.jpg",
+    "thumb": "/samples/cotton-candy_t.jpg"
   },
   {
-    "id": "jellyfish",
+    "id": "rocket-launch",
     "title": {
-      "ja": "水族館のクラゲ",
-      "en": "Aquarium jellyfish"
+      "ja": "ロケットはっしゃ",
+      "en": "Rocket launch"
     },
-    "image": "/samples/jellyfish.jpg",
-    "thumb": "/samples/jellyfish_t.jpg"
+    "image": "/samples/rocket-launch.jpg",
+    "thumb": "/samples/rocket-launch_t.jpg"
   },
   {
-    "id": "rainy-window",
+    "id": "hot-air-balloons",
     "title": {
-      "ja": "雨の日のまど",
-      "en": "Rainy day window"
+      "ja": "そらとぶ ききゅう",
+      "en": "Hot air balloons"
     },
-    "image": "/samples/rainy-window.jpg",
-    "thumb": "/samples/rainy-window_t.jpg"
+    "image": "/samples/hot-air-balloons.jpg",
+    "thumb": "/samples/hot-air-balloons_t.jpg"
   }
 ]

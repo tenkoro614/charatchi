@@ -241,6 +241,8 @@ img { max-width: 100%; }
 .primary-btn { background: var(--pink); color: #fff; text-shadow: 0 1px 0 rgba(90, 58, 44, 0.35); }
 .primary-btn:disabled { opacity: 1; background: var(--cocoa-faint); color: var(--cocoa-soft); text-shadow: none; box-shadow: 0 4px 0 var(--cocoa-soft); border-color: var(--cocoa-soft); }
 .ghost-btn { background: var(--paper); }
+.ghost-btn.wide { width: 100%; }
+.ghost-btn[aria-pressed="false"] { background: var(--cocoa-faint); color: var(--cocoa-soft); }
 .danger-btn { background: #ffd9dd; color: #9b2335; margin-top: 12px; width: 100%; }
 .primary-btn:active, .ghost-btn:active, .danger-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
 

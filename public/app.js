@@ -6,6 +6,7 @@ import { wait, el, replay, confetti, countUp } from "./fx.js";
 import { watchIcons } from "./icons.js";
 import { startAcchimuite } from "./games/acchimuite.js";
 import { startStarcatch } from "./games/starcatch.js";
+import { play, unlockSound, soundOn, setSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -104,6 +105,7 @@ function say(text, { ms = 5200, typing = true } = {}) {
     typeTimer = setInterval(() => {
       i += 1;
       p.textContent = chars.slice(0, i).join("");
+      if (i % 2 === 1) play("talk");
       if (i >= chars.length) clearInterval(typeTimer);
     }, 38);
   } else {
@@ -339,6 +341,7 @@ function apply(data) {
     petView.clearReaction();
     motion(null);
     removeMemoryCard();
+    play(data.pet.asleep ? "night" : "morning");
     say(data.pet.asleep ? t("sleep.night") : t("sleep.morning", { n: data.pet.age }), { ms: 3200 });
   }
   lastPetId = data.pet.id;
@@ -585,6 +588,7 @@ function handleEvents(events) {
       cutsceneQueue.push(event);
     } else if (event.type === "diary") {
       toast(t("toast.diary"));
+      play("diary");
       $("diary-dot").hidden = false;
       $("diary-btn").classList.add("attention");
       setTimeout(() => $("diary-btn").classList.remove("attention"), 6000);
@@ -606,6 +610,7 @@ async function onTap() {
   lastInteraction = Date.now();
   if (state.pet.asleep) {
     burst(["💤"], { count: 2 });
+    play("shh");
     say(t("sleep.shh", { wake: state.rules.wakeHour }), { ms: 1800, typing: false });
     return;
   }
@@ -616,6 +621,7 @@ async function onTap() {
   const { face, text } = lines[index];
   const [move, symbols] = faceFx(face);
   burst(symbols, { count: 3 });
+  play(face === "angry" || face === "sad" ? "bad" : "pat");
   petView.react(face, 2400);
   motion(move, 650);
   say(text, { ms: 1800, typing: false });
@@ -661,6 +667,7 @@ async function onChat(event) {
   input.value = "";
   input.disabled = true;
   $("chat-send").disabled = true;
+  play("send");
   thinking();
   try {
     const before = state.pet.happiness;
@@ -668,11 +675,13 @@ async function onChat(event) {
     busy = false;
     apply(result.state);
     petView.react(result.mood, 5000);
+    play("reply");
     say(result.reply, { ms: 6000 });
     if (result.state.pet.happiness > before) floatDelta("happiness", result.delta.happiness);
   } catch (error) {
     busy = false;
     input.value = text;
+    play("error");
     petView.react("worried", 2500);
     say(error.message, { ms: 5000, typing: false });
     if (error.code === "auth" && authConfig.enabled) showLogin();
@@ -796,6 +805,7 @@ async function usePhoto(blob, sampleId = null) {
   $("photo-drop").classList.add("has-photo");
   setChooseLabel();
   $("feed-submit").disabled = false;
+  play("select");
 }
 
 async function chooseSample(sample) {
@@ -813,6 +823,7 @@ function openFeed() {
   if (state.pet.full) {
     petView.react("proud", 2200);
     motion("shake", 600);
+    play("full");
     say(t("feed.full"), { ms: 2600 });
     return;
   }
@@ -848,6 +859,7 @@ async function onFeedSubmit(event) {
   food.alt = "";
   food.style.setProperty("--mouth-y", mouthY());
   stage.append(food);
+  play("toss");
   petView.react("hungry", Infinity);
   let munchTimer = null;
   const munchStart = setTimeout(
@@ -861,6 +873,8 @@ async function onFeedSubmit(event) {
         node.style.left = `${x + (Math.random() * 30 - 15)}%`;
         node.style.top = `${y + 14}%`;
         $("fx-layer").append(node);
+        play("munch");
+        setTimeout(() => play("munch"), 160);
         setTimeout(() => node.remove(), 1400);
       };
       munch();
@@ -881,6 +895,7 @@ async function onFeedSubmit(event) {
     apply(result.state);
     petView.react(result.mood, 7000);
     motion("hop", 600);
+    play("yum");
     burst(["😋", "✨", "💛"]);
     replay($("meter-fullness"), "bump");
     hideBubble();
@@ -888,6 +903,7 @@ async function onFeedSubmit(event) {
   } catch (error) {
     stopMunching();
     busy = false;
+    play("error");
     petView.react("worried", 3000);
     say(error.message, { ms: 6000, typing: false });
     if (error.code === "auth" && authConfig.enabled) showLogin();
@@ -1243,6 +1259,7 @@ async function turboAction(body, close = false) {
   error.hidden = true;
   try {
     apply(await api("/api/clock", body));
+    play("turbo");
     schedulePoll();
     if (close) $("turbo-dialog").close();
     else renderTurbo();
@@ -1275,7 +1292,14 @@ function renderHelp() {
 }
 
 let accountBlock = null;
+function renderSound() {
+  const button = $("sound-btn");
+  button.setAttribute("aria-pressed", String(soundOn()));
+  button.textContent = t(soundOn() ? "settings.soundOn" : "settings.soundOff");
+}
+
 function renderSettings() {
+  renderSound();
   if (!state?.pet) return;
   if (authConfig.enabled && user) {
     if (!accountBlock) {
@@ -1336,16 +1360,19 @@ async function playCutscene(event) {
   newView.setMood("neutral");
   const name = state.pet.name;
   $("evo-text").textContent = t("evolve.huh");
+  play("huh");
   await step(1300);
   $("evo-text").textContent = t("evolve.lead", { name });
   await step(1200);
   if (!quick) {
     scene.classList.add("flashing");
+    play("charge");
     await wait(2800);
     scene.classList.remove("flashing");
   }
   newView.setMood("happy");
   scene.classList.add("reveal");
+  play("evolved");
   $("evo-text").textContent = t("evolve.done", { name, form: local(to.name) });
   const personality = to.personality ? `\n✨ ${local(to.personality)}` : "";
   $("evo-desc").textContent = `${local(to.description)}${personality}`;
@@ -1389,6 +1416,7 @@ async function onWelcomeSubmit(event) {
     apply(data);
     petView.setForm(data.form);
     petView.react("excited", 3500);
+    play("hello");
     say(pick("idle.happy"));
     burst(["✨", "💖", "🌟"]);
     schedulePoll();
@@ -1403,6 +1431,20 @@ async function onWelcomeSubmit(event) {
 // ------------------------------------------------------------------ bindings
 
 function bindUi() {
+  // Browsers allow sound only after a tap or key press.
+  for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, unlockSound, { capture: true, passive: true });
+  document.addEventListener(
+    "click",
+    (e) => {
+      const button = e.target.closest?.("button, [role=tab]");
+      if (button && button.id !== "character" && button.id !== "sound-btn" && !button.disabled) play("ui");
+    },
+    { capture: true },
+  );
+  $("sound-btn").addEventListener("click", () => {
+    setSound(!soundOn());
+    renderSound();
+  });
   for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
   onLangChange(() => {
     if (loginSection) applyStatic(loginSection);
