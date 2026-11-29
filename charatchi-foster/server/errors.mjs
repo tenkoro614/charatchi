@@ -1,0 +1,59 @@
+// AppError + bilingual error messages (shown to the player as-is).
+
+export const ERRORS = Object.freeze({
+  invalid: [400, "リクエストの内容が正しくありません。", "The request was not valid."],
+  origin: [403, "このアプリからの操作だけを受け付けます。", "Only requests from this app are accepted."],
+  host: [403, "このアドレスからは利用できません。", "This address is not allowed."],
+  auth: [401, "ログインしてね。", "Please sign in."],
+  forbiddenUser: [403, "このアカウントでは あそべません。", "This account isn't allowed to play here."],
+  notFound: [404, "見つかりませんでした。", "Not found."],
+  tooLarge: [413, "データが大きすぎます。", "The request is too large."],
+  noPet: [409, "まだキャラクターがいません。", "There is no character yet."],
+  petExists: [409, "すでにキャラクターがいます。", "A character already exists."],
+  image: [400, "JPEG・PNG・WebP の写真を選んでね。", "Please choose a JPEG, PNG, or WebP photo."],
+  imageSize: [413, "写真が大きすぎます（8MBまで）。", "That photo is too large (8 MB max)."],
+  full: [409, "おなかいっぱい！ またあとでね。", "I'm full! Maybe later."],
+  cooldown: [429, "ちょっと待ってね。", "Just a moment."],
+  sleeping: [409, "ねているよ… 7時に おきるまで まってね。", "It's sleeping… wait until it wakes up at 7:00."],
+  noLlm: [
+    503,
+    "ANTHROPIC_API_KEY が設定されていないので、おしゃべりや食事ができません。",
+    "ANTHROPIC_API_KEY is not set, so chatting and feeding are unavailable.",
+  ],
+  noFal: [503, "FAL_KEY が設定されていないので、進化の絵を描けません。", "FAL_KEY is not set, so evolution art can't be drawn."],
+  busy: [429, "AIが混みあっています。少し待ってもう一度ためしてね。", "The AI service is busy. Please try again shortly."],
+  blocked: [
+    422,
+    "その内容はうまく受けとれなかったみたい。別の写真やことばでためしてね。",
+    "That content couldn't be used. Try a different photo or message.",
+  ],
+  provider: [502, "AIサービスでエラーが起きました。もう一度ためしてね。", "The AI service returned an error. Please try again."],
+  network: [502, "AIサービスにつながりませんでした。", "Couldn't reach the AI service."],
+  timeout: [504, "時間がかかりすぎたので中断しました。", "The request took too long and was stopped."],
+  billing: [502, "fal の残高や支払い設定を確認してください。", "Please check your fal balance or billing settings."],
+  access: [502, "APIキーが無効か、権限がありません。", "The API key is invalid or lacks access."],
+  sheet: [502, "進化の絵がうまく描けませんでした。", "The evolution artwork came out incomplete."],
+  output: [502, "AIの返答を読みとれませんでした。", "The AI response couldn't be read."],
+  jobState: [409, "いまはやり直せません。", "That can't be retried right now."],
+  speed: [400, "その速さは選べません。", "That speed isn't available."],
+  generic: [500, "うまくいきませんでした。", "Something went wrong."],
+});
+
+export class AppError extends Error {
+  constructor(code, { status, detail } = {}) {
+    const def = ERRORS[code] ?? ERRORS.generic;
+    super(detail ? `${code}: ${detail}` : code);
+    this.code = ERRORS[code] ? code : "generic";
+    this.status = status ?? def[0];
+    this.detail = detail;
+  }
+
+  get body() {
+    const def = ERRORS[this.code];
+    return { error: this.code, message: { ja: def[1], en: def[2] } };
+  }
+}
+
+export function errorCode(error) {
+  return error instanceof AppError ? error.code : "generic";
+}

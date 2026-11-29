@@ -1,0 +1,347 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import sharp from "sharp";
+import { HOUR } from "../server/rules.mjs";
+import { AppError } from "../server/errors.mjs";
+import { createAuth } from "../server/auth.mjs";
+import { startApp, at, tinyJpegDataUrl, fakeLlm, fakeFal, settle, tempDir } from "./helpers.mjs";
+
+async function withApp(options, fn) {
+  const ctx = await startApp(options);
+  try {
+    await fn(ctx);
+  } finally {
+    await ctx.app.flush();
+    await ctx.close();
+  }
+}
+
+async function createPet(ctx, name = "モチ") {
+  const res = await ctx.post("/api/pet", { name });
+  assert.equal(res.status, 200);
+  return res.body;
+}
+
+test("create a pet; a second create needs reset", () =>
+  withApp({}, async (ctx) => {
+    assert.deepEqual((await ctx.get("/api/state")).body.pet, null);
+    const state = await createPet(ctx, "  ぷにぷにぷにぷにぷにぷに長すぎ ");
+    assert.equal(state.pet.name, "ぷにぷにぷにぷにぷにぷに");
+    assert.equal(state.pet.fullness, 80);
+    assert.equal((await ctx.post("/api/pet", { name: "x" })).body.error, "petExists");
+    assert.equal((await ctx.post("/api/pet", { name: "x", reset: true })).body.pet.name, "x");
+  }));
+
+test("security: cross-site origin, non-JSON, foreign Host, path traversal", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    let res = await ctx.post("/api/pat", {}, { origin: "http://evil.example" });
+    assert.equal(res.status, 403);
+    assert.equal(res.body.error, "origin");
+    res = await ctx.request("POST", "/api/pat", "{}", { "content-type": "text/plain" });
+    assert.equal(res.status, 415);
+    res = await ctx.get("/api/state", { host: "evil.example" });
+    assert.equal(res.status, 403);
+    assert.equal(res.body.error, "host");
+    for (const p of ["/../package.json", "/%2e%2e/package.json", "/.env", "/assets/../../server/app.mjs", "/media/memories/../save.json"]) {
+      res = await ctx.get(p);
+      assert.equal(res.status, 404, p);
+    }
+    res = await ctx.get("/");
+    assert.equal(res.status, 200);
+    assert.match(res.headers["content-security-policy"], /script-src 'self'/);
+  }));
+
+test("feed stores a sanitized photo and applies nutrition", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    const { dataUrl } = await tinyJpegDataUrl({ exif: true });
+    const res = await ctx.post("/api/feed", { image: dataUrl, caption: "ケーキ", lang: "ja" });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.memory.nutrition, 40);
+    assert.equal(res.body.state.pet.fullness, 100); // 80 + 40, clamped
+    const photo = await ctx.get(res.body.memory.image);
+    assert.equal(photo.status, 200);
+    assert.equal(photo.raw.includes("secret-gps-test"), false);
+    assert.equal((await sharp(photo.raw).metadata()).format, "jpeg");
+    assert.equal((await ctx.post("/api/feed", { image: dataUrl })).body.error, "full");
+  }));
+
+test("chat and play", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    let res = await ctx.post("/api/chat", { text: "こんにちは", lang: "ja" });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.reply, "わーい！");
+    assert.equal(res.body.state.chat.length, 2);
+    res = await ctx.post("/api/play", { game: "acchimuite", result: { player: 3, pet: 0 } });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.delta.happiness, 18); // 82 + 32 → 100
+    res = await ctx.post("/api/play", { game: "acchimuite", result: { player: 3, pet: 3 } });
+    assert.equal(res.body.error, "invalid");
+  }));
+
+test("bedtime diary → locked while asleep → wakes up evolved with the new form's voice", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    const { dataUrl } = await tinyJpegDataUrl();
+    ctx.advance(3 * HOUR); // 12:00, fullness 68
+    assert.equal((await ctx.post("/api/feed", { image: dataUrl, lang: "en" })).status, 200);
+    ctx.advance(10 * HOUR); // 22:00
+    let res = await ctx.get("/api/state");
+    assert.equal(res.body.pet.asleep, true);
+    for (const [p, b] of [["/api/pat", {}], ["/api/chat", { text: "hi" }], ["/api/play", { game: "starcatch", result: { score: 1, caught: 1, missed: 0 } }]]) {
+      const r = await ctx.post(p, b);
+      assert.equal(r.status, 409);
+      assert.equal(r.body.error, "sleeping");
+    }
+    await settle(ctx);
+    res = await ctx.get("/api/state");
+    assert.equal(res.body.form.kind, "original");
+    assert.equal(res.body.pet.evolutionWaiting, true);
+    assert.ok(res.body.events.some((e) => e.type === "diary"));
+    const journal = (await ctx.get("/api/journal")).body;
+    assert.equal(journal.days[0].diary.sticker, "chef");
+    assert.equal(journal.days[0].evolution.status, "done");
+    assert.equal(ctx.fal.calls.length, 1);
+    assert.equal(ctx.fal.calls[0].images.length, 2);
+
+    ctx.advance(9 * HOUR); // 07:00
+    res = await ctx.get("/api/state");
+    assert.equal(res.body.pet.asleep, false);
+    assert.equal(res.body.form.id, 1);
+    assert.equal(res.body.events.at(-1).type, "evolved");
+    const voice = res.body.form.voice;
+    assert.equal(voice.tap.length, 6);
+    assert.ok(voice.tap.every((l) => l.ja && l.en));
+    assert.equal(voice.tap[2].face, "happy");
+    assert.equal(voice.idle.length, 2);
+    const cell = await ctx.get(res.body.form.cells.happy);
+    assert.equal(cell.status, 200);
+    assert.equal((await sharp(cell.raw).metadata()).width, 512);
+  }));
+
+test("a day without photos gets a diary but no evolution", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    await ctx.post("/api/pat", {});
+    ctx.advance(13 * HOUR);
+    await ctx.get("/api/state");
+    await settle(ctx);
+    const journal = (await ctx.get("/api/journal")).body;
+    assert.equal(journal.days.length, 1);
+    assert.equal(journal.days[0].diaryStatus, "done");
+    assert.equal(journal.days[0].evolution.status, "none");
+    assert.equal(ctx.fal.calls.length, 0);
+  }));
+
+test("a failed evolution can be retried and continues from the drawing step", async () => {
+  let failing = true;
+  const fal = fakeFal();
+  const original = fal.editImage;
+  fal.editImage = async (input) => {
+    if (failing) throw new AppError("provider");
+    return original(input);
+  };
+  await withApp({ fal }, async (ctx) => {
+    await createPet(ctx);
+    const { dataUrl } = await tinyJpegDataUrl();
+    ctx.advance(3 * HOUR);
+    await ctx.post("/api/feed", { image: dataUrl });
+    ctx.advance(10 * HOUR);
+    await ctx.get("/api/state");
+    await settle(ctx);
+    let journal = (await ctx.get("/api/journal")).body;
+    assert.equal(journal.days[0].evolution.status, "failed");
+    const diaryCalls = ctx.llm.calls.length;
+    failing = false;
+    const res = await ctx.post("/api/evolution/retry", { dayKey: journal.days[0].key });
+    assert.equal(res.status, 200);
+    await settle(ctx);
+    journal = (await ctx.get("/api/journal")).body;
+    assert.equal(journal.days[0].evolution.status, "done");
+    assert.equal(ctx.llm.calls.length, diaryCalls); // diary not rewritten
+    assert.equal((await ctx.post("/api/evolution/retry", { dayKey: journal.days[0].key })).body.error, "jobState");
+  });
+});
+
+test("without a fal key the evolution fails with noFal and the diary is kept", async () => {
+  const fal = { configured: false, imageModel: "x", editImage: async () => { throw new AppError("noFal"); } };
+  await withApp({ fal }, async (ctx) => {
+    await createPet(ctx);
+    const { dataUrl } = await tinyJpegDataUrl();
+    ctx.advance(3 * HOUR);
+    await ctx.post("/api/feed", { image: dataUrl });
+    ctx.advance(10 * HOUR);
+    await ctx.get("/api/state");
+    await settle(ctx);
+    const day = (await ctx.get("/api/journal")).body.days[0];
+    assert.equal(day.diaryStatus, "done");
+    assert.deepEqual([day.evolution.status, day.evolution.error], ["failed", "noFal"]);
+  });
+});
+
+test("without keys the game runs and feeding/chat explain the missing key", async () => {
+  const llm = { configured: false, model: "claude-haiku-5-5", json: async () => { throw new AppError("noLlm"); } };
+  await withApp({ llm }, async (ctx) => {
+    await createPet(ctx);
+    const { dataUrl } = await tinyJpegDataUrl();
+    let res = await ctx.post("/api/feed", { image: dataUrl });
+    assert.equal(res.status, 503);
+    assert.equal(res.body.error, "noLlm");
+    assert.match(res.body.message.en, /ANTHROPIC_API_KEY/);
+    res = await ctx.post("/api/chat", { text: "hi" });
+    assert.equal(res.body.error, "noLlm");
+    assert.equal((await ctx.post("/api/pat", {})).status, 200);
+  });
+});
+
+test("turbo: speed, skip ahead with frozen meters, and stops 20 s after the last visit", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    let res = await ctx.post("/api/clock", { speed: 7 });
+    assert.equal(res.body.error, "speed");
+    res = await ctx.post("/api/clock", { speed: 1440 });
+    assert.equal(res.body.clock.speed, 1440);
+    ctx.advance(10_000); // 4 game hours
+    res = await ctx.get("/api/state");
+    assert.equal(res.body.clock.speed, 1440);
+    const fullness = res.body.pet.fullness;
+    // no visits: the background tick does not count
+    ctx.advance(60_000);
+    ctx.app.tick();
+    res = await ctx.get("/api/state");
+    assert.equal(res.body.clock.speed, 1);
+    // 20 s of turbo after the last visit = 8 game hours, then ×1
+    assert.equal(res.body.pet.fullness, fullness - 32);
+    res = await ctx.post("/api/clock", { jump: "next" });
+    assert.equal(res.body.pet.asleep, true);
+    assert.equal(res.body.pet.fullness, fullness - 32);
+  }));
+
+test("turbo can be disabled", () =>
+  withApp({ turbo: false }, async (ctx) => {
+    await createPet(ctx);
+    const res = await ctx.post("/api/clock", { speed: 60 });
+    assert.equal(res.status, 403);
+    assert.equal(res.body.error, "speed");
+    assert.equal((await ctx.get("/api/state")).body.providers.turbo, false);
+  }));
+
+test("jobs resume after a restart, and start-over works", async () => {
+  const dataDir = await tempDir();
+  const llm = fakeLlm();
+  let hold;
+  const blocked = new Promise((r) => (hold = r));
+  const slowLlm = { ...llm, json: async (args) => { await blocked; return llm.json(args); } };
+  const first = await startApp({ dataDir, llm: slowLlm });
+  await createPet(first);
+  await first.post("/api/pat", {});
+  first.advance(13 * HOUR);
+  await first.get("/api/state");
+  await first.app.flush();
+  // simulate a crash while the job is running
+  const save = JSON.parse(await fs.readFile(path.join(dataDir, "save.json"), "utf8"));
+  save.jobs[0].status = "running";
+  await fs.writeFile(path.join(dataDir, "save.json"), JSON.stringify(save));
+  await first.close();
+  hold();
+
+  const second = await startApp({ dataDir, now: first.clock.t });
+  try {
+    second.app.kickAll();
+    await settle(second);
+    const journal = (await second.get("/api/journal")).body;
+    assert.equal(journal.days[0].diaryStatus, "done");
+    const res = await second.post("/api/pet", { name: "新しい", reset: true });
+    assert.equal(res.body.pet.name, "新しい");
+    assert.equal((await second.get("/api/journal")).body.days.length, 0);
+  } finally {
+    await second.app.flush();
+    await second.close();
+  }
+});
+
+test("a v1 save is repaired on load", async () => {
+  const dataDir = await tempDir();
+  await fs.writeFile(path.join(dataDir, "save.json"), JSON.stringify({ version: 1, pet: { name: "古い", sick: true }, forms: [] }));
+  await withApp({ dataDir }, async (ctx) => {
+    const res = await ctx.get("/api/state");
+    assert.equal(res.body.pet.name, "古い");
+    assert.equal(res.body.pet.fullness, 80);
+  });
+});
+
+test("Google login: each signed-in player has a separate save; media is private", async () => {
+  const dataDir = await tempDir();
+  const auth = await createAuth({
+    firebase: { projectId: "demo", apiKey: "k", authDomain: "demo.firebaseapp.com", sdkVersion: "12.18.0" },
+    dataDir,
+    env: { SESSION_SECRET: "x".repeat(32) },
+    verifyIdToken: async (token) => {
+      if (!token.startsWith("ok:")) throw new AppError("auth");
+      const uid = token.slice(3);
+      return { uid, email: `${uid}@example.com`, name: uid, emailVerified: true };
+    },
+  });
+  await withApp({ dataDir, auth }, async (ctx) => {
+    assert.equal((await ctx.get("/api/state")).body.error, "auth");
+    const config = (await ctx.get("/api/config")).body;
+    assert.equal(config.auth.enabled, true);
+    assert.equal(config.auth.projectId, "demo");
+    assert.equal((await ctx.post("/api/session", { idToken: "bad" })).status, 401);
+
+    const login = async (uid) => {
+      const res = await ctx.post("/api/session", { idToken: `ok:${uid}` });
+      assert.equal(res.status, 200);
+      assert.match(res.headers["set-cookie"][0], /HttpOnly/);
+      return { cookie: res.headers["set-cookie"][0].split(";")[0] };
+    };
+    const alice = await login("alice");
+    const bob = await login("bob");
+    assert.equal((await ctx.post("/api/pet", { name: "アリス" }, alice)).status, 200);
+    assert.equal((await ctx.get("/api/state", bob)).body.pet, null);
+    const { dataUrl } = await tinyJpegDataUrl();
+    const fed = await ctx.post("/api/feed", { image: dataUrl }, alice);
+    assert.equal(fed.status, 200);
+    assert.equal((await ctx.get(fed.body.memory.image, alice)).status, 200);
+    assert.equal((await ctx.get(fed.body.memory.image, bob)).status, 404);
+    assert.equal((await ctx.get(fed.body.memory.image)).status, 401);
+    assert.equal((await ctx.get("/api/state", { cookie: `${alice.cookie}x` })).status, 401);
+    const html = await ctx.get("/");
+    assert.match(html.headers["content-security-policy"], /https:\/\/www\.gstatic\.com/);
+    assert.match(html.headers["content-security-policy"], /frame-src https:\/\/demo\.firebaseapp\.com/);
+  });
+});
+
+test("ALLOWED_EMAILS restricts who can sign in", async () => {
+  const dataDir = await tempDir();
+  const auth = await createAuth({
+    firebase: { projectId: "demo", apiKey: "k", authDomain: "demo.firebaseapp.com", sdkVersion: "12.18.0" },
+    dataDir,
+    env: { ALLOWED_EMAILS: "friend@example.com" },
+    verifyIdToken: async (token) => ({ uid: token, email: `${token}@example.com`, name: token, emailVerified: true }),
+  });
+  await withApp({ dataDir, auth }, async (ctx) => {
+    assert.equal((await ctx.post("/api/session", { idToken: "stranger" })).body.error, "forbiddenUser");
+    assert.equal((await ctx.post("/api/session", { idToken: "friend" })).status, 200);
+  });
+});
+
+test("kicking the job runner with no jobs does not block later jobs", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    const player = [...ctx.app.players.values()][0];
+    await player.jobs.kick();
+    await ctx.post("/api/pat", {});
+    ctx.advance(13 * HOUR);
+    await ctx.get("/api/state");
+    await settle(ctx);
+    assert.equal((await ctx.get("/api/journal")).body.days[0].diaryStatus, "done");
+  }));
+
+test("at() helper sanity", () => {
+  assert.ok(at(2026, 11, 28, 9) < at(2026, 11, 28, 10));
+});

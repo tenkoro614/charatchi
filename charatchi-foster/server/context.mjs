@@ -1,0 +1,64 @@
+// Compact JSON "what the character knows" for prompts.
+import { RULES, stageForAge } from "./rules.mjs";
+import { dayKey, hhmm } from "./clock.mjs";
+import { currentForm, petAge } from "./sim.mjs";
+
+export const L = (value, lang) => (value && typeof value === "object" ? value[lang] ?? value.ja ?? value.en : value);
+
+export function describeGame(event, lang = "en") {
+  if (event.game === "acchimuite") {
+    return {
+      game: "Acchi Muite Hoi (look-that-way game)",
+      winner: event.won ? "the player" : "me",
+      score: `${event.player}-${event.pet}`,
+    };
+  }
+  return { game: "Star Catch (catching falling stars)", score: event.score };
+}
+
+function lastDiary(state, beforeKey) {
+  const days = Object.values(state.days)
+    .filter((d) => d.diary && d.key < beforeKey)
+    .sort((a, b) => (a.key < b.key ? 1 : -1));
+  return days[0] ?? null;
+}
+
+export function personaContext(state, t, lang, { includeToday = true, stage } = {}) {
+  const form = currentForm(state);
+  const age = petAge(state, t);
+  const key = dayKey(t);
+  const pet = state.pet;
+  const memoriesById = new Map(state.memories.map((m) => [m.id, m]));
+  const context = {
+    name: pet.name,
+    age,
+    stage: stage ?? stageForAge(age),
+    form: { name: L(form.name, lang), description: L(form.description, lang), personality: L(form.personality, lang) ?? null },
+    olderTraits: state.forms
+      .filter((f) => f.id !== form.id && f.personality)
+      .slice(-4)
+      .map((f) => L(f.personality, lang)),
+  };
+  if (includeToday) {
+    const today = state.days[key];
+    context.status = {
+      fullness: Math.round(pet.fullness),
+      happiness: Math.round(pet.happiness),
+      hungry: pet.fullness < RULES.low,
+      wantsToPlay: pet.happiness < RULES.low,
+      time: hhmm(t),
+      dayOfLife: age,
+    };
+    context.today = {
+      ateMemories: (today?.events ?? [])
+        .filter((e) => e.type === "feed")
+        .map((e) => L(memoriesById.get(e.memoryId)?.title, lang))
+        .filter(Boolean),
+      played: (today?.events ?? []).filter((e) => e.type === "play").map((e) => describeGame(e, lang)),
+    };
+  }
+  context.memories = state.memories.slice(-8).map((m) => L(m.title, lang));
+  const diaryDay = lastDiary(state, key);
+  context.lastDiary = diaryDay ? { title: L(diaryDay.diary.title, lang), body: L(diaryDay.diary.body, lang) } : null;
+  return context;
+}

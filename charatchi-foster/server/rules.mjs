@@ -1,0 +1,79 @@
+// Every game constant and enum (single source of truth). All rates are per GAME hour.
+
+export const MINUTE = 60_000;
+export const HOUR = 60 * MINUTE;
+export const DAY = 24 * HOUR;
+
+export const RULES = Object.freeze({
+  step: 10 * MINUTE,
+  sleepHour: 22,
+  wakeHour: 7,
+  decay: Object.freeze({ fullness: 4, happiness: 3 }),
+  low: 30,
+  high: 70,
+  fullAt: 95,
+  startStats: Object.freeze({ fullness: 80, happiness: 80 }),
+  feed: Object.freeze({ minNutrition: 15, maxNutrition: 40, defaultNutrition: 20 }),
+  chat: Object.freeze({ gain: 2, capPerHour: 10 }),
+  pat: Object.freeze({ gain: 2, capPerHour: 10, cooldownMs: 1200 }),
+  speeds: Object.freeze([1, 60, 360, 1440]),
+  turboIdleMs: 20_000,
+  limits: Object.freeze({
+    name: 12,
+    caption: 80,
+    message: 200,
+    chatLog: 200,
+    events: 60,
+    dayChats: 12,
+    artMemories: 3,
+    uploadBytes: 8 * 1024 * 1024,
+  }),
+});
+
+export const DEFAULT_NAME = "モチ";
+
+export const MOODS = Object.freeze([
+  "neutral", "happy", "excited", "proud", "confident", "surprised", "curious", "calm",
+  "embarrassed", "sad", "worried", "bored", "angry", "sleepy", "hungry",
+]);
+
+export const BADGES = Object.freeze([
+  "cat", "dog", "bird", "magical-hero", "color-ranger", "martial-artist", "programmer", "doctor", "chef",
+]);
+
+export const FLAVORS = Object.freeze([
+  "sweet", "salty", "sour", "bitter", "spicy", "savory", "fluffy", "crunchy", "warm", "cool",
+]);
+
+export const FORM_CELLS = Object.freeze([
+  "happy", "sad", "sick",
+  "sleepy", "in-bed", "hungry",
+  "playing", "angry", "neutral",
+]);
+
+export const GAMES = Object.freeze(["acchimuite", "starcatch"]);
+
+export const TAP_FACES = Object.freeze(["happy", "playing", "sad", "angry", "sleepy", "hungry", "neutral"]);
+
+export const ORIGINAL_FORM = Object.freeze({
+  id: 0,
+  kind: "original",
+  name: { ja: "もちもちモチ", en: "Mochi" },
+  description: {
+    ja: "まっしろで もちもちの、はじまりのすがた。",
+    en: "The very first form: soft, round, and white as fresh mochi.",
+  },
+  personality: null,
+  voice: null,
+});
+
+export function stageForAge(age) {
+  if (age <= 1) return "baby";
+  if (age <= 3) return "child";
+  if (age <= 6) return "kid";
+  return "grown";
+}
+
+export function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
