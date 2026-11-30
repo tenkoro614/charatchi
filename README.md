@@ -85,4 +85,4 @@ scripts/  import-assets.mjs · generate-samples.mjs
 ## License
 
 The source code is under the MIT License (see `LICENSE`). The artwork, sample photos, marketing material, and the
-names "Charatchi" / "キャラっち" are not: they stay with the author and need permission to reuse.
+names "Charatchi" / "キャラっち" are not: they stay with the author and need permission to reuse (see `ASSETS-LICENSE.md`).
