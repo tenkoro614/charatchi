@@ -4,8 +4,24 @@
     {
       "name": "charatchi",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["start"],
+      "runtimeArgs": [
+        "start"
+      ],
       "port": 4321
+    },
+    {
+      "name": "charatchi-solo",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "CHARATCHI_LOGIN=off",
+        "PORT=4322",
+        "CHARATCHI_DATA_DIR=data/solo",
+        "ANTHROPIC_API_KEY=",
+        "FAL_KEY=",
+        "node",
+        "server/index.mjs"
+      ],
+      "port": 4322
     }
   ]
 }

@@ -82,14 +82,15 @@ server/   index (entry) · app (HTTP, routes, per-player games) · rules · cloc
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, synthesized; switch in settings)
           login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js
 tests/    sim, images, server (API with fake Claude/fal, login isolation)
-scripts/  import-assets.mjs · generate-samples.mjs
+scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
 ```
 
 ## 2048 with Mochi
 
 The first game in the Play sheet is a team game: you and the pet take turns moving the tiles of the real 2048, and a
 draw decides who starts. The pet stands on the board, hops to the side it wants to push from, and shoves the tiles
-across; how well it plays depends on its mood and age (`public/games/bot2048.js`). The game is the original 2048 by
+across; how well it plays depends on its mood and age (`public/games/bot2048.js`). In all three games the pet acts with
+its whole body (`public/games/actor.js`): it counts along, flinches, lunges, hops and topples to show what is happening. The game is the original 2048 by
 Gabriele Cirulli, bundled under its MIT License in `public/games/2048/` (see the README there); both players' moves
 are real arrow-key presses sent to it.
 

@@ -326,13 +326,10 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .watch-frame { display: block; width: 100%; height: 440px; border: 3px solid var(--cocoa); border-radius: 22px; background: #faf8ef; }
 .watch-touch { position: absolute; inset: 0; border-radius: 22px; touch-action: none; }
 .watch-touch.yours { cursor: grab; box-shadow: 0 0 0 4px #ffd9e1; }
-/* Mochi stands beside the grid: .watch-mochi is its spot, .watch-lift its height, .watch-pose its squash. */
+/* Mochi stands beside the grid (see games/actor.js for its layers). */
 .watch-stage { position: absolute; inset: 0; pointer-events: none; --s: 64px; }
 .watch-mochi { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
 .watch-mochi[hidden] { display: none; }
-.watch-shadow { position: absolute; left: 20%; right: 20%; bottom: 3%; height: 13%; border-radius: 50%; background: var(--cocoa); opacity: 0.18; }
-.watch-lift, .watch-pose { position: absolute; inset: 0; }
-.watch-pose { transform-origin: 50% 86%; }
 .watch-thought {
   position: absolute; bottom: 82%; left: 40%; display: flex; align-items: center; justify-content: center; gap: 3px;
   min-width: 32px; height: 26px; padding: 0 7px; border: 2.5px solid var(--cocoa); border-radius: 14px 14px 14px 4px;
@@ -370,6 +367,11 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .game-area { display: grid; gap: 10px; }
 .game-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; }
 .game-score { padding: 3px 12px; border-radius: 999px; border: 2px solid var(--cocoa); background: var(--cream); font-variant-numeric: tabular-nums; }
+/* An acting Mochi (games/actor.js): its spot, a ground shadow, its height, and its squash-and-lean layer. */
+.actor { aspect-ratio: 1; }
+.actor-shadow { position: absolute; left: 20%; right: 20%; bottom: 3%; height: 13%; border-radius: 50%; background: var(--cocoa); opacity: 0.18; }
+.actor-lift, .actor-pose { position: absolute; inset: 0; }
+.actor-pose { transform-origin: 50% 86%; }
 .game-stage { position: relative; aspect-ratio: 4 / 3; border: 3px solid var(--cocoa); border-radius: 22px; overflow: hidden; }
 .game-stage .game-character { position: absolute; left: 25%; bottom: 0; width: 50%; }
 .hand-bubble {

@@ -3,8 +3,8 @@
 // Mochi lives on the board: it hops to the side it will push from and shoves the tiles across.
 import { play } from "../sound.js";
 import { t, pick } from "../i18n.js";
-import { CharacterView } from "../character.js";
 import { wait, el, nextButton } from "../fx.js";
+import { createActor } from "./actor.js";
 import { chooseMove, simulate, skillFor, maxTile, emptyCount, KEY_CODES } from "./bot2048.js";
 
 const MAX_MOVES = 300; // both players together
@@ -99,20 +99,14 @@ function createMochi({ board, frame, form, reducedMotion, signal }) {
   const doc = frame.contentDocument;
   const stage = el("div", "watch-stage");
   const outer = el("div", "watch-mochi"); // where it stands
-  const shadow = el("div", "watch-shadow");
-  const lifter = el("div", "watch-lift"); // height off the ground
-  const pose = el("div", "watch-pose"); // squash, stretch and lean
-  const viewRoot = el("div");
+  const actor = createActor(outer, form, { reducedMotion });
+  const { shadow, lifter, pose, view } = actor; // the ground shadow, its height, and its squash and lean
   const thought = el("div", "watch-thought");
   thought.hidden = true;
-  pose.append(viewRoot);
-  lifter.append(pose, thought); // the bubble rides along when it jumps
-  outer.append(shadow, lifter);
+  lifter.append(thought); // the bubble rides along when it jumps
   outer.hidden = true;
   stage.append(outer);
   board.append(stage);
-  const view = new CharacterView(viewRoot);
-  view.setForm(form);
 
   const lively = () => !reducedMotion();
   let size = 64;
@@ -331,24 +325,7 @@ function createMochi({ board, frame, form, reducedMotion, signal }) {
   }
 
   /** A happy hop on the spot (two for a big moment). */
-  function cheer(big, delay = 0) {
-    if (!lively()) return;
-    const up = big ? 20 : 12;
-    const options = { duration: 300, delay, iterations: big ? 2 : 1 };
-    lifter.animate(
-      [
-        { transform: "translateY(0)", easing: "cubic-bezier(.2, .8, .5, 1)" },
-        { transform: `translateY(${-up}px)`, easing: "cubic-bezier(.5, 0, .8, .2)" },
-        { transform: "translateY(0)" },
-      ],
-      options,
-    );
-    shadow.animate([{ transform: "scale(1)" }, { transform: "scale(0.7)" }, { transform: "scale(1)" }], options);
-    pose.animate(
-      [{ transform: "scale(1.12, 0.88)" }, { transform: "scale(0.94, 1.08)", offset: 0.5 }, { transform: "scale(1.12, 0.88)" }],
-      options,
-    );
-  }
+  const cheer = (big, delay = 0) => actor.hop({ up: big ? 20 : 12, times: big ? 2 : 1, delay });
 
   /** Stars burst from each newly merged tile as it pops; bigger tiles get a ring too. */
   function sparkle(merges) {

@@ -975,7 +975,6 @@ function gameContext(signal) {
     form: state.form,
     signal,
     reducedMotion,
-    sprite: formImage(state.form, "playing", { still: true }),
     happiness: state.pet.happiness,
     stage: state.pet.stage,
   };

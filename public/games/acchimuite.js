@@ -1,8 +1,10 @@
 // Mini-game: あっちむいてホイ / Look That Way! (first to 3 points).
+// Mochi plays with its whole body (see actor.js): it counts along, throws its hand out, feints before it
+// points, springs when it looks away, and topples when it is caught.
 import { play } from "../sound.js";
 import { t } from "../i18n.js";
-import { CharacterView } from "../character.js";
 import { wait, el, stamp, clearStamps, confetti, nextButton, replay } from "../fx.js";
+import { createActor } from "./actor.js";
 
 const HANDS = {
   rock: { glyph: "✊", key: "game.rock", beats: "scissors" },
@@ -13,9 +15,10 @@ const handLabel = (h) => `${HANDS[h].glyph} ${t(HANDS[h].key)}`;
 const dirGlyph = { left: "⬅️", right: "➡️" };
 const pointGlyph = { left: "👈", right: "👉" };
 const randomOf = (list) => list[Math.floor(Math.random() * list.length)];
+const sideOf = { left: -1, right: 1 };
 
 export async function startAcchimuite(root, ctx) {
-  const { name, form, signal } = ctx;
+  const { name, form, signal, reducedMotion } = ctx;
   root.replaceChildren();
 
   // Scoreboard
@@ -35,10 +38,8 @@ export async function startAcchimuite(root, ctx) {
   // Duel stage
   const stage = el("div", "game-stage duel");
   const charBox = el("div", "game-character");
-  const viewRoot = el("div");
-  charBox.append(viewRoot);
-  const view = new CharacterView(viewRoot);
-  view.setForm(form);
+  const actor = createActor(charBox, form, { reducedMotion });
+  const { view } = actor;
   view.setMood("curious");
   const playerHand = el("div", "hand-bubble player");
   const petHand = el("div", "hand-bubble pet");
@@ -123,16 +124,20 @@ export async function startAcchimuite(root, ctx) {
       const theirs = randomOf(["rock", "scissors", "paper"]);
       playerHand.classList.add("shaking");
       petHand.classList.add("shaking");
+      // Mochi dips on every beat of the count, like the shaking fists.
       if (tie) {
         setExplain(t("acchi.aiko"));
         play("count");
+        actor.pump();
         await wait(450, signal);
       } else {
         setExplain(t("acchi.jan"));
         play("count");
+        actor.pump();
         await wait(450, signal);
         setExplain(t("acchi.ken"));
         play("count");
+        actor.pump();
         await wait(450, signal);
       }
       playerHand.classList.remove("shaking");
@@ -143,6 +148,7 @@ export async function startAcchimuite(root, ctx) {
       replay(petHand, "pop");
       setExplain(t(tie ? "game.sho" : "game.pon"));
       play("pon");
+      actor.thrust();
       await wait(750, signal);
 
       // 2. Tie
@@ -153,6 +159,8 @@ export async function startAcchimuite(root, ctx) {
         replay(petHand, "tie");
         stamp(fxStage, t("acchi.stamp.tie"), "neutral");
         play("tie");
+        view.setMood("surprised");
+        actor.hop({ up: 8 });
         setExplain(t("acchi.tieHead"), [t("acchi.sameHands", { hand: handLabel(mine) })]);
         await wait(1900, signal);
         tie = true;
@@ -173,6 +181,8 @@ export async function startAcchimuite(root, ctx) {
         t("acchi.beats", { a: handLabel(w), b: handLabel(l) }),
       ]);
       view.setMood(playerWon ? "worried" : "confident");
+      if (playerWon) actor.flinch();
+      else actor.hop({ up: 14, times: 2 });
       await wait(2000, signal);
 
       // 4. Hoi
@@ -209,6 +219,9 @@ export async function startAcchimuite(root, ctx) {
       setExplain(t("game.acchi"));
       play("shake");
       pointerHand.classList.add("wiggle");
+      // The looker braces to spring away; the pointer feints left and right.
+      if (playerWon) actor.tense(900);
+      else actor.sway(900);
       await wait(900, signal);
       pointerHand.classList.remove("wiggle");
       const pointDir = playerWon ? myDir : petDir;
@@ -217,10 +230,12 @@ export async function startAcchimuite(root, ctx) {
       replay(pointerHand, `swipe-${pointDir}`);
       if (playerWon) {
         view.look(lookDir);
+        actor.snap(sideOf[lookDir]);
       } else {
         playerGlyph.textContent = dirGlyph[lookDir];
         replay(playerHand, `swipe-${lookDir}`);
         view.setMood("confidence");
+        actor.lunge(sideOf[pointDir]);
       }
       stamp(fxStage, t("game.hoi"), "neutral", "sm");
       play("hoi");
@@ -245,6 +260,12 @@ export async function startAcchimuite(root, ctx) {
         setExplain(t(playerWon ? "game.playerPoint" : "game.petPoint", { name }), list);
         view.look(null);
         view.setMood(playerWon ? "embarrassed" : "excited");
+        // Caught, it topples the way it looked; when its own point lands, it jumps for joy.
+        if (playerWon) actor.tumble(sideOf[lookDir]);
+        else {
+          actor.release();
+          actor.hop({ up: 16, times: 2 });
+        }
         if (playerWon) confetti(fxStage, 18);
       } else {
         stamp(fxStage, t("acchi.stamp.safe"), "neutral");
@@ -252,12 +273,16 @@ export async function startAcchimuite(root, ctx) {
         setExplain(t("acchi.safeHead"), list);
         view.look(null);
         view.setMood(playerWon ? "smirk" : "flustered");
+        // It got away with it (a pleased little hop), or its point missed (it deflates).
+        if (playerWon) actor.hop({ up: 10, delay: 150 });
+        else actor.slump();
       }
 
       // 6. Next
       const over = score.player >= 3 || score.pet >= 3;
       await nextButton(buttons, t(over ? "acchi.toFinal" : "acchi.next"), signal);
       view.look(null);
+      actor.release();
     }
 
     // 7. Final
@@ -267,6 +292,7 @@ export async function startAcchimuite(root, ctx) {
     if (won) confetti(fxStage, 40);
     play(won ? "win" : "lose");
     view.setMood(won ? "happy" : "proud");
+    actor.hop(won ? { up: 12 } : { up: 18, times: 3 });
     setExplain(t(won ? "acchi.finalWin" : "acchi.finalLose", { name }), [
       t("game.score", { a: score.player, b: score.pet, name }),
     ]);

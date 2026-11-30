@@ -1,6 +1,9 @@
 // Mini-game: ほしキャッチ / Star Catch (30 s).
+// Mochi acts with its body: it leans into a run and waddles, stretches up under something good, hops and
+// smiles on a catch, and is flattened, shivering and dripping when a rain cloud lands on it.
 import { play } from "../sound.js";
 import { t } from "../i18n.js";
+import { formImage, posePlacement } from "../character.js";
 import { wait, el, countUp, nextButton, replay } from "../fx.js";
 
 const W = 360;
@@ -8,6 +11,9 @@ const H = 480;
 const DURATION = 30;
 const SPRITE = 124;
 const PLAYER_Y = H - 68;
+const GROUND_Y = PLAYER_Y + SPRITE * 0.28; // where its feet touch (the art's ground line is 90% down the square)
+const HOP = 0.3; // seconds a catch hop lasts
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 const KINDS = {
   star: { points: 1, radius: 15, color: "#ffd86b" },
@@ -42,7 +48,7 @@ function drawCloud(g, r) {
 }
 
 export async function startStarcatch(root, ctx) {
-  const { signal, sprite } = ctx;
+  const { signal, form, reducedMotion } = ctx;
   root.replaceChildren();
   const top = el("div", "game-top");
   const timeEl = el("span", "game-score", t("game.time", { n: DURATION }));
@@ -63,11 +69,21 @@ export async function startStarcatch(root, ctx) {
   const g = canvas.getContext("2d");
   g.scale(dpr, dpr);
 
-  const img = new Image();
-  img.src = sprite;
+  // One still image per mood, each with where it sits in the character's square.
+  const sprites = Object.fromEntries(
+    ["playing", "happy", "sad"].map((mood) => {
+      const img = new Image();
+      img.src = formImage(form, mood, { still: true });
+      return [mood, { img, place: posePlacement(form, mood) }];
+    }),
+  );
   const bgStars = Array.from({ length: 18 }, () => ({ x: Math.random() * W, y: Math.random() * (H * 0.6), r: 0.8 + Math.random() * 1.4 }));
 
-  const s = { x: W / 2, target: W / 2, facing: 1, stunUntil: 0, score: 0, caught: 0, missed: 0, items: [], texts: [], elapsed: 0, spawnIn: 0.4, keys: new Set() };
+  const s = {
+    x: W / 2, target: W / 2, facing: 1, stunUntil: 0, score: 0, caught: 0, missed: 0, items: [], texts: [], elapsed: 0, spawnIn: 0.4, keys: new Set(),
+    // Acting: run speed, waddle phase, how far it is stretching up, when it last hopped or dipped, and bits flying about.
+    playing: false, cheering: false, vx: 0, walk: 0, reach: 0, hopAt: -1e9, happyUntil: 0, dipAt: -1e9, bits: [],
+  };
 
   function drawBackground() {
     const grad = g.createLinearGradient(0, 0, 0, H);
@@ -121,22 +137,125 @@ export async function startStarcatch(root, ctx) {
   }
 
   function drawPlayer(now) {
+    const lively = !reducedMotion();
     const stunned = now < s.stunUntil;
-    g.save();
-    g.translate(s.x, PLAYER_Y);
-    if (stunned) {
-      g.globalAlpha = 0.55;
-      g.rotate(Math.sin(now / 50) * 0.12);
+    const mood = stunned ? "sad" : s.cheering || now < s.happyUntil ? "happy" : "playing";
+    let lift = 0;
+    let wide = 1;
+    let tall = 1;
+    let lean = 0;
+    let shiver = 0;
+    if (lively) {
+      if (stunned) {
+        // Rained on: flattened and shivering.
+        wide = 1.12;
+        tall = 0.86;
+        shiver = Math.sin(now / 28) * 2.5;
+      } else {
+        // Leaning into the run, with a waddle.
+        const run = Math.min(1, Math.abs(s.vx) / 120);
+        lean = clamp(s.vx / 320, -1, 1) * 0.2;
+        lift += Math.abs(Math.sin(s.walk)) * 5 * run;
+        // Stretching up toward something good overhead.
+        tall *= 1 + 0.06 * s.reach;
+        wide *= 1 - 0.035 * s.reach;
+        // The hop that makes a catch (and the spring on "Start").
+        const hop = (now - s.hopAt) / 1000 / HOP;
+        if (hop < 1) {
+          const arc = Math.sin(Math.PI * hop);
+          lift += arc * 16;
+          wide *= 1 - 0.07 * arc;
+          tall *= 1 + 0.09 * arc;
+        } else if (hop < 1.35) {
+          const land = 1 - (hop - 1) / 0.35;
+          wide *= 1 + 0.09 * land;
+          tall *= 1 - 0.08 * land;
+        }
+        // A dip on each count of the countdown, like a runner getting set.
+        const dip = (now - s.dipAt) / 300;
+        if (dip < 1) {
+          const k = Math.sin(Math.PI * dip);
+          wide *= 1 + 0.09 * k;
+          tall *= 1 - 0.1 * k;
+        }
+        if (s.cheering) lift += Math.abs(Math.sin((now / 1000) * Math.PI * 2.2)) * 18;
+        else if (!s.playing) tall *= 1 + Math.sin(now / 600) * 0.012; // breathing while it waits
+      }
     }
-    g.scale(s.facing, 1);
-    if (img.complete && img.naturalWidth) g.drawImage(img, -SPRITE / 2, -SPRITE * 0.62, SPRITE, SPRITE);
-    else {
+    // Its shadow stays on the hill and shrinks as it leaves the ground.
+    g.save();
+    g.fillStyle = "rgba(50, 40, 80, 0.28)";
+    g.beginPath();
+    g.ellipse(s.x, GROUND_Y + 2, 34 * (1 - lift / 70), 7 * (1 - lift / 70), 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    const ready = sprites[mood].img.complete && sprites[mood].img.naturalWidth ? sprites[mood] : sprites.playing;
+    g.save();
+    g.translate(s.x + shiver, GROUND_Y - lift);
+    g.rotate(lean);
+    g.scale(s.facing * wide, tall);
+    if (ready.img.complete && ready.img.naturalWidth) {
+      const size = SPRITE * ready.place.scale;
+      g.drawImage(ready.img, -SPRITE / 2 + ready.place.x * SPRITE, -SPRITE * 0.9 + ready.place.y * SPRITE, size, size);
+    } else {
       g.fillStyle = "#fff";
       g.beginPath();
-      g.arc(0, 0, 40, 0, Math.PI * 2);
+      g.arc(0, -40, 40, 0, Math.PI * 2);
       g.fill();
     }
     g.restore();
+  }
+
+  /** Little things thrown off by a catch: stars, hearts, or raindrops. */
+  function burst(kind, x, y) {
+    if (reducedMotion()) return;
+    if (kind === "star") {
+      for (let i = 0; i < 5; i++) {
+        const a = (Math.PI * (0.15 + 0.7 * (i / 4))) + (Math.random() - 0.5) * 0.2;
+        s.bits.push({ kind, x, y, vx: Math.cos(a) * 120, vy: -Math.sin(a) * 170, pull: 520, life: 0.5, size: 5, rot: Math.random() * 3, spin: 8 });
+      }
+    } else if (kind === "candy") {
+      for (const side of [-1, 0, 1]) s.bits.push({ kind, x: x + side * 14, y, vx: side * 26, vy: -80 - Math.random() * 30, pull: 0, life: 0.7, size: 6, rot: side * 0.2, spin: 0 });
+    } else {
+      for (let i = 0; i < 7; i++) s.bits.push({ kind, x: x + (Math.random() - 0.5) * 40, y, vx: (Math.random() - 0.5) * 170, vy: -60 - Math.random() * 90, pull: 700, life: 0.55, size: 4, rot: 0, spin: 0 });
+    }
+  }
+
+  function drawBits(dt) {
+    for (const bit of s.bits) {
+      bit.life -= dt;
+      bit.vy += bit.pull * dt;
+      bit.x += bit.vx * dt;
+      bit.y += bit.vy * dt;
+      bit.rot += bit.spin * dt;
+      g.save();
+      g.globalAlpha = clamp(bit.life / 0.2, 0, 1);
+      g.translate(bit.x, bit.y);
+      g.rotate(bit.rot);
+      g.lineWidth = 1.5;
+      g.strokeStyle = "#5a3a2c";
+      if (bit.kind === "star") {
+        g.fillStyle = "#ffe58a";
+        drawStar(g, bit.size);
+      } else if (bit.kind === "candy") {
+        g.fillStyle = "#ff9fb8";
+        drawHeart(g, bit.size);
+      } else {
+        // A raindrop pointing along its fall.
+        g.rotate(Math.atan2(bit.vy, bit.vx) - Math.PI / 2);
+        g.fillStyle = "#8fc0ff";
+        g.beginPath();
+        g.moveTo(0, -bit.size * 1.6);
+        g.quadraticCurveTo(bit.size, 0, 0, bit.size * 0.8);
+        g.quadraticCurveTo(-bit.size, 0, 0, -bit.size * 1.6);
+        g.closePath();
+      }
+      g.fill();
+      g.stroke();
+      g.restore();
+    }
+    s.bits = s.bits.filter((bit) => bit.life > 0);
   }
 
   function drawTexts(dt) {
@@ -161,6 +280,7 @@ export async function startStarcatch(root, ctx) {
     drawBackground();
     for (const item of s.items) drawItem(item);
     drawPlayer(now);
+    drawBits(dt);
     drawTexts(dt);
   }
 
@@ -188,12 +308,102 @@ export async function startStarcatch(root, ctx) {
   };
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKey);
+  /** One step of the game itself; returns true when the time is up. */
+  function update(now, dt) {
+    s.elapsed += dt;
+    const p = Math.min(1, s.elapsed / DURATION);
+    const before = s.x;
+    // Movement
+    const dir = [...s.keys].reduce((acc, k) => acc + (keyMap[k] ?? 0), 0);
+    s.target = Math.max(30, Math.min(W - 30, s.target));
+    if (dir && now >= s.stunUntil) {
+      s.facing = Math.sign(dir);
+      s.x = Math.max(30, Math.min(W - 30, s.x + Math.sign(dir) * 300 * dt));
+      s.target = s.x;
+    } else if (now >= s.stunUntil) {
+      const dx = (s.target - s.x) * Math.min(1, 14 * dt);
+      if (Math.abs(dx) > 0.3) s.facing = dx < 0 ? -1 : 1;
+      s.x += dx;
+    }
+    s.vx += ((s.x - before) / Math.max(dt, 0.001) - s.vx) * Math.min(1, 12 * dt);
+    s.walk += Math.abs(s.x - before) / 14;
+    // Spawning
+    s.spawnIn -= dt;
+    if (s.spawnIn <= 0) {
+      const roll = Math.random();
+      const kind = roll < 0.12 + 0.16 * p ? "cloud" : roll < 0.24 + 0.16 * p ? "candy" : "star";
+      s.items.push({
+        kind,
+        x: 20 + Math.random() * (W - 40),
+        y: -30,
+        speed: 135 + 140 * p + Math.random() * 60,
+        rot: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 3,
+      });
+      s.spawnIn = 0.72 - 0.34 * p + Math.random() * 0.18;
+    }
+    // Falling + catching
+    const bandTop = H - SPRITE * 0.78;
+    const bandBottom = bandTop + 46;
+    let reaching = 0;
+    for (const item of s.items) {
+      item.y += item.speed * dt;
+      item.rot += item.spin * dt;
+      const r = KINDS[item.kind].radius;
+      if (!item.done && Math.abs(item.x - s.x) <= 46 && item.y + r >= bandTop && item.y - r <= bandBottom) {
+        item.done = true;
+        const pts = KINDS[item.kind].points;
+        s.score = Math.max(0, s.score + pts);
+        s.texts.push({ text: pts > 0 ? `+${pts}` : `${pts}`, x: item.x, y: item.y - 10, life: 0.8, color: pts > 0 ? "#fff3a0" : "#9cc3ff" });
+        play(item.kind);
+        burst(item.kind, item.x, item.y);
+        if (item.kind === "cloud") {
+          s.stunUntil = now + 600;
+          replay(wrap, "shake");
+        } else {
+          s.caught += 1;
+          s.hopAt = now;
+          s.happyUntil = now + 450;
+        }
+      } else if (!item.done && item.y - r > H) {
+        item.done = true;
+        if (item.kind !== "cloud") s.missed += 1;
+      } else if (!item.done && item.kind !== "cloud" && Math.abs(item.x - s.x) <= 52 && item.y < bandTop && item.y > bandTop - 150) {
+        reaching = 1;
+      }
+    }
+    s.reach += (reaching - s.reach) * Math.min(1, 10 * dt);
+    s.items = s.items.filter((i) => !i.done);
+    // HUD
+    const left = Math.max(0, Math.ceil(DURATION - s.elapsed));
+    timeEl.textContent = t("game.time", { n: left });
+    timeEl.classList.toggle("hurry", left <= 5);
+    scoreEl.textContent = t("game.points", { n: s.score });
+    return s.elapsed >= DURATION;
+  }
+
+  // One drawing loop for the whole game, so Mochi keeps moving before the start and after the end.
+  let raf = 0;
+  let last = performance.now();
+  let timeUp = null;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!document.hidden) {
+      if (s.playing && update(now, dt)) {
+        s.playing = false;
+        timeUp?.();
+      }
+      render(now, dt);
+    }
+    raf = requestAnimationFrame(frame);
+  }
   const cleanup = () => {
+    cancelAnimationFrame(raf);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("keyup", onKey);
   };
-
-  render(performance.now());
+  raf = requestAnimationFrame(frame);
 
   try {
     // Start button
@@ -203,97 +413,27 @@ export async function startStarcatch(root, ctx) {
     for (const n of ["3", "2", "1"]) {
       overlay.replaceChildren(el("span", "count", n));
       play("count");
+      s.dipAt = performance.now();
       await wait(650, signal);
     }
     overlay.replaceChildren(el("span", "count", t("game.start")));
     play("go");
+    s.hopAt = performance.now();
     await wait(550, signal);
     overlay.classList.remove("dim");
     overlay.replaceChildren();
 
-    // Game loop
+    // The game runs until the time is up.
     await new Promise((resolve, reject) => {
-      let last = performance.now();
-      let raf = 0;
-      signal.addEventListener("abort", () => {
-        cancelAnimationFrame(raf);
-        reject(signal.reason);
-      }, { once: true });
-      function frame(now) {
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        if (document.hidden) {
-          raf = requestAnimationFrame(frame);
-          return;
-        }
-        s.elapsed += dt;
-        const p = Math.min(1, s.elapsed / DURATION);
-        // Movement
-        const dir = [...s.keys].reduce((acc, k) => acc + (keyMap[k] ?? 0), 0);
-        s.target = Math.max(30, Math.min(W - 30, s.target));
-        if (dir && now >= s.stunUntil) {
-          s.facing = Math.sign(dir);
-          s.x = Math.max(30, Math.min(W - 30, s.x + Math.sign(dir) * 300 * dt));
-          s.target = s.x;
-        } else if (now >= s.stunUntil) {
-          const dx = (s.target - s.x) * Math.min(1, 14 * dt);
-          if (Math.abs(dx) > 0.3) s.facing = dx < 0 ? -1 : 1;
-          s.x += dx;
-        }
-        // Spawning
-        s.spawnIn -= dt;
-        if (s.spawnIn <= 0) {
-          const roll = Math.random();
-          const kind = roll < 0.12 + 0.16 * p ? "cloud" : roll < 0.24 + 0.16 * p ? "candy" : "star";
-          s.items.push({
-            kind,
-            x: 20 + Math.random() * (W - 40),
-            y: -30,
-            speed: 135 + 140 * p + Math.random() * 60,
-            rot: Math.random() * Math.PI,
-            spin: (Math.random() - 0.5) * 3,
-          });
-          s.spawnIn = 0.72 - 0.34 * p + Math.random() * 0.18;
-        }
-        // Falling + catching
-        const bandTop = H - SPRITE * 0.78;
-        const bandBottom = bandTop + 46;
-        for (const item of s.items) {
-          item.y += item.speed * dt;
-          item.rot += item.spin * dt;
-          const r = KINDS[item.kind].radius;
-          if (!item.done && Math.abs(item.x - s.x) <= 46 && item.y + r >= bandTop && item.y - r <= bandBottom) {
-            item.done = true;
-            const pts = KINDS[item.kind].points;
-            s.score = Math.max(0, s.score + pts);
-            s.texts.push({ text: pts > 0 ? `+${pts}` : `${pts}`, x: item.x, y: item.y - 10, life: 0.8, color: pts > 0 ? "#fff3a0" : "#9cc3ff" });
-            play(item.kind);
-            if (item.kind === "cloud") {
-              s.stunUntil = now + 600;
-              replay(wrap, "shake");
-            } else {
-              s.caught += 1;
-            }
-          } else if (!item.done && item.y - r > H) {
-            item.done = true;
-            if (item.kind !== "cloud") s.missed += 1;
-          }
-        }
-        s.items = s.items.filter((i) => !i.done);
-        // HUD
-        const left = Math.max(0, Math.ceil(DURATION - s.elapsed));
-        timeEl.textContent = t("game.time", { n: left });
-        timeEl.classList.toggle("hurry", left <= 5);
-        scoreEl.textContent = t("game.points", { n: s.score });
-        render(now, dt);
-        if (s.elapsed >= DURATION) {
-          resolve();
-          return;
-        }
-        raf = requestAnimationFrame(frame);
-      }
-      raf = requestAnimationFrame(frame);
+      timeUp = resolve;
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      last = performance.now();
+      s.playing = true;
     });
+    s.items = [];
+    s.vx = 0;
+    s.reach = 0;
+    s.cheering = true;
 
     // Finish overlay
     play("finish");

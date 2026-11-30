@@ -36,6 +36,17 @@ export function formImage(form, mood, { still = reduced() } = {}) {
   return originalFile(mood, { still });
 }
 
+/**
+ * Where a mood's image sits inside the character's square: offsets and size as fractions of the square
+ * (the original poses are framed differently, so this lines them up; evolved cells fill the square).
+ */
+export function posePlacement(form, mood) {
+  if (form?.kind === "evolved" && form.cells) return { x: 0, y: 0, scale: 1 };
+  const name = BASE_POSES.has(mood) ? mood : ORIGINAL[mood] ?? "neutral";
+  const pose = BASE_POSES.has(name) ? layout?.states?.[name] : null;
+  return pose ? { x: pose.x / 512, y: pose.y / 512, scale: pose.scale } : { x: 0, y: 0, scale: 1 };
+}
+
 const cache = new Map();
 function preload(src) {
   if (!cache.has(src)) {
