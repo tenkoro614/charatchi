@@ -355,7 +355,7 @@ test("Google login: each signed-in player has a separate save; media is private"
     assert.equal((await ctx.get("/api/state", { cookie: `${alice.cookie}x` })).status, 401);
     const html = await ctx.get("/");
     assert.match(html.headers["content-security-policy"], /https:\/\/www\.gstatic\.com/);
-    assert.match(html.headers["content-security-policy"], /frame-src https:\/\/demo\.firebaseapp\.com/);
+    assert.match(html.headers["content-security-policy"], /frame-src 'self' https:\/\/demo\.firebaseapp\.com/);
   });
 });
 
@@ -472,3 +472,22 @@ test("AI failures are reported as one structured log line; refusals and missing 
   assert.equal(lines.length, 1);
   assert.equal((await fal.editRoom({})).length > 0, true);
 });
+
+test("the pet's own 2048 session is rewarded, and the bundled game may only be framed by this site", () =>
+  withApp({}, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    let res = await ctx.post("/api/play", { game: "watch2048", result: { score: 1200, best: 128, moves: 90 } });
+    assert.equal(res.status, 200);
+    assert.ok(res.body.delta.happiness > 0);
+    for (const bad of [{ score: 10, best: 100, moves: 5 }, { score: -1, best: 64, moves: 5 }, { score: 10, best: 64, moves: 9999 }, { score: 10, best: 1, moves: 5 }]) {
+      res = await ctx.post("/api/play", { game: "watch2048", result: bad });
+      assert.equal(res.status, 400, JSON.stringify(bad));
+    }
+    const game = await ctx.get("/games/2048/index.html");
+    assert.equal(game.status, 200);
+    assert.match(game.headers["content-security-policy"], /frame-ancestors 'self'/);
+    const home = await ctx.get("/");
+    assert.match(home.headers["content-security-policy"], /frame-ancestors 'none'/);
+    assert.match((await ctx.get("/games/2048/style/fonts/ClearSans-Bold-webfont.woff")).headers["content-type"], /font\/woff/);
+    assert.match((await ctx.get("/games/2048/LICENSE.txt")).raw.toString(), /Gabriele Cirulli/);
+  }));

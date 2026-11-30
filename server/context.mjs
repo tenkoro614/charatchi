@@ -13,6 +13,9 @@ export function describeGame(event, lang = "en") {
       score: `${event.player}-${event.pet}`,
     };
   }
+  if (event.game === "watch2048") {
+    return { game: "2048, the number puzzle: I played it by myself while the player watched", biggestTile: event.best, score: event.score };
+  }
   return { game: "Star Catch (catching falling stars)", score: event.score };
 }
 

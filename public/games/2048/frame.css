@@ -1,0 +1,11 @@
+/* Charatchi's own additions: fit the original 2048 page into the Play sheet. */
+html, body { margin: 0; padding: 6px 0 0; background: #faf8ef; overflow: hidden; }
+.container { width: 280px; margin: 0 auto; }
+.heading { margin-bottom: 10px; }
+.heading:after { content: ""; display: block; clear: both; }
+h1.title { font-size: 32px; margin: 4px 0 0; }
+.game-container { margin-top: 0; }
+.credit { margin: 8px 0 0; font-size: 11px; line-height: 1.3; text-align: center; color: #776e65; }
+.restart-button[hidden] { display: none; }
+/* The watcher cannot press these: Mochi decides when to stop. */
+.game-message .lower { display: none; }

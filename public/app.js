@@ -6,6 +6,7 @@ import { wait, el, replay, confetti, countUp } from "./fx.js";
 import { watchIcons } from "./icons.js";
 import { startAcchimuite } from "./games/acchimuite.js";
 import { startStarcatch } from "./games/starcatch.js";
+import { startWatch2048 } from "./games/watch2048.js";
 import { play, unlockSound, soundOn, setSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -975,8 +976,12 @@ function gameContext(signal) {
     signal,
     reducedMotion,
     sprite: formImage(state.form, "playing", { still: true }),
+    happiness: state.pet.happiness,
+    stage: state.pet.stage,
   };
 }
+
+const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048 };
 
 async function runGame(game) {
   gameAbort?.abort();
@@ -990,7 +995,7 @@ async function runGame(game) {
   const before = { ...state.pet };
   let result;
   try {
-    result = await (game === "acchimuite" ? startAcchimuite : startStarcatch)(area, gameContext(controller.signal));
+    result = await GAME_STARTERS[game](area, gameContext(controller.signal));
   } catch (error) {
     if (controller.signal.aborted) return;
     throw error;
@@ -1013,9 +1018,10 @@ function showReward(game, result, before, response) {
   $("play-title").textContent = t("play.resultTitle");
   const after = response.state.pet;
   const petWon = game === "acchimuite" && result.player < 3;
-  const mood = petWon ? "proud" : "excited";
+  const mood = petWon || game === "watch2048" ? "proud" : "excited";
   let line;
   if (game === "acchimuite") line = t(petWon ? "react.acchimuite.lose" : "react.acchimuite.win");
+  else if (game === "watch2048") line = t(result.best >= 128 ? "react.watch2048.great" : "react.watch2048.ok", { n: result.best });
   else line = t(result.score >= 30 ? "react.starcatch.great" : "react.starcatch.ok", { n: result.score });
   pendingStageReaction = { mood, line };
 

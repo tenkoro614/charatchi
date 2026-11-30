@@ -33,13 +33,15 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".webmanifest": "application/manifest+json",
   ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 const MEDIA = /^\/media\/(forms\/(\d{1,6})\/([a-z-]+)\.png|memories\/(m\d+)(_t)?\.jpg|forms\/(\d{1,6})\/room\.jpg)$/;
 const FORM_FILES = new Set(["happy", "sad", "sick", "sleepy", "in-bed", "hungry", "playing", "angry", "neutral", "sheet"]);
 
-function csp(auth) {
+function csp(auth, { framedBySelf = false } = {}) {
   const fb = auth.enabled ? auth.clientConfig : null;
   const script = ["'self'", ...(fb ? ["https://www.gstatic.com", "https://apis.google.com"] : [])];
   const connect = [
@@ -56,10 +58,11 @@ function csp(auth) {
     `connect-src ${connect.join(" ")}`,
     "object-src 'none'",
     "base-uri 'none'",
-    "frame-ancestors 'none'",
+    // Only the bundled 2048 page may be framed, and only by this site (the pet plays it in the Play sheet).
+    `frame-ancestors ${framedBySelf ? "'self'" : "'none'"}`,
     "form-action 'none'",
   ];
-  if (fb) parts.push(`frame-src https://${fb.authDomain} https://accounts.google.com https://apis.google.com`);
+  if (fb) parts.push(`frame-src 'self' https://${fb.authDomain} https://accounts.google.com https://apis.google.com`);
   return parts.join("; ");
 }
 
@@ -485,7 +488,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
     if (!TYPES[ext]) throw new AppError("notFound");
     const headers = { "Content-Type": TYPES[ext], "Cache-Control": "no-cache" };
     if (ext === ".html") {
-      headers["Content-Security-Policy"] = csp(auth);
+      headers["Content-Security-Policy"] = csp(auth, { framedBySelf: rel === "/games/2048/index.html" });
       headers["Referrer-Policy"] = "no-referrer";
     }
     return serveFile(req, res, file, headers);

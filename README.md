@@ -85,7 +85,14 @@ tests/    sim, images, server (API with fake Claude/fal, login isolation)
 scripts/  import-assets.mjs · generate-samples.mjs
 ```
 
+## Mochi plays 2048
+
+The Play sheet has a watch mode: the pet plays the real 2048 by itself while you cheer. The game is the original
+2048 by Gabriele Cirulli, bundled unchanged under its MIT License in `public/games/2048/` (see the README there). The
+pet presses the game's arrow keys for real; how well it plays depends on its mood and age (`public/games/bot2048.js`).
+
 ## License
 
 The source code is under the MIT License (see `LICENSE`). The artwork, sample photos, marketing material, and the
 names "Charatchi" / "キャラっち" are not: they stay with the author and need permission to reuse (see `ASSETS-LICENSE.md`).
+The bundled 2048 in `public/games/2048/` is © Gabriele Cirulli, MIT License; its Clear Sans fonts are © Intel, Apache License 2.0.
