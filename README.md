@@ -32,11 +32,12 @@ shows a retry button.
 ## Google login
 
 Players sign in with Google, and every account gets its own pet, memories, diaries, and forms
-(`data/users/<hashed uid>/`). Login is on by default with the `charatchi` Firebase project whose web config is in
-`firebase.config.json` (public by design). Set `CHARATCHI_LOGIN=off` for a single local player like the spec, or
-`FIREBASE_PROJECT_ID` / `FIREBASE_API_KEY` / `FIREBASE_AUTH_DOMAIN` / `FIREBASE_APP_ID` to use another project.
+(`data/users/<hashed uid>/`). Login turns on when you provide your own Firebase project: copy
+`firebase.config.example.json` to `firebase.config.json` (not committed) and fill in your project's web config, or set
+`FIREBASE_PROJECT_ID` / `FIREBASE_API_KEY` / `FIREBASE_AUTH_DOMAIN` / `FIREBASE_APP_ID`. With neither, or with
+`CHARATCHI_LOGIN=off`, there is a single local player like the spec. The repository does not include anyone's project.
 
-One-time setup in the [Firebase console](https://console.firebase.google.com/project/your-project-id/authentication):
+One-time setup in your project's [Firebase console](https://console.firebase.google.com/) under Authentication:
 
 1. **Authentication → Get started**, then **Sign-in method → Google → Enable**, pick a support email, **Save**.
 2. **Authentication → Settings → Authorized domains**: `localhost` is there already; add the domain you host the
@@ -56,12 +57,14 @@ secret saved in `data/.session-secret`). The Firebase web config is public by de
   time zones existed, and browsers that report no zone, use the server's zone (`TZ`).
 - Consider `CHARATCHI_TURBO=off` so players can't skip time, and `ALLOWED_EMAILS` to limit who can use your API keys.
 
-## Deployed on Firebase + Cloud Run
+## Deploying your own copy on Firebase + Cloud Run
 
-Live at <https://charatchi.web.app>. `./deploy.sh` builds the `Dockerfile` with Cloud Build, deploys the `charatchi`
+The author's copy is live at <https://charatchi.web.app>. To run your own, use your own Google Cloud project: copy
+`deploy.env.example` to `deploy.env`, `firebase.config.example.json` to `firebase.config.json`, and
+`.firebaserc.example` to `.firebaserc`, and fill them in (none of the three is committed). `./deploy.sh` builds the `Dockerfile` with Cloud Build, deploys the `charatchi`
 Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which forwards every request to it.
 
-- **Saves** are in the bucket `your-saves-bucket`, mounted at `/data`. The service must stay at one
+- **Saves** are in the Cloud Storage bucket named in `deploy.env` (`BUCKET`), mounted at `/data`. The service must stay at one
   instance: each player's state is held in memory and written to that folder.
 - **Secrets** (Secret Manager): `anthropic-api-key`, `fal-key`, `session-secret`, `cron-secret`.
 - **Night jobs**: the server sleeps when nobody is playing, so the Cloud Scheduler job `charatchi-tick` calls

@@ -17,7 +17,8 @@ const SESSION_DAYS = 14;
 const b64url = (buf) => Buffer.from(buf).toString("base64url");
 
 /**
- * Firebase web config: FIREBASE_* env vars win, otherwise the committed firebase.config.json (public by design).
+ * Firebase web config: FIREBASE_* env vars win, otherwise the deployer's own firebase.config.json (not in the
+ * repository; see firebase.config.example.json). With neither, login is off and there is one local player.
  * CHARATCHI_LOGIN=off turns Google login off (single local player).
  */
 export function firebaseConfigFromEnv(env = process.env, fileConfig = readFileConfig()) {

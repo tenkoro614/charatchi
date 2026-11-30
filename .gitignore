@@ -2,3 +2,7 @@ node_modules/
 data/
 .env
 .firebase/
+# Your own deployment (see README "Deploying your own copy"): never committed.
+firebase.config.json
+.firebaserc
+deploy.env

@@ -4,11 +4,19 @@ set -euo pipefail
 # Deploys キャラっち: Cloud Run (Tokyo, sleeps when idle) behind Firebase Hosting.
 # Needs: gcloud auth login, firebase login. The one-time setup (bucket, secrets, scheduler) is in README.md.
 
-PROJECT_ID="your-project-id"
-REGION="asia-northeast1"
-SERVICE="charatchi"
-BUCKET="your-saves-bucket"
-SERVICE_ACCOUNT="charatchi-run@${PROJECT_ID}.iam.gserviceaccount.com"
+# Your own project's names live in deploy.env (not committed). Copy deploy.env.example to start.
+if [ ! -f deploy.env ]; then
+  echo "deploy.env is missing: copy deploy.env.example to deploy.env and fill in your own project." >&2
+  exit 1
+fi
+set -a
+. ./deploy.env
+set +a
+: "${PROJECT_ID:?}" "${REGION:?}" "${SERVICE:?}" "${BUCKET:?}" "${SERVICE_ACCOUNT:?}"
+if [ ! -f firebase.config.json ]; then
+  echo "firebase.config.json is missing: copy firebase.config.example.json and fill in your Firebase web config." >&2
+  exit 1
+fi
 
 echo "=== Building and deploying to Cloud Run ==="
 gcloud run deploy "${SERVICE}" \
