@@ -81,3 +81,8 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
 tests/    sim, images, server (API with fake Claude/fal, login isolation)
 scripts/  import-assets.mjs · generate-samples.mjs
 ```
+
+## License
+
+The source code is under the MIT License (see `LICENSE`). The artwork, sample photos, marketing material, and the
+names "Charatchi" / "キャラっち" are not: they stay with the author and need permission to reuse.
