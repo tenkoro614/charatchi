@@ -14,7 +14,7 @@ export function describeGame(event, lang = "en") {
     };
   }
   if (event.game === "watch2048") {
-    return { game: "2048, the number puzzle: I played it by myself while the player watched", biggestTile: event.best, score: event.score };
+    return { game: "2048, the number puzzle: the player and I played as a team, taking turns to move the tiles", biggestTile: event.best, score: event.score };
   }
   return { game: "Star Catch (catching falling stars)", score: event.score };
 }

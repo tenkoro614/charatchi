@@ -313,15 +313,56 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 }
 .game-card:nth-child(2) { background: #fff2cf; }
 .game-card:nth-child(3) { background: #ece6fb; }
-.watch-row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
-.watch-character { width: 96px; }
-.watch-side { display: flex; align-items: center; gap: 8px; }
 .watch-bubble {
-  flex: 1; margin: 0; padding: 8px 12px; border: 3px solid var(--cocoa); border-radius: 16px; background: var(--paper);
+  margin: 0; padding: 8px 12px; border: 3px solid var(--cocoa); border-radius: 16px; background: var(--paper);
   font-weight: 800; font-size: 0.92rem; line-height: 1.4; min-height: 2.6em;
 }
-.watch-key { font-size: 1.6rem; width: 1.6em; text-align: center; }
-.watch-frame { width: 100%; height: 392px; border: 3px solid var(--cocoa); border-radius: 22px; background: #faf8ef; }
+.watch-turn {
+  padding: 3px 12px; border-radius: 999px; border: 2px solid var(--cocoa); background: var(--paper); font-size: 0.9rem; white-space: nowrap;
+}
+.watch-turn[data-who="you"] { background: #ffd9e1; }
+.watch-turn[data-who="pet"] { background: #ece6fb; }
+.watch-board { position: relative; }
+.watch-frame { display: block; width: 100%; height: 440px; border: 3px solid var(--cocoa); border-radius: 22px; background: #faf8ef; }
+.watch-touch { position: absolute; inset: 0; border-radius: 22px; touch-action: none; }
+.watch-touch.yours { cursor: grab; box-shadow: 0 0 0 4px #ffd9e1; }
+/* Mochi stands beside the grid: .watch-mochi is its spot, .watch-lift its height, .watch-pose its squash. */
+.watch-stage { position: absolute; inset: 0; pointer-events: none; --s: 64px; }
+.watch-mochi { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
+.watch-mochi[hidden] { display: none; }
+.watch-shadow { position: absolute; left: 20%; right: 20%; bottom: 3%; height: 13%; border-radius: 50%; background: var(--cocoa); opacity: 0.18; }
+.watch-lift, .watch-pose { position: absolute; inset: 0; }
+.watch-pose { transform-origin: 50% 86%; }
+.watch-thought {
+  position: absolute; bottom: 82%; left: 40%; display: flex; align-items: center; justify-content: center; gap: 3px;
+  min-width: 32px; height: 26px; padding: 0 7px; border: 2.5px solid var(--cocoa); border-radius: 14px 14px 14px 4px;
+  background: var(--paper); color: var(--cocoa); transform-origin: 0 100%;
+}
+.watch-thought.flip { left: auto; right: 40%; border-radius: 14px 14px 4px 14px; transform-origin: 100% 100%; }
+.watch-thought[hidden] { display: none; }
+.watch-thought .watch-arrow { width: 16px; height: 16px; stroke-width: 3.8; }
+.watch-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cocoa); animation: watchDot 0.9s ease-in-out infinite; }
+.watch-dot:nth-child(2) { animation-delay: 0.15s; }
+.watch-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes watchDot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+.watch-arrow { display: block; width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.watch-arrow.dir-0 { transform: rotate(-90deg); }
+.watch-arrow.dir-2 { transform: rotate(90deg); }
+.watch-arrow.dir-3 { transform: rotate(180deg); }
+.watch-spark {
+  position: absolute; width: 15px; height: 15px; background: #ffc94d;
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+.watch-spark.pink { background: #ff9db0; }
+.watch-ring { position: absolute; box-sizing: border-box; border: 3px solid #ffc94d; border-radius: 8px; }
+.watch-dust { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #d9c9b4; }
+.watch-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.watch-pad-btn {
+  display: grid; place-items: center; padding: 6px 0; border: 3px solid var(--cocoa); border-radius: 16px; background: var(--paper);
+  box-shadow: var(--shadow); color: var(--cocoa);
+}
+.watch-pad-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
+.watch-pad-btn:disabled { opacity: 0.4; box-shadow: none; }
 .game-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
 .game-emoji { grid-row: 1 / 3; font-size: 2rem; }
 .game-card strong { font-size: 1.1rem; }

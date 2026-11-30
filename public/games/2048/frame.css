@@ -1,11 +1,16 @@
 /* Charatchi's own additions: fit the original 2048 page into the Play sheet. */
-html, body { margin: 0; padding: 6px 0 0; background: #faf8ef; overflow: hidden; }
-.container { width: 280px; margin: 0 auto; }
-.heading { margin-bottom: 10px; }
-.heading:after { content: ""; display: block; clear: both; }
-h1.title { font-size: 32px; margin: 4px 0 0; }
-.game-container { margin-top: 0; }
-.credit { margin: 8px 0 0; font-size: 11px; line-height: 1.3; text-align: center; color: #776e65; }
+/* The grid sits in the middle with a gutter on every side where Mochi stands to push the tiles;
+   the Play sheet sets --k (scale) and --top (gutter) to suit its width. */
+html, body { height: 100%; margin: 0; padding: 0; background: #faf8ef; overflow: hidden; }
+body { position: relative; }
+.container { width: 280px; margin: 0 auto; padding-top: var(--top, 68px); }
+/* The Play sheet shows the score itself. */
+.heading { display: none; }
+.game-container { margin-top: 0; transform: scale(var(--k, 1)); transform-origin: top center; }
+/* Slow enough to see Mochi's push carry the tiles; new and merged tiles pop once they arrive. */
+.tile { transition-duration: 220ms; transition-timing-function: cubic-bezier(.25, .8, .35, 1); }
+.tile-new .tile-inner, .tile-merged .tile-inner { animation-delay: 220ms; }
+.credit { position: absolute; left: 0; right: 0; bottom: 3px; margin: 0; font-size: 10px; line-height: 1.3; text-align: center; color: #a69c91; }
 .restart-button[hidden] { display: none; }
-/* The watcher cannot press these: Mochi decides when to stop. */
+/* Nobody presses these: the Play sheet decides when the game ends. */
 .game-message .lower { display: none; }

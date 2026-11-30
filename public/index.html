@@ -153,6 +153,11 @@
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <div class="game-picker" id="game-picker">
+      <button type="button" class="game-card" data-game="watch2048">
+        <span class="game-emoji" aria-hidden="true">🎮🤝</span>
+        <strong data-i18n="play.watch2048"></strong>
+        <span data-i18n="play.watch2048.desc"></span>
+      </button>
       <button type="button" class="game-card" data-game="acchimuite">
         <span class="game-emoji" aria-hidden="true">👉😮</span>
         <strong data-i18n="play.acchimuite"></strong>
@@ -162,11 +167,6 @@
         <span class="game-emoji" aria-hidden="true">⭐🌟</span>
         <strong data-i18n="play.starcatch"></strong>
         <span data-i18n="play.starcatch.desc"></span>
-      </button>
-      <button type="button" class="game-card" data-game="watch2048">
-        <span class="game-emoji" aria-hidden="true">🎮👀</span>
-        <strong data-i18n="play.watch2048"></strong>
-        <span data-i18n="play.watch2048.desc"></span>
       </button>
     </div>
     <div class="game-area" id="game-area" hidden></div>
@@ -195,7 +195,7 @@
 
   <dialog class="sheet" id="turbo-dialog" aria-labelledby="turbo-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="turbo-title" data-i18n="turbo.title">ターボモード（テスト用）</h2>
+      <h2 id="turbo-title" data-i18n="turbo.title">ターボモード</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <p class="fineprint" data-i18n="turbo.desc"></p>

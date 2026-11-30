@@ -286,7 +286,7 @@ export function validatePlay(game, result) {
     return { gain: 20 + 4 * player, summary: { player, pet, won: player === 3 } };
   }
   if (game === "watch2048") {
-    // The pet played 2048 by itself while the player watched: `best` is the biggest tile it made.
+    // The player and the pet played 2048 as a team, taking turns: `best` is the biggest tile they made.
     const { score, best, moves } = result;
     const power = Math.log2(best);
     if (!isInt(score, 0, 200_000) || !isInt(moves, 0, 500) || !isInt(best, 2, 131_072) || !Number.isInteger(power)) {
