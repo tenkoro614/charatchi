@@ -7,7 +7,7 @@ import { watchIcons } from "./icons.js";
 import { startAcchimuite } from "./games/acchimuite.js";
 import { startStarcatch } from "./games/starcatch.js";
 import { startWatch2048 } from "./games/watch2048.js";
-import { play, unlockSound, soundOn, setSound } from "./sound.js";
+import { play, speak, hush, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -84,12 +84,18 @@ function toast(text) {
 
 let bubbleTimer = null;
 let typeTimer = null;
+const TYPE_MS = 38; // per letter; the voice keeps the same time
+
 function hideBubble() {
   clearTimeout(bubbleTimer);
   clearInterval(typeTimer);
+  hush();
   $("bubble").hidden = true;
   $("bubble").classList.remove("thinking");
 }
+
+/** The pet's own voice: higher while it is young, and a little different for every form. */
+const petPitch = () => voicePitch({ stage: state?.pet?.stage, id: state?.form?.id });
 
 function say(text, { ms = 5200, typing = true } = {}) {
   const bubble = $("bubble");
@@ -100,17 +106,20 @@ function say(text, { ms = 5200, typing = true } = {}) {
   bubble.hidden = false;
   replay(bubble, "bubble");
   const chars = [...text];
+  hush();
   if (typing && !reducedMotion()) {
     let i = 0;
     p.textContent = "";
+    speak(text, { pitch: petPitch(), step: TYPE_MS / 1000 });
     typeTimer = setInterval(() => {
       i += 1;
       p.textContent = chars.slice(0, i).join("");
-      if (i % 2 === 1) play("talk");
       if (i >= chars.length) clearInterval(typeTimer);
-    }, 38);
+    }, TYPE_MS);
   } else {
     p.textContent = text;
+    // With motion reduced the line appears at once, so the pet only says its first few syllables.
+    if (typing) speak(text, { pitch: petPitch(), max: 0.9 });
   }
   $("speech-live").textContent = `${state?.pet?.name ?? ""}: ${text}`;
   if (Number.isFinite(ms)) bubbleTimer = setTimeout(hideBubble, ms + 45 * chars.length);
@@ -119,6 +128,7 @@ function say(text, { ms = 5200, typing = true } = {}) {
 function thinking() {
   clearTimeout(bubbleTimer);
   clearInterval(typeTimer);
+  hush();
   const bubble = $("bubble");
   $("bubble-text").textContent = "";
   bubble.hidden = false;

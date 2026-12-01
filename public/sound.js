@@ -1,4 +1,5 @@
-// Retro game-console sound effects, synthesized from scratch (pulse, triangle, and noise channels).
+// Retro game-console sound effects, synthesized from scratch (pulse, triangle, and noise channels),
+// and the pet's talking voice: a soft hummed syllable per letter, pitched by its vowel.
 // The synth is pure JavaScript, so the browser and the marketing-video script render identical sounds.
 
 const A4 = 440;
@@ -31,13 +32,12 @@ export function seq(w, notes, { t = 0, step = 0.1, v = 0.5, gate = 0.9, env } = 
 
 const slide = (w, from, to, t, d, v = 0.5, extra = {}) => ({ w, f: from, f2: to, t, d, v, ...extra });
 
-/** Every effect is a list of voices: { w: p12|p25|p50|tri|noise, f, f2?, t, d, v, env?: "decay"|"hold" }. */
+/** Every effect is a list of voices: { w: p12|p25|p50|tri|noise|soft, f, f2?, t, d, v, env?: "decay"|"hold"|"soft" }. */
 export const SFX = {
-  ui: [slide("p25", 1040, 1040, 0, 0.035, 0.35)],
+  ui: [slide("soft", 520, 392, 0, 0.06, 0.55, { env: "soft" })], // a low, soft pop under every button
   open: [...seq("p25", ["E5", "A5"], { step: 0.045, v: 0.38 })],
   pat: [...seq("p50", ["C6", "E6", "G6"], { step: 0.05, v: 0.42 })],
   shh: [slide("tri", 520, 390, 0, 0.22, 0.6)],
-  talk: [slide("p25", 700, 700, 0, 0.022, 0.2)],
   send: [...seq("p25", ["G5", "C6"], { step: 0.05, v: 0.38 })],
   reply: [...seq("p50", ["E5", "G5", "E6"], { step: 0.06, v: 0.4 })],
   select: [...seq("p12", ["A5", "E6"], { step: 0.04, v: 0.4 })],
@@ -105,6 +105,7 @@ export const SFX = {
 };
 
 const DUTY = { p12: 0.125, p25: 0.25, p50: 0.5 };
+const TAU = 2 * Math.PI;
 
 /** Mixes voices into mono samples in [-1, 1]. */
 export function synth(voices, rate = 44100) {
@@ -135,10 +136,18 @@ export function synth(voices, rate = 44100) {
       } else {
         phase -= Math.floor(phase);
         if (w === "tri") s = Math.round((1 - 4 * Math.abs(phase - 0.5)) * 7.5) / 7.5;
+        else if (w === "soft") s = (Math.sin(TAU * phase) + 0.22 * Math.sin(2 * TAU * phase)) / 1.15; // a round hum
         else s = phase < DUTY[w] ? 1 : -1;
       }
-      // 4-bit volume steps, with a tiny fade at the very end so notes do not click.
-      let level = env === "hold" ? 1 : Math.ceil((1 - p) * 15) / 15;
+      let level;
+      if (env === "soft") {
+        // The pet's voice swells in and melts away, with no steps and no edges.
+        const attack = Math.min(n / 3, 0.014 * rate);
+        level = i < attack ? 0.5 - 0.5 * Math.cos((Math.PI * i) / attack) : 0.5 + 0.5 * Math.cos((Math.PI * (i - attack)) / (n - attack));
+      } else {
+        // 4-bit volume steps, with a tiny fade at the very end so notes do not click.
+        level = env === "hold" ? 1 : Math.ceil((1 - p) * 15) / 15;
+      }
       if (n - i < release) level *= (n - i) / release;
       out[start + i] += s * v * level * 0.5;
     }
@@ -148,6 +157,90 @@ export function synth(voices, rate = 44100) {
 }
 
 export const renderSfx = (name, rate) => synth(SFX[name] ?? [], rate);
+
+// ------------------------------------------------------------------ talking voice
+
+// The pet babbles its lines aloud: one short sung syllable per letter, its pitch chosen by the vowel,
+// so the same line always sounds the same and different lines have different tunes.
+const KANA = {
+  a: "あかさたなはまやらわがざだばぱぁゃゎ",
+  i: "いきしちにひみりぎじぢびぴぃゐ",
+  u: "うくすつぬふむゆるぐずづぶぷぅゅっゔ",
+  e: "えけせてねへめれげぜでべぺぇゑ",
+  o: "おこそとのほもよろをごぞどぼぽぉょ",
+  n: "ん",
+};
+const LATIN = { a: "a", i: "iy", u: "uw", e: "e", o: "o" };
+const VOWEL_OF = new Map();
+for (const table of [KANA, LATIN]) for (const [vowel, chars] of Object.entries(table)) for (const ch of chars) VOWEL_OF.set(ch, vowel);
+
+/** Semitones above the voice's own pitch for each vowel: bright vowels sit high, round ones low. */
+const VOWEL_STEP = { a: 0, i: 5, u: 3, e: 2, o: -2, n: -4 };
+const WOBBLE = [0, 1, 0, -1]; // consonants colour the note a little
+const SYLLABLE = 0.09; // seconds: long enough to melt into the next one
+const PHRASE_END = /[。．.!?！？、,，…\n]/u;
+
+/** The vowel a letter is sung on; "-" holds the one before (ー); null for spaces, marks, and emoji. */
+export function vowelOf(ch) {
+  if (ch === "ー") return "-";
+  const lower = ch.toLowerCase();
+  const code = lower.codePointAt(0);
+  const kana = code >= 0x30a1 && code <= 0x30f6 ? String.fromCodePoint(code - 0x60) : lower;
+  if (VOWEL_OF.has(kana)) return VOWEL_OF.get(kana);
+  if (!/[\p{L}\p{N}]/u.test(ch)) return null;
+  return "aiueo"[code % 5]; // kanji, consonants, digits: any vowel, but always the same one
+}
+
+const STAGE_STEP = { baby: 5, child: 3, kid: 0, grown: -2 };
+
+/** Each pet's own pitch in Hz: younger is higher, and every form sits a little apart from the others. */
+export function voicePitch({ stage, id } = {}) {
+  let hash = 0;
+  for (const ch of String(id ?? "")) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+  return note("D5") * 2 ** (((STAGE_STEP[stage] ?? 0) + (hash % 5) - 2) / 12);
+}
+
+/**
+ * The voices for one spoken line. `step` is the seconds each letter takes to appear, so the voice keeps
+ * time with the typing; a syllable sounds at most every `gap` seconds; nothing starts after `max`.
+ */
+export function speech(text, { pitch = note("D5"), step = 0.038, gap = 0.07, max = Infinity } = {}) {
+  const voices = [];
+  let last = -Infinity;
+  let held = "a";
+  let sink = 0; // a phrase drifts down as it goes, like a real voice
+  let tail = null; // the latest syllable of the phrase, for ? and !
+  [...text].forEach((ch, i) => {
+    const at = i * step;
+    if (at > max) return;
+    let vowel = vowelOf(ch);
+    if (vowel === null) {
+      if (tail && /[?？]/u.test(ch)) {
+        for (const v of tail) Object.assign(v, { f2: v.f2 * 2 ** (5 / 12), d: 0.15 }); // a question lifts
+      } else if (tail && /[!！]/u.test(ch)) {
+        for (const v of tail) Object.assign(v, { f: v.f * 2 ** (3 / 12), f2: v.f2 * 2 ** (3 / 12), v: v.v * 1.2, d: 0.12 });
+      }
+      if (PHRASE_END.test(ch)) {
+        sink = 0;
+        tail = null;
+      }
+      return;
+    }
+    if (vowel === "-") vowel = held;
+    held = vowel;
+    if (at - last < gap - 1e-9) return;
+    last = at;
+    const f = pitch * 2 ** ((VOWEL_STEP[vowel] + WOBBLE[ch.codePointAt(0) % 4] - sink) / 12);
+    // Each syllable is a soft hum that scoops up into its note, with a breath of warmth an octave below.
+    tail = [
+      { w: "soft", f: f * 0.93, f2: f, t: at, d: SYLLABLE, v: 0.5, env: "soft" },
+      { w: "soft", f: f * 0.465, f2: f / 2, t: at, d: SYLLABLE, v: 0.14, env: "soft" },
+    ];
+    voices.push(...tail);
+    sink = Math.min(3, sink + 0.25);
+  });
+  return voices;
+}
 
 // ------------------------------------------------------------------ browser player
 
@@ -187,32 +280,74 @@ export function unlockSound() {
   if (enabled) context();
 }
 
+/** The running audio context, or null. Never creates one outside a user gesture: unlockSound() does that. */
+function running() {
+  if (!enabled || !ctx || globalThis.document?.hidden) return null;
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  return ctx;
+}
+
+function start(audio, buffer, volume) {
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  const gain = audio.createGain();
+  gain.gain.value = 0.5 * volume;
+  source.connect(gain).connect(audio.destination);
+  source.start();
+  return { source, gain };
+}
+
+function bufferOf(audio, samples) {
+  const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
+  buffer.getChannelData(0).set(samples);
+  return buffer;
+}
+
 /** Play an effect. `gap` (ms) drops repeats of the same effect that come too close together. */
 export function play(name, { volume = 1, gap = 0 } = {}) {
-  if (!enabled || !SFX[name] || globalThis.document?.hidden) return;
+  if (!SFX[name]) return;
   try {
-    const audio = ctx ?? null;
-    // Never create the context outside a user gesture: unlockSound() does that.
-    if (!audio || audio.state !== "running") {
-      if (audio?.state === "suspended") audio.resume().catch(() => {});
-      if (!audio) return;
-    }
+    const audio = running();
+    if (!audio) return;
     const now = audio.currentTime;
     if (gap && now - (lastAt.get(name) ?? -1) < gap / 1000) return;
     lastAt.set(name, now);
     let buffer = buffers.get(name);
     if (!buffer) {
-      const samples = renderSfx(name, audio.sampleRate);
-      buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
-      buffer.getChannelData(0).set(samples);
+      buffer = bufferOf(audio, renderSfx(name, audio.sampleRate));
       buffers.set(name, buffer);
     }
-    const source = audio.createBufferSource();
-    source.buffer = buffer;
-    const gain = audio.createGain();
-    gain.gain.value = 0.5 * volume;
-    source.connect(gain).connect(audio.destination);
-    source.start();
+    start(audio, buffer, volume);
+  } catch {
+    /* sound is never worth breaking the game for */
+  }
+}
+
+let talking = null;
+
+/** Stop the pet's voice mid-line (it fades in a blink, so it never clicks). */
+export function hush() {
+  const voice = talking;
+  talking = null;
+  if (!voice) return;
+  try {
+    const now = voice.audio.currentTime;
+    voice.gain.gain.setTargetAtTime(0, now, 0.012);
+    voice.source.stop(now + 0.08);
+  } catch {
+    /* already over */
+  }
+}
+
+/** The pet says `text` aloud in its babble voice; a new line cuts the old one off. Options as for speech(). */
+export function speak(text, { volume = 0.8, ...options } = {}) {
+  hush();
+  try {
+    const audio = running();
+    if (!audio) return;
+    const voices = speech(text, options);
+    if (!voices.length) return;
+    talking = { audio, ...start(audio, bufferOf(audio, synth(voices, audio.sampleRate)), volume) };
   } catch {
     /* sound is never worth breaking the game for */
   }

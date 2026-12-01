@@ -79,7 +79,7 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
 ```
 server/   index (entry) · app (HTTP, routes, per-player games) · rules · clock · sim · context · prompts
           llm (Claude) · fal (GPT Image) · images (sharp) · jobs (diary → evolution) · store · auth · errors
-public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, synthesized; switch in settings)
+public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects and the pet's babbling voice, both synthesized; switch in settings)
           login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js
 tests/    sim, images, server (API with fake Claude/fal, login isolation)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
