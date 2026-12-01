@@ -34,7 +34,7 @@ const slide = (w, from, to, t, d, v = 0.5, extra = {}) => ({ w, f: from, f2: to,
 
 /** Every effect is a list of voices: { w: p12|p25|p50|tri|noise|soft, f, f2?, t, d, v, env?: "decay"|"hold"|"soft" }. */
 export const SFX = {
-  ui: [slide("p25", 1040, 1040, 0, 0.035, 0.35)],
+  ui: [slide("soft", 520, 392, 0, 0.06, 0.55, { env: "soft" })], // a low, soft pop under every button
   open: [...seq("p25", ["E5", "A5"], { step: 0.045, v: 0.38 })],
   pat: [...seq("p50", ["C6", "E6", "G6"], { step: 0.05, v: 0.42 })],
   shh: [slide("tri", 520, 390, 0, 0.22, 0.6)],
