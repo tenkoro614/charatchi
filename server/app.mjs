@@ -17,6 +17,8 @@ import { decodeDataUrl, preparePhoto } from "./images.mjs";
 import { personaContext } from "./context.mjs";
 import { FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat } from "./prompts.mjs";
 import { playerDirName } from "./auth.mjs";
+import { cleanSubscription } from "./push.mjs";
+import { pushState, addDevice, removeDevice, collectNotices, wordNotice } from "./notify.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PUBLIC_DIR = path.resolve(HERE, "..", "public");
@@ -66,12 +68,15 @@ function csp(auth, { framedBySelf = false } = {}) {
   return parts.join("; ");
 }
 
-export function createApp({ config, llm, fal, auth, now = Date.now, log = console }) {
+export function createApp({ config, llm, fal, auth, push = null, now = Date.now, log = console }) {
   const dataDir = path.resolve(config.dataDir);
   const publicDir = config.publicDir ?? PUBLIC_DIR;
   const assetsDir = path.join(publicDir, "assets");
   const players = new Map(); // dirName → player
   const loading = new Map();
+
+  const pushOn = Boolean(push?.publicKey);
+  const sending = new Set(); // notifications on their way to a push service
 
   const providers = () => ({
     llm: llm.configured,
@@ -104,6 +109,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
         assetsDir,
         now,
         log,
+        onChange: () => announce(player, { save: true }),
       });
       player.jobs.recover();
       players.set(key, player);
@@ -140,7 +146,10 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
       const store = createStore(path.join(dataDir, key), { log });
       const player = { key, store, state: await store.load(now()).catch(() => null), feeding: false, chats: 0 };
       if (!player.state) continue;
-      player.jobs = createJobRunner({ getState: () => player.state, store, llm, fal, assetsDir, now, log });
+      player.jobs = createJobRunner({
+        getState: () => player.state, store, llm, fal, assetsDir, now, log,
+        onChange: () => announce(player, { save: true }),
+      });
       player.jobs.recover();
       players.set(key, player);
     }
@@ -155,7 +164,42 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
     const target = gameTime(state.clock, realNow);
     advance(state, target);
     if (player.jobs.hasQueued()) player.jobs.kick();
+    announce(player);
     player.store.save(state);
+  }
+
+  // ------------------------------------------------------------ notifications
+
+  /** Send one notice to every device of a player; a device whose browser dropped the subscription is forgotten. */
+  function deliver(player, state, notice, devices = state.push.subs) {
+    for (const device of [...devices]) {
+      const { message, options } = wordNotice(notice, state, device.lang);
+      const job = Promise.resolve()
+        .then(() => push.send(device, message, options))
+        .then((result) => {
+          if (result === "gone" && player.state === state && removeDevice(state, device.endpoint)) player.store.save(state);
+        })
+        .catch((error) => log.error("push failed:", error))
+        .finally(() => sending.delete(job));
+      sending.add(job);
+    }
+  }
+
+  /** Tell an absent player what just happened (see notify.mjs for what counts). */
+  function announce(player, { save = false } = {}) {
+    const state = player.state;
+    if (!pushOn || !state?.push?.subs.length) return;
+    try {
+      const notices = collectNotices(state, now());
+      for (const notice of notices) deliver(player, state, notice);
+      if (save && notices.length) player.store.save(state);
+    } catch (error) {
+      log.error("notify failed:", error);
+    }
+  }
+
+  async function settlePushes() {
+    while (sending.size) await Promise.allSettled([...sending]);
   }
 
   function requireState(player) {
@@ -224,6 +268,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
       ]);
       clearTimeout(timer);
     }
+    await settlePushes(); // the host may stop the CPU once this request is answered
     await Promise.all([...players.values()].map((p) => p.store.flush()));
     return { players: players.size, jobs: started, unfinished: active().length };
   }
@@ -264,6 +309,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
         auth: auth.clientConfig,
         user: user && !user.local ? { name: user.name, email: user.email } : null,
         providers: providers(),
+        push: pushOn ? { key: push.publicKey } : null,
       });
     }
     if (route === "POST /api/session") {
@@ -312,11 +358,13 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
 
       case "POST /api/pet": {
         if (player.state && body.reset !== true) throw new AppError("petExists");
+        const devices = player.state?.push?.subs ?? [];
         if (player.state) {
           player.state = null;
           await player.store.reset();
         }
         player.state = createSave({ name: body.name, realNow: now(), tz: cleanTz(body.tz) ?? undefined });
+        if (devices.length) pushState(player.state).subs = devices; // a new pet keeps calling the same devices
         await player.store.save(player.state, { immediate: true });
         return send(res, 200, view(player));
       }
@@ -380,6 +428,28 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
         player.jobs.retry(body.dayKey);
         await player.store.save(state, { immediate: true });
         return send(res, 200, view(player));
+      }
+
+      // This browser wants (or already has) notifications: remember where to send them.
+      case "POST /api/push/subscribe": {
+        const state = requireState(player);
+        if (!pushOn) throw new AppError("notFound");
+        const subscription = cleanSubscription(body.subscription);
+        if (!subscription) throw new AppError("invalid");
+        const device = { ...subscription, lang: langOf(body), origin: String(req.headers.origin ?? "").slice(0, 200), at: now() };
+        addDevice(state, device);
+        if (body.hello === true) {
+          deliver(player, state, { kind: "hello" }, [device]);
+          await settlePushes();
+        }
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { ok: true, devices: state.push.subs.length });
+      }
+
+      case "POST /api/push/unsubscribe": {
+        const state = requireState(player);
+        if (removeDevice(state, String(body.endpoint ?? ""))) await player.store.save(state, { immediate: true });
+        return send(res, 200, { ok: true, devices: state.push?.subs.length ?? 0 });
       }
 
       default:
@@ -565,6 +635,7 @@ export function createApp({ config, llm, fal, auth, now = Date.now, log = consol
     },
     async idle() {
       await Promise.all([...players.values()].map((p) => p.jobs.running));
+      await settlePushes();
     },
   };
 }

@@ -6,6 +6,7 @@ import { createLlm, DEFAULT_MODEL } from "./llm.mjs";
 import { createFal } from "./fal.mjs";
 import { createAuth, firebaseConfigFromEnv } from "./auth.mjs";
 import { withAlerts } from "./alerts.mjs";
+import { createPush } from "./push.mjs";
 
 const env = process.env;
 const host = env.HOST || "127.0.0.1";
@@ -25,11 +26,22 @@ const firebase = firebaseConfigFromEnv(env);
 const auth = await createAuth({ firebase, dataDir, env });
 
 const cronSecret = env.CRON_SECRET || "";
+// Notifications need nothing set up: the keys are made on first start and kept beside the saves.
+let push = null;
+let pushProblem = "";
+if (!/^(0|off|false|no)$/i.test(env.CHARATCHI_PUSH ?? "on")) {
+  try {
+    push = await createPush({ dataDir, env });
+  } catch (error) {
+    pushProblem = error.message; // the game matters more than its notifications: start without them
+  }
+}
 const app = createApp({
   config: { dataDir, turbo, loopbackOnly, cronSecret },
   llm: withAlerts(llm, "llm", ["json"]),
   fal: withAlerts(fal, "image", ["editImage", "editRoom"]),
   auth,
+  push,
 });
 await app.loadAll();
 
@@ -40,6 +52,7 @@ app.server.listen(port, host, () => {
   console.log(`  fal (evolution art): ${fal.configured ? `on (${fal.imageModel})` : "off — set FAL_KEY"}`);
   console.log(`  Google login: ${firebase ? `on (Firebase project ${firebase.projectId})` : "off — single local player"}`);
   console.log(`  Turbo mode: ${turbo ? "available" : "disabled"}`);
+  console.log(`  Notifications: ${push ? "available" : pushProblem ? `off — ${pushProblem}` : "off"}`);
   console.log(`  Scheduled tick (POST /api/cron/tick): ${cronSecret.length >= 16 ? "on" : "off — set CRON_SECRET"}`);
   if (!loopbackOnly && !firebase) {
     console.warn("  ⚠ Listening beyond this computer without Google login: everyone who can reach it shares one save.");

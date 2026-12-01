@@ -73,17 +73,36 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
 - **While a page is open**, it holds `GET /api/wait` during a running job so the work keeps going and the page hears
   the moment it finishes.
 - The session cookie is named `__session` because Firebase Hosting forwards no other cookie.
+- **Notifications** need no setup: the server makes its Web Push keys on first start and keeps them in the saves
+  folder (`.push-keys.json`). They are sent from the same scheduled tick, so "hungry" and "bored" can arrive up to
+  half an hour late.
 
 ## Layout
 
 ```
 server/   index (entry) · app (HTTP, routes, per-player games) · rules · clock · sim · context · prompts
           llm (Claude) · fal (GPT Image) · images (sharp) · jobs (diary → evolution) · store · auth · errors
+          notify (what to tell an absent player, and when) · push (Web Push: VAPID + encryption, node:crypto only)
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, the pet's babbling voice, and the mini-games' music, all synthesized; switch in settings)
           login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js
+          games/nekojarashi.js (the cat-teaser game) · games/teaser.js (its rules, with no drawing, so tests can play it)
+          push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
 tests/    sim, images, server (API with fake Claude/fal, login isolation)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
 ```
+
+## Notifications
+
+Settings has a notifications switch (off until the player turns it on, per browser). The pet then calls a player
+who does not have the page open:
+
+- when it has **evolved** (in the morning, one notice for the new form and its diary),
+- when it has **written its diary** on a day without an evolution (that night),
+- when it gets **hungry** or **bored** (a meter under 30; once per dip, never while it sleeps).
+
+Nothing is sent while the page is open on any of the player's devices. On iPhone and iPad the page must first be
+added to the Home Screen and opened from there. `CHARATCHI_PUSH=off` removes the feature; `VAPID_PUBLIC_KEY`,
+`VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` replace the keys the server makes for itself.
 
 ## 2048 with Mochi
 

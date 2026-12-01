@@ -264,6 +264,13 @@ const ja = {
   ],
   "idle.asleep": ["Zzz…", "むにゃむにゃ…", "すぴー…"],
   "idle.hungry": ["おなか すいた…", "しゃしん、たべたいな…", "ぐぅ〜…"],
+  "settings.notifyOn": "つうち：オン",
+  "settings.notifyOff": "つうち：オフ",
+  "settings.notifyHint": "しんかした とき、にっきを 書いた とき、おなかが すいた とき、たいくつな ときに おしらせするよ。",
+  "settings.notifyBlocked": "ブラウザの せっていで つうちが ブロックされているよ。ゆるしてから もういちど ためしてね。",
+  "settings.notifyUnsupported": "この ブラウザは つうちに たいおうしていないよ。",
+  "settings.notifyHomeScreen": "iPhone・iPad では「ホーム画面に追加」してから ひらくと、つうちを つかえるよ。",
+  "settings.notifyError": "つうちを オンに できなかったよ。もういちど ためしてね。",
   "idle.bored": ["あそんで ほしいな…", "なにか して あそぼ？", "ねえねえ…"],
   "idle.both": ["おなか すいたし、あそびたい…", "しゃしん ちょうだい…", "ねえねえ…"],
   "idle.happy": ["きょうも たのしいね！", "きみと いると うれしい！", "るんるん♪"],
@@ -553,6 +560,13 @@ function readLang() {
   } catch {
     /* storage blocked */
   }
+  "settings.notifyOn": "Notifications: on",
+  "settings.notifyOff": "Notifications: off",
+  "settings.notifyHint": "Your pet tells you when it evolves, writes its diary, gets hungry, or gets bored.",
+  "settings.notifyBlocked": "Notifications are blocked in your browser's settings. Allow them, then try again.",
+  "settings.notifyUnsupported": "This browser can't show notifications.",
+  "settings.notifyHomeScreen": "On iPhone and iPad, add this page to your Home Screen and open it from there to use notifications.",
+  "settings.notifyError": "Notifications couldn't be turned on. Please try again.",
   return "ja";
 }
 

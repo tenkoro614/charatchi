@@ -114,7 +114,20 @@ export function fakeFal({ fail = null } = {}) {
   };
 }
 
-export async function startApp({ dataDir, llm = fakeLlm(), fal = fakeFal(), now, turbo = true, auth, config = {} } = {}) {
+/** Stands in for the push services: records what would have been sent. `result` is what every send reports. */
+export function fakePush() {
+  return {
+    publicKey: "test-push-key",
+    sent: [],
+    result: "sent",
+    async send(device, message, options) {
+      this.sent.push({ endpoint: device.endpoint, lang: device.lang, message, options });
+      return this.result;
+    },
+  };
+}
+
+export async function startApp({ dataDir, llm = fakeLlm(), fal = fakeFal(), now, turbo = true, auth, push = null, config = {} } = {}) {
   dataDir ??= await tempDir();
   const clock = { t: now ?? at(2026, 11, 28, 9) };
   const theAuth = auth ?? (await createAuth({ firebase: null, dataDir, env: {} }));
@@ -123,6 +136,7 @@ export async function startApp({ dataDir, llm = fakeLlm(), fal = fakeFal(), now,
     llm,
     fal,
     auth: theAuth,
+    push,
     now: () => clock.t,
     log: { info() {}, warn() {}, error() {} },
   });
@@ -134,6 +148,7 @@ export async function startApp({ dataDir, llm = fakeLlm(), fal = fakeFal(), now,
     dataDir,
     llm,
     fal,
+    push,
     clock,
     port,
     advance(ms) {

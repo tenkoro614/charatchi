@@ -9,6 +9,7 @@ import { startStarcatch } from "./games/starcatch.js";
 import { startWatch2048 } from "./games/watch2048.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 
+import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
 const $ = (id) => document.getElementById(id);
 
 // ------------------------------------------------------------------ app state
@@ -214,6 +215,7 @@ async function boot() {
     authConfig = config.auth ?? { enabled: false };
     user = config.user;
   } catch (error) {
+    setPushKey(config.push?.key);
     showWelcome(error.message);
     return;
   }
@@ -234,6 +236,7 @@ async function startGame() {
   }
   schedulePoll();
   const warm = () => state?.form && CharacterView.warm(state.form, ["happy", "hungry", "sleepy", "in-bed", "excited", "surprised"]);
+  if (state?.pet) syncPush();
   if ("requestIdleCallback" in window) requestIdleCallback(warm);
   else setTimeout(warm, 1500);
 }
@@ -1320,8 +1323,41 @@ function renderSound() {
 
 function renderSettings() {
   renderSound();
+/** The notifications switch: on or off for this browser, with a line saying why when it can't be used. */
+async function renderNotify(problem) {
+  const button = $("notify-btn");
+  const hint = $("notify-hint");
+  const status = state?.pet ? await pushStatus() : "off";
+  button.hidden = hint.hidden = status === "off";
+  if (status === "off") return;
+  const on = status === "on";
+  button.setAttribute("aria-pressed", String(on));
+  button.textContent = t(on ? "settings.notifyOn" : "settings.notifyOff");
+  button.disabled = status === "unsupported";
+  if (problem) hint.textContent = t(problem);
+  else if (status === "blocked") hint.textContent = t("settings.notifyBlocked");
+  else if (status === "unsupported") hint.textContent = t(needsHomeScreen() ? "settings.notifyHomeScreen" : "settings.notifyUnsupported");
+  else hint.textContent = t("settings.notifyHint");
+}
+
+async function toggleNotify() {
+  const button = $("notify-btn");
+  if (button.disabled) return;
+  button.disabled = true;
+  let problem;
+  try {
+    if ((await pushStatus()) === "on") await disablePush();
+    else if ((await enablePush()) !== "on") problem = "settings.notifyBlocked";
+  } catch {
+    problem = "settings.notifyError";
+  }
+  button.disabled = false;
+  renderNotify(problem);
+}
+
   if (!state?.pet) return;
   if (authConfig.enabled && user) {
+  renderNotify();
     if (!accountBlock) {
       accountBlock = el("div");
       $("reset-btn").before(accountBlock);
@@ -1467,10 +1503,12 @@ function bindUi() {
   });
   for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
   onLangChange(() => {
+  $("notify-btn").addEventListener("click", toggleNotify);
     if (loginSection) applyStatic(loginSection);
     if (state?.pet && !resetMode) render();
     if (!$("welcome").hidden) {
       if (!nameTouched) $("welcome-name").value = t("welcome.defaultName");
+    if (state?.pet) syncPush(); // notifications follow the language
       renderWelcomeText();
     }
     if ($("diary-dialog").open) renderJournal();
