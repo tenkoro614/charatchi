@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { SFX, renderSfx, synth, note, seq, play, speak, hush, speech, vowelOf, voicePitch } from "../public/sound.js";
+import { SFX, MUSIC, renderSfx, renderMusic, synth, note, seq, mellow, play, speak, hush, music, speech, vowelOf, voicePitch } from "../public/sound.js";
 
 test("notes map to equal-tempered pitches", () => {
   assert.equal(note("A4"), 440);
@@ -19,11 +19,49 @@ test("every effect renders audible samples that never clip", () => {
   }
 });
 
+test("bright effects play an octave down, and ones that are already low keep their pitch", () => {
+  const top = (voices) => Math.max(...voices.filter((v) => v.w !== "noise").map((v) => Math.max(v.f, v.f2 ?? v.f)));
+  assert.equal(top(mellow(SFX.pat)), top(SFX.pat) / 2);
+  assert.equal(top(mellow(SFX.go)), 2 * top(mellow(SFX.count)), "go still answers the countdown an octave up");
+  for (const name of ["error", "munch", "cloud", "ui", "night"]) assert.deepEqual(mellow(SFX[name]), SFX[name], name);
+  assert.deepEqual(mellow(SFX.win).filter((v) => v.w === "tri"), SFX.win.filter((v) => v.w === "tri"), "the bass line stays");
+  for (const name of Object.keys(SFX)) assert.ok(top(mellow(SFX[name])) < 1100, `${name} ${top(mellow(SFX[name]))}`);
+});
+
 test("playing without a browser audio context is a silent no-op", () => {
   assert.doesNotThrow(() => play("yum"));
   assert.doesNotThrow(() => play("no-such-sound"));
   assert.doesNotThrow(() => speak("こんにちは"));
   assert.doesNotThrow(() => hush());
+  assert.doesNotThrow(() => music("starcatch"));
+  assert.doesNotThrow(() => music(null));
+});
+
+test("every mini-game has a console-style tune that stays low, fills its bars, and loops cleanly", async () => {
+  const app = await fs.readFile(new URL("../public/app.js", import.meta.url), "utf8");
+  const games = [.../const GAME_STARTERS = \{([^}]+)\}/.exec(app)[1].matchAll(/(\w+):/g)].map((m) => m[1]);
+  assert.deepEqual(Object.keys(MUSIC).sort(), games.sort());
+  for (const [name, { voices, length }] of Object.entries(MUSIC)) {
+    const bar = length / 8;
+    const on = (w) => voices.filter((v) => v.w === w);
+    assert.ok(length > 8 && length < 30, `${name} lasts ${length}`);
+    // The four channels of an old console: lead, arpeggio, bass, drums.
+    for (const w of ["p50", "p25", "tri", "noise"]) assert.ok(on(w).length >= 8, `${name} has no ${w} part`);
+    assert.ok(voices.every((v) => v.w !== "soft"), name);
+    for (const v of voices) assert.ok(v.t >= 0 && v.t + v.d <= length + 1e-9, `${name}: a note runs past the end`);
+    for (const v of on("p50")) assert.ok(v.f >= note("G4") - 1e-6 && v.f <= note("G5") + 1e-6, `${name}: lead at ${v.f} Hz`);
+    for (const v of on("tri")) assert.ok(v.f >= note("A2") - 1e-6 && v.f <= note("G3") + 1e-6, `${name}: bass at ${v.f} Hz`);
+    for (let b = 0; b < 8; b++) {
+      for (const w of ["p50", "p25", "tri", "noise"]) assert.ok(on(w).some((v) => v.t >= b * bar - 1e-9 && v.t < (b + 1) * bar), `${name}: bar ${b + 1} has no ${w}`);
+    }
+
+    const samples = renderMusic(name, 22050);
+    assert.equal(samples.length, Math.round(length * 22050));
+    let peak = 0;
+    for (const s of samples) peak = Math.max(peak, Math.abs(s));
+    assert.ok(peak > 0.1 && peak < 0.9, `${name} peak ${peak}`);
+    assert.ok(Math.abs(samples.at(-1)) < 0.01, `${name}: the loop would click`);
+  }
 });
 
 test("every effect the game plays exists", async () => {

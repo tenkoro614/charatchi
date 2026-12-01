@@ -7,7 +7,7 @@ import { watchIcons } from "./icons.js";
 import { startAcchimuite } from "./games/acchimuite.js";
 import { startStarcatch } from "./games/starcatch.js";
 import { startWatch2048 } from "./games/watch2048.js";
-import { play, speak, hush, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
+import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -997,6 +997,8 @@ async function runGame(game) {
   const controller = new AbortController();
   gameAbort = controller;
   currentGame = game;
+  music(game);
+  controller.signal.addEventListener("abort", () => music(null), { once: true });
   $("game-picker").hidden = true;
   const area = $("game-area");
   area.hidden = false;
@@ -1007,9 +1009,12 @@ async function runGame(game) {
     result = await GAME_STARTERS[game](area, gameContext(controller.signal));
   } catch (error) {
     if (controller.signal.aborted) return;
+    music(null);
     throw error;
   }
-  if (!result || controller.signal.aborted) return;
+  if (controller.signal.aborted) return; // a newer game owns the music now
+  music(null);
+  if (!result) return;
   let response;
   try {
     response = await api("/api/play", { game, result });

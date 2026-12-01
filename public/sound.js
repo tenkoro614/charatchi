@@ -1,5 +1,6 @@
 // Retro game-console sound effects, synthesized from scratch (pulse, triangle, and noise channels),
 // and the pet's talking voice: a soft hummed syllable per letter, pitched by its vowel.
+// Each mini-game also has a quiet looping tune on the same four channels, like an old console game.
 // The synth is pure JavaScript, so the browser and the marketing-video script render identical sounds.
 
 const A4 = 440;
@@ -156,7 +157,18 @@ export function synth(voices, rate = 44100) {
   return out;
 }
 
-export const renderSfx = (name, rate) => synth(SFX[name] ?? [], rate);
+/**
+ * The pulse channels sound an octave below what the table says: the bright chip notes were piercing.
+ * Effects whose pulse part already dips under 200 Hz (the error buzz, munching, the cloud) are low enough and stay.
+ */
+const LOW_ENOUGH = 200;
+export function mellow(voices) {
+  const pulses = voices.filter((v) => v.w in DUTY);
+  if (!pulses.length || Math.min(...pulses.map((v) => Math.min(v.f, v.f2 ?? v.f))) < LOW_ENOUGH) return voices;
+  return voices.map((v) => (v.w in DUTY ? { ...v, f: v.f / 2, f2: (v.f2 ?? v.f) / 2 } : v));
+}
+
+export const renderSfx = (name, rate) => synth(mellow(SFX[name] ?? []), rate);
 
 // ------------------------------------------------------------------ talking voice
 
@@ -242,6 +254,107 @@ export function speech(text, { pitch = note("D5"), step = 0.038, gap = 0.07, max
   return voices;
 }
 
+// ------------------------------------------------------------------ game music
+
+const beats = (notes) => notes.reduce((n, raw) => n + (raw.endsWith(".") ? 2 : 1), 0);
+
+// What the backing channels play under each chord: the second pulse runs up and down `arp` in sixteenths,
+// and the triangle bass bounces between the two `bass` notes.
+const CHORDS = {
+  C: { arp: ["C4", "E4", "G4", "E4"], bass: ["C3", "G3"] },
+  Am: { arp: ["A3", "C4", "E4", "C4"], bass: ["A2", "E3"] },
+  F: { arp: ["A3", "C4", "F4", "C4"], bass: ["F3", "C3"] },
+  G: { arp: ["B3", "D4", "G4", "D4"], bass: ["G3", "D3"] },
+};
+
+// Drums on the noise channel: k = kick, s = snare, h = hi-hat.
+const DRUMS = {
+  k: (t) => slide("noise", 500, 110, t, 0.055, 0.34),
+  s: (t) => slide("noise", 2600, 1300, t, 0.07, 0.22),
+  h: (t) => slide("noise", 9000, 9000, t, 0.02, 0.1),
+};
+
+/**
+ * A looping tune for the four channels of an old game console: a square-wave lead, a second pulse running
+ * arpeggios, a triangle bass, and noise drums. `lead` is in eighth notes (as for seq), `chords` names one
+ * chord per bar, and `beat` is the drum pattern for the eight eighths of a bar ("." is a rest).
+ * Everything is in C, as the effects are.
+ */
+function tune({ step, chords, beat, lead }) {
+  if (beats(lead) !== chords.length * 8) throw new Error(`the lead is ${beats(lead)} eighths long, not ${chords.length * 8}`);
+  const bar = step * 8;
+  const voices = seq("p50", lead, { step, v: 0.3, gate: 0.85 });
+  chords.forEach((name, i) => {
+    const t = i * bar;
+    const { arp, bass } = CHORDS[name];
+    const [root, fifth] = bass;
+    voices.push(...seq("p25", [...arp, ...arp, ...arp, ...arp], { t, step: step / 2, v: 0.11, gate: 0.7 }));
+    voices.push(...seq("tri", [root, root, fifth, root, root, root, fifth, root], { t, step, v: 0.5, gate: 0.8 }));
+    [...beat].forEach((hit, n) => DRUMS[hit] && voices.push(DRUMS[hit](t + n * step)));
+  });
+  return { length: chords.length * bar, voices };
+}
+
+// One line of lead per bar.
+export const MUSIC = {
+  // 2048: an easy stroll, for thinking.
+  watch2048: tune({
+    step: 0.22,
+    chords: ["C", "Am", "F", "G", "C", "Am", "F", "G"],
+    beat: "k.h.s.h.",
+    lead: [
+      ...["E5.", "G5", "E5", "C5.", "D5", "E5"],
+      ...["C5.", "E5", "C5", "A4.", "-."],
+      ...["A4", "C5", "F5.", "E5", "D5", "C5."],
+      ...["D5.", "B4", "D5", "G5.", "-."],
+      ...["E5.", "G5", "E5", "C5.", "D5", "E5"],
+      ...["E5.", "C5", "E5", "G5.", "E5."],
+      ...["F5", "E5", "D5", "C5", "A4.", "C5."],
+      ...["D5.", "G4", "B4", "D5.", "-."],
+    ],
+  }),
+  // Star catch: a dash.
+  starcatch: tune({
+    step: 0.14,
+    chords: ["C", "F", "G", "C", "Am", "F", "G", "C"],
+    beat: "khshkhsh",
+    lead: [
+      ...["C5", "C5", "E5", "G5.", "E5", "C5", "E5"],
+      ...["F5", "F5", "A4", "C5.", "A4", "C5", "F5"],
+      ...["G5", "G5", "D5", "B4.", "D5", "G5."],
+      ...["E5", "D5", "C5.", "G4", "C5", "-."],
+      ...["A4", "C5", "E5", "C5", "A4", "C5", "E5."],
+      ...["F5", "E5", "D5", "C5", "A4", "C5", "F5."],
+      ...["G5.", "D5", "G5", "B4", "D5", "G5", "D5"],
+      ...["E5", "G5", "E5", "C5.", "-", "G4."],
+    ],
+  }),
+  // Acchi-muite-hoi: a cheeky back-and-forth.
+  acchimuite: tune({
+    step: 0.18,
+    chords: ["C", "C", "F", "G", "C", "Am", "G", "C"],
+    beat: "k.shk.sh",
+    lead: [
+      ...["C5.", "E5", "G5", "-", "G5", "E5."],
+      ...["C5.", "E5", "G5", "E5", "C5", "G4."],
+      ...["F5.", "A4", "C5", "-", "C5", "F5."],
+      ...["G5", "F5", "D5.", "B4.", "-."],
+      ...["C5.", "E5", "G5", "-", "G5", "E5."],
+      ...["E5.", "C5", "A4", "C5", "E5", "C5."],
+      ...["D5", "D5", "B4", "D5", "G5.", "D5."],
+      ...["C5.", "G4.", "C5.", "-."],
+    ],
+  }),
+};
+
+/** One pass of a tune, cut to exactly its length so it loops without a seam. */
+export function renderMusic(name, rate = 44100) {
+  const { voices, length } = MUSIC[name];
+  const pass = new Float32Array(Math.round(length * rate)); // a tune may end on a rest, so pad as well as cut
+  pass.set(synth(voices, rate).subarray(0, pass.length));
+  return pass;
+}
+
 // ------------------------------------------------------------------ browser player
 
 const KEY = "charatchi-sound";
@@ -265,6 +378,7 @@ export function setSound(on) {
     /* ignore */
   }
   if (enabled) play("select");
+  retune();
 }
 
 function context() {
@@ -303,6 +417,9 @@ function bufferOf(audio, samples) {
   return buffer;
 }
 
+/** Effects sit well under the pet's voice, so the talking is what you hear first. */
+const SFX_LEVEL = 0.45;
+
 /** Play an effect. `gap` (ms) drops repeats of the same effect that come too close together. */
 export function play(name, { volume = 1, gap = 0 } = {}) {
   if (!SFX[name]) return;
@@ -317,7 +434,7 @@ export function play(name, { volume = 1, gap = 0 } = {}) {
       buffer = bufferOf(audio, renderSfx(name, audio.sampleRate));
       buffers.set(name, buffer);
     }
-    start(audio, buffer, volume);
+    start(audio, buffer, volume * SFX_LEVEL);
   } catch {
     /* sound is never worth breaking the game for */
   }
@@ -352,3 +469,45 @@ export function speak(text, { volume = 0.8, ...options } = {}) {
     /* sound is never worth breaking the game for */
   }
 }
+
+/** Music sits under everything else. */
+const MUSIC_LEVEL = 0.25;
+const tunes = new Map();
+let wanted = null; // the tune that should be playing
+let band = null; // the one that is
+
+/** Start a game's looping tune, or stop the music with no name. It waits out a muted switch or a hidden tab. */
+export function music(name) {
+  wanted = MUSIC[name] ? name : null;
+  retune();
+}
+
+function retune() {
+  try {
+    const audio = wanted ? running() : null;
+    if (band && (!audio || band.name !== wanted)) {
+      const now = band.audio.currentTime;
+      band.gain.gain.setTargetAtTime(0, now, 0.08);
+      band.source.stop(now + 0.5);
+      band = null;
+    }
+    if (!audio || band) return;
+    let buffer = tunes.get(wanted);
+    if (!buffer) {
+      buffer = bufferOf(audio, renderMusic(wanted, audio.sampleRate));
+      tunes.set(wanted, buffer);
+    }
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = audio.createGain();
+    gain.gain.value = 0.5 * MUSIC_LEVEL;
+    source.connect(gain).connect(audio.destination);
+    source.start();
+    band = { audio, source, gain, name: wanted };
+  } catch {
+    /* sound is never worth breaking the game for */
+  }
+}
+
+globalThis.document?.addEventListener?.("visibilitychange", retune);
