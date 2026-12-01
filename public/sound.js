@@ -1,5 +1,5 @@
 // Retro game-console sound effects, synthesized from scratch (pulse, triangle, and noise channels),
-// and the pet's talking voice: a sung syllable per letter, pitched by its vowel.
+// and the pet's talking voice: a soft hummed syllable per letter, pitched by its vowel.
 // The synth is pure JavaScript, so the browser and the marketing-video script render identical sounds.
 
 const A4 = 440;
@@ -32,7 +32,7 @@ export function seq(w, notes, { t = 0, step = 0.1, v = 0.5, gate = 0.9, env } = 
 
 const slide = (w, from, to, t, d, v = 0.5, extra = {}) => ({ w, f: from, f2: to, t, d, v, ...extra });
 
-/** Every effect is a list of voices: { w: p12|p25|p50|tri|noise, f, f2?, t, d, v, env?: "decay"|"hold" }. */
+/** Every effect is a list of voices: { w: p12|p25|p50|tri|noise|soft, f, f2?, t, d, v, env?: "decay"|"hold"|"soft" }. */
 export const SFX = {
   ui: [slide("p25", 1040, 1040, 0, 0.035, 0.35)],
   open: [...seq("p25", ["E5", "A5"], { step: 0.045, v: 0.38 })],
@@ -105,6 +105,7 @@ export const SFX = {
 };
 
 const DUTY = { p12: 0.125, p25: 0.25, p50: 0.5 };
+const TAU = 2 * Math.PI;
 
 /** Mixes voices into mono samples in [-1, 1]. */
 export function synth(voices, rate = 44100) {
@@ -135,10 +136,18 @@ export function synth(voices, rate = 44100) {
       } else {
         phase -= Math.floor(phase);
         if (w === "tri") s = Math.round((1 - 4 * Math.abs(phase - 0.5)) * 7.5) / 7.5;
+        else if (w === "soft") s = (Math.sin(TAU * phase) + 0.22 * Math.sin(2 * TAU * phase)) / 1.15; // a round hum
         else s = phase < DUTY[w] ? 1 : -1;
       }
-      // 4-bit volume steps, with a tiny fade at the very end so notes do not click.
-      let level = env === "hold" ? 1 : Math.ceil((1 - p) * 15) / 15;
+      let level;
+      if (env === "soft") {
+        // The pet's voice swells in and melts away, with no steps and no edges.
+        const attack = Math.min(n / 3, 0.014 * rate);
+        level = i < attack ? 0.5 - 0.5 * Math.cos((Math.PI * i) / attack) : 0.5 + 0.5 * Math.cos((Math.PI * (i - attack)) / (n - attack));
+      } else {
+        // 4-bit volume steps, with a tiny fade at the very end so notes do not click.
+        level = env === "hold" ? 1 : Math.ceil((1 - p) * 15) / 15;
+      }
       if (n - i < release) level *= (n - i) / release;
       out[start + i] += s * v * level * 0.5;
     }
@@ -166,8 +175,9 @@ const VOWEL_OF = new Map();
 for (const table of [KANA, LATIN]) for (const [vowel, chars] of Object.entries(table)) for (const ch of chars) VOWEL_OF.set(ch, vowel);
 
 /** Semitones above the voice's own pitch for each vowel: bright vowels sit high, round ones low. */
-const VOWEL_STEP = { a: 0, i: 7, u: 4, e: 2, o: -3, n: -5 };
-const WOBBLE = [0, 2, 0, -1]; // consonants colour the note a little
+const VOWEL_STEP = { a: 0, i: 5, u: 3, e: 2, o: -2, n: -4 };
+const WOBBLE = [0, 1, 0, -1]; // consonants colour the note a little
+const SYLLABLE = 0.09; // seconds: long enough to melt into the next one
 const PHRASE_END = /[。．.!?！？、,，…\n]/u;
 
 /** The vowel a letter is sung on; "-" holds the one before (ー); null for spaces, marks, and emoji. */
@@ -206,9 +216,9 @@ export function speech(text, { pitch = note("D5"), step = 0.038, gap = 0.07, max
     let vowel = vowelOf(ch);
     if (vowel === null) {
       if (tail && /[?？]/u.test(ch)) {
-        for (const v of tail) Object.assign(v, { f2: v.f2 * 2 ** (5 / 12), d: 0.11 }); // a question lifts
+        for (const v of tail) Object.assign(v, { f2: v.f2 * 2 ** (5 / 12), d: 0.15 }); // a question lifts
       } else if (tail && /[!！]/u.test(ch)) {
-        for (const v of tail) Object.assign(v, { f: v.f * 2 ** (3 / 12), f2: v.f2 * 2 ** (3 / 12), v: v.v * 1.25, d: 0.09 });
+        for (const v of tail) Object.assign(v, { f: v.f * 2 ** (3 / 12), f2: v.f2 * 2 ** (3 / 12), v: v.v * 1.2, d: 0.12 });
       }
       if (PHRASE_END.test(ch)) {
         sink = 0;
@@ -221,10 +231,10 @@ export function speech(text, { pitch = note("D5"), step = 0.038, gap = 0.07, max
     if (at - last < gap - 1e-9) return;
     last = at;
     const f = pitch * 2 ** ((VOWEL_STEP[vowel] + WOBBLE[ch.codePointAt(0) % 4] - sink) / 12);
-    // Each syllable scoops up into its note; a soft triangle an octave below keeps it round.
+    // Each syllable is a soft hum that scoops up into its note, with a breath of warmth an octave below.
     tail = [
-      { w: "p25", f: f * 0.9, f2: f, t: at, d: 0.062, v: 0.3 },
-      { w: "tri", f: f / 2, f2: f / 2, t: at, d: 0.062, v: 0.4 },
+      { w: "soft", f: f * 0.93, f2: f, t: at, d: SYLLABLE, v: 0.5, env: "soft" },
+      { w: "soft", f: f * 0.465, f2: f / 2, t: at, d: SYLLABLE, v: 0.14, env: "soft" },
     ];
     voices.push(...tail);
     sink = Math.min(3, sink + 0.25);

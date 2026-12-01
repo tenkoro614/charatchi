@@ -62,7 +62,7 @@ test("a spoken line keeps time with the typing and stays quiet through pauses", 
 });
 
 test("questions lift, exclamations jump, and every pet has its own pitch", () => {
-  const lead = (text) => speech(text).filter((v) => v.w === "p25").at(-1);
+  const lead = (text) => speech(text).at(-2); // the main hum of the last syllable; its warm octave follows it
   const plain = lead("なに");
   const asked = lead("なに？");
   const shouted = lead("なに！");
