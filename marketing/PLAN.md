@@ -19,7 +19,7 @@ lets anyone evolve once a minute. Before posting anywhere, decide one of:
 | `evolution-1200x675.png` | Lead image for every post |
 | `evolution-2-1200x675.png` | Same idea with a second pet (takoyaki → dinosaur → rocket) |
 | `tiktok-evolution-ja.mp4`, `tiktok-evolution-en.mp4` | 22 s vertical "guess the evolution" video with retro sound (sushi → torii → rocket). Posted 2026-11-29 on TikTok (@amiai614) and YouTube Shorts (Amiai channel) |
-| `tiktok-2048-ja.mp4`, `tiktok-2048-en.mp4` | 23 s vertical video of a real round of "2048 with Mochi" (taking turns, Mochi pushing the tiles), recorded from the game by `node scripts/make-2048-video.mjs [ja\|en]`. Not posted yet |
+| `tiktok-2048-ja.mp4`, `tiktok-2048-en.mp4` | 23 s vertical video of a real round of "2048 with Mochi" (taking turns, Mochi pushing the tiles), recorded from the game by `node scripts/make-2048-video.mjs [ja\|en]`. Posted 2026-11-30 on YouTube Shorts (Amiai channel: [ja](https://youtube.com/shorts/xrpH9OSLDFk), [en](https://youtube.com/shorts/dahxXJ2SIKs)) and TikTok (@amiai614: [ja](https://www.tiktok.com/@amiai614/video/7714130058247556366), [en](https://www.tiktok.com/@amiai614/video/7714130324015435022)) |
 | `home-awake-ja.png` | Second image: what the game looks like |
 | `home-asleep-ja.png` | "It sleeps at 22:00 and evolves overnight" screenshot |
 
