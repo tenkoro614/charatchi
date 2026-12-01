@@ -294,6 +294,16 @@ export function validatePlay(game, result) {
     }
     return { gain: clamp(8 + 2 * power, 10, 28), summary: { score, best } };
   }
+  if (game === "nekojarashi") {
+    // The player swung a cat teaser for up to 30 s; `dodged` pounces missed, and `caught` ends it (the pet wins).
+    // Getting away is worth more on a harder level.
+    const { level, dodged, caught, time } = result;
+    const prize = { easy: 4, hard: 8, super: 14 }[level];
+    if (prize === undefined || !isInt(dodged, 0, 99) || !isInt(time, 0, 30) || typeof caught !== "boolean" || (!caught && time !== 30)) {
+      throw new AppError("invalid");
+    }
+    return { gain: clamp(12 + dodged + (caught ? 0 : prize), 12, 35), summary: { level, dodged, won: !caught } };
+  }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");
   return { gain: clamp(12 + Math.floor(score / 2), 12, 35), summary: { score, caught } };

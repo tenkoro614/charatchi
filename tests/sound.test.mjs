@@ -65,7 +65,7 @@ test("every mini-game has a console-style tune that stays low, fills its bars, a
 });
 
 test("every effect the game plays exists", async () => {
-  for (const file of ["public/app.js", "public/games/starcatch.js", "public/games/acchimuite.js", "public/games/watch2048.js"]) {
+  for (const file of ["public/app.js", "public/games/starcatch.js", "public/games/acchimuite.js", "public/games/watch2048.js", "public/games/nekojarashi.js"]) {
     const source = await fs.readFile(new URL(`../${file}`, import.meta.url), "utf8");
     for (const [, name] of source.matchAll(/play\("([a-z]+)"/g)) assert.ok(SFX[name], `${file}: ${name}`);
   }

@@ -16,6 +16,13 @@ export function describeGame(event, lang = "en") {
   if (event.game === "watch2048") {
     return { game: "2048, the number puzzle: the player and I played as a team, taking turns to move the tiles", biggestTile: event.best, score: event.score };
   }
+  if (event.game === "nekojarashi") {
+    return {
+      game: `Nekojarashi (the player swung a fluffy cat-teaser toy and I tried to pounce on it), on ${{ easy: "easy", super: "super hard" }[event.level] ?? "hard"}`,
+      result: event.won ? "the player kept it away from me the whole time" : "I caught it",
+      timesIMissed: event.dodged,
+    };
+  }
   return { game: "Star Catch (catching falling stars)", score: event.score };
 }
 

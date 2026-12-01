@@ -158,6 +158,11 @@
         <strong data-i18n="play.watch2048"></strong>
         <span data-i18n="play.watch2048.desc"></span>
       </button>
+      <button type="button" class="game-card" data-game="nekojarashi">
+        <span class="game-emoji" aria-hidden="true">🌾🐾</span>
+        <strong data-i18n="play.nekojarashi"></strong>
+        <span data-i18n="play.nekojarashi.desc"></span>
+      </button>
       <button type="button" class="game-card" data-game="acchimuite">
         <span class="game-emoji" aria-hidden="true">👉😮</span>
         <strong data-i18n="play.acchimuite"></strong>
@@ -218,13 +223,13 @@
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <button type="button" class="ghost-btn wide" id="sound-btn" aria-pressed="true" data-i18n="settings.soundOn">こうかおん：オン</button>
+    <button type="button" class="ghost-btn wide" id="notify-btn" aria-pressed="false" hidden></button>
+    <p class="fineprint" id="notify-hint" hidden></p>
     <button type="button" class="danger-btn" id="reset-btn" data-i18n="settings.reset">さいしょから はじめる</button>
   </dialog>
 
   <dialog class="sheet" id="help-dialog" aria-labelledby="help-title">
     <form method="dialog" class="sheet-head">
-    <button type="button" class="ghost-btn wide" id="notify-btn" aria-pressed="false" hidden></button>
-    <p class="fineprint" id="notify-hint" hidden></p>
       <h2 id="help-title" data-i18n="help.title">あそびかた</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>

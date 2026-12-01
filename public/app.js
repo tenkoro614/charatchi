@@ -7,9 +7,10 @@ import { watchIcons } from "./icons.js";
 import { startAcchimuite } from "./games/acchimuite.js";
 import { startStarcatch } from "./games/starcatch.js";
 import { startWatch2048 } from "./games/watch2048.js";
+import { startNekojarashi } from "./games/nekojarashi.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
-
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
+
 const $ = (id) => document.getElementById(id);
 
 // ------------------------------------------------------------------ app state
@@ -214,8 +215,8 @@ async function boot() {
     const config = await api("/api/config");
     authConfig = config.auth ?? { enabled: false };
     user = config.user;
-  } catch (error) {
     setPushKey(config.push?.key);
+  } catch (error) {
     showWelcome(error.message);
     return;
   }
@@ -235,8 +236,8 @@ async function startGame() {
     showWelcome(error.message);
   }
   schedulePoll();
-  const warm = () => state?.form && CharacterView.warm(state.form, ["happy", "hungry", "sleepy", "in-bed", "excited", "surprised"]);
   if (state?.pet) syncPush();
+  const warm = () => state?.form && CharacterView.warm(state.form, ["happy", "hungry", "sleepy", "in-bed", "excited", "surprised"]);
   if ("requestIdleCallback" in window) requestIdleCallback(warm);
   else setTimeout(warm, 1500);
 }
@@ -993,7 +994,7 @@ function gameContext(signal) {
   };
 }
 
-const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048 };
+const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi };
 
 async function runGame(game) {
   gameAbort?.abort();
@@ -1034,11 +1035,12 @@ function showReward(game, result, before, response) {
   const area = $("game-area");
   $("play-title").textContent = t("play.resultTitle");
   const after = response.state.pet;
-  const petWon = game === "acchimuite" && result.player < 3;
+  const petWon = (game === "acchimuite" && result.player < 3) || (game === "nekojarashi" && result.caught);
   const mood = petWon || game === "watch2048" ? "proud" : "excited";
   let line;
   if (game === "acchimuite") line = t(petWon ? "react.acchimuite.lose" : "react.acchimuite.win");
   else if (game === "watch2048") line = t(result.best >= 128 ? "react.watch2048.great" : "react.watch2048.ok", { n: result.best });
+  else if (game === "nekojarashi") line = t(result.caught ? "react.nekojarashi.caught" : "react.nekojarashi.escaped", { n: result.dodged });
   else line = t(result.score >= 30 ? "react.starcatch.great" : "react.starcatch.ok", { n: result.score });
   pendingStageReaction = { mood, line };
 
@@ -1321,8 +1323,6 @@ function renderSound() {
   button.textContent = t(soundOn() ? "settings.soundOn" : "settings.soundOff");
 }
 
-function renderSettings() {
-  renderSound();
 /** The notifications switch: on or off for this browser, with a line saying why when it can't be used. */
 async function renderNotify(problem) {
   const button = $("notify-btn");
@@ -1355,9 +1355,11 @@ async function toggleNotify() {
   renderNotify(problem);
 }
 
+function renderSettings() {
+  renderSound();
+  renderNotify();
   if (!state?.pet) return;
   if (authConfig.enabled && user) {
-  renderNotify();
     if (!accountBlock) {
       accountBlock = el("div");
       $("reset-btn").before(accountBlock);
@@ -1501,14 +1503,14 @@ function bindUi() {
     setSound(!soundOn());
     renderSound();
   });
+  $("notify-btn").addEventListener("click", toggleNotify);
   for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
   onLangChange(() => {
-  $("notify-btn").addEventListener("click", toggleNotify);
     if (loginSection) applyStatic(loginSection);
     if (state?.pet && !resetMode) render();
+    if (state?.pet) syncPush(); // notifications follow the language
     if (!$("welcome").hidden) {
       if (!nameTouched) $("welcome-name").value = t("welcome.defaultName");
-    if (state?.pet) syncPush(); // notifications follow the language
       renderWelcomeText();
     }
     if ($("diary-dialog").open) renderJournal();
