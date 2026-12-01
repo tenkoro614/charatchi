@@ -1,7 +1,7 @@
 // Team 2048: the player and Mochi take turns moving the real 2048 (bundled in ./2048/, MIT).
 // Whoever goes first is drawn at random; both press the game's own arrow keys.
 // Mochi lives on the board: it hops to the side it will push from and shoves the tiles across.
-import { play } from "../sound.js";
+import { play, speak, hush, voicePitch } from "../sound.js";
 import { t, pick } from "../i18n.js";
 import { wait, el, nextButton } from "../fx.js";
 import { createActor } from "./actor.js";
@@ -419,9 +419,14 @@ async function watch(root, ctx) {
   const buttons = el("div", "game-buttons");
   root.append(top, bubble, board, pad, buttons);
 
+  // Mochi says each remark aloud, briefly: the round is full of other sounds.
+  const pitch = voicePitch({ stage: ctx.stage, id: form?.id });
   const say = (text) => {
+    if (text !== bubble.textContent) speak(text, { pitch, max: 0.6, volume: 0.6 });
     bubble.textContent = text;
   };
+  signal.addEventListener("abort", hush, { once: true });
+  speak(bubble.textContent, { pitch, max: 0.6, volume: 0.6 }); // its opening line
 
   // The player's turn: a promise that the keyboard, a swipe, or the arrow buttons settle.
   let resolveTurn = null;
