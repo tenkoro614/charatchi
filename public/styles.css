@@ -654,3 +654,70 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
 }
+
+/* もちもちファイト: fighter select, the ring, and the touch pad */
+.fight-prompt { min-height: 1.3em; }
+.fight-map {
+  position: relative; aspect-ratio: 2 / 1; border: 3px solid var(--cocoa); border-radius: 18px; overflow: hidden;
+  background: #aee0f7 url("/fighters/world.webp") center / cover;
+}
+.fight-place {
+  position: absolute; left: 8px; bottom: 8px; padding: 1px 10px; border-radius: 999px; border: 2px solid var(--cocoa);
+  background: var(--paper); font-weight: 800; font-size: 0.8rem; pointer-events: none;
+}
+.fight-pin {
+  position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border-radius: 50%; overflow: hidden;
+  border: 2px solid var(--cocoa); background: var(--paper); box-shadow: 0 2px 0 var(--cocoa); transition: transform 0.15s;
+}
+.fight-pin img { display: block; width: 150%; height: 150%; margin: -20% 0 0 -25%; object-fit: contain; pointer-events: none; }
+.fight-pin[aria-pressed="true"], .fight-pin.rival { z-index: 2; transform: scale(1.7); }
+.fight-pin[aria-pressed="true"] { outline: 2px solid var(--pink); }
+.fight-pin.rival { outline: 2px solid #62b6e8; }
+.fight-route { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.fight-route path { fill: none; stroke: var(--cocoa); stroke-width: 0.9; stroke-dasharray: 1.6 1.6; stroke-linecap: round; }
+.fight-plane { position: absolute; z-index: 3; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; }
+.fight-plane path { fill: var(--paper); stroke: var(--cocoa); stroke-width: 1.6; stroke-linejoin: round; }
+.fight-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.fight-pick {
+  position: relative; aspect-ratio: 1.18; padding: 2px; border: 3px solid var(--cocoa); border-radius: 14px;
+  background: var(--paper); box-shadow: 0 3px 0 var(--cocoa);
+}
+.fight-pick img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.fight-pick .flag { position: absolute; right: 1px; bottom: -1px; font-size: 0.9rem; line-height: 1; }
+.fight-pick[aria-pressed="true"] { background: #ffe9a8; transform: translateY(2px); box-shadow: 0 1px 0 var(--cocoa); outline: 3px solid var(--pink); outline-offset: 1px; }
+.fight-info { display: grid; gap: 2px; padding: 8px 12px; border: 2.5px solid var(--cocoa); border-radius: 16px; background: var(--paper); font-size: 0.85rem; font-weight: 700; }
+.fight-info strong { font-size: 1.08rem; }
+.fight-moves { display: grid; gap: 1px; margin: 4px 0 0; padding: 0; list-style: none; }
+.fight-moves b { display: inline-block; min-width: 6.4em; color: var(--cocoa-soft); font-size: 0.75rem; }
+.fight-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.fight-levels button { padding: 7px 4px; border: 2.5px solid var(--cocoa); border-radius: 999px; background: var(--paper); font-weight: 800; font-size: 0.85rem; }
+.fight-levels button[aria-pressed="true"] { background: var(--cocoa); color: var(--paper); }
+.fight-wrap { position: relative; width: 100%; margin: 0 auto; }
+.fight-canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border: 3px solid var(--cocoa); border-radius: 22px; background: #dff3fc; touch-action: none; }
+.star-overlay .count.call { font-size: 2.6rem; }
+.fight-vs .big-score { font-size: 2.2rem; }
+.fight-vs p { font-size: 1.02rem; }
+.fight-keys { white-space: pre-line; line-height: 1.5; }
+.fight-pad { display: none; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.touch .fight-pad { display: grid; }
+.touch .fight-pad[hidden] { display: none; }
+.touch .fight-keys { display: none; }
+.fight-stick {
+  position: relative; width: 118px; height: 118px; border-radius: 50%; border: 3px solid var(--cocoa);
+  background: var(--paper); box-shadow: inset 0 0 0 12px var(--cream); touch-action: none;
+}
+.fight-stick i {
+  position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%;
+  background: var(--pink); border: 3px solid var(--cocoa); box-shadow: 0 3px 0 var(--cocoa); pointer-events: none;
+}
+.fight-btns { display: grid; grid-template-columns: repeat(2, 60px); gap: 8px; }
+.fight-btns button {
+  width: 60px; height: 60px; padding: 0; border-radius: 50%; border: 3px solid var(--cocoa); background: var(--paper);
+  box-shadow: 0 4px 0 var(--cocoa); font-weight: 900; font-size: 0.82rem; touch-action: none;
+}
+.fight-btns button.on { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
+.fight-btns .p { background: #fff3a0; }
+.fight-btns .k { background: #bfe3f7; }
+.fight-btns .s { background: #fde1e8; }
+.fight-btns .u { background: var(--cocoa-faint); opacity: 0.55; font-size: 1.2rem; }
+.fight-btns .u.ready { background: #ffd86b; opacity: 1; animation: pulse 0.6s ease-in-out infinite; }

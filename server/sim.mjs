@@ -1,6 +1,6 @@
 // Save model + pure rules: advance, actions, status, views, migration.
 import {
-  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
+  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, FIGHTERS, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
 } from "./rules.mjs";
 import {
   newClock, gameTime, dayKey, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
@@ -303,6 +303,19 @@ export function validatePlay(game, result) {
       throw new AppError("invalid");
     }
     return { gain: clamp(12 + dodged + (caught ? 0 : prize), 12, 35), summary: { level, dodged, won: !caught } };
+  }
+  if (game === "mochifight") {
+    // A play-fight between two little fighters, best of three rounds: the player operated `fighter`, and the pet
+    // operated `rival`. `rounds` is how many rounds the player won, `lost` how many the pet won.
+    const { level, fighter, rival, won, rounds, lost } = result;
+    const prize = { easy: 3, normal: 6, hard: 10, veryhard: 14 }[level];
+    if (
+      prize === undefined || !FIGHTERS.includes(fighter) || !FIGHTERS.includes(rival) || fighter === rival ||
+      !isInt(rounds, 0, 2) || !isInt(lost, 0, 2) || rounds + lost > 3 || won !== rounds > lost
+    ) {
+      throw new AppError("invalid");
+    }
+    return { gain: clamp(12 + 4 * rounds + (won ? prize : 0), 12, 35), summary: { level, fighter, rival, rounds, lost, won } };
   }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");

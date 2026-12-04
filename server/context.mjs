@@ -23,6 +23,20 @@ export function describeGame(event, lang = "en") {
       timesIMissed: event.dodged,
     };
   }
+  if (event.game === "mochifight") {
+    const names = {
+      mochi: "Plain Mochi (Japan)", rocket: "Rocket Mochi (USA)", peacock: "Peacock Mochi (India)", pizza: "Pizza Mochi (Italy)",
+      carnival: "Carnival Mochi (Brazil)", panda: "Panda Mochi (China)", cuckoo: "Cuckoo Mochi (Germany)", pinata: "Piñata Mochi (Mexico)",
+      pyramid: "Pyramid Mochi (Egypt)", balloon: "Balloon Mochi (Turkey)",
+    };
+    return {
+      game: `Mochi Fight (a friendly play-fighting video game between little mochi from around the world; we each operated one), on ${{ easy: "easy", hard: "hard", veryhard: "very hard" }[event.level] ?? "normal"}`,
+      playersFighter: names[event.fighter] ?? event.fighter,
+      myFighter: names[event.rival] ?? event.rival,
+      winner: event.won ? "the player" : event.lost > event.rounds ? "me" : "nobody (a draw)",
+      roundsPlayerVsMe: `${event.rounds}-${event.lost}`,
+    };
+  }
   return { game: "Star Catch (catching falling stars)", score: event.score };
 }
 

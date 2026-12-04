@@ -32,6 +32,7 @@ const TYPES = {
   ".png": "image/png",
   ".gif": "image/gif",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml",
   ".webmanifest": "application/manifest+json",
   ".ico": "image/x-icon",
