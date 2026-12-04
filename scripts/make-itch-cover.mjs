@@ -18,8 +18,8 @@ for (const [i, f] of files.entries()) {
 }
 const t = (y, size, fill, text, extra = "") => `<text x="${W / 2}" y="${y}" text-anchor="middle" font-family="${font}" font-size="${size}" fill="${fill}" ${extra}>${text}</text>`;
 const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff3e4"/>
-  ${t(108, 96, "#5a3a2c", "Charatchi", 'font-weight="700"')}${t(160, 34, "#f07f9c", "キャラっち", 'font-weight="700" letter-spacing="4"')}
-  ${t(222, 28, "#5a3a2c", "A pet that evolves by eating your photos", 'font-weight="700"')}${t(264, 24, "#8a6a5a", "写真を食べて しんかする ペット")}</svg>`);
+  ${t(126, 96, "#5a3a2c", "Charatchi", 'font-weight="700"')}
+  ${t(204, 28, "#5a3a2c", "A pet that evolves by eating your photos", 'font-weight="700"')}${t(250, 24, "#8a6a5a", "It grows into something new overnight")}</svg>`);
 const cover = path.join(root, "marketing", "assets", "itch-cover-630x500.png");
 await sharp(svg).composite(layers).png().toFile(cover);
 const itch = path.join(root, "marketing", "itch");
