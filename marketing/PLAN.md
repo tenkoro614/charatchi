@@ -1,4 +1,4 @@
-# キャラっち marketing plan (zero ad spend)
+# Charatchi (キャラっち) marketing plan (zero ad spend)
 
 Goal: get the first 50–100 real players and learn which channel and message brings people who come back on day 2.
 
