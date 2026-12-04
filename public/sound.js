@@ -80,6 +80,9 @@ export const SFX = {
   // もちもちファイト: a swing, a pat landing, a big hit, a guard, a special move, a super move, a knock-out.
   swish: [slide("noise", 5000, 1500, 0, 0.06, 0.22)],
   hit: [slide("noise", 1800, 500, 0, 0.07, 0.5), slide("tri", 260, 130, 0, 0.07, 0.6)],
+  // もちもちレース: a cushion caught in sticky mochi, and a lap done.
+  sticky: [slide("tri", 240, 90, 0, 0.2, 0.65), slide("noise", 700, 300, 0.02, 0.16, 0.3)],
+  lap: [...seq("p50", ["G5", "C6", "E6."], { step: 0.07, v: 0.4 })],
   bighit: [slide("noise", 2400, 300, 0, 0.16, 0.6), slide("tri", 220, 70, 0, 0.18, 0.75), slide("p50", 330, 110, 0, 0.12, 0.3)],
   block: [slide("p12", 300, 240, 0, 0.05, 0.3), slide("noise", 3000, 2600, 0, 0.04, 0.25)],
   special: [slide("p25", 330, 990, 0, 0.14, 0.36), slide("noise", 2000, 6000, 0.02, 0.12, 0.18)],
@@ -371,6 +374,22 @@ export const MUSIC = {
       ...["G5", "E5", "C5", "E5", "A4", "C5", "E5", "-"],
       ...["F5", "E5", "D5", "C5", "A4", "C5", "F5", "G5"],
       ...["G5.", "D5", "B4", "G4.", "B4."],
+    ],
+  }),
+  // Mochi Race: flat out, wind in the face.
+  mochirace: tune({
+    step: 0.127,
+    chords: ["C", "C", "F", "G", "Am", "F", "G", "C"],
+    beat: "khkhkhsh",
+    lead: [
+      ...["G4", "C5", "E5", "G5.", "E5", "C5", "E5"],
+      ...["G5", "E5", "C5", "E5.", "G4", "C5", "E5"],
+      ...["A4", "C5", "F5", "F5.", "C5", "A4", "C5"],
+      ...["B4", "D5", "G5", "D5", "B4", "G5.", "-"],
+      ...["A4", "C5", "E5", "C5", "E5.", "D5", "C5"],
+      ...["F5", "E5", "C5", "A4", "C5", "F5", "C5", "A4"],
+      ...["G4", "B4", "D5", "B4", "D5", "G5", "D5", "-"],
+      ...["E5.", "C5", "G4", "C5.", "-."],
     ],
   }),
   // Acchi-muite-hoi: a cheeky back-and-forth.

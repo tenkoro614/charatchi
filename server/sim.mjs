@@ -1,6 +1,6 @@
 // Save model + pure rules: advance, actions, status, views, migration.
 import {
-  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, FIGHTERS, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
+  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, FIGHTERS, RACE_COURSES, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
 } from "./rules.mjs";
 import {
   newClock, gameTime, dayKey, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
@@ -316,6 +316,19 @@ export function validatePlay(game, result) {
       throw new AppError("invalid");
     }
     return { gain: clamp(12 + 4 * rounds + (won ? prize : 0), 12, 35), summary: { level, fighter, rival, rounds, lost, won } };
+  }
+  if (game === "mochirace") {
+    // A race of four on flying cushions, three laps: the player rode `rider` and the pet rode `rival`.
+    // `place` is where the player finished, `petPlace` where the pet did, `time` the player's race in seconds.
+    const { level, course, rider, rival, place, petPlace, time } = result;
+    const prize = { easy: 3, normal: 8, hard: 14 }[level];
+    if (
+      prize === undefined || !RACE_COURSES.includes(course) || !FIGHTERS.includes(rider) || !FIGHTERS.includes(rival) || rider === rival ||
+      !isInt(place, 1, 4) || !isInt(petPlace, 1, 4) || place === petPlace || typeof time !== "number" || !(time >= 25 && time <= 300)
+    ) {
+      throw new AppError("invalid");
+    }
+    return { gain: clamp(12 + 2 * (5 - place) + (place === 1 ? prize : 0), 12, 35), summary: { level, course, rider, rival, place, petPlace, time: Math.round(time * 10) / 10 } };
   }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");

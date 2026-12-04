@@ -5,6 +5,13 @@ import { currentForm, petAge } from "./sim.mjs";
 
 export const L = (value, lang) => (value && typeof value === "object" ? value[lang] ?? value.ja ?? value.en : value);
 
+// The ten mochi of the fight and race games, as the diary names them.
+const FIGHTER_NAMES = {
+  mochi: "Plain Mochi (Japan)", rocket: "Rocket Mochi (USA)", peacock: "Peacock Mochi (India)", pizza: "Pizza Mochi (Italy)",
+  carnival: "Carnival Mochi (Brazil)", panda: "Panda Mochi (China)", cuckoo: "Cuckoo Mochi (Germany)", pinata: "Piñata Mochi (Mexico)",
+  pyramid: "Pyramid Mochi (Egypt)", balloon: "Balloon Mochi (Turkey)",
+};
+
 export function describeGame(event, lang = "en") {
   if (event.game === "acchimuite") {
     return {
@@ -24,17 +31,24 @@ export function describeGame(event, lang = "en") {
     };
   }
   if (event.game === "mochifight") {
-    const names = {
-      mochi: "Plain Mochi (Japan)", rocket: "Rocket Mochi (USA)", peacock: "Peacock Mochi (India)", pizza: "Pizza Mochi (Italy)",
-      carnival: "Carnival Mochi (Brazil)", panda: "Panda Mochi (China)", cuckoo: "Cuckoo Mochi (Germany)", pinata: "Piñata Mochi (Mexico)",
-      pyramid: "Pyramid Mochi (Egypt)", balloon: "Balloon Mochi (Turkey)",
-    };
     return {
       game: `Mochi Fight (a friendly play-fighting video game between little mochi from around the world; we each operated one), on ${{ easy: "easy", hard: "hard", veryhard: "very hard" }[event.level] ?? "normal"}`,
-      playersFighter: names[event.fighter] ?? event.fighter,
-      myFighter: names[event.rival] ?? event.rival,
+      playersFighter: FIGHTER_NAMES[event.fighter] ?? event.fighter,
+      myFighter: FIGHTER_NAMES[event.rival] ?? event.rival,
       winner: event.won ? "the player" : event.lost > event.rounds ? "me" : "nobody (a draw)",
       roundsPlayerVsMe: `${event.rounds}-${event.lost}`,
+    };
+  }
+  if (event.game === "mochirace") {
+    const nth = (n) => ({ 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" })[n] ?? String(n);
+    return {
+      game: `Mochi Race (a video game: four little mochi from around the world race three laps on flying cushions; the player rode one and I rode another), on ${{ easy: "easy", hard: "hard" }[event.level] ?? "normal"}`,
+      course: { meadow: "Yomogi Meadow (green fields)", dunes: "Kinako Dunes (a sandy desert)", night: "Sakura Night (cherry blossom and lanterns)" }[event.course] ?? event.course,
+      playersRider: FIGHTER_NAMES[event.rider] ?? event.rider,
+      myRider: FIGHTER_NAMES[event.rival] ?? event.rival,
+      playerFinished: `${nth(event.place)} of 4`,
+      iFinished: `${nth(event.petPlace)} of 4`,
+      aheadOfTheOther: event.place < event.petPlace ? "the player" : "me",
     };
   }
   return { game: "Star Catch (catching falling stars)", score: event.score };
