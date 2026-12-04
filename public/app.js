@@ -9,6 +9,7 @@ import { startStarcatch } from "./games/starcatch.js";
 import { startWatch2048 } from "./games/watch2048.js";
 import { startNekojarashi } from "./games/nekojarashi.js";
 import { startMochifight } from "./games/mochifight.js";
+import { startMochirace } from "./games/mochirace.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
 
@@ -995,7 +996,7 @@ function gameContext(signal) {
   };
 }
 
-const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight };
+const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight, mochirace: startMochirace };
 
 async function runGame(game) {
   gameAbort?.abort();
@@ -1036,13 +1037,14 @@ function showReward(game, result, before, response) {
   const area = $("game-area");
   $("play-title").textContent = t("play.resultTitle");
   const after = response.state.pet;
-  const petWon = (game === "acchimuite" && result.player < 3) || (game === "nekojarashi" && result.caught) || (game === "mochifight" && result.lost > result.rounds);
+  const petWon = (game === "acchimuite" && result.player < 3) || (game === "nekojarashi" && result.caught) || (game === "mochifight" && result.lost > result.rounds) || (game === "mochirace" && result.petPlace < result.place);
   const mood = petWon || game === "watch2048" ? "proud" : "excited";
   let line;
   if (game === "acchimuite") line = t(petWon ? "react.acchimuite.lose" : "react.acchimuite.win");
   else if (game === "watch2048") line = t(result.best >= 128 ? "react.watch2048.great" : "react.watch2048.ok", { n: result.best });
   else if (game === "nekojarashi") line = t(result.caught ? "react.nekojarashi.caught" : "react.nekojarashi.escaped", { n: result.dodged });
   else if (game === "mochifight") line = t(result.won ? "react.mochifight.win" : petWon ? "react.mochifight.lose" : "react.mochifight.draw");
+  else if (game === "mochirace") line = t(result.place === 1 ? "react.mochirace.win" : petWon ? "react.mochirace.lose" : "react.mochirace.ahead");
   else line = t(result.score >= 30 ? "react.starcatch.great" : "react.starcatch.ok", { n: result.score });
   pendingStageReaction = { mood, line };
 

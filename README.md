@@ -88,10 +88,13 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           games/nekojarashi.js (the cat-teaser game) · games/teaser.js (its rules, with no drawing, so tests can play it)
           games/mochifight.js (the fighting game: screen, keyboard, touch pad) · games/fight.js (its rules, the ten fighters and
           the pet's play, with no drawing) · fighters/ (each fighter's five pictures and home stage, and fighters.json)
+          games/mochirace.js (the racing game: screen, keyboard, touch pad) · games/race.js (its rules, the three courses and
+          the pet's riding, with no drawing)
           push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
 tests/    sim, images, server (API with fake Claude/fal, login isolation)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
+          make-rider-backs.mjs (the riders' back views for the race, from those pictures)
 ```
 
 ## Notifications
@@ -130,6 +133,21 @@ whole matches. The fighters are real pets: each evolved from one photo of someth
 (`scripts/generate-fight-art.mjs` draws the photos, the stages and the world map, `scripts/grow-marketing-pet.mjs` raises a pet on each
 photo, `scripts/make-fighters.mjs` cuts the fighters' pictures). The fighters, moves, stages and music are this
 game's own.
+
+## Mochi Race
+
+もちもちレース is a race on flying cushions (ざぶとん), seen from behind the player's own: four riders, three laps. The
+player picks one of the ten mochi of Mochi Fight (each rides differently: top speed, turning, dash), one of three
+courses (Yomogi Meadow, Kinako Dunes, Sakura Night) and a level (easy, normal, hard); the pet picks another mochi
+and rides it, and two more riders fill the grid. The cushion goes forward by itself. The player steers, and holds
+one button to charge: charging slows the cushion and turns it tighter, and letting go dashes, harder the longer the
+charge. Dash pads and ramps speed a rider up, puddles of syrup and the grass slow one down. On a computer it is
+played with the keyboard (← → to steer, Space to charge); a touch screen gets a virtual stick and one button.
+
+The rules, the courses and the riders' steering are in `public/games/race.js`, with no drawing, so the tests ride
+whole races. The race is seen from behind, so a rider going away shows its back: `scripts/make-rider-backs.mjs` makes
+the back views from the fighters' front pictures (it paints over the face and mirrors the picture). The riders,
+courses, rules and music are this game's own.
 
 ## License
 

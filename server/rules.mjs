@@ -47,9 +47,12 @@ export const FORM_CELLS = Object.freeze([
   "playing", "angry", "neutral",
 ]);
 
-export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight"]);
-/** The ten fighters of the mochifight game (the same list as in public/games/fight.js). */
+export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight", "mochirace"]);
+/** The ten fighters of the mochifight game (the same list as in public/games/fight.js); they are the riders of mochirace too. */
 export const FIGHTERS = Object.freeze(["mochi", "rocket", "peacock", "pizza", "carnival", "panda", "cuckoo", "pinata", "pyramid", "balloon"]);
+
+/** The courses of the mochirace game (the same list as in public/games/race.js). */
+export const RACE_COURSES = Object.freeze(["meadow", "dunes", "night"]);
 
 export const TAP_FACES = Object.freeze(["happy", "playing", "sad", "angry", "sleepy", "hungry", "neutral"]);
 
