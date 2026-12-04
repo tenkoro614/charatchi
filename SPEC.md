@@ -1,4 +1,4 @@
-# キャラっち (Charatchi) — Character Foster Game · Full Specification
+# Charatchi (キャラっち) — Character Foster Game · Full Specification
 
 This document is a complete, implementation-level specification of the game in this folder. It is written so
 that an AI coding agent (e.g. Claude Code) or a developer can rebuild the game from scratch with the same

@@ -1,4 +1,4 @@
-# キャラっち (Charatchi)
+# Charatchi (キャラっち)
 
 A web virtual pet built from the replication kit (`SPEC.md`): a small mochi creature that eats your photos as
 "memories", plays two mini-games, writes a diary every night at 22:00, and evolves overnight into a newly drawn form
@@ -121,7 +121,7 @@ are real arrow-key presses sent to it.
 
 ## Mochi Fight
 
-もちもちファイト is a one-on-one play-fight in the manner of an arcade fighting game: ten mochi, one per country (Japan,
+Mochi Fight (もちもちファイト) is a one-on-one play-fight in the manner of an arcade fighting game: ten mochi, one per country (Japan,
 USA, India, Italy, Brazil, China, Germany, Mexico, Egypt, Turkey), each with a home stage, two special moves and a
 super move themed on what it ate. The player picks a fighter on a world map, and a level; the pet picks another
 fighter and operates it, a plane flies to that fighter's country, and the match is the best of three rounds there. On a computer it is played with
@@ -136,7 +136,7 @@ game's own.
 
 ## Mochi Race
 
-もちもちレース is a race on flying cushions (ざぶとん), seen from behind the player's own: four riders, three laps. The
+Mochi Race (もちもちレース) is a race on flying cushions (ざぶとん), seen from behind the player's own: four riders, three laps. The
 player picks one of the ten mochi of Mochi Fight (each rides differently: top speed, turning, dash), one of three
 courses (Yomogi Meadow, Kinako Dunes, Sakura Night) and a level (easy, normal, hard); the pet picks another mochi
 and rides it, and two more riders fill the grid. The cushion goes forward by itself. The player steers, and holds
@@ -152,5 +152,5 @@ courses, rules and music are this game's own.
 ## License
 
 The source code is under the MIT License (see `LICENSE`). The artwork, sample photos, marketing material, and the
-names "Charatchi" / "キャラっち" are not: they stay with the author and need permission to reuse (see `ASSETS-LICENSE.md`).
+names "Charatchi" (キャラっち) are not: they stay with the author and need permission to reuse (see `ASSETS-LICENSE.md`).
 The bundled 2048 in `public/games/2048/` is © Gabriele Cirulli, MIT License; its Clear Sans fonts are © Intel, Apache License 2.0.
