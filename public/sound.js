@@ -77,6 +77,18 @@ export const SFX = {
     slide("noise", 8000, 8000, 0.21, 0.12, 0.2),
   ],
   safe: [...seq("tri", ["G4", "E4"], { step: 0.1, v: 0.65 })],
+  // もちもちファイト: a swing, a pat landing, a big hit, a guard, a special move, a super move, a knock-out.
+  swish: [slide("noise", 5000, 1500, 0, 0.06, 0.22)],
+  hit: [slide("noise", 1800, 500, 0, 0.07, 0.5), slide("tri", 260, 130, 0, 0.07, 0.6)],
+  bighit: [slide("noise", 2400, 300, 0, 0.16, 0.6), slide("tri", 220, 70, 0, 0.18, 0.75), slide("p50", 330, 110, 0, 0.12, 0.3)],
+  block: [slide("p12", 300, 240, 0, 0.05, 0.3), slide("noise", 3000, 2600, 0, 0.04, 0.25)],
+  special: [slide("p25", 330, 990, 0, 0.14, 0.36), slide("noise", 2000, 6000, 0.02, 0.12, 0.18)],
+  superfx: [
+    ...seq("p50", ["C5", "E5", "G5", "C6", "E6", "G6."], { step: 0.05, v: 0.4 }),
+    slide("tri", 110, 440, 0, 0.35, 0.6, { env: "hold" }),
+    slide("noise", 1000, 9000, 0.1, 0.3, 0.2),
+  ],
+  ko: [slide("noise", 3000, 200, 0, 0.4, 0.55), ...seq("tri", ["G4", "E4", "C4", "G3."], { step: 0.11, v: 0.7 }), ...seq("p50", ["G5", "E5", "C5", "G4."], { step: 0.11, v: 0.34 })],
   win: [
     ...seq("p50", ["C5", "C5", "C5", "E5", "G5", "E5", "G5.", "C6."], { step: 0.11, v: 0.42 }),
     ...seq("p25", ["E4", "E4", "E4", "G4", "C5", "G4", "C5.", "E5."], { step: 0.11, v: 0.28 }),
@@ -343,6 +355,22 @@ export const MUSIC = {
       ...["F5", "E5", "D5", "C5", "A4.", "C5."],
       ...["D5", "-", "D5", "B4", "G4.", "B4."],
       ...["C5.", "E5", "G5", "C5.", "-."],
+    ],
+  }),
+  // Mochi Fight: a quick march, fists up.
+  mochifight: tune({
+    step: 0.13,
+    chords: ["Am", "Am", "F", "G", "Am", "Am", "F", "G"],
+    beat: "k.hsk.hs",
+    lead: [
+      ...["A4", "A4", "C5", "A4", "E5.", "C5", "A4"],
+      ...["A4", "C5", "E5", "G5", "E5", "C5", "A4", "-"],
+      ...["F5", "F5", "A4", "C5", "F5.", "E5", "C5"],
+      ...["G5", "-", "D5", "G5", "B4", "D5", "G5", "-"],
+      ...["A4", "A4", "C5", "A4", "E5.", "C5", "E5"],
+      ...["G5", "E5", "C5", "E5", "A4", "C5", "E5", "-"],
+      ...["F5", "E5", "D5", "C5", "A4", "C5", "F5", "G5"],
+      ...["G5.", "D5", "B4", "G4.", "B4."],
     ],
   }),
   // Acchi-muite-hoi: a cheeky back-and-forth.

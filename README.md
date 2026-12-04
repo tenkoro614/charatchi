@@ -86,9 +86,12 @@ server/   index (entry) · app (HTTP, routes, per-player games) · rules · cloc
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, the pet's babbling voice, and the mini-games' music, all synthesized; switch in settings)
           login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js
           games/nekojarashi.js (the cat-teaser game) · games/teaser.js (its rules, with no drawing, so tests can play it)
+          games/mochifight.js (the fighting game: screen, keyboard, touch pad) · games/fight.js (its rules, the ten fighters and
+          the pet's play, with no drawing) · fighters/ (each fighter's five pictures and home stage, and fighters.json)
           push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
 tests/    sim, images, server (API with fake Claude/fal, login isolation)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
+          generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
 ```
 
 ## Notifications
@@ -112,6 +115,21 @@ across; how well it plays depends on its mood and age (`public/games/bot2048.js`
 its whole body (`public/games/actor.js`): it counts along, flinches, lunges, hops and topples to show what is happening. The game is the original 2048 by
 Gabriele Cirulli, bundled under its MIT License in `public/games/2048/` (see the README there); both players' moves
 are real arrow-key presses sent to it.
+
+## Mochi Fight
+
+もちもちファイト is a one-on-one play-fight in the manner of an arcade fighting game: ten mochi, one per country (Japan,
+USA, India, Italy, Brazil, China, Germany, Mexico, Egypt, Turkey), each with a home stage, two special moves and a
+super move themed on what it ate. The player picks a fighter on a world map, and a level; the pet picks another
+fighter and operates it, a plane flies to that fighter's country, and the match is the best of three rounds there. On a computer it is played with
+the keyboard (arrows to move, jump and crouch, hold away to guard, Z pat, X kick, C special, ↓ + C second special,
+V super when the gauge is full); a touch screen gets a virtual stick and four buttons.
+
+The rules, the fighters' moves and the pet's play are in `public/games/fight.js`, with no drawing, so the tests play
+whole matches. The fighters are real pets: each evolved from one photo of something from its country
+(`scripts/generate-fight-art.mjs` draws the photos, the stages and the world map, `scripts/grow-marketing-pet.mjs` raises a pet on each
+photo, `scripts/make-fighters.mjs` cuts the fighters' pictures). The fighters, moves, stages and music are this
+game's own.
 
 ## License
 
