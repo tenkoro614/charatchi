@@ -189,7 +189,7 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
       day.diaryStatus = "writing";
       onChange();
       const stage = stageForAge(day.age);
-      const context = personaContext(state, day.closedAt ?? state.sim.t, "en", { includeToday: false, stage });
+      const context = personaContext(state, day.closedAt ?? state.sim.t, "en", { includeToday: false, stage, dayKey: day.key });
       const photos = [];
       for (const memory of eaten.slice(0, 4)) {
         try {

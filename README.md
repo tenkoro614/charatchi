@@ -107,6 +107,7 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
 
 ```
 server/   index (entry) · app (HTTP, routes, per-player games) · rules · clock · sim · context · prompts
+          plays (a game that was played, as a memory in the pet's words)
           llm (Claude) · fal (GPT Image) · images (sharp) · jobs (diary → evolution) · store · auth · errors
           notify (what to tell an absent player, and when) · push (Web Push: VAPID + encryption, node:crypto only)
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, the pet's babbling voice, and the mini-games' music, all synthesized; switch in settings)
@@ -120,7 +121,7 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           the pitches, the bat on the ball, the field, and the pet's team, with no drawing)
           push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
 tests/    sim, images, server (API with fake Claude/fal, login isolation), guest (guests, moving a pet to an
-          account, the first evolution)
+          account, the first evolution), plays (games as memories, and what the AI is told of them)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -197,6 +198,22 @@ captain, and the other eight are dealt four to a team. The player's team bats fi
 On a computer it is played with the mouse (or ← → ↑ ↓ and Space; 1 2 3 pick a pitch); a touch screen gets a virtual
 stick and one button, or a finger on the picture. The rules are in `public/games/baseball.js`, with no drawing, so
 the tests play whole games. The teams, the rules, the pictures and the music are this game's own.
+
+## Games as memories
+
+Every game played is kept with its day, and the pet remembers it: which game, on what level, who won and by how
+much, and who played whom.
+
+- **Diary → Memories** lists the games among the photos, newest first, each with a short summary in the pet's
+  words ("4-0で きみの チームの かち！", "I won 2–1. You fought as Plain Mochi; I fought as Rocket Mochi."). The
+  buttons on top show everything, only the photos, or only the games.
+- Each day in the diary lists what was played that day and how it went.
+- When the pet talks or writes its diary, the AI is given the latest six games from earlier days, one line each,
+  and a record of every game so far (who beat whom, the best 2048 tile, the best Star Catch score), so the pet can
+  answer "who won at baseball yesterday?" or call for a rematch. The games of the day itself are still told in full.
+
+The summaries are made in `server/plays.mjs` from the stored result, with no call to the AI, so games played before
+this existed have them too.
 
 ## License
 
