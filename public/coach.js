@@ -1,0 +1,267 @@
+// The first minutes with a new pet. The pet itself asks for things, one at a time: pat me, feed me a photo,
+// play with me, talk to me. Its first photo makes it evolve while the player is still there, and only then
+// does it explain the nightly diary and ask a guest to save it with Google.
+//
+// The coach never locks the screen: it shows one line in the pet's speech bubble, points at one control, and
+// moves on when the player has done the thing (or something later in the list).
+import { t, lang } from "./i18n.js";
+import { el } from "./fx.js";
+
+const STEPS = ["pat", "feed", "play", "wait", "evolved", "save", "notify"];
+const DOTS = ["pat", "feed", "play", "evolved"];
+const NUDGE_MS = 14_000;
+const index = (name) => STEPS.indexOf(name);
+
+/**
+ * host: {
+ *   state(), isGuest(), away() (the home screen is not showing), quiet() (something else has the stage),
+ *   bubbleOwner() → null | "coach" | other, say(text, opts), hideBubble(), cheer(),
+ *   bar({ dots, filled, buttons, skip } | null), post(body) → state, apply(state),
+ *   canNotify() → Promise<boolean>, enablePush(), saveWithGoogle() → "saved" | "switched" | "cancelled",
+ *   cutscenePending()
+ * }
+ */
+export function createCoach(host) {
+  let petId = null;
+  let step = null; // where the player is; never behind what the server remembers
+  let phase = 0;
+  let shownKey = null; // which line of ours is in the bubble
+  let shownAt = 0;
+  let nudged = false;
+  let barKey = null;
+  let target = null;
+  let farewell = null; // the last line, waiting for the bubble to be free
+  let ending = false;
+  let acting = false; // a button of ours is at work (sign-in, notifications)
+
+  const finger = el("span", "coach-finger", "☝");
+  finger.setAttribute("aria-hidden", "true");
+
+  const running = () => {
+    const s = host.state();
+    return Boolean(s?.pet && s.intro && !s.intro.done && step && !ending);
+  };
+
+  function mark(id) {
+    const node = id ? document.getElementById(id) : null;
+    if (node === target) return;
+    target?.classList.remove("coach-target");
+    finger.remove();
+    target = node;
+    if (node) {
+      node.classList.add("coach-target");
+      finger.textContent = node.classList.contains("action") ? "👉" : "☝";
+      node.append(finger);
+    }
+  }
+
+  function clear({ bubble = false } = {}) {
+    mark(null);
+    if (barKey !== null) host.bar(null);
+    barKey = null;
+    if (bubble && host.bubbleOwner() === "coach") host.hideBubble();
+    shownKey = null;
+  }
+
+  /** The line, the control to point at and the buttons for where the player is now. */
+  function card() {
+    const s = host.state();
+    const evolved = s.form.id > 0;
+    switch (step) {
+      case "pat":
+        return { text: t("coach.pat", { name: s.pet.name }), nudge: t("coach.pat.nudge"), target: "character" };
+      case "feed":
+        return { text: t("coach.feed"), nudge: t("coach.feed.nudge"), target: "feed-btn" };
+      case "play":
+        return {
+          text: t(s.intro.first === "queued" ? "coach.play.first" : "coach.play.tonight"),
+          nudge: t("coach.play.nudge"),
+          target: "play-btn",
+        };
+      case "wait":
+        if (phase === 0) return { text: t("coach.wait"), nudge: t("coach.wait.nudge"), target: "chat-form" };
+        return { text: t("coach.waiting") };
+      case "evolved":
+        if (phase === 0) {
+          return { text: t(evolved ? "coach.evolved" : "coach.tonight"), buttons: [[t("coach.next"), () => setPhase(1), true]] };
+        }
+        return {
+          text: t(evolved ? "coach.nightly" : "coach.nightly.first", { sleep: s.rules.sleepHour }),
+          buttons: [[t("coach.ok"), () => leave("evolved"), true]],
+        };
+      case "save":
+        return { text: t("coach.save"), buttons: [[t("coach.save.yes"), onSave, true], [t("coach.save.later"), onLater]] };
+      case "notify":
+        return { text: t("coach.notify"), buttons: [[t("coach.notify.yes"), onNotify, true], [t("coach.notify.no"), () => finish()]] };
+      default:
+        return null;
+    }
+  }
+
+  function go(next, nextPhase = 0) {
+    step = next;
+    phase = nextPhase;
+    nudged = false;
+    shownKey = null;
+    host.post({ step: next }).catch(() => {});
+    tick();
+  }
+
+  function setPhase(next) {
+    phase = next;
+    nudged = false;
+    shownKey = null;
+    tick();
+  }
+
+  /** What comes after a step, skipping the asks that don't apply to this player or this browser. */
+  async function leave(from) {
+    if (from === "evolved" && host.isGuest()) return go("save");
+    if (from !== "notify" && (await host.canNotify().catch(() => false))) return go("notify");
+    finish();
+  }
+
+  async function finish(line = "coach.done") {
+    if (ending) return;
+    ending = true;
+    farewell = line;
+    clear({ bubble: true });
+    tick();
+    try {
+      host.apply(await host.post({ done: true }));
+    } catch {
+      /* the guide is over on this screen either way; a reload picks up at the last step */
+    }
+  }
+
+  async function onSave() {
+    if (acting) return;
+    acting = true;
+    let result = "cancelled";
+    try {
+      result = await host.saveWithGoogle();
+    } finally {
+      acting = false;
+    }
+    if (result !== "saved") return;
+    host.say(t("coach.saved"), { ms: 2600 });
+    host.cheer();
+    leave("save");
+  }
+
+  function onLater() {
+    host.say(t("coach.save.laterLine"), { ms: 3200 });
+    leave("save");
+  }
+
+  async function onNotify() {
+    if (acting) return;
+    acting = true;
+    try {
+      await host.enablePush();
+    } catch {
+      /* notifications are a nicety */
+    } finally {
+      acting = false;
+    }
+    finish();
+  }
+
+  /** Catch up with what has happened to the pet: its first evolution arriving, or never coming. */
+  function resolve() {
+    const s = host.state();
+    const first = s.intro.first;
+    if (index(step) < index("evolved") && first === "done" && s.form.id > 0 && !host.cutscenePending()) return go("evolved");
+    if (step === "wait" && first !== "queued" && first !== "done") return go("evolved");
+    if (step === "save" && !host.isGuest()) return void leave("save");
+  }
+
+  function paintBar(c) {
+    const key = `${step}:${phase}:${lang()}`;
+    if (key === barKey) return;
+    barKey = key;
+    const at = DOTS.indexOf(step === "wait" ? "play" : step);
+    host.bar({ dots: DOTS.length, filled: at < 0 ? DOTS.length : at + 1, buttons: c.buttons ?? [], skip: () => finish("coach.skipped") });
+  }
+
+  function tick() {
+    if (farewell) {
+      if (host.away() || host.quiet() || host.bubbleOwner()) return;
+      host.say(t(farewell), { ms: 5200 });
+      if (farewell === "coach.done") host.cheer();
+      farewell = null;
+      return;
+    }
+    if (!running()) return clear();
+    if (host.away() || host.state().pet.asleep) return clear({ bubble: true });
+    const c = card();
+    if (!c) return clear({ bubble: true });
+    mark(c.target ?? null);
+    paintBar(c);
+    if (host.quiet() || acting) return;
+    const owner = host.bubbleOwner();
+    if (owner && owner !== "coach") return; // the pet is saying something else: wait for it
+    const key = `${step}:${phase}:${lang()}:${c.text}`;
+    if (owner === null || shownKey !== key) {
+      // Typed (and voiced) the first time; put back quietly after the pet has said something else.
+      host.say(c.text, { ms: Infinity, typing: shownKey !== key, tag: "coach" });
+      if (shownKey !== key) {
+        shownAt = Date.now();
+        nudged = false;
+      }
+      shownKey = key;
+      return;
+    }
+    if (c.nudge && !nudged && Date.now() - shownAt > NUDGE_MS) {
+      nudged = true;
+      host.say(c.nudge, { ms: Infinity, tag: "coach" });
+      host.wave?.();
+    }
+  }
+
+  setInterval(tick, 400);
+
+  return {
+    running,
+    step: () => (running() ? step : null),
+
+    /** After every state update. */
+    sync() {
+      const s = host.state();
+      if (!s?.pet || !s.intro || s.intro.done) {
+        petId = s?.pet?.id ?? null;
+        if (step) {
+          step = null;
+          clear({ bubble: true });
+        }
+        ending = false;
+        return;
+      }
+      if (ending) return;
+      if (petId !== s.pet.id || !step) {
+        petId = s.pet.id;
+        step = s.intro.step;
+        phase = 0;
+        shownKey = null;
+      } else if (index(s.intro.step) > index(step)) {
+        step = s.intro.step;
+        phase = 0;
+      }
+      resolve();
+    },
+
+    /**
+     * The player did something: "pat", "feed" (and has read what the photo tasted like), "play", "chat",
+     * "evolved" (has watched the evolution). True when that moved the guide on.
+     */
+    did(what) {
+      if (!running()) return false;
+      if (what === "pat" && step === "pat") return go("feed"), true;
+      if (what === "feed" && index(step) <= index("feed")) return go("play"), true;
+      if (what === "play" && step === "play") return go("wait"), resolve(), true;
+      if (what === "chat" && step === "wait" && phase === 0) return setPhase(1), true;
+      if (what === "evolved" && index(step) < index("evolved")) return go("evolved"), true;
+      return false;
+    },
+  };
+}

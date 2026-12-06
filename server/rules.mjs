@@ -16,6 +16,10 @@ export const RULES = Object.freeze({
   feed: Object.freeze({ minNutrition: 15, maxNutrition: 40, defaultNutrition: 20 }),
   chat: Object.freeze({ gain: 2, capPerHour: 10 }),
   pat: Object.freeze({ gain: 2, capPerHour: 10, cooldownMs: 1200 }),
+  // A pet that walks its new player through the first minutes: a little hungry, and up for a while if born at night.
+  intro: Object.freeze({ fullness: 45, awakeMs: 40 * MINUTE }),
+  // Without an account: how much one guest may talk in a day (each line is a call to the AI).
+  guest: Object.freeze({ chatsPerDay: 40, keepDays: 60 }),
   speeds: Object.freeze([1, 60, 360, 1440]),
   turboIdleMs: 20_000,
   limits: Object.freeze({
@@ -47,8 +51,8 @@ export const FORM_CELLS = Object.freeze([
   "playing", "angry", "neutral",
 ]);
 
-export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight", "mochirace"]);
-/** The ten fighters of the mochifight game (the same list as in public/games/fight.js); they are the riders of mochirace too. */
+export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight", "mochirace", "mochibaseball"]);
+/** The ten fighters of the mochifight game (the same list as in public/games/fight.js); they are the riders of mochirace and the players of mochibaseball too. */
 export const FIGHTERS = Object.freeze(["mochi", "rocket", "peacock", "pizza", "carnival", "panda", "cuckoo", "pinata", "pyramid", "balloon"]);
 
 /** The courses of the mochirace game (the same list as in public/games/race.js). */

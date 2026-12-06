@@ -124,7 +124,10 @@ test("bedtime diary → locked while asleep → wakes up evolved with the new fo
     assert.equal(ctx.fal.roomCalls.length, 1);
     assert.equal(ctx.fal.roomCalls[0].images.length, 1);
     assert.match(ctx.fal.roomCalls[0].prompt, /Strawberry-print wallpaper/);
-    assert.deepEqual(journal.forms.map((f) => f.room.image), ["/media/forms/1/room.jpg", "/assets/room.svg"]);
+    assert.deepEqual(journal.forms.map((f) => f.room.image.split("?")[0]), ["/media/forms/1/room.jpg", "/assets/room.svg"]);
+    // Picture addresses name the pet as well, so a browser never shows one pet's cached pictures for another.
+    assert.match(journal.forms[0].room.image, /\?v=[0-9a-z]+$/);
+    assert.match(journal.forms[0].cells.neutral, /^\/media\/forms\/1\/neutral\.png\?v=[0-9a-z]+$/);
     assert.equal(res.body.form.room.description.en, "A room with strawberry wallpaper.");
     const room = await ctx.get(res.body.form.room.image);
     assert.equal(room.status, 200);

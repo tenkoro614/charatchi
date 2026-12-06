@@ -2,6 +2,9 @@
 // The browser signs in with Firebase (Google provider) and posts the Firebase ID token once to /api/session.
 // The server verifies the token against Google's public keys (no extra dependency) and sets a signed,
 // HttpOnly session cookie. Every API and media request is then scoped to that player's own save folder.
+//
+// Guests: a new player starts without signing in. The server gives the browser a guest session (a random id in the
+// same signed cookie) and the pet is saved under that id. Signing in with Google later moves the save to the account.
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
@@ -13,6 +16,13 @@ const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken
 // Firebase Hosting forwards only a cookie with this exact name to Cloud Run.
 export const SESSION_COOKIE = "__session";
 const SESSION_DAYS = 14;
+// A guest has no other way back to the pet than this cookie, so it lasts as long as browsers allow.
+const GUEST_DAYS = 400;
+const GUEST_PREFIX = "guest:";
+const DAY_MS = 864e5;
+const OFF = /^(0|off|false|no)$/i;
+
+export const isGuestUid = (uid) => String(uid).startsWith(GUEST_PREFIX);
 
 const b64url = (buf) => Buffer.from(buf).toString("base64url");
 
@@ -22,7 +32,7 @@ const b64url = (buf) => Buffer.from(buf).toString("base64url");
  * CHARATCHI_LOGIN=off turns Google login off (single local player).
  */
 export function firebaseConfigFromEnv(env = process.env, fileConfig = readFileConfig()) {
-  if (/^(0|off|false|no)$/i.test(env.CHARATCHI_LOGIN ?? "")) return null;
+  if (OFF.test(env.CHARATCHI_LOGIN ?? "")) return null;
   const pick = (name, key) => env[name]?.trim() || (typeof fileConfig?.[key] === "string" ? fileConfig[key].trim() : "");
   const projectId = pick("FIREBASE_PROJECT_ID", "projectId");
   const apiKey = pick("FIREBASE_API_KEY", "apiKey");
@@ -46,9 +56,9 @@ function readFileConfig(file = FIREBASE_CONFIG_FILE) {
   }
 }
 
-/** Stable, filesystem-safe folder name for a Firebase uid. */
+/** Stable, filesystem-safe folder name for a Firebase uid ("u-…") or a guest id ("g-…"). */
 export function playerDirName(uid) {
-  return `u-${crypto.createHash("sha256").update(String(uid)).digest("hex").slice(0, 32)}`;
+  return `${isGuestUid(uid) ? "g" : "u"}-${crypto.createHash("sha256").update(String(uid)).digest("hex").slice(0, 32)}`;
 }
 
 async function loadSecret(dataDir, env) {
@@ -87,6 +97,8 @@ export async function createAuth({ firebase, dataDir, env = process.env, now = D
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
+  // Guests can play wherever anyone with a Google account could: not on a server limited to listed accounts.
+  const guests = enabled && !allowed.length && !OFF.test(env.CHARATCHI_GUEST ?? "");
   let keys = null;
   let keysUntil = 0;
 
@@ -145,7 +157,11 @@ export async function createAuth({ firebase, dataDir, env = process.env, now = D
   }
 
   function makeCookie(user) {
-    const payload = b64url(JSON.stringify({ uid: user.uid, email: user.email, name: user.name, exp: now() + SESSION_DAYS * 864e5 }));
+    const guest = isGuestUid(user.uid);
+    const data = guest
+      ? { uid: user.uid, guest: true, iat: now(), exp: now() + GUEST_DAYS * DAY_MS }
+      : { uid: user.uid, email: user.email, name: user.name, iat: now(), exp: now() + SESSION_DAYS * DAY_MS };
+    const payload = b64url(JSON.stringify(data));
     return `${payload}.${sign(payload)}`;
   }
 
@@ -158,6 +174,8 @@ export async function createAuth({ firebase, dataDir, env = process.env, now = D
     try {
       const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
       if (!(data.exp > now()) || typeof data.uid !== "string") return null;
+      if (isGuestUid(data.uid) !== (data.guest === true)) return null;
+      if (data.guest && !guests) return null;
       return data;
     } catch {
       return null;
@@ -175,8 +193,12 @@ export async function createAuth({ firebase, dataDir, env = process.env, now = D
           projectId: firebase.projectId,
           appId: firebase.appId ?? null,
           sdkVersion: firebase.sdkVersion,
+          guest: guests,
         }
       : { enabled: false },
+
+    /** New players may start as a guest and sign in later. */
+    guests,
 
     /** The signed-in player for a request, or null. With auth disabled everyone is the local player. */
     userFor(req) {
@@ -194,9 +216,22 @@ export async function createAuth({ firebase, dataDir, env = process.env, now = D
       return { user, cookie: makeCookie(user) };
     },
 
-    cookieHeader(value, { secure = false, clear = false } = {}) {
+    /** A new guest: { user, cookie }. */
+    newGuest() {
+      if (!guests) throw new AppError("auth");
+      const user = { uid: `${GUEST_PREFIX}${crypto.randomBytes(18).toString("base64url")}`, guest: true, email: null, name: null };
+      return { user, cookie: makeCookie(user) };
+    },
+
+    /** A fresh cookie for a session that is more than a day old (so a player who keeps coming back stays in), or null. */
+    renew(user) {
+      if (!enabled || !user || user.local || now() - (user.iat ?? 0) < DAY_MS) return null;
+      return makeCookie(user);
+    },
+
+    cookieHeader(value, { secure = false, clear = false, guest = false } = {}) {
       const attrs = [`${SESSION_COOKIE}=${clear ? "" : value}`, "Path=/", "HttpOnly", "SameSite=Lax"];
-      attrs.push(clear ? "Max-Age=0" : `Max-Age=${SESSION_DAYS * 86400}`);
+      attrs.push(clear ? "Max-Age=0" : `Max-Age=${(guest ? GUEST_DAYS : SESSION_DAYS) * 86400}`);
       if (secure) attrs.push("Secure");
       return attrs.join("; ");
     },

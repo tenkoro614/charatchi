@@ -10,8 +10,10 @@ import { startWatch2048 } from "./games/watch2048.js";
 import { startNekojarashi } from "./games/nekojarashi.js";
 import { startMochifight } from "./games/mochifight.js";
 import { startMochirace } from "./games/mochirace.js";
+import { startMochibaseball } from "./games/mochibaseball.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
+import { createCoach } from "./coach.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,6 +32,7 @@ let authConfig = { enabled: false };
 let user = null;
 let cutscenePlaying = false;
 const cutsceneQueue = [];
+let shownForm = null; // the form on screen: the old one until its evolution has been watched
 let tapIndex = -1;
 let samplesLoaded = false;
 let samples = [];
@@ -88,12 +91,14 @@ function toast(text) {
 
 let bubbleTimer = null;
 let typeTimer = null;
+let bubbleTag = null; // whose line is in the bubble: "coach" for the guide's, "pet" for everything else
 const TYPE_MS = 38; // per letter; the voice keeps the same time
 
 function hideBubble() {
   clearTimeout(bubbleTimer);
   clearInterval(typeTimer);
   hush();
+  bubbleTag = null;
   $("bubble").hidden = true;
   $("bubble").classList.remove("thinking");
 }
@@ -101,14 +106,14 @@ function hideBubble() {
 /** The pet's own voice: higher while it is young, and a little different for every form. */
 const petPitch = () => voicePitch({ stage: state?.pet?.stage, id: state?.form?.id });
 
-function say(text, { ms = 5200, typing = true } = {}) {
-  const bubble = $("bubble");
-  const p = $("bubble-text");
+/** Types a line into a speech bubble, in the pet's voice. */
+function typeLine(bubble, p, text, typing) {
   clearTimeout(bubbleTimer);
   clearInterval(typeTimer);
   bubble.classList.remove("thinking");
+  const wasHidden = bubble.hidden;
   bubble.hidden = false;
-  replay(bubble, "bubble");
+  if (typing || wasHidden) replay(bubble, "bubble");
   const chars = [...text];
   hush();
   if (typing && !reducedMotion()) {
@@ -125,14 +130,21 @@ function say(text, { ms = 5200, typing = true } = {}) {
     // With motion reduced the line appears at once, so the pet only says its first few syllables.
     if (typing) speak(text, { pitch: petPitch(), max: 0.9 });
   }
+  return chars.length;
+}
+
+function say(text, { ms = 5200, typing = true, tag = "pet" } = {}) {
+  const length = typeLine($("bubble"), $("bubble-text"), text, typing);
+  bubbleTag = tag;
   $("speech-live").textContent = `${state?.pet?.name ?? ""}: ${text}`;
-  if (Number.isFinite(ms)) bubbleTimer = setTimeout(hideBubble, ms + 45 * chars.length);
+  if (Number.isFinite(ms)) bubbleTimer = setTimeout(hideBubble, ms + 45 * length);
 }
 
 function thinking() {
   clearTimeout(bubbleTimer);
   clearInterval(typeTimer);
   hush();
+  bubbleTag = "pet";
   const bubble = $("bubble");
   $("bubble-text").textContent = "";
   bubble.hidden = false;
@@ -223,10 +235,26 @@ async function boot() {
     return;
   }
   if (authConfig.enabled && !user) {
-    showLogin();
+    // No account needed to start: the pet introduces itself, and signing in comes later, to keep it.
+    if (authConfig.guest) showWelcome();
+    else showLogin();
+    warmLogin();
     return;
   }
   await startGame();
+}
+
+/** The session is gone (or was never there). */
+function onAuthLost(message) {
+  user = null;
+  clearTimeout(pollTimer);
+  if (!authConfig.enabled) return showWelcome(message);
+  if (!authConfig.guest) return showLogin(message);
+  state = null;
+  lastPetId = null;
+  resetMode = false;
+  storyStep = null;
+  showWelcome(message);
 }
 
 async function startGame() {
@@ -234,11 +262,13 @@ async function startGame() {
   try {
     apply(await api("/api/state"));
   } catch (error) {
-    if (error.code === "auth") return showLogin();
+    if (error.code === "auth") return onAuthLost();
     showWelcome(error.message);
   }
   schedulePoll();
   if (state?.pet) syncPush();
+  warmLogin();
+  setTimeout(() => askSave({ gentle: true }), 6000);
   const warm = () => state?.form && CharacterView.warm(state.form, ["happy", "hungry", "sleepy", "in-bed", "excited", "surprised"]);
   if ("requestIdleCallback" in window) requestIdleCallback(warm);
   else setTimeout(warm, 1500);
@@ -291,33 +321,131 @@ function hideLogin() {
   if (loginSection) loginSection.hidden = true;
 }
 
-async function doLogin() {
-  const button = $("login-btn");
-  const error = $("login-error");
+/**
+ * Gets Google sign-in ready ahead of the tap that needs it: browsers only let a tap open the sign-in window
+ * if nothing slow (such as loading the sign-in code) happens in between.
+ */
+function warmLogin() {
+  if (!authConfig.enabled || (user && !user.guest)) return;
+  const load = () => import("./login.js").then((m) => m.preloadFirebase(authConfig)).catch(() => {});
+  if ("requestIdleCallback" in window) requestIdleCallback(load);
+  else setTimeout(load, 2000);
+}
+
+/** Opens Google's sign-in window. Null when the player closed it. */
+async function googleToken() {
+  const { signInWithGoogle } = await import("./login.js").catch(() => {
+    throw new ApiError("network", t("login.unavailable"));
+  });
+  try {
+    return await signInWithGoogle(authConfig);
+  } catch (e) {
+    if (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/cancelled-popup-request") return null;
+    throw new ApiError("login", t(e?.code === "login/unavailable" ? "login.unavailable" : "login.failed"));
+  }
+}
+
+/** Signing in from the login screen, or as a returning player from the pet's opening scene. */
+async function doLogin(event) {
+  const button = event?.currentTarget ?? $("login-btn");
+  const label = button.dataset.i18n;
+  const error = button.id === "login-btn" ? $("login-error") : $("welcome-providers");
+  const showError = (text) => {
+    error.textContent = text ?? "";
+    if (error.id === "login-error") error.hidden = !text;
+  };
   button.disabled = true;
   button.textContent = t("login.busy");
-  error.hidden = true;
+  showError("");
   try {
-    const { signInWithGoogle } = await import("./login.js").catch(() => {
-      throw new ApiError("network", t("login.unavailable"));
-    });
-    let idToken;
-    try {
-      idToken = await signInWithGoogle(authConfig);
-    } catch (e) {
-      if (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/cancelled-popup-request") return;
-      throw new ApiError("login", t(e?.code === "login/unavailable" ? "login.unavailable" : "login.failed"));
-    }
+    const idToken = await googleToken();
+    if (!idToken) return;
     const result = await api("/api/session", { idToken });
     user = result.user;
+    storyStep = null;
     await startGame();
   } catch (e) {
-    error.textContent = e?.message || t("login.failed");
-    error.hidden = false;
+    showError(e?.message || t("login.failed"));
   } finally {
     button.disabled = false;
-    button.textContent = t("login.button");
+    button.textContent = t(label);
   }
+}
+
+/**
+ * A guest keeps their pet by signing in with Google. "saved": the pet now belongs to the account;
+ * "switched": the account's own pet was kept instead (the page reloads); "cancelled": nothing changed.
+ */
+async function saveWithGoogle() {
+  let result;
+  try {
+    const idToken = await googleToken();
+    if (!idToken) return "cancelled";
+    try {
+      result = await api("/api/session", { idToken });
+    } catch (e) {
+      if (e.code !== "saveConflict" || !e.data?.guest || !e.data?.account) throw e;
+      const keep = await askWhichToKeep(e.data);
+      if (!keep) return "cancelled";
+      result = await api("/api/session", { idToken, keep });
+    }
+  } catch (e) {
+    toast(e?.message || t("login.failed"));
+    return "cancelled";
+  }
+  user = result.user;
+  if (result.kept === "account") {
+    location.reload();
+    return "switched";
+  }
+  play("diary");
+  toast(t("account.saved"));
+  if ($("settings-dialog").open) renderSettings();
+  return "saved";
+}
+
+/** The account already has a pet: only one can stay. Resolves to "guest", "account" or null (keep both, don't sign in). */
+function askWhichToKeep({ guest, account }) {
+  return new Promise((resolve) => {
+    const dialog = el("dialog", "sheet");
+    let answer = null;
+    const done = (value) => {
+      answer = value;
+      dialog.close();
+    };
+    const option = (which, save, other) => {
+      const card = el("div", "conflict-card");
+      const info = el("div");
+      info.append(
+        el("small", "", t(`conflict.${which}`)),
+        el("strong", "", save.name),
+        el("span", "", t("conflict.info", { form: local(save.form), day: save.day, photos: save.photos })),
+      );
+      const keep = el("button", "primary-btn", t("conflict.keep"));
+      keep.type = "button";
+      keep.addEventListener("click", () => {
+        if (confirm(t(`conflict.confirm.${which}`, { keep: save.name, lose: other.name }))) done(which);
+      });
+      card.append(info, keep);
+      return card;
+    };
+    const cancel = el("button", "ghost-btn wide", t("conflict.cancel"));
+    cancel.type = "button";
+    cancel.addEventListener("click", () => done(null));
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(answer);
+    });
+    dialog.append(
+      el("h2", "", t("conflict.title")),
+      el("p", "", t("conflict.lead")),
+      option("guest", guest, account),
+      option("account", account, guest),
+      cancel,
+    );
+    document.body.append(dialog);
+    dialog.showModal();
+  });
 }
 
 async function doLogout() {
@@ -354,6 +482,10 @@ function apply(data) {
   $("home").hidden = false;
   setTopButtons(true);
   const samePet = lastPetId === data.pet.id;
+  if (!samePet) {
+    cutsceneQueue.length = 0;
+    shownForm = null;
+  }
   if (samePet && lastAsleep !== null && lastAsleep !== data.pet.asleep) {
     petView.clearReaction();
     motion(null);
@@ -363,8 +495,12 @@ function apply(data) {
   }
   lastPetId = data.pet.id;
   lastAsleep = data.pet.asleep;
-  render();
+  storyStep = null;
+  // News first: an evolution that is about to be shown keeps the old form on screen until then.
   handleEvents(data.events ?? []);
+  render();
+  playCutscenes();
+  coach.sync();
 }
 
 function showWelcome(errorText) {
@@ -372,17 +508,116 @@ function showWelcome(errorText) {
   $("welcome").hidden = false;
   hideLogin();
   setTopButtons(false);
+  coach.sync();
+  // A first pet introduces itself; starting over is a plain form.
+  const story = !resetMode;
+  $("welcome").classList.toggle("story", story);
   $("welcome-cancel").hidden = !resetMode;
+  $("welcome-login").hidden = !(story && authConfig.enabled && (!user || user.guest));
   welcomeView.setForm({ id: 0, kind: "original" });
-  welcomeView.setMood("excited");
   if (!nameTouched) $("welcome-name").value = t("welcome.defaultName");
   renderWelcomeText(errorText);
+  if (!story) {
+    storyStep = null;
+    clearTimeout(storyTimer);
+    $("story-bubble").hidden = true;
+    $("story-hint").hidden = true;
+    $("welcome-form").hidden = false;
+    $("story-stage").classList.remove("asleep");
+    welcomeView.setMood("excited");
+  } else if (storyStep === null) {
+    startStory();
+  }
 }
 
 function renderWelcomeText(errorText) {
   const rules = state?.rules ?? { sleepHour: 22, wakeHour: 7 };
+  const story = $("welcome").classList.contains("story");
   $("welcome-diary").textContent = t("welcome.how.diary", { sleep: rules.sleepHour, wake: rules.wakeHour });
-  $("welcome-providers").textContent = errorText ?? "";
+  $("welcome-form").querySelector("label").textContent = t(story ? "story.nameLabel" : "welcome.name");
+  $("welcome-form").querySelector("[type=submit]").textContent = t(story ? "story.start" : "welcome.start");
+  if (errorText !== undefined) $("welcome-providers").textContent = errorText ?? "";
+}
+
+// ------------------------------------------------------------------ the opening scene
+// Before there is a pet: it is asleep, the player wakes it with a tap, and it asks for a name.
+
+const STORY_LINES = [
+  ["surprised", "story.wake1"],
+  ["happy", "story.wake2"],
+  ["excited", "story.ask"],
+];
+let storyStep = null; // null | "sleep" | 0..n (a line) | "name"
+let storyTimer = null;
+
+function storySay(text, typing = true) {
+  typeLine($("story-bubble"), $("story-text"), text, typing);
+}
+
+function startStory() {
+  clearTimeout(storyTimer);
+  storyStep = "sleep";
+  $("welcome-form").hidden = true;
+  $("story-stage").classList.add("asleep");
+  welcomeView.setMood("sleepy");
+  storySay(t("story.zzz"), false);
+  $("story-hint").hidden = false;
+  $("story-hint").textContent = t("story.wakeHint");
+}
+
+function storyLine(i, typing = true) {
+  clearTimeout(storyTimer);
+  storyStep = i;
+  const [mood, key] = STORY_LINES[i];
+  welcomeView.setMood(mood);
+  const text = t(key);
+  storySay(text, typing);
+  const last = i === STORY_LINES.length - 1;
+  $("story-hint").hidden = last;
+  $("story-hint").textContent = t("story.tapHint");
+  if (last) return storyName();
+  storyTimer = setTimeout(() => storyLine(i + 1), 1900 + 75 * [...text].length);
+}
+
+function storyName() {
+  storyStep = "name";
+  $("story-hint").hidden = true;
+  $("welcome-form").hidden = false;
+  const input = $("welcome-name");
+  input.focus({ preventScroll: true });
+  input.select?.();
+}
+
+function onStoryTap() {
+  if ($("welcome").hidden) return;
+  const hero = $("story-char");
+  replay(hero, "tapped");
+  if (!$("welcome").classList.contains("story") || storyStep === "name") {
+    play("pat");
+    welcomeView.react("happy", 1600);
+    return;
+  }
+  if (storyStep === "sleep") {
+    $("story-stage").classList.remove("asleep");
+    play("hello");
+    return storyLine(0);
+  }
+  if (typeof storyStep === "number" && storyStep < STORY_LINES.length - 1) {
+    play("pat");
+    storyLine(storyStep + 1);
+  }
+}
+
+function relangStory() {
+  if ($("welcome").hidden || !$("welcome").classList.contains("story")) return;
+  if (storyStep === "sleep") {
+    storySay(t("story.zzz"), false);
+    $("story-hint").textContent = t("story.wakeHint");
+  } else if (typeof storyStep === "number") {
+    storyLine(storyStep, false);
+  } else if (storyStep === "name") {
+    storySay(t(STORY_LINES.at(-1)[1]), false);
+  }
 }
 
 function timeOfDay(hour) {
@@ -433,11 +668,14 @@ function renderStatusLine() {
   }
   line.classList.remove("asleep");
   const counts = state.today.counts;
+  const fresh = state.today.fresh ?? counts.feeds; // photos that will count tonight (not the one it evolved from already)
   let tonight;
-  if (counts.feeds > 0) tonight = t("line.evolveTonight", { n: counts.feeds, sleep: rules.sleepHour });
+  if (fresh > 0) tonight = t("line.evolveTonight", { n: fresh, sleep: rules.sleepHour });
+  else if (counts.feeds > 0) tonight = t(state.intro?.first === "queued" ? "line.firstSoon" : "line.firstDone");
   else if (counts.plays > 0 || counts.chats > 0 || (state.today.care?.pats ?? 0) > 0) tonight = t("line.diaryTonight", { sleep: rules.sleepHour });
   else tonight = t("line.nothingYet");
-  line.textContent = `${t(`line.${pet.status}`)} ${tonight}`;
+  const upLate = pet.upLate ? `${t("line.upLate", { until: untilText(state.clock.nextChangeAt - gameNow()) })} ` : "";
+  line.textContent = `${upLate}${t(`line.${pet.status}`)} ${tonight}`;
 }
 
 function renderMeter(id, value) {
@@ -471,7 +709,7 @@ function renderHint() {
   const active = jobs.find((j) => j.status === "running" || j.status === "queued");
   const failed = jobs.find((j) => j.status === "failed");
   let text = "";
-  if (active) text = t(active.step === "drawing" ? "hint.drawing" : "hint.writing");
+  if (active) text = t(active.step === "drawing" ? "hint.drawing" : active.kind === "first" ? "hint.first" : "hint.writing");
   else if (failed) text = t("hint.failed");
   hint.textContent = text;
   hint.hidden = !text;
@@ -480,7 +718,8 @@ function renderHint() {
 function render() {
   if (!state?.pet) return;
   const pet = state.pet;
-  const form = state.form;
+  if (!shownForm || !(cutsceneQueue.length || cutscenePlaying)) shownForm = state.form;
+  const form = shownForm;
   $("pet-name").textContent = pet.name;
   $("form-name").textContent = `${local(form.name)} · ${t(`stage.${pet.stage}`)}`;
   $("character-label").textContent = `${pet.name} (${local(form.name)})`;
@@ -541,6 +780,7 @@ function schedulePoll(delay) {
 }
 
 async function poll() {
+  if (authConfig.enabled && !user) return; // nobody to ask about yet
   if (document.hidden || busy || resetMode) return schedulePoll();
   // While a diary/evolution job is running, /api/wait stays open until it finishes (or ~40 s pass).
   const working = (state?.jobs ?? []).some((j) => j.status === "queued" || j.status === "running");
@@ -548,7 +788,7 @@ async function poll() {
   try {
     apply(await api(working ? "/api/wait" : "/api/state"));
   } catch (error) {
-    if (error.code === "auth" && authConfig.enabled) return showLogin();
+    if (error.code === "auth" && authConfig.enabled) return onAuthLost();
   }
   // /api/wait normally answers slowly; if it came straight back, keep the usual pace.
   schedulePoll(working && performance.now() - started > 1500 ? 300 : undefined);
@@ -558,7 +798,7 @@ let changeRefreshAt = 0;
 setInterval(() => {
   if (!state?.pet || $("home").hidden) return;
   renderClock();
-  if (state.pet.asleep) renderStatusLine();
+  if (state.pet.asleep || state.pet.upLate) renderStatusLine();
   if (gameNow() >= state.clock.nextChangeAt && changeRefreshAt !== state.clock.nextChangeAt && !busy) {
     changeRefreshAt = state.clock.nextChangeAt;
     poll();
@@ -611,7 +851,6 @@ function handleEvents(events) {
       setTimeout(() => $("diary-btn").classList.remove("attention"), 6000);
     }
   }
-  playCutscenes();
 }
 
 // ------------------------------------------------------------------ tap / pat
@@ -650,12 +889,14 @@ async function onTap() {
   } catch {
     /* cooldown etc.: the reaction already played */
   }
+  coach.did("pat");
 }
 
 // ------------------------------------------------------------------ idle chatter
 
 setInterval(() => {
   if (!state?.pet || busy || cutscenePlaying || document.hidden || $("home").hidden) return;
+  if (coach.running() || barOwner) return; // the pet is in the middle of asking for something
   if (document.querySelector("dialog[open]")) return;
   if (Date.now() - lastInteraction < 25_000) return;
   if (!$("bubble").hidden) return;
@@ -695,13 +936,15 @@ async function onChat(event) {
     play("reply");
     say(result.reply, { ms: 6000 });
     if (result.state.pet.happiness > before) floatDelta("happiness", result.delta.happiness);
+    coach.did("chat");
   } catch (error) {
     busy = false;
     input.value = text;
     play("error");
     petView.react("worried", 2500);
-    say(error.message, { ms: 5000, typing: false });
-    if (error.code === "auth" && authConfig.enabled) showLogin();
+    if (error.code === "guestChat" && user?.guest && !coach.running()) askSave({ text: error.message });
+    else say(error.message, { ms: 5000, typing: false });
+    if (error.code === "auth" && authConfig.enabled) onAuthLost();
   } finally {
     busy = false;
     if (state?.pet && !state.pet.asleep) {
@@ -845,6 +1088,7 @@ function openFeed() {
     return;
   }
   resetFeedForm();
+  $("feed-coach").hidden = !coach.running();
   $("feed-dialog").showModal();
   loadSamples();
 }
@@ -923,7 +1167,7 @@ async function onFeedSubmit(event) {
     play("error");
     petView.react("worried", 3000);
     say(error.message, { ms: 6000, typing: false });
-    if (error.code === "auth" && authConfig.enabled) showLogin();
+    if (error.code === "auth" && authConfig.enabled) onAuthLost();
   } finally {
     busy = false;
   }
@@ -953,7 +1197,8 @@ function showMemoryCard(memory) {
     clearTimeout(timer);
     card.classList.add("out");
     setTimeout(() => card.remove(), 380);
-    say(pick("feed.thanks"), { ms: 3000 });
+    // During the introduction the pet goes straight on to what it wants next.
+    if (!coach.did("feed")) say(pick("feed.thanks"), { ms: 3000 });
   };
   const timer = setTimeout(close, 7000 + 45 * [...taste].length);
   card.addEventListener("click", close);
@@ -988,7 +1233,7 @@ function showPicker() {
 function gameContext(signal) {
   return {
     name: state.pet.name,
-    form: state.form,
+    form: shownForm ?? state.form,
     signal,
     reducedMotion,
     happiness: state.pet.happiness,
@@ -996,7 +1241,7 @@ function gameContext(signal) {
   };
 }
 
-const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight, mochirace: startMochirace };
+const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight, mochirace: startMochirace, mochibaseball: startMochibaseball };
 
 async function runGame(game) {
   gameAbort?.abort();
@@ -1037,7 +1282,7 @@ function showReward(game, result, before, response) {
   const area = $("game-area");
   $("play-title").textContent = t("play.resultTitle");
   const after = response.state.pet;
-  const petWon = (game === "acchimuite" && result.player < 3) || (game === "nekojarashi" && result.caught) || (game === "mochifight" && result.lost > result.rounds) || (game === "mochirace" && result.petPlace < result.place);
+  const petWon = (game === "acchimuite" && result.player < 3) || (game === "nekojarashi" && result.caught) || (game === "mochifight" && result.lost > result.rounds) || (game === "mochirace" && result.petPlace < result.place) || (game === "mochibaseball" && result.petRuns > result.runs);
   const mood = petWon || game === "watch2048" ? "proud" : "excited";
   let line;
   if (game === "acchimuite") line = t(petWon ? "react.acchimuite.lose" : "react.acchimuite.win");
@@ -1045,6 +1290,7 @@ function showReward(game, result, before, response) {
   else if (game === "nekojarashi") line = t(result.caught ? "react.nekojarashi.caught" : "react.nekojarashi.escaped", { n: result.dodged });
   else if (game === "mochifight") line = t(result.won ? "react.mochifight.win" : petWon ? "react.mochifight.lose" : "react.mochifight.draw");
   else if (game === "mochirace") line = t(result.place === 1 ? "react.mochirace.win" : petWon ? "react.mochirace.lose" : "react.mochirace.ahead");
+  else if (game === "mochibaseball") line = t(result.won ? "react.mochibaseball.win" : petWon ? "react.mochibaseball.lose" : "react.mochibaseball.draw");
   else line = t(result.score >= 30 ? "react.starcatch.great" : "react.starcatch.ok", { n: result.score });
   pendingStageReaction = { mood, line };
 
@@ -1054,7 +1300,7 @@ function showReward(game, result, before, response) {
   const faceRoot = el("div");
   face.append(faceRoot);
   const view = new CharacterView(faceRoot);
-  view.setForm(state.form);
+  view.setForm(shownForm ?? state.form);
   view.setMood(mood);
   const rows = el("div", "reward-rows");
   const addRow = (kind, label, from, to) => {
@@ -1098,8 +1344,10 @@ function onPlayClosed() {
     motion("hop", 600);
     say(line, { ms: 4500 });
     burst(["🎈", "✨", "💖"]);
+    coach.did("play");
   }
   pendingStageReaction = null;
+  playCutscenes(); // an evolution that arrived mid-game waited for the game to end
 }
 
 // ------------------------------------------------------------------ journal
@@ -1159,7 +1407,9 @@ function renderJournal() {
     head.append(el("span", "", t("diary.today", { n: today.age })));
     todayCard.append(
       head,
-      el("p", "", today.counts.feeds > 0 ? t("diary.todayEvolve", { n: today.counts.feeds, sleep }) : t("diary.todayNote", { sleep })),
+      el("p", "", (today.fresh ?? today.counts.feeds) > 0
+        ? t("diary.todayEvolve", { n: today.fresh ?? today.counts.feeds, sleep })
+        : t(today.counts.feeds > 0 ? "diary.todayFirst" : "diary.todayNote", { sleep })),
     );
     if (today.memories.length) todayCard.append(thumbsOf(today.memories));
     todayCard.append(el("div", "meta", countsText(today)));
@@ -1203,7 +1453,7 @@ function renderJournal() {
       const body = el("div");
       const age = f.kind === "original" ? null : journalData.days.find((d) => d.key === f.dayKey)?.age;
       body.append(
-        el("small", "", f.kind === "original" ? t("forms.first") : t("forms.from", { n: age ?? "?" })),
+        el("small", "", f.kind === "original" ? t("forms.first") : f.early ? t("forms.early") : t("forms.from", { n: age ?? "?" })),
         el("strong", "", local(f.name)),
         el("p", "", local(f.description)),
       );
@@ -1368,6 +1618,18 @@ function renderSettings() {
       accountBlock = el("div");
       $("reset-btn").before(accountBlock);
     }
+    if (user.guest) {
+      const save = el("button", "primary-btn wide", t("account.save"));
+      save.type = "button";
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        await saveWithGoogle();
+        save.disabled = false;
+        renderSettings();
+      });
+      accountBlock.replaceChildren(el("h3", "", t("account.title")), el("p", "fineprint", t("account.guest")), save);
+      return;
+    }
     const logout = el("button", "ghost-btn", t("account.logout"));
     logout.type = "button";
     logout.addEventListener("click", doLogout);
@@ -1379,10 +1641,110 @@ function renderSettings() {
   }
 }
 
+// ------------------------------------------------------------------ the guide's bar, and asking a guest to save
+
+let barOwner = null; // "coach" | "ask"
+
+/** The strip under the stage: how far the introduction has got, and the answers to what the pet is asking. */
+function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null } = {}) {
+  barOwner = owner;
+  const steps = $("coach-steps");
+  steps.hidden = !dots;
+  steps.replaceChildren(...Array.from({ length: dots }, (_, i) => el("span", i < filled ? "on" : "")));
+  $("coach-buttons").replaceChildren(
+    ...buttons.map(([label, onClick, primary]) => {
+      const b = el("button", primary ? "primary-btn" : "ghost-btn", label);
+      b.type = "button";
+      b.addEventListener("click", onClick);
+      return b;
+    }),
+  );
+  const skipBtn = $("coach-skip");
+  skipBtn.hidden = !skip;
+  skipBtn.onclick = skip;
+  $("coach-bar").hidden = false;
+  $("home").classList.add("coaching");
+}
+
+function hideBar(owner) {
+  if (owner && barOwner !== owner) return;
+  barOwner = null;
+  $("coach-bar").hidden = true;
+  $("home").classList.remove("coaching");
+}
+
+const cheer = () => {
+  petView.react("happy", 3000);
+  motion("hop", 600);
+  burst(["✨", "💖", "🌟"]);
+};
+
+/**
+ * The pet asks a guest to save it with Google. "gentle": only once a day, from the second day on, and only
+ * when nothing else is going on.
+ */
+function askSave({ text, gentle = false } = {}) {
+  if (!user?.guest || !state?.pet || state.pet.asleep || coach.running() || barOwner) return;
+  if (gentle) {
+    if (state.pet.age < 2 || busy || cutscenePlaying || document.querySelector("dialog[open]") || $("home").hidden) return;
+    const key = `charatchi-save-ask-${state.pet.id}`;
+    try {
+      if (localStorage.getItem(key) === state.today.key) return;
+      localStorage.setItem(key, state.today.key);
+    } catch {
+      return;
+    }
+  }
+  const close = () => {
+    hideBar("ask");
+    if (bubbleTag === "ask") hideBubble();
+  };
+  say(text ?? t("save.again"), { ms: Infinity, tag: "ask" });
+  showBar("ask", {
+    buttons: [
+      [t("coach.save.yes"), async () => {
+        close();
+        if ((await saveWithGoogle()) !== "saved") return;
+        say(t("coach.saved"), { ms: 3200 });
+        cheer();
+      }, true],
+      [t("coach.save.later"), () => {
+        close();
+        say(t("coach.save.laterLine"), { ms: 3200 });
+      }],
+    ],
+  });
+}
+
+const coach = createCoach({
+  state: () => state,
+  isGuest: () => Boolean(user?.guest),
+  away: () => $("home").hidden,
+  quiet: () =>
+    busy || cutscenePlaying || cutsceneQueue.length > 0 || Boolean(document.querySelector("dialog[open]")) || Boolean($("stage").querySelector(".memory-pop")),
+  bubbleOwner: () => ($("bubble").hidden ? null : bubbleTag),
+  say,
+  hideBubble,
+  cheer,
+  wave: () => {
+    petView.react("curious", 2200);
+    motion("wiggle", 600);
+  },
+  bar: (spec) => (spec ? showBar("coach", spec) : hideBar("coach")),
+  post: (body) => api("/api/intro", body),
+  apply: (data) => apply(data),
+  canNotify: async () => (await pushStatus()) === "ready",
+  enablePush,
+  saveWithGoogle,
+  cutscenePending: () => cutscenePlaying || cutsceneQueue.length > 0,
+});
+
 // ------------------------------------------------------------------ evolution cutscene
 
 async function playCutscenes() {
   if (cutscenePlaying) return;
+  // Never pull the player out of a game: the evolution plays when the game sheet closes.
+  if ($("play-dialog").open && currentGame) return;
   while (cutsceneQueue.length) {
     cutscenePlaying = true;
     try {
@@ -1445,11 +1807,16 @@ async function playCutscene(event) {
   scene.hidden = true;
   scene.classList.remove("flashing", "reveal");
   if (state?.pet) {
-    petView.setForm(state.form);
+    if (!cutsceneQueue.length) {
+      shownForm = state.form;
+      render();
+    }
     petView.react("happy", 4000);
     motion("hop", 600);
     burst(["✨", "🌟", "💖"]);
   }
+  // In the introduction the pet now explains what happened; later, a guest is asked (gently) to save it.
+  if (!coach.did("evolved")) setTimeout(() => askSave({ gentle: true }), 4500);
 }
 
 // ------------------------------------------------------------------ welcome
@@ -1459,6 +1826,7 @@ async function onWelcomeSubmit(event) {
   const name = $("welcome-name").value.trim() || t("welcome.defaultName");
   const button = event.submitter ?? $("welcome-form").querySelector("[type=submit]");
   button.disabled = true;
+  renderWelcomeText("");
   try {
     const wasReset = resetMode;
     let tz;
@@ -1467,11 +1835,23 @@ async function onWelcomeSubmit(event) {
     } catch {
       /* the server falls back to its own zone */
     }
-    const data = await api("/api/pet", { name, reset: wasReset, tz });
+    if (authConfig.enabled && !user) {
+      // Playing starts without an account; the pet asks to be saved with Google later.
+      try {
+        user = (await api("/api/guest", {})).user;
+      } catch (error) {
+        if (error.code === "guestLimit" || error.code === "auth") return showLogin(error.message);
+        throw error;
+      }
+    }
+    const data = await api("/api/pet", { name, reset: wasReset, tz, intro: !wasReset });
     resetMode = false;
     nameTouched = false;
+    clearTimeout(storyTimer);
+    hush();
     try {
-      localStorage.removeItem(`charatchi-seen-${data.pet.id}`);
+      // Nothing has happened to this pet yet, so everything that does is news (its first evolution above all).
+      localStorage.setItem(`charatchi-seen-${data.pet.id}`, "0");
     } catch {
       /* ignore */
     }
@@ -1479,11 +1859,12 @@ async function onWelcomeSubmit(event) {
     petView.setForm(data.form);
     petView.react("excited", 3500);
     play("hello");
-    say(pick("idle.happy"));
     burst(["✨", "💖", "🌟"]);
+    if (!coach.running()) say(pick("idle.happy"));
     schedulePoll();
+    syncPush();
   } catch (error) {
-    if (error.code === "auth" && authConfig.enabled) return showLogin();
+    if (error.code === "auth" && authConfig.enabled) return onAuthLost(error.message);
     renderWelcomeText(error.message);
   } finally {
     button.disabled = false;
@@ -1516,6 +1897,7 @@ function bindUi() {
     if (!$("welcome").hidden) {
       if (!nameTouched) $("welcome-name").value = t("welcome.defaultName");
       renderWelcomeText();
+      relangStory();
     }
     if ($("diary-dialog").open) renderJournal();
     if (samplesLoaded) renderSamples();
@@ -1595,6 +1977,8 @@ function bindUi() {
 
   // Welcome
   $("welcome-form").addEventListener("submit", onWelcomeSubmit);
+  $("story-char").addEventListener("click", onStoryTap);
+  $("welcome-login").addEventListener("click", doLogin);
   $("welcome-name").addEventListener("input", () => (nameTouched = true));
   $("welcome-cancel").addEventListener("click", () => {
     resetMode = false;

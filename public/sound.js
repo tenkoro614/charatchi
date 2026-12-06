@@ -392,6 +392,22 @@ export const MUSIC = {
       ...["E5.", "C5", "G4", "C5.", "-."],
     ],
   }),
+  // Mochi Baseball: an afternoon at the ballpark, the organ in the stands.
+  mochibaseball: tune({
+    step: 0.15,
+    chords: ["C", "C", "F", "G", "C", "Am", "F", "G"],
+    beat: "k.hsk.hs",
+    lead: [
+      ...["G4", "C5", "E5.", "C5", "G4", "C5", "-"],
+      ...["E5", "D5", "C5", "E5", "G5.", "E5."],
+      ...["A4", "C5", "F5.", "C5", "A4", "C5", "-"],
+      ...["G5", "F5", "D5", "B4", "D5.", "G4."],
+      ...["G4", "C5", "E5.", "G5", "E5", "C5", "E5"],
+      ...["A4.", "E5", "C5", "A4", "C5", "E5", "-"],
+      ...["F5", "E5", "F5", "A4", "C5.", "F5."],
+      ...["G5.", "B4", "D5", "G5.", "-."],
+    ],
+  }),
   // Acchi-muite-hoi: a cheeky back-and-forth.
   acchimuite: tune({
     step: 0.18,

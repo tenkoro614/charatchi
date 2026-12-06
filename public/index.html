@@ -74,6 +74,12 @@
         <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
       </section>
 
+      <div class="coach-bar" id="coach-bar" hidden>
+        <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
+        <div class="coach-buttons" id="coach-buttons"></div>
+        <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>
+      </div>
+
       <section class="meters">
         <div class="meter" id="meter-fullness">
           <span class="meter-label"><span aria-hidden="true">🍙</span><span data-i18n="stat.fullness">おなか</span></span>
@@ -103,15 +109,24 @@
 
     <section class="welcome" id="welcome" hidden>
       <div class="welcome-card">
-        <div class="welcome-hero"><div id="welcome-character"></div></div>
-        <h1 data-i18n="app.title">キャラっち</h1>
-        <p class="tagline" data-i18n="app.tagline"></p>
-        <p class="lead" data-i18n="welcome.lead"></p>
-        <ul class="howto">
-          <li><span aria-hidden="true">🍙</span><span data-i18n="welcome.how.feed"></span></li>
-          <li><span aria-hidden="true">🎾</span><span data-i18n="welcome.how.play"></span></li>
-          <li><span aria-hidden="true">📔</span><span id="welcome-diary"></span></li>
-        </ul>
+        <div class="story-stage" id="story-stage">
+          <div class="bubble story-bubble" id="story-bubble" hidden><p id="story-text" aria-live="polite"></p></div>
+          <button type="button" class="welcome-hero" id="story-char" data-i18n-attr="aria-label:story.charLabel">
+            <div id="welcome-character"></div>
+            <span class="zzz" aria-hidden="true"><span>Z</span><span>z</span><span>z</span></span>
+          </button>
+        </div>
+        <p class="story-hint" id="story-hint" hidden></p>
+        <div class="welcome-classic">
+          <h1 data-i18n="app.title">キャラっち</h1>
+          <p class="tagline" data-i18n="app.tagline"></p>
+          <p class="lead" data-i18n="welcome.lead"></p>
+          <ul class="howto">
+            <li><span aria-hidden="true">🍙</span><span data-i18n="welcome.how.feed"></span></li>
+            <li><span aria-hidden="true">🎾</span><span data-i18n="welcome.how.play"></span></li>
+            <li><span aria-hidden="true">📔</span><span id="welcome-diary"></span></li>
+          </ul>
+        </div>
         <form id="welcome-form" class="welcome-form">
           <label for="welcome-name" data-i18n="welcome.name">なまえを つけてね</label>
           <input id="welcome-name" maxlength="12" required>
@@ -120,6 +135,7 @@
             <button type="submit" class="primary-btn" data-i18n="welcome.start">そだてはじめる</button>
           </div>
         </form>
+        <button type="button" class="link-btn" id="welcome-login" data-i18n="story.login" hidden>まえに あそんだ ことが ある？ Google で ログイン</button>
         <p class="providers" id="welcome-providers"></p>
       </div>
     </section>
@@ -131,6 +147,7 @@
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <form id="feed-form" class="feed-form">
+      <p class="coach-tip" id="feed-coach" data-i18n="coach.feedTip" hidden></p>
       <label class="photo-drop" id="photo-drop">
         <input type="file" id="feed-file" accept="image/*">
         <img id="feed-preview" alt="" hidden>
@@ -167,6 +184,11 @@
         <span class="game-emoji" aria-hidden="true">🏁💨</span>
         <strong data-i18n="play.mochirace"></strong>
         <span data-i18n="play.mochirace.desc"></span>
+      </button>
+      <button type="button" class="game-card" data-game="mochibaseball">
+        <span class="game-emoji" aria-hidden="true">⚾🧢</span>
+        <strong data-i18n="play.mochibaseball"></strong>
+        <span data-i18n="play.mochibaseball.desc"></span>
       </button>
       <button type="button" class="game-card" data-game="nekojarashi">
         <span class="game-emoji" aria-hidden="true">🌾🐾</span>

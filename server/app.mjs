@@ -4,12 +4,12 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { RULES, stageForAge } from "./rules.mjs";
+import { RULES, DAY, stageForAge } from "./rules.mjs";
 import { gameTime, setSpeed, settleTurbo, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
   createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat,
-  assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf,
+  assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf, liveDayKey, queueFirstEvolution, INTRO_STEPS,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
@@ -79,6 +79,23 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
   const pushOn = Boolean(push?.publicKey);
   const sending = new Set(); // notifications on their way to a push service
 
+  // How many players may start without signing in: each one can cost a few calls to the AI services.
+  const guestStarts = { all: [], byIp: new Map() };
+  function allowGuest(req) {
+    const t = now();
+    const recent = (list) => list.filter((at) => t - at < DAY);
+    const ip = String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim() || req.socket.remoteAddress || "?";
+    guestStarts.all = recent(guestStarts.all);
+    const mine = recent(guestStarts.byIp.get(ip) ?? []);
+    if (guestStarts.all.length >= (config.guestsPerDay ?? 500) || mine.length >= (config.guestsPerIp ?? 20)) throw new AppError("guestLimit");
+    mine.push(t);
+    guestStarts.all.push(t);
+    guestStarts.byIp.set(ip, mine);
+    if (guestStarts.byIp.size > 5000) {
+      for (const [key, list] of guestStarts.byIp) if (!recent(list).length) guestStarts.byIp.delete(key);
+    }
+  }
+
   const providers = () => ({
     llm: llm.configured,
     fal: fal.configured,
@@ -141,12 +158,18 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       return;
     }
     for (const entry of entries) {
-      if (!entry.isDirectory() || !entry.name.startsWith("u-")) continue;
+      const guest = entry.name.startsWith("g-");
+      if (!entry.isDirectory() || !(guest || entry.name.startsWith("u-"))) continue;
       const key = path.join("users", entry.name);
       if (players.has(key)) continue;
       const store = createStore(path.join(dataDir, key), { log });
       const player = { key, store, state: await store.load(now()).catch(() => null), feeding: false, chats: 0 };
       if (!player.state) continue;
+      // A guest who never signed in and has not come back for a long time is gone: the pet has nobody to return to.
+      if (guest && now() - (player.state.clock?.seen ?? 0) > RULES.guest.keepDays * DAY) {
+        await fs.rm(path.join(dataDir, key), { recursive: true, force: true }).catch(() => {});
+        continue;
+      }
       player.jobs = createJobRunner({
         getState: () => player.state, store, llm, fal, assetsDir, now, log,
         onChange: () => announce(player, { save: true }),
@@ -201,6 +224,74 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
 
   async function settlePushes() {
     while (sending.size) await Promise.allSettled([...sending]);
+  }
+
+  // ------------------------------------------------------------ a guest signs in
+
+  const userView = (user) => (!user || user.local ? null : user.guest ? { guest: true } : { name: user.name, email: user.email });
+
+  const brief = (player) => ({
+    name: player.state.pet.name,
+    day: petAge(player.state, player.state.sim.t),
+    form: currentForm(player.state).name,
+    photos: player.state.memories.length,
+  });
+
+  /** Stop using a player's save (and delete it). */
+  async function forget(player, user) {
+    await player.store.flush();
+    player.state = null;
+    players.delete(player.key);
+    await fs.rm(playerDir(user), { recursive: true, force: true });
+  }
+
+  /**
+   * A guest signed in with Google: the pet they raised as a guest becomes the account's pet.
+   * If the account already has one, the player chooses which to keep ("guest" or "account"); the other is deleted.
+   * Returns which save the account now has.
+   */
+  async function adoptGuest(guest, user, keep) {
+    const from = await getPlayer(guest);
+    const to = await getPlayer(user);
+    if (!from.state) {
+      await forget(from, guest);
+      return "account";
+    }
+    if (to.state) {
+      if (keep !== "guest" && keep !== "account") {
+        throw new AppError("saveConflict", { extra: { guest: brief(from), account: brief(to) } });
+      }
+      if (keep === "account") {
+        await forget(from, guest);
+        return "account";
+      }
+    }
+    // A diary or an evolution in the middle of being made would be lost in the move: let it finish first.
+    for (const player of [from, to]) {
+      if (!player.jobs.running) continue;
+      let timer;
+      await Promise.race([
+        player.jobs.running.catch(() => {}),
+        new Promise((resolve) => { timer = setTimeout(resolve, config.moveWaitMs ?? 6000); }),
+      ]);
+      clearTimeout(timer);
+      if (player.jobs.running) throw new AppError("moving");
+    }
+    await from.store.flush();
+    await to.store.flush();
+    from.state = null;
+    to.state = null;
+    players.delete(from.key);
+    players.delete(to.key);
+    const source = playerDir(guest);
+    const target = playerDir(user);
+    // Copy, then delete: some storage (a mounted bucket) cannot rename a folder that has files in it.
+    await fs.rm(target, { recursive: true, force: true });
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.cp(source, target, { recursive: true });
+    await fs.rm(source, { recursive: true, force: true });
+    await getPlayer(user);
+    return "guest";
   }
 
   function requireState(player) {
@@ -306,16 +397,30 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     // Routes that work without a signed-in player.
     if (route === "GET /api/config") {
       const user = auth.userFor(req);
+      const fresh = auth.renew(user);
       return send(res, 200, {
         auth: auth.clientConfig,
-        user: user && !user.local ? { name: user.name, email: user.email } : null,
+        user: userView(user),
         providers: providers(),
         push: pushOn ? { key: push.publicKey } : null,
+      }, fresh ? { "Set-Cookie": auth.cookieHeader(fresh, { secure: isSecure(req), guest: user.guest === true }) } : {});
+    }
+    // Start playing without signing in.
+    if (route === "POST /api/guest") {
+      const existing = auth.userFor(req);
+      if (existing) return send(res, 200, { user: userView(existing) });
+      if (!auth.guests) throw new AppError("auth");
+      allowGuest(req);
+      const { user, cookie } = auth.newGuest();
+      return send(res, 200, { user: userView(user) }, {
+        "Set-Cookie": auth.cookieHeader(cookie, { secure: isSecure(req), guest: true }),
       });
     }
     if (route === "POST /api/session") {
+      const current = auth.userFor(req);
       const { user, cookie } = await auth.signIn(body.idToken);
-      return send(res, 200, { user: { name: user.name, email: user.email } }, {
+      const kept = current?.guest ? await adoptGuest(current, user, body.keep) : null;
+      return send(res, 200, { user: userView(user), kept }, {
         "Set-Cookie": auth.cookieHeader(cookie, { secure: isSecure(req) }),
       });
     }
@@ -360,11 +465,13 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/pet": {
         if (player.state && body.reset !== true) throw new AppError("petExists");
         const devices = player.state?.push?.subs ?? [];
+        // Only a player's first pet walks them through the first minutes (and evolves from its first photo).
+        const intro = body.intro === true && !player.state;
         if (player.state) {
           player.state = null;
           await player.store.reset();
         }
-        player.state = createSave({ name: body.name, realNow: now(), tz: cleanTz(body.tz) ?? undefined });
+        player.state = createSave({ name: body.name, realNow: now(), tz: cleanTz(body.tz) ?? undefined, intro });
         if (devices.length) pushState(player.state).subs = devices; // a new pet keeps calling the same devices
         await player.store.save(player.state, { immediate: true });
         return send(res, 200, view(player));
@@ -377,11 +484,23 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, view(player));
       }
 
+      // How far the pet has walked its new player through the first minutes.
+      case "POST /api/intro": {
+        const state = requireState(player);
+        if (state.intro && !state.intro.done) {
+          if (body.done === true) state.intro.done = true;
+          else if (INTRO_STEPS.includes(body.step)) state.intro.step = body.step;
+          else throw new AppError("invalid");
+          await player.store.save(state, { immediate: true });
+        }
+        return send(res, 200, view(player));
+      }
+
       case "POST /api/feed":
         return send(res, 200, await feed(player, body));
 
       case "POST /api/chat":
-        return send(res, 200, await chat(player, body));
+        return send(res, 200, await chat(player, body, user));
 
       case "POST /api/play": {
         const state = requireState(player);
@@ -488,18 +607,23 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       const memoryId = nextId(state, "m");
       await player.store.writeMemory(memoryId, photo.full, photo.thumb);
       const { memory, delta } = applyFeed(state, state.sim.t, { memoryId, caption, taste });
+      if (fal.configured && queueFirstEvolution(state, state.sim.t, memoryId)) player.jobs.kick();
       await player.store.save(state, { immediate: true });
-      return { memory: memoryView(memory), mood: memory.mood, delta, state: view(player) };
+      return { memory: memoryView(state, memory), mood: memory.mood, delta, state: view(player) };
     } finally {
       player.feeding = false;
     }
   }
 
-  async function chat(player, body) {
+  async function chat(player, body, user) {
     const state = requireState(player);
     const text = [...String(body.text ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].join("");
     if (!text || [...text].length > RULES.limits.message) throw new AppError("invalid");
-    assertAwake(state.sim.t, tzOf(state));
+    assertAwake(state, state.sim.t);
+    if (user?.guest) {
+      const today = state.days[liveDayKey(state, state.sim.t)];
+      if ((today?.events ?? []).filter((e) => e.type === "chat").length >= RULES.guest.chatsPerDay) throw new AppError("guestChat");
+    }
     if (!llm.configured) throw new AppError("noLlm");
     if (player.chats >= 2) throw new AppError("busy");
     player.chats += 1;
@@ -519,7 +643,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       const { reply, mood } = readChat(raw);
       if (player.state !== state) throw new AppError("noPet");
       sync(player);
-      assertAwake(state.sim.t, tzOf(state));
+      assertAwake(state, state.sim.t);
       const { delta } = applyChat(state, state.sim.t, { text, reply, mood });
       player.store.save(state);
       return { reply, mood, delta, state: view(player) };

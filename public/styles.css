@@ -126,6 +126,9 @@ img { max-width: 100%; }
   border-right: 2.5px solid var(--cocoa); border-bottom: 2.5px solid var(--cocoa); transform: translateX(-50%) rotate(45deg);
 }
 .bubble p { margin: 0; font-size: 0.95rem; line-height: 1.45; min-height: 1.4em; max-height: 7.4em; overflow-y: auto; overflow-wrap: anywhere; }
+/* Never taller than the room above the pet's head: a long line scrolls instead of leaving the stage. */
+.stage > .bubble { display: flex; flex-direction: column; max-height: calc(98% - var(--char-size) * 0.84 - 10px); }
+.stage > .bubble p { min-height: 1.4em; flex: 0 1 auto; }
 .bubble.thinking p::after { content: "…"; display: inline-block; animation: dots 1s steps(3) infinite; width: 1.2em; overflow: hidden; vertical-align: bottom; }
 @keyframes dots { from { width: 0; } to { width: 1.2em; } }
 @keyframes pop { from { transform: translateX(-50%) scale(0.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
@@ -718,6 +721,18 @@ dialog.sheet.wide { width: min(940px, 100vw); }
 .race-result .big-score { font-size: 2.4rem; }
 .race-order { display: grid; gap: 1px; margin: 4px 0 0; padding: 0 0 0 1.6em; text-align: left; font-size: 0.86rem; }
 .race-order .you { color: #ffd86b; }
+/* Mochi Baseball: the same big picture as the race, with a row of pitches under it while the player is on the mound. */
+.fight-wrap.race-wrap.ball-wrap { width: min(calc(100% + 24px), calc((100dvh - 330px) * 1.125)); }
+.ball-pitches[hidden] { display: none; }
+.ball-wrap .fight-vs .stamp-text { margin-top: 8px; }
+.ball-throws { margin: 3px 0 0; font-size: 0.78rem; color: var(--cocoa-soft); }
+.ball-result .big-score { font-size: 2.4rem; }
+.ball-result { padding: 10px 16px 12px; border-radius: 18px; background: rgba(90, 58, 44, 0.72); }
+.ball-line { margin-top: 4px; border-collapse: collapse; font-size: 0.86rem; }
+.ball-line th, .ball-line td { padding: 1px 7px; text-align: center; font-weight: 800; }
+.ball-line th:first-child { text-align: left; }
+.ball-line .you { color: #ffd86b; }
+.ball-line .total { font-weight: 900; font-size: 1rem; }
 .fight-wrap { position: relative; width: 100%; margin: 0 auto; }
 .fight-canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border: 3px solid var(--cocoa); border-radius: 22px; background: #dff3fc; touch-action: none; }
 .star-overlay .count.call { font-size: 2.6rem; }
@@ -747,3 +762,70 @@ dialog.sheet.wide { width: min(940px, 100vw); }
 .fight-btns .s { background: #fde1e8; }
 .fight-btns .u { background: var(--cocoa-faint); opacity: 0.55; font-size: 1.2rem; }
 .fight-btns .u.ready { background: #ffd86b; opacity: 1; animation: pulse 0.6s ease-in-out infinite; }
+
+/* The opening scene: a sleeping pet in its room, woken with a tap, that asks for a name */
+.story-stage { position: relative; }
+.welcome-hero { display: block; position: relative; padding: 0; border: 0; background: none; border-radius: 40%; touch-action: manipulation; }
+.welcome-hero.tapped { animation: hop 0.5s ease-out 1; }
+.welcome-hero .zzz { right: 2%; top: 12%; }
+.story-stage.asleep .zzz { display: block; }
+.story-bubble { position: relative; left: auto; bottom: auto; transform: none; width: min(92%, 340px); margin: 0 auto 4px; text-align: left; animation: popIn 0.3s ease-out; }
+.story-bubble::after { transform: translateX(-50%) rotate(45deg); }
+.story-hint { margin: 10px 0 0; font-weight: 800; color: var(--cocoa-soft); font-size: 0.9rem; animation: bounce 1.2s ease-in-out infinite; }
+.welcome.story .welcome-classic { display: none; }
+.welcome.story .welcome-card { padding: 0 0 20px; overflow: hidden; }
+.welcome.story .story-stage {
+  display: flex; flex-direction: column; justify-content: flex-end; min-height: min(96vw, 430px); padding: 16px 12px 0;
+  background: #fdecd8 url("/assets/room.svg") center bottom / cover no-repeat; border-bottom: 3px solid var(--cocoa);
+}
+.welcome.story .story-stage::before { content: ""; position: absolute; inset: 0; background: rgba(22, 28, 80, 0); transition: background 0.8s ease; pointer-events: none; }
+.welcome.story .story-stage.asleep::before { background: rgba(22, 28, 80, 0.42); }
+.welcome.story .story-bubble, .welcome.story .welcome-hero { z-index: 1; }
+.welcome.story .welcome-hero { width: min(64%, 290px); margin: 0 auto -2%; cursor: pointer; }
+.welcome.story .welcome-form { margin: 14px 18px 0; animation: nudge 0.35s ease-out; }
+.welcome.story .providers:empty { display: none; }
+.welcome.story .providers { margin: 12px 18px 0; color: #9b2335; font-weight: 700; }
+.link-btn {
+  margin: 12px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--cocoa-soft); font-size: 0.82rem; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.link-btn:disabled { opacity: 0.6; }
+
+/* The guide: one control to press, pointed at by a finger, and the answers to what the pet asks */
+.coach-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px; }
+.coach-steps { display: flex; gap: 5px; }
+.coach-steps span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cocoa); background: var(--paper); }
+.coach-steps span.on { background: var(--pink); }
+.coach-buttons { display: flex; flex: 1 1 100%; gap: 8px; order: 3; }
+.coach-buttons:empty { display: none; }
+.coach-buttons button { flex: 1; min-height: 44px; padding: 0 12px; animation: nudge 0.3s ease-out; }
+.coach-bar .link-btn { margin: 0 0 0 auto; padding: 4px 6px; }
+.coach-target { animation: coachRing 1.4s ease-out infinite; }
+.chat-bar.coach-target { position: relative; border-radius: 999px; }
+.action.coach-target .action-icon { animation: bounce 1.2s ease-in-out infinite; }
+.coach-finger {
+  position: absolute; right: 8%; bottom: -14px; z-index: 6; font-size: 1.7rem; line-height: 1; pointer-events: none;
+  filter: drop-shadow(0 2px 0 rgba(90, 58, 44, 0.35)); animation: coachPoke 0.9s ease-in-out infinite;
+}
+.coach-finger .ic { width: 1.15em; height: 1.15em; }
+.character .coach-finger { right: 14%; bottom: 20%; font-size: 2.2rem; }
+.action .coach-finger { right: auto; left: 4%; bottom: auto; top: 22%; animation-name: coachPokeSide; }
+@keyframes coachPokeSide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
+/* While the pet is asking for something, its request takes the place of the status line. */
+.home.coaching .status-line { display: none; }
+.stage.asleep .coach-finger { display: none; }
+.coach-tip { margin: 0 0 4px; padding: 8px 12px; border-radius: 14px; background: var(--pink-soft); font-size: 0.88rem; font-weight: 700; line-height: 1.5; }
+@keyframes coachRing { 0% { box-shadow: var(--shadow), 0 0 0 0 rgba(245, 155, 176, 0.9); } 100% { box-shadow: var(--shadow), 0 0 0 14px rgba(245, 155, 176, 0); } }
+.character.coach-target, .chat-bar.coach-target { animation-name: coachRingPlain; }
+@keyframes coachRingPlain { 0% { box-shadow: 0 0 0 0 rgba(245, 155, 176, 0.9); } 100% { box-shadow: 0 0 0 14px rgba(245, 155, 176, 0); } }
+@keyframes coachPoke { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+[data-motion="reduce"] .coach-target, [data-motion="reduce"] .coach-finger, [data-motion="reduce"] .story-hint { animation: none; }
+[data-motion="reduce"] .coach-target { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+/* Two saves, one account: choosing which pet stays */
+.conflict-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; padding: 12px; border: 2.5px solid var(--cocoa); border-radius: 18px; background: var(--cream); }
+.conflict-card > div { display: grid; gap: 2px; min-width: 0; text-align: left; }
+.conflict-card small { color: var(--cocoa-soft); font-weight: 800; font-size: 0.72rem; }
+.conflict-card strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+.conflict-card span { font-size: 0.8rem; }
+.conflict-card .primary-btn { flex: none; padding: 0 14px; }
