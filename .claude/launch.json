@@ -22,6 +22,19 @@
         "server/index.mjs"
       ],
       "port": 4322
+    },
+    {
+      "name": "charatchi-guest",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=4323",
+        "CHARATCHI_DATA_DIR=data/guest-demo",
+        "CHARATCHI_PUSH=off",
+        "node",
+        "--env-file-if-exists=.env",
+        "server/index.mjs"
+      ],
+      "port": 4323
     }
   ]
 }

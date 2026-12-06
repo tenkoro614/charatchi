@@ -6,3 +6,5 @@ data/
 firebase.config.json
 .firebaserc
 deploy.env
+# A data folder's own session-signing secret (the server writes one into any data folder it runs on).
+.session-secret

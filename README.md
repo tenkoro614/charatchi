@@ -45,6 +45,31 @@ One-time setup in your project's [Firebase console](https://console.firebase.goo
 3. Optional, in `.env`: `ALLOWED_EMAILS=you@gmail.com,friend@gmail.com` so only those Google accounts can play (keeps
    AI costs in check).
 
+### Play first, sign in later
+
+With login on (and no `ALLOWED_EMAILS`), nobody meets a login screen. A new visitor gets a guest session
+(`POST /api/guest`: a random id in the same signed cookie, kept for 400 days and renewed on each visit) and a save of
+their own under `data/users/g-<hash>/`. The pet later asks to be saved with Google; signing in then moves the guest's
+folder to the account (`POST /api/session` while holding the guest cookie). If the account already has a pet, the
+server answers `409 saveConflict` with a short description of both, and the player chooses which one to keep
+(`keep: "guest" | "account"`); the other is deleted. A returning player can sign in straight from the first screen.
+
+Guests use your API keys, so there are limits: `GUEST_DAILY_LIMIT` new guests a day (default 500), 20 a day from one
+address, 40 chat messages a day per guest, and a guest save that has not been opened for 60 days is deleted.
+`CHARATCHI_GUEST=off` (or setting `ALLOWED_EMAILS`) puts the login screen back in front.
+
+### The first minutes
+
+A player's first pet introduces itself instead of showing a list of features (`public/coach.js`): it is asleep and
+is woken with a tap, asks for a name, then asks to be patted, fed a photo, and played with. That first photo makes it
+evolve within a minute or so, while the player is still there (a job of kind `first`: one small Claude call for the
+plan, one fal image; no diary, and the room stays as it is). The photo is not used again that night. Only after the
+player has seen the evolution does the pet explain the nightly diary, ask a guest to save it with Google, and ask
+about notifications. A pet born during sleeping hours stays up for 40 minutes to meet its player. Where the guide has
+got to is kept in the save (`intro`, moved on with `POST /api/intro`), so a reload picks up where it left off; pets
+created through the API without `intro: true`, and pets started over, skip it. Without `FAL_KEY` the pet says it will
+evolve tonight instead.
+
 No service account or Admin SDK is needed: the browser signs in with Firebase, sends the ID token once, and the server
 checks it against Google's public keys and issues its own HttpOnly session cookie (`SESSION_SECRET`, or a random
 secret saved in `data/.session-secret`). The Firebase web config is public by design; keep `.env` out of git.
@@ -55,7 +80,8 @@ secret saved in `data/.session-secret`). The Firebase web config is public by de
   `X-Forwarded-Proto: https` (and `X-Forwarded-Host` if it rewrites `Host`).
 - Every pet lives in the time zone of the browser that created it (22:00 bedtime, 07:00 wake-up). Saves from before
   time zones existed, and browsers that report no zone, use the server's zone (`TZ`).
-- Consider `CHARATCHI_TURBO=off` so players can't skip time, and `ALLOWED_EMAILS` to limit who can use your API keys.
+- Consider `CHARATCHI_TURBO=off` so players can't skip time, and `ALLOWED_EMAILS`, `CHARATCHI_GUEST=off` or a lower
+  `GUEST_DAILY_LIMIT` to limit who can use your API keys.
 
 ## Deploying your own copy on Firebase + Cloud Run
 
@@ -84,14 +110,17 @@ server/   index (entry) · app (HTTP, routes, per-player games) · rules · cloc
           llm (Claude) · fal (GPT Image) · images (sharp) · jobs (diary → evolution) · store · auth · errors
           notify (what to tell an absent player, and when) · push (Web Push: VAPID + encryption, node:crypto only)
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, the pet's babbling voice, and the mini-games' music, all synthesized; switch in settings)
-          login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js
+          coach.js (the pet's own introduction) · login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js
           games/nekojarashi.js (the cat-teaser game) · games/teaser.js (its rules, with no drawing, so tests can play it)
           games/mochifight.js (the fighting game: screen, keyboard, touch pad) · games/fight.js (its rules, the ten fighters and
           the pet's play, with no drawing) · fighters/ (each fighter's five pictures and home stage, and fighters.json)
           games/mochirace.js (the racing game: screen, keyboard, touch pad) · games/race.js (its rules, the three courses and
           the pet's riding, with no drawing)
+          games/mochibaseball.js (the baseball game: screen, mouse, keyboard, touch pad) · games/baseball.js (its rules:
+          the pitches, the bat on the ball, the field, and the pet's team, with no drawing)
           push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
-tests/    sim, images, server (API with fake Claude/fal, login isolation)
+tests/    sim, images, server (API with fake Claude/fal, login isolation), guest (guests, moving a pet to an
+          account, the first evolution)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -148,6 +177,26 @@ The rules, the courses and the riders' steering are in `public/games/race.js`, w
 whole races. The race is seen from behind, so a rider going away shows its back: `scripts/make-rider-backs.mjs` makes
 the back views from the fighters' front pictures (it paints over the face and mirrors the picture). The riders,
 courses, rules and music are this game's own.
+
+## Mochi Baseball
+
+Mochi Baseball (もちもちベースボール) is three innings of baseball between two teams of five mochi, seen from behind home
+plate. The player picks a captain from the ten mochi (each bats and pitches differently: contact, power, speed,
+velocity, control, and two pitches besides the fastball) and a level (easy, normal, hard); the pet picks another
+captain, and the other eight are dealt four to a team. The player's team bats first.
+
+- At bat: move the bat's reach onto where the ball will cross and swing as it arrives. Early pulls the ball to
+  left, late pushes it to right; hitting a little under the ball lifts it, over it beats it into the ground. A
+  ring shows where the pitch is heading, and it bends late.
+- On the mound: pick one of three pitches, point at a spot, press, and press again as the ring closes. A good
+  release puts the ball on the spot; a poor one misses, and a very poor one hangs over the middle.
+- A ball in play is shown from above. Fielding, throws and base running are automatic: nobody steals, bunts or
+  makes an error. The home team does not bat in the last inning when ahead, a walk-off ends the game, and a tie
+  after three innings is a draw.
+
+On a computer it is played with the mouse (or ← → ↑ ↓ and Space; 1 2 3 pick a pitch); a touch screen gets a virtual
+stick and one button, or a finger on the picture. The rules are in `public/games/baseball.js`, with no drawing, so
+the tests play whole games. The teams, the rules, the pictures and the music are this game's own.
 
 ## License
 

@@ -30,14 +30,14 @@ const TEXT = {
     day: ["きょう、しごとの プレゼンが うまくいったよ！", "おいわいに ケーキを たべたんだ"],
     morning: ["おはよう！きのうの にっき よんだよ", "きょうも いっしょに あそぼうね"],
     captions: ["ペットから つうちが きた", "まいばん にっきを 書いてくれる", "つぎの あさ、おしゃべり"],
-    title: "キャラっち", sub: "写真を食べて しんかする ペット", ask: ["きみの ペットも", "にっきを 書くよ！"],
+    title: "キャラっち", sub: ["写真を食べて しんかする ペット"], ask: ["きみの ペットも", "にっきを 書くよ！"],
   },
   en: {
     name: "Mochi", app: "Charatchi", now: "now",
     day: ["My big presentation went well today!", "I had cake to celebrate"],
     morning: ["Good morning! I read your diary", "Let's play again today"],
     captions: ["My pet sent me a notification", "It writes a diary every night", "Next morning, we talk"],
-    title: "Charatchi", sub: "A pet that evolves by eating your photos", ask: ["Your pet will write", "a diary for you, too!"],
+    title: "Charatchi", sub: ["A pet that evolves", "by eating your photos"], ask: ["Your pet will write", "a diary for you, too!"],
   },
 }[lang];
 
@@ -46,8 +46,13 @@ const VIEW = { width: 450, height: 800, scale: 2.4 }; // 450 × 2.4 = 1080
 const INTRO = 3.6;
 const OUTRO = 4.5;
 const READ = 7; // seconds the diary stays open
-// The recording sits under a caption band, scaled to fit.
-const SHOT = { w: 928, h: 1650, x: 76, y: 262 };
+// Phones taller than 9:16 (an iPhone 15 is 19.5:9) fill the screen by cutting about 100 px off each side, and the
+// apps lay their buttons over the right edge and their caption over the bottom. So everything that matters sits in
+// a column 800 px wide in the middle, and nothing goes below about y = 1500.
+const SAFE = { x: 140, w: 800 };
+// The recording sits under a caption band, 800 px wide. It is cut off just under the chat bar (the Feed/Play/Diary
+// buttons are left out), so that what is typed stays above the apps' caption; `h` is set once that is measured.
+const SHOT = { w: SAFE.w, h: 0, x: SAFE.x, y: 264 };
 const FONT = "'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif";
 const COCOA = "#5a3a2c", PAPER = "#fffdf8", PINK = "#e0507a", CREAM = "#fff3e4";
 
@@ -283,6 +288,8 @@ async function record() {
   setClock(1, 7, 30);
   await open();
   await page.waitFor(`!document.querySelector("#chat-input").disabled`, "the pet to be awake");
+  // Where the picture is cut off: halfway between the chat bar and the buttons under it, in recorded pixels.
+  const cut = await page.evaluate(`(() => { const a = document.querySelector("#chat-form").getBoundingClientRect(), b = document.querySelector(".actions").getBoundingClientRect(); return Math.round(((a.bottom + b.top) / 2) * ${VIEW.scale}); })()`);
   await sleep(300);
   let clip = { from: Date.now(), caption: 2 };
   await sleep(1300);
@@ -317,7 +324,7 @@ async function record() {
 
   await Promise.all(frames.map(({ file, data }) => fs.writeFile(file, Buffer.from(data, "base64"))));
   for (const frame of frames) delete frame.data;
-  return { frames, clips, sounds, story };
+  return { frames, clips, sounds, story, cut };
 }
 
 // ------------------------------------------------------------------ the cut: which stretch of recording plays when
@@ -412,17 +419,19 @@ const pill = (text, y, size) => {
   return layer(`p|${text}|${y}`, `<rect x="${(W - w) / 2}" y="${y - size * 1.05}" width="${w}" height="${size * 1.6}" rx="${size * 0.8}" fill="${COCOA}"/>
     <text x="${W / 2}" y="${y}" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="${size}" fill="${PAPER}">${esc(text)}</text>`);
 };
-const caption = (index) => words([TEXT.captions[index]], { y: 178, size: Math.min(lang === "ja" ? 70 : 74, Math.floor(940 / (ems(TEXT.captions[index]) + 1.2))), panel: true });
+/** A font size no bigger than `most` at which the longest of these lines fits in `width` pixels. */
+const fit = (lines, most, width = SAFE.w) => Math.min(most, Math.floor(width / Math.max(...[lines].flat().map(ems))));
+const caption = (index) => words([TEXT.captions[index]], { y: 208, size: fit(TEXT.captions[index], lang === "ja" ? 64 : 68, SAFE.w - 70), panel: true });
 const cream = await sharp({ create: { width: W, height: H, channels: 3, background: CREAM } }).png().toBuffer();
 // The recording gets rounded corners and the game's cocoa outline.
 const RADIUS = 46;
-const shotMask = Buffer.from(`<svg width="${SHOT.w}" height="${SHOT.h}"><rect width="${SHOT.w}" height="${SHOT.h}" rx="${RADIUS}"/></svg>`);
-const shotFrame = await layer("shot-frame", `<rect x="${SHOT.x}" y="${SHOT.y}" width="${SHOT.w}" height="${SHOT.h}" rx="${RADIUS}" fill="none" stroke="${COCOA}" stroke-width="8"/>`);
+const shotMask = () => once("shot-mask", () => Buffer.from(`<svg width="${SHOT.w}" height="${SHOT.h}"><rect width="${SHOT.w}" height="${SHOT.h}" rx="${RADIUS}"/></svg>`));
+const shotFrame = () => layer("shot-frame", `<rect x="${SHOT.x}" y="${SHOT.y}" width="${SHOT.w}" height="${SHOT.h}" rx="${RADIUS}" fill="none" stroke="${COCOA}" stroke-width="8"/>`);
 const mochi = (size) => once(`m|${size}`, () => sharp(path.join(root, "public", "assets", "happy.png")).resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer());
 
 // The opening: a phone at night, and the pet's notification dropping in. Worded by the game's own notify.mjs.
 const NOTICE = wordNotice({ kind: "diary" }, { pet: { name: TEXT.name }, forms: [] }, lang).message;
-const CARD = { w: 980, h: 270, x: 50, y: 330 };
+const CARD = { w: SAFE.w, h: 270, x: SAFE.x, y: 330 };
 const nightSky = () => layer("night", `
   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a4c"/><stop offset="1" stop-color="#5a4a78"/></linearGradient></defs>
   <rect width="${W}" height="${H}" fill="url(#sky)"/>
@@ -430,7 +439,6 @@ const nightSky = () => layer("night", `
   <text x="${W / 2}" y="1120" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="230" fill="#fff6e8" opacity="0.95">22:02</text>`);
 const noticeCard = () => once("card", async () => {
   const icon = (await sharp(path.join(root, "public", "assets", "icon-192.png")).resize(150, 150).png().toBuffer()).toString("base64");
-  const fit = (text, size, room) => Math.min(size, Math.floor(room / ems(text)));
   const room = CARD.w - 230;
   return svg(CARD.w, CARD.h, `
     <defs><clipPath id="round"><rect x="40" y="60" width="150" height="150" rx="34"/></clipPath></defs>
@@ -473,35 +481,39 @@ async function picture(t, { frames, clips }, { played }) {
     let index = frames.findLastIndex((frame) => frame.at <= at);
     if (index < 0) index = 0;
     // While the diary is read the picture leans in on it (see record()).
-    const zoom = clip.lean ? 1 + (clip.lean.zoom - 1) * ease((at - clip.lean.at) / 900) : 1;
-    const crop = { width: Math.round(W / zoom), height: Math.round(H / zoom) };
-    crop.left = Math.round(Math.min(W - crop.width, Math.max(0, (clip.lean?.x ?? 0) - crop.width / 2)));
-    crop.top = Math.round(Math.min(H - crop.height, Math.max(0, (clip.lean?.y ?? 0) - crop.height / 2)));
-    const key = `shot|${index}|${crop.width}`;
+    // The window shows the top of the screen, and moves down onto the entry as it leans in.
+    const lean = clip.lean ? ease((at - clip.lean.at) / 900) : 0;
+    const zoom = 1 + ((clip.lean?.zoom ?? 1) - 1) * lean;
+    const tall = (W * SHOT.h) / SHOT.w;
+    const crop = { width: Math.round(W / zoom), height: Math.round(tall / zoom) };
+    const middle = { x: W / 2 + ((clip.lean?.x ?? W / 2) - W / 2) * lean, y: tall / 2 + ((clip.lean?.y ?? tall / 2) - tall / 2) * lean };
+    crop.left = Math.round(Math.min(W - crop.width, Math.max(0, middle.x - crop.width / 2)));
+    crop.top = Math.round(Math.min(H - crop.height, Math.max(0, middle.y - crop.height / 2)));
+    const key = `shot|${index}|${crop.width}|${crop.left}|${crop.top}`;
     const shot = await once(key, async () => {
       // The recorded frame may be a pixel or two off the nominal size: cut in its own measure.
       const size = await once("frame-size", () => sharp(frames[index].file).metadata());
       const fx = size.width / W, fy = size.height / H;
       const cut = { left: Math.floor(crop.left * fx), top: Math.floor(crop.top * fy), width: Math.floor(crop.width * fx), height: Math.floor(crop.height * fy) };
-      return sharp(frames[index].file).extract(cut).resize(SHOT.w, SHOT.h, { fit: "fill" }).composite([{ input: shotMask, blend: "dest-in" }]).png({ compressionLevel: 1 }).toBuffer();
+      return sharp(frames[index].file).extract(cut).resize(SHOT.w, SHOT.h, { fit: "fill" }).composite([{ input: shotMask(), blend: "dest-in" }]).png({ compressionLevel: 1 }).toBuffer();
     });
     if (cache.size > 40) for (const k of [...cache.keys()].filter((k) => k.startsWith("shot|") && k !== key)) cache.delete(k);
     return sharp(cream).composite([
       { input: shot, left: SHOT.x, top: SHOT.y },
-      { input: shotFrame },
+      { input: await shotFrame() },
       { input: await caption(clip.caption) },
     ]).removeAlpha().raw().toBuffer();
   }
   const u = t - played;
-  const size = 520;
-  const hop = Math.abs(Math.sin(u * 5.2)) * 34;
+  const size = 400;
+  const hop = Math.abs(Math.sin(u * 5.2)) * 30;
   const out = [
-    { input: await words([TEXT.title], { y: 470, size: 170 }) },
-    { input: await words([TEXT.sub], { y: 620, size: lang === "ja" ? 58 : 46 }) },
-    { input: await mochi(size), left: (W - size) / 2, top: Math.round(760 - hop) },
+    { input: await words([TEXT.title], { y: 430, size: fit(TEXT.title, 150) }) },
+    { input: await words(TEXT.sub, { y: 560, size: fit(TEXT.sub, 54) }) },
+    { input: await mochi(size), left: (W - size) / 2, top: Math.round(690 - hop) },
   ];
-  if (u > 0.8) out.push({ input: await words(TEXT.ask, { y: 1440, size: lang === "ja" ? 78 : 70, fill: PINK }) });
-  if (u > 0.8) out.push({ input: await pill("charatchi.web.app", 1700, 56) });
+  if (u > 0.8) out.push({ input: await words(TEXT.ask, { y: 1170, size: fit(TEXT.ask, 74), fill: PINK }) });
+  if (u > 0.8) out.push({ input: await pill("charatchi.web.app", 1400, 52) });
   return sharp(cream).composite(out).removeAlpha().raw().toBuffer();
 }
 
@@ -509,6 +521,8 @@ async function picture(t, { frames, clips }, { played }) {
 
 try {
   const take = await record();
+  SHOT.h = Math.round((take.cut * SHOT.w) / W);
+  console.log(`the recording is cut off at ${take.cut} px, so it ends at y = ${SHOT.y + SHOT.h}`);
   const cut = arrange(take.clips);
   console.log(`recorded ${take.frames.length} frames; ${take.clips.length} clips, ${cut.seconds.toFixed(1)} s in all`);
   for (const clip of take.clips) console.log(`  ${clip.start.toFixed(1)}–${(clip.start + clip.length).toFixed(1)} s: ${TEXT.captions[clip.caption]}`);

@@ -35,7 +35,9 @@ export async function api(path, body) {
   }
   if (!response.ok) {
     const code = data?.error ?? "generic";
-    throw new ApiError(code, data?.message?.[lang()] ?? data?.message?.ja ?? t("error.generic"), response.status);
+    const error = new ApiError(code, data?.message?.[lang()] ?? data?.message?.ja ?? t("error.generic"), response.status);
+    error.data = data; // some errors say more (e.g. the two saves to choose between)
+    throw error;
   }
   return data;
 }

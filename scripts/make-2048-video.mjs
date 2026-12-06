@@ -21,12 +21,12 @@ const TEXT = {
   ja: {
     name: "モチ",
     captions: ["ペットと いっしょに 2048", "かわりばんこに うごかすよ", "モチは じぶんで おす！"],
-    title: "キャラっち", sub: "写真を食べて しんかする ペット", ask: ["きみも モチと", "あそんでみて！"],
+    title: "キャラっち", sub: ["写真を食べて しんかする ペット"], ask: ["きみも モチと", "あそんでみて！"],
   },
   en: {
     name: "Mochi",
     captions: ["2048 with my pet", "We take turns", "It pushes the tiles!"],
-    title: "Charatchi", sub: "A pet that evolves by eating your photos", ask: ["Come play 2048", "with Mochi!"],
+    title: "Charatchi", sub: ["A pet that evolves", "by eating your photos"], ask: ["Come play 2048", "with Mochi!"],
   },
 }[lang];
 
@@ -35,8 +35,15 @@ const VIEW = { width: 450, height: 800, scale: 2.4 }; // 450 × 2.4 = 1080
 const PLAY = 18.5; // seconds of gameplay shown
 const OUTRO = 4.5;
 const SECONDS = PLAY + OUTRO;
-// The recording sits under a caption band, scaled to fit.
-const SHOT = { w: 928, h: 1650, x: 76, y: 262 };
+// Phones taller than 9:16 (an iPhone 15 is 19.5:9) fill the screen by cutting about 100 px off each side, and the
+// apps lay their buttons over the right edge and their caption over the bottom. So everything that matters sits in
+// a column 800 px wide in the middle, and nothing goes below about y = 1500.
+const SAFE = { x: 140, w: 800 };
+// The recording sits under a caption band, scaled to the safe width. Only the top of the page is kept (CROP, in
+// pixels of the 1080-wide screen): the header, the score line, the message and the board with Mochi (down to
+// the bottom of its frame); not the arrow buttons and "Stop here" under it.
+const CROP = 1610;
+const SHOT = { x: SAFE.x, y: 270, w: SAFE.w, h: Math.round((CROP * SAFE.w) / W) };
 const FONT = "'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif";
 const COCOA = "#5a3a2c", PAPER = "#fffdf8", PINK = "#e0507a", CREAM = "#fff3e4";
 // A mid-game board ([x, y, value], y = 3 is the bottom row) so the round has something to merge.
@@ -175,11 +182,15 @@ async function record() {
   await page.send("Page.addScriptToEvaluateOnNewDocument", { source: INIT });
   await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
 
-  // A new pet, then the Play sheet and the game.
-  await page.click("#welcome-name");
-  await page.evaluate(`document.querySelector("#welcome-name").value = ""`);
-  await page.send("Input.insertText", { text: TEXT.name });
-  await page.click("#welcome-form button[type=submit]");
+  // A new pet (made directly, without the pet's own introduction: this video is about the game), then the
+  // Play sheet and the game.
+  await page.waitFor(`document.querySelector("#welcome") && !document.querySelector("#welcome").hidden`, "the first screen");
+  await page.evaluate(`fetch("/api/pet", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: ${JSON.stringify(TEXT.name)}, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  }).then((r) => r.ok)`);
+  await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
   await page.waitFor(`!document.querySelector("#play-btn").disabled && document.querySelector("#play-btn").offsetParent !== null`, "the pet to be awake (it sleeps 22:00–07:00)");
   await sleep(600);
   await page.click("#play-btn");
@@ -295,6 +306,8 @@ function soundtrack({ sounds, startedAt }) {
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 /** Rough text width in "em": full-width characters count as one, Latin letters as a bit over half. */
 const ems = (text) => [...text].reduce((n, ch) => n + (ch.codePointAt(0) > 0x2e7f ? 1.02 : 0.6), 0);
+/** A font size no bigger than `most` at which the longest of these lines fits in `width` pixels. */
+const fit = (lines, most, width = SAFE.w) => Math.min(most, Math.floor(width / Math.max(...[lines].flat().map(ems))));
 const cache = new Map();
 const once = (key, make) => {
   if (!cache.has(key)) cache.set(key, make());
@@ -327,25 +340,25 @@ async function picture(t, frames, startedAt) {
     let index = frames.findLastIndex((frame) => frame.at <= at);
     if (index < 0) index = 0;
     const shot = await once(`shot|${index}`, () =>
-      sharp(frames[index].file).resize(SHOT.w, SHOT.h, { fit: "fill" }).composite([{ input: shotMask, blend: "dest-in" }]).png({ compressionLevel: 1 }).toBuffer());
+      sharp(frames[index].file).resize({ width: SHOT.w }).extract({ left: 0, top: 0, width: SHOT.w, height: SHOT.h }).composite([{ input: shotMask, blend: "dest-in" }]).png({ compressionLevel: 1 }).toBuffer());
     if (cache.size > 40) for (const key of [...cache.keys()].filter((k) => k.startsWith("shot|") && k !== `shot|${index}`)) cache.delete(key);
     const line = TEXT.captions[Math.min(TEXT.captions.length - 1, Math.floor((t / PLAY) * TEXT.captions.length))];
     return sharp(cream).composite([
       { input: shot, left: SHOT.x, top: SHOT.y },
       { input: shotFrame },
-      { input: await words([line], { y: 178, size: lang === "ja" ? 70 : 74, panel: true }) },
+      { input: await words([line], { y: 200, size: fit(line, lang === "ja" ? 64 : 68, SAFE.w - 70), panel: true }) },
     ]).removeAlpha().raw().toBuffer();
   }
   const u = t - PLAY;
-  const size = 520;
-  const hop = Math.abs(Math.sin(u * 5.2)) * 34;
+  const size = 400;
+  const hop = Math.abs(Math.sin(u * 5.2)) * 30;
   const out = [
-    { input: await words([TEXT.title], { y: 470, size: 170 }) },
-    { input: await words([TEXT.sub], { y: 620, size: lang === "ja" ? 58 : 46 }) },
-    { input: await mochi(size), left: (W - size) / 2, top: Math.round(760 - hop) },
+    { input: await words([TEXT.title], { y: 430, size: fit(TEXT.title, 150) }) },
+    { input: await words(TEXT.sub, { y: 560, size: fit(TEXT.sub, 54) }) },
+    { input: await mochi(size), left: (W - size) / 2, top: Math.round(668 - hop) },
   ];
-  if (u > 0.8) out.push({ input: await words(TEXT.ask, { y: 1440, size: 78, fill: PINK }) });
-  if (u > 0.8) out.push({ input: await pill("charatchi.web.app", 1700, 56) });
+  if (u > 0.8) out.push({ input: await words(TEXT.ask, { y: 1150, size: fit(TEXT.ask, 74), fill: PINK }) });
+  if (u > 0.8) out.push({ input: await pill("charatchi.web.app", 1400, 52) });
   return sharp(cream).composite(out).removeAlpha().raw().toBuffer();
 }
 

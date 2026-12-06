@@ -6,6 +6,10 @@ export const ERRORS = Object.freeze({
   host: [403, "このアドレスからは利用できません。", "This address is not allowed."],
   auth: [401, "ログインしてね。", "Please sign in."],
   forbiddenUser: [403, "このアカウントでは あそべません。", "This account isn't allowed to play here."],
+  guestLimit: [429, "いまは ログインなしで はじめられないみたい。Google で ログインしてね。", "Playing without signing in isn't available right now. Please sign in with Google."],
+  guestChat: [429, "きょうは たくさん おはなし したね！ つづきは Google で ほぞんしてからね。", "We talked a lot today! Save with Google to keep chatting."],
+  saveConflict: [409, "この Google アカウントには もう キャラクターが います。", "This Google account already has a character."],
+  moving: [409, "いま しんかの とちゅう みたい。すこし まってから もういちど ためしてね。", "Your pet is in the middle of something. Please try again in a moment."],
   notFound: [404, "見つかりませんでした。", "Not found."],
   tooLarge: [413, "データが大きすぎます。", "The request is too large."],
   noPet: [409, "まだキャラクターがいません。", "There is no character yet."],
@@ -40,17 +44,18 @@ export const ERRORS = Object.freeze({
 });
 
 export class AppError extends Error {
-  constructor(code, { status, detail } = {}) {
+  constructor(code, { status, detail, extra } = {}) {
     const def = ERRORS[code] ?? ERRORS.generic;
     super(detail ? `${code}: ${detail}` : code);
     this.code = ERRORS[code] ? code : "generic";
     this.status = status ?? def[0];
     this.detail = detail;
+    this.extra = extra ?? null;
   }
 
   get body() {
     const def = ERRORS[this.code];
-    return { error: this.code, message: { ja: def[1], en: def[2] } };
+    return { ...(this.extra ?? {}), error: this.code, message: { ja: def[1], en: def[2] } };
   }
 }
 

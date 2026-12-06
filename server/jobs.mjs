@@ -1,12 +1,15 @@
 // Background job runner (one per player): diary → evolution art, one job at a time in creation order.
+// A new pet's first photo has a job of its own kind ("first"): plan → art, minutes after the photo, with no diary.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { gameTime } from "./clock.mjs";
 import { stageForAge, RULES } from "./rules.mjs";
 import { AppError, errorCode } from "./errors.mjs";
-import { currentForm, careSummary, addForm, pushEvent, roomOf } from "./sim.mjs";
+import { currentForm, careSummary, addForm, pushEvent, roomOf, firstMemoryIds } from "./sim.mjs";
 import { personaContext, describeGame, L } from "./context.mjs";
-import { DIARY_SCHEMA, diarySystem, diaryUser, readDiary, evolutionPrompt, roomPrompt } from "./prompts.mjs";
+import {
+  DIARY_SCHEMA, diarySystem, diaryUser, readDiary, evolutionPrompt, roomPrompt, FIRST_SCHEMA, firstSystem, firstUser, readFirst,
+} from "./prompts.mjs";
 import { smallJpeg, splitSheet, roomJpeg, rasterRoom } from "./images.mjs";
 
 export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Date.now, onChange = () => {}, log = console }) {
@@ -36,9 +39,10 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
       job.attempts += 1;
       job.error = null;
       try {
-        await runJob(state, job);
+        await (job.kind === "first" ? runFirst(state, job) : runJob(state, job));
         if (getState() !== state) return; // reset while running: discard
         job.status = "done";
+        if (job.kind === "first" && state.intro) state.intro.first = "done";
       } catch (error) {
         if (getState() !== state) return;
         const code = errorCode(error);
@@ -46,7 +50,11 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
         job.status = "failed";
         job.error = code;
         const day = state.days[job.dayKey];
-        if (day) {
+        if (job.kind === "first") {
+          // Nothing for the player to retry: the photo makes the pet evolve tonight, like any other.
+          state.jobs.splice(state.jobs.indexOf(job), 1);
+          if (state.intro) state.intro.first = "failed";
+        } else if (day) {
           if (job.step === "diary") day.diaryStatus = "failed";
           else day.evolution = { status: "failed", error: code };
         }
@@ -96,6 +104,76 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
       log.warn?.(`room for form ${newFormId} was not drawn (${error.message}); keeping the current room`);
       return keep;
     }
+  }
+
+  /** The first evolution: one photo, no diary, the room stays as it is. */
+  async function runFirst(state, job) {
+    const memory = state.memories.find((m) => m.id === job.memoryId);
+    if (!memory) throw new AppError("jobState");
+    if (!fal.configured) throw new AppError("noFal");
+    const form = currentForm(state);
+    const day = state.days[job.dayKey];
+    const stage = stageForAge(day?.age ?? 1);
+    const photo = await store.readMemory(memory.id);
+
+    if (!job.plan) {
+      job.step = "plan";
+      onChange();
+      const raw = await llm.json({
+        system: firstSystem({ name: state.pet.name, form, stage }),
+        images: [await referenceImage(state, form), { mediaType: "image/jpeg", data: await smallJpeg(photo) }],
+        text: firstUser({
+          memory: { title: L(memory.title, "en"), taste: L(memory.taste, "en"), playerNote: memory.caption || null, motif: memory.motif },
+        }),
+        schema: FIRST_SCHEMA,
+        maxTokens: 4096,
+        effort: "low",
+        timeoutMs: 60_000,
+      });
+      if (getState() !== state) return;
+      job.plan = readFirst(raw);
+      await store.save(state, { immediate: true });
+    }
+
+    job.step = "drawing";
+    onChange();
+    const formId = Math.max(...state.forms.map((f) => f.id)) + 1;
+    const prompt = evolutionPrompt({
+      formId,
+      photoCount: 1,
+      visual: job.plan.visual,
+      // A newborn that has just had its first meal: bright and well.
+      care: { hungryHours: 0, boredHours: 0, averageFullness: 80, averageHappiness: 80 },
+      stage,
+    });
+    const sheetPng = await fal.editImage({
+      prompt,
+      images: [await referenceImage(state, form), { mediaType: "image/jpeg", data: await smallJpeg(photo, 1024) }],
+    });
+    const { cells, sheet } = await splitSheet(sheetPng);
+    if (getState() !== state) return;
+    const newFormId = Math.max(...state.forms.map((f) => f.id)) + 1;
+    await store.writeForm(newFormId, cells, sheet);
+    if (getState() !== state) return;
+    const room = roomOf(form);
+    addForm(
+      state,
+      {
+        id: newFormId,
+        kind: "evolved",
+        early: true,
+        parent: form.id,
+        name: job.plan.name,
+        description: job.plan.description,
+        personality: job.plan.personality,
+        voice: job.plan.voice,
+        visual: job.plan.visual,
+        room: { description: room.description, visual: room.visual, imageFormId: room.imageFormId ?? null },
+        dayKey: job.dayKey,
+        memoryIds: [memory.id],
+      },
+      Math.max(state.sim.t, gameTime(state.clock, now())),
+    );
   }
 
   async function runJob(state, job) {
@@ -165,9 +243,17 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
     job.step = "drawing";
     if (!fal.configured) throw new AppError("noFal");
     if (!day.plan) throw new AppError("output", { detail: "no evolution plan" });
+    // A photo that already made the pet evolve on its first day is not used again.
+    const early = firstMemoryIds(state);
+    const fresh = eaten.filter((m) => !early.has(m.id));
+    if (eaten.length && !fresh.length) {
+      day.evolution = { status: "none" };
+      pushEvent(state, { type: "diary", at: gameTime(state.clock, now()), dayKey: day.key });
+      return;
+    }
     day.evolution = { status: "drawing" };
     onChange();
-    const artMemories = [...eaten]
+    const artMemories = [...fresh]
       .sort((a, b) => b.nutrition - a.nutrition || b.at - a.at)
       .slice(0, RULES.limits.artMemories);
     const refs = [await referenceImage(state, form)];
@@ -214,7 +300,7 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
   /** Requeue a failed job for that day (continues from the failed step). */
   function retry(key) {
     const state = getState();
-    const job = state?.jobs.find((j) => j.dayKey === key && j.status === "failed");
+    const job = state?.jobs.find((j) => j.dayKey === key && j.status === "failed" && j.kind !== "first");
     if (!job) throw new AppError("jobState");
     job.status = "queued";
     job.error = null;

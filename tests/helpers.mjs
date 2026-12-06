@@ -63,28 +63,33 @@ export function fakeLlm({ fail = null } = {}) {
         };
       }
       if (keys.includes("reply")) return { reply: "わーい！", mood: "happy" };
+      const plan = {
+        name: { ja: "ショートモチ", en: "Shortcake Mochi" },
+        description: { ja: "いちごの もようが ついた。", en: "Strawberry spots appeared." },
+        personality: { ja: "あまえんぼう", en: "Sweet-toothed" },
+        visual: "Add pink cream swirls on the head and small strawberry spots.",
+        tap: [
+          { ja: "ぷるん", en: "Boing", face: "happy" },
+          { ja: "くすぐったい", en: "Tickles", face: "playing" },
+          { ja: "", en: "incomplete", face: "happy" }, // dropped
+          { ja: "てれる", en: "Shy", face: "nope" }, // face → happy
+          { ja: "もう！", en: "Hey!", face: "angry" },
+          { ja: "あまい？", en: "Sweet?", face: "neutral" },
+          { ja: "ふわ", en: "Fluff", face: "sleepy" },
+        ],
+        idle: [
+          { ja: "クリーム…", en: "Cream…" },
+          { ja: "いちご！", en: "Strawberry!" },
+        ],
+      };
+      // The first evolution is planned on its own: no diary, no room.
+      if (keys.includes("visual")) return plan;
       return {
         title: { ja: "たのしい日", en: "A fun day" },
         body: { ja: "ケーキを たべたよ。", en: "I ate cake." },
         mood: "happy",
         evolution: {
-          name: { ja: "ショートモチ", en: "Shortcake Mochi" },
-          description: { ja: "いちごの もようが ついた。", en: "Strawberry spots appeared." },
-          personality: { ja: "あまえんぼう", en: "Sweet-toothed" },
-          visual: "Add pink cream swirls on the head and small strawberry spots.",
-          tap: [
-            { ja: "ぷるん", en: "Boing", face: "happy" },
-            { ja: "くすぐったい", en: "Tickles", face: "playing" },
-            { ja: "", en: "incomplete", face: "happy" }, // dropped
-            { ja: "てれる", en: "Shy", face: "nope" }, // face → happy
-            { ja: "もう！", en: "Hey!", face: "angry" },
-            { ja: "あまい？", en: "Sweet?", face: "neutral" },
-            { ja: "ふわ", en: "Fluff", face: "sleepy" },
-          ],
-          idle: [
-            { ja: "クリーム…", en: "Cream…" },
-            { ja: "いちご！", en: "Strawberry!" },
-          ],
+          ...plan,
           room: {
             description: { ja: "いちごの かべがみの へや。", en: "A room with strawberry wallpaper." },
             visual: "Strawberry-print wallpaper, a cream-colored rug, a cake-shaped cushion.",

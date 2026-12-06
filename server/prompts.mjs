@@ -33,7 +33,8 @@ export function identity(name, form, lang) {
     (personality ? ` Your personality in this form: ${personality}.` : "") +
     ` You live indoors, in your own room at the player's home, and it is what you see around you: ${home}` +
     " Act, react, and talk like this form. Your food is memories: the player shares photos and you eat them. You love the " +
-    'player (call them "きみ" in Japanese, "you" in English; first person "ぼく" / "I").'
+    'player (in Japanese call them "きみ" and yourself "ぼく"; in English call them "you" and yourself "I", ' +
+    "and never put Japanese words in English text)."
   );
 }
 
@@ -117,7 +118,7 @@ export function chatSystem({ name, form, stage, lang, olderTraits }) {
   return `${identity(name, form, lang)}
 Habits left over from earlier forms (only a hint of them): ${JSON.stringify(olderTraits)}.
 Voice: ${VOICES[stage][lang]}
-Reply ONLY in ${language}, in 1-2 short sentences (${length}). Be warm, playful, and specific to what the player said.
+Reply ONLY in ${language}, in 1-2 short sentences (${length}).${lang === "en" ? ' Call the player "you": no Japanese words such as "きみ".' : ""} Be warm, playful, and specific to what the player said.
 Let your state color your reply: if hungry, you may hint that you'd love a photo to eat; if wantsToPlay, you may ask to play. Otherwise just be your cheerful self.
 You may recall memories you ate or things from your diary, but never invent real-world facts about the player.
 Choose "mood" for your face while saying it.
@@ -191,7 +192,19 @@ export function diaryUser({ titles, dayRecord }) {
 }
 
 export function readDiary(raw) {
-  const evo = raw?.evolution ?? {};
+  return {
+    diary: {
+      title: readBi(raw?.title, 30, 60),
+      body: readBi(raw?.body, 320, 600),
+      mood: pickEnum(raw?.mood, MOODS, "happy"),
+    },
+    plan: readPlan(raw?.evolution),
+  };
+}
+
+/** The plan of a new form: its name, what changed, its habit, the art direction, what it says, and its room. */
+function readPlan(evo = {}) {
+  evo ??= {};
   const visual = cut(evo.visual, 600);
   if (!visual) throw new AppError("output", { detail: "missing visual" });
   const tap = [];
@@ -211,20 +224,50 @@ export function readDiary(raw) {
     if (idle.length === 4) break;
   }
   return {
-    diary: {
-      title: readBi(raw?.title, 30, 60),
-      body: readBi(raw?.body, 320, 600),
-      mood: pickEnum(raw?.mood, MOODS, "happy"),
-    },
-    plan: {
-      name: readBi(evo.name, 20, 36),
-      description: readBi(evo.description, 140, 260),
-      personality: readBi(evo.personality, 48, 90),
-      visual,
-      voice: { tap, idle },
-      room: readRoom(evo.room),
-    },
+    name: readBi(evo.name, 20, 36),
+    description: readBi(evo.description, 140, 260),
+    personality: readBi(evo.personality, 48, 90),
+    visual,
+    voice: { tap, idle },
+    room: readRoom(evo.room),
   };
+}
+
+// ------------------------------------------------------------------ first evolution (minutes after the first photo)
+
+const TAP_LINES = { type: "array", items: obj({ ja: str, en: str, face: enumOf(TAP_FACES) }) };
+
+export const FIRST_SCHEMA = obj({
+  name: bi,
+  description: bi,
+  personality: bi,
+  visual: str,
+  tap: TAP_LINES,
+  idle: { type: "array", items: bi },
+});
+
+export function firstSystem({ name, form, stage }) {
+  const voice = VOICES[stage];
+  return `${identity(name, form, "en")}
+You were born a few minutes ago and the player has just fed you your very first memory photo. It is so tasty that you EVOLVE right away. Plan the new form, inspired by that one photo:
+- name: a cute new form name (Japanese ≤ 12 characters, katakana/hiragana welcome; English ≤ 24 characters).
+- description: 1-2 sentences on what changed and what in the photo caused it (Japanese ≤ 90 characters; English ≤ 170 characters).
+- personality: one new little habit or trait this form gains (Japanese ≤ 30 characters; English ≤ 60 characters).
+- visual: ENGLISH art direction for an illustrator (≤ 450 characters): concrete changes to your silhouette, proportions, colors, and markings, taken from specific shapes and colors in the photo. The changes must be part of your body (not clothes, hats, or props) and keep your dot eyes, pink cheeks, two tiny arms, and two tiny feet. Make it plain at a glance which photo you ate.
+- tap: exactly 6 different very short reactions the NEW form says when the player taps or pets it (Japanese ≤ 14 characters; English ≤ 30 characters), each with the "face" it makes. They must sound like the new form: its shape, colors, and new habit. Mix ticklish, happy, shy, playful, and one slightly grumpy reaction.
+- idle: exactly 4 short things the new form says to itself when relaxed (Japanese ≤ 24 characters; English ≤ 50 characters), showing its new personality.
+Write tap and idle in your voice — Japanese: ${voice.ja} English: ${voice.en}
+Write the Japanese and English versions with the same meaning.
+${SAFETY}`;
+}
+
+export function firstUser({ memory }) {
+  return `The first image is you right now. The second image is the memory photo you just ate.
+What you said about it (data): ${JSON.stringify(memory)}`;
+}
+
+export function readFirst(raw) {
+  return readPlan(raw);
 }
 
 /** The redecorated room is optional: without it the new form simply keeps the room it had. */

@@ -3,7 +3,7 @@ import {
   RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, FIGHTERS, RACE_COURSES, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
 } from "./rules.mjs";
 import {
-  newClock, gameTime, dayKey, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
+  newClock, gameTime, dayKey, hourOf, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
 } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 
@@ -21,7 +21,14 @@ export function cleanName(name) {
 /** The player's time zone (older saves have none and use the server's). */
 export const tzOf = (state) => state.clock.tz;
 
-export function createSave({ name, realNow, tz }) {
+/** The steps of the first minutes with a new pet, in order (see public/intro.js). */
+export const INTRO_STEPS = Object.freeze(["pat", "feed", "play", "wait", "evolved", "save", "notify"]);
+
+/**
+ * intro: the pet walks its new player through the first minutes. It starts a little hungry, stays up for a while if
+ * it is born at night, and its first photo makes it evolve within minutes instead of overnight.
+ */
+export function createSave({ name, realNow, tz, intro = false }) {
   const clock = newClock(realNow, tz);
   const t = gameTime(clock, realNow);
   const state = {
@@ -34,7 +41,7 @@ export function createSave({ name, realNow, tz }) {
       name: cleanName(name),
       bornAt: t,
       bornKey: dayKey(t, clock.tz),
-      fullness: RULES.startStats.fullness,
+      fullness: intro ? RULES.intro.fullness : RULES.startStats.fullness,
       happiness: RULES.startStats.happiness,
       formId: 0,
       pendingFormId: null,
@@ -48,8 +55,26 @@ export function createSave({ name, realNow, tz }) {
     jobs: [],
     events: [],
   };
-  ensureDay(state, dayKey(t, clock.tz));
+  if (intro) {
+    state.intro = { step: INTRO_STEPS[0], done: false, first: null };
+    if (isAsleep(t, clock.tz)) state.pet.awakeUntil = t + RULES.intro.awakeMs;
+  }
+  ensureDay(state, liveDayKey(state, t));
   return state;
+}
+
+/** Asleep by the clock, unless it is a newborn still up on its first night. */
+export function asleepAt(state, t) {
+  return isAsleep(t, tzOf(state)) && !(state.pet.awakeUntil > t);
+}
+
+/**
+ * The day that things happening at t belong to. Normally the calendar day; what a newborn does while it is still up
+ * after bedtime belongs to the next day, the first one that will end with a diary.
+ */
+export function liveDayKey(state, t) {
+  const tz = tzOf(state);
+  return hourOf(t, tz) >= RULES.sleepHour ? dayKey(t + (24 - RULES.sleepHour) * HOUR, tz) : dayKey(t, tz);
 }
 
 export function nextId(state, prefix) {
@@ -78,7 +103,7 @@ export function ensureDay(state, key) {
 // ---------------------------------------------------------------- status
 
 export function petStatus(pet, t, tz) {
-  if (isAsleep(t, tz)) return "asleep";
+  if (isAsleep(t, tz) && !(pet.awakeUntil > t)) return "asleep";
   const hungry = pet.fullness < RULES.low;
   const bored = pet.happiness < RULES.low;
   if (hungry && bored) return "both";
@@ -168,7 +193,8 @@ export function closeDay(state, key, t) {
     day.evolution = { status: "none" };
     return false;
   }
-  const evolve = day.events.some((e) => e.type === "feed");
+  const early = firstMemoryIds(state);
+  const evolve = day.events.some((e) => e.type === "feed" && !early.has(e.memoryId));
   day.diaryStatus = "queued";
   day.evolution = { status: evolve ? "queued" : "none" };
   state.jobs.push({
@@ -182,6 +208,35 @@ export function closeDay(state, key, t) {
     error: null,
   });
   return true;
+}
+
+/** The photos that already made the pet evolve on its first day: they don't count again at night. */
+export function firstMemoryIds(state) {
+  return new Set(state.forms.filter((f) => f.early).flatMap((f) => f.memoryIds ?? []));
+}
+
+/**
+ * A new pet's first photo starts its first evolution right away (the "first" job). Returns the job, or null when
+ * this pet is not being introduced or has already had its turn.
+ */
+export function queueFirstEvolution(state, t, memoryId) {
+  const intro = state.intro;
+  if (!intro || intro.first || state.forms.length > 1) return null;
+  const job = {
+    id: nextId(state, "j"),
+    kind: "first",
+    dayKey: liveDayKey(state, t),
+    memoryId,
+    status: "queued",
+    step: "plan",
+    evolve: true,
+    createdAt: t,
+    attempts: 0,
+    error: null,
+  };
+  state.jobs.push(job);
+  intro.first = "queued";
+  return job;
 }
 
 export function pushEvent(state, event) {
@@ -215,14 +270,14 @@ function revealPending(state, t) {
 /** A new form is ready: pending until 07:00 if asleep, otherwise revealed immediately. */
 export function addForm(state, form, t) {
   state.forms.push(form);
-  if (isAsleep(t, tzOf(state))) state.pet.pendingFormId = form.id;
+  if (asleepAt(state, t)) state.pet.pendingFormId = form.id;
   else revealForm(state, form, t);
 }
 
 // ---------------------------------------------------------------- actions
 
-export function assertAwake(t, tz) {
-  if (isAsleep(t, tz)) throw new AppError("sleeping");
+export function assertAwake(state, t) {
+  if (asleepAt(state, t)) throw new AppError("sleeping");
 }
 
 function rollGainWindow(pet, t) {
@@ -231,7 +286,7 @@ function rollGainWindow(pet, t) {
 }
 
 export function assertCanFeed(state, t) {
-  assertAwake(t, tzOf(state));
+  assertAwake(state, t);
   if (state.pet.fullness >= RULES.fullAt) throw new AppError("full");
 }
 
@@ -249,7 +304,7 @@ export function applyFeed(state, t, { memoryId, caption, taste }) {
   const before = { fullness: pet.fullness, happiness: pet.happiness };
   pet.fullness += nutrition;
   clampMeters(pet);
-  const key = dayKey(t, tzOf(state));
+  const key = liveDayKey(state, t);
   const memory = {
     id: memoryId,
     at: t,
@@ -330,28 +385,37 @@ export function validatePlay(game, result) {
     }
     return { gain: clamp(12 + 2 * (5 - place) + (place === 1 ? prize : 0), 12, 35), summary: { level, course, rider, rival, place, petPlace, time: Math.round(time * 10) / 10 } };
   }
+  if (game === "mochibaseball") {
+    // Three innings of baseball between two teams of five: the player's team was led by `captain`, the pet's by
+    // `rival`. `runs` and `petRuns` are the score; `hits` and `homers` are the player's team's.
+    const { level, captain, rival, runs, petRuns, hits, homers, won } = result;
+    const prize = { easy: 3, normal: 7, hard: 12 }[level];
+    if (
+      prize === undefined || !FIGHTERS.includes(captain) || !FIGHTERS.includes(rival) || captain === rival ||
+      !isInt(runs, 0, 99) || !isInt(petRuns, 0, 99) || !isInt(hits, 0, 99) || !isInt(homers, 0, Math.min(runs, hits)) || won !== runs > petRuns
+    ) {
+      throw new AppError("invalid");
+    }
+    return { gain: clamp(12 + 2 * Math.min(runs, 5) + (won ? prize : runs === petRuns ? 2 : 0), 12, 35), summary: { level, captain, rival, runs, petRuns, hits, homers, won } };
+  }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");
   return { gain: clamp(12 + Math.floor(score / 2), 12, 35), summary: { score, caught } };
 }
 
 export function applyPlay(state, t, game, result) {
-  assertAwake(t, tzOf(state));
+  assertAwake(state, t);
   const { gain, summary } = validatePlay(game, result);
   const pet = state.pet;
   const before = { fullness: pet.fullness, happiness: pet.happiness };
   pet.happiness += gain;
   clampMeters(pet);
-  ensureDay(state, dayKey(t, tzOf(state))).events.push({ type: "play", at: t, game, ...summary });
+  ensureDay(state, liveDayKey(state, t)).events.push({ type: "play", at: t, game, ...summary });
   return { delta: deltaOf(before, pet) };
 }
 
-export function assertCanChat(t, tz) {
-  assertAwake(t, tz);
-}
-
 export function applyChat(state, t, { text, reply, mood }) {
-  assertAwake(t, tzOf(state));
+  assertAwake(state, t);
   const pet = state.pet;
   rollGainWindow(pet, t);
   const before = { fullness: pet.fullness, happiness: pet.happiness };
@@ -361,7 +425,7 @@ export function applyChat(state, t, { text, reply, mood }) {
     pet.happiness += gain;
     clampMeters(pet);
   }
-  const day = ensureDay(state, dayKey(t, tzOf(state)));
+  const day = ensureDay(state, liveDayKey(state, t));
   const chatsToday = day.events.filter((e) => e.type === "chat").length;
   const event = { type: "chat", at: t };
   if (chatsToday < RULES.limits.dayChats) {
@@ -375,7 +439,7 @@ export function applyChat(state, t, { text, reply, mood }) {
 }
 
 export function applyPat(state, t, realNow) {
-  assertAwake(t, tzOf(state));
+  assertAwake(state, t);
   const pet = state.pet;
   if (realNow - pet.lastPatReal < RULES.pat.cooldownMs) throw new AppError("cooldown");
   pet.lastPatReal = realNow;
@@ -387,7 +451,7 @@ export function applyPat(state, t, realNow) {
     pet.happiness += gain;
     clampMeters(pet);
   }
-  ensureDay(state, dayKey(t, tzOf(state))).care.pats += 1;
+  ensureDay(state, liveDayKey(state, t)).care.pats += 1;
   return { delta: deltaOf(before, pet) };
 }
 
@@ -407,9 +471,17 @@ export function careSummary(day) {
 
 // ---------------------------------------------------------------- views
 
-export function formCells(form) {
+/**
+ * Pictures are cached by the browser for good, and every save numbers its forms from 1: the address also
+ * says which pet it is, so that a browser that has seen one pet never shows its pictures for another
+ * (after starting over, or when a guest signs in to an account with a pet of its own).
+ */
+export const mediaTag = (state) => `?v=${Number(state.createdAt).toString(36)}`;
+
+export function formCells(state, form) {
   if (form.kind !== "evolved") return null;
-  return Object.fromEntries(FORM_CELLS.map((cell) => [cell, `/media/forms/${form.id}/${cell}.png`]));
+  const v = mediaTag(state);
+  return Object.fromEntries(FORM_CELLS.map((cell) => [cell, `/media/forms/${form.id}/${cell}.png${v}`]));
 }
 
 /** The room a form lives in. Forms saved before rooms existed, and the original form, use the first room. */
@@ -427,16 +499,18 @@ export function formView(state, form) {
     personality: form.personality ?? null,
     voice: form.voice ?? null,
     dayKey: form.kind === "original" ? state.pet.bornKey : form.dayKey ?? null,
-    cells: formCells(form),
-    sheet: form.kind === "evolved" ? `/media/forms/${form.id}/sheet.png` : null,
+    early: form.early === true,
+    cells: formCells(state, form),
+    sheet: form.kind === "evolved" ? `/media/forms/${form.id}/sheet.png${mediaTag(state)}` : null,
     room: {
       description: room.description,
-      image: room.imageFormId != null ? `/media/forms/${room.imageFormId}/room.jpg` : "/assets/room.svg",
+      image: room.imageFormId != null ? `/media/forms/${room.imageFormId}/room.jpg${mediaTag(state)}` : "/assets/room.svg",
     },
   };
 }
 
-export function memoryView(memory) {
+export function memoryView(state, memory) {
+  const v = mediaTag(state);
   return {
     id: memory.id,
     dayKey: memory.dayKey,
@@ -446,15 +520,19 @@ export function memoryView(memory) {
     flavor: memory.flavor,
     nutrition: memory.nutrition,
     caption: memory.caption,
-    image: `/media/memories/${memory.id}.jpg`,
-    thumb: `/media/memories/${memory.id}_t.jpg`,
+    image: `/media/memories/${memory.id}.jpg${v}`,
+    thumb: `/media/memories/${memory.id}_t.jpg${v}`,
   };
 }
 
 export function dayView(state, day) {
   const ids = new Set(day.events.filter((e) => e.type === "feed").map((e) => e.memoryId));
+  // Photos that will still count tonight: not the one the first evolution used, or is using right now.
+  const used = firstMemoryIds(state);
+  for (const job of state.jobs) if (job.kind === "first") used.add(job.memoryId);
   return {
     key: day.key,
+    fresh: [...ids].filter((id) => !used.has(id)).length,
     age: day.age,
     closed: day.closed,
     diaryStatus: day.diaryStatus,
@@ -464,7 +542,7 @@ export function dayView(state, day) {
       : null,
     care: careSummary(day),
     counts: dayCounts(day),
-    memories: state.memories.filter((m) => ids.has(m.id)).map(memoryView),
+    memories: state.memories.filter((m) => ids.has(m.id)).map((m) => memoryView(state, m)),
   };
 }
 
@@ -475,7 +553,8 @@ export function publicState(state, realNow, providers) {
   const tz = tzOf(state);
   const status = petStatus(pet, now, tz);
   const age = petAge(state, now);
-  const today = ensureDay(state, dayKey(now, tz));
+  const today = ensureDay(state, liveDayKey(state, now));
+  const upLate = pet.awakeUntil > now && isAsleep(now, tz);
   const evolutionWaiting =
     pet.pendingFormId != null ||
     Object.values(state.days).some((d) => d.evolution && ["queued", "drawing"].includes(d.evolution.status));
@@ -485,7 +564,7 @@ export function publicState(state, realNow, providers) {
     clock: {
       speed: state.clock.speed,
       speeds: [...RULES.speeds],
-      nextChangeAt: nextChange(now, tz),
+      nextChangeAt: upLate ? pet.awakeUntil : nextChange(now, tz),
       // The game runs in the player's time zone; the page shows clock times in that same zone.
       tz: tz ?? SERVER_TZ,
       tzOffsetMin: Math.round(tzOffsetMs(now, tz) / 60_000),
@@ -503,12 +582,14 @@ export function publicState(state, realNow, providers) {
       mood: baseMood(status),
       full: pet.fullness >= RULES.fullAt,
       evolutionWaiting,
+      upLate,
     },
+    intro: state.intro ? { step: state.intro.step, done: state.intro.done, first: state.intro.first ?? null } : null,
     form: formView(state, currentForm(state)),
     today: dayView(state, today),
     jobs: state.jobs
       .filter((j) => j.status !== "done")
-      .map((j) => ({ id: j.id, dayKey: j.dayKey, status: j.status, step: j.step, error: j.error ?? null })),
+      .map((j) => ({ id: j.id, kind: j.kind ?? "night", dayKey: j.dayKey, status: j.status, step: j.step, error: j.error ?? null })),
     events: state.events.slice(-20),
     chat: state.chat.slice(-40),
     rules: {
@@ -543,7 +624,7 @@ export function journalView(state) {
     .filter((f) => f.id !== state.pet.pendingFormId)
     .sort((a, b) => b.id - a.id)
     .map((f) => formView(state, f));
-  const memories = [...state.memories].sort((a, b) => b.at - a.at).map(memoryView);
+  const memories = [...state.memories].sort((a, b) => b.at - a.at).map((m) => memoryView(state, m));
   return { days, forms, memories, currentFormId: state.pet.formId };
 }
 

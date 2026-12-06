@@ -34,7 +34,7 @@ gcloud run deploy "${SERVICE}" \
   --max-instances 1 \
   --add-volume "name=data,type=cloud-storage,bucket=${BUCKET}" \
   --add-volume-mount "volume=data,mount-path=/data" \
-  --set-env-vars "TZ=Asia/Tokyo" \
+  --set-env-vars "TZ=Asia/Tokyo${GUEST_DAILY_LIMIT:+,GUEST_DAILY_LIMIT=${GUEST_DAILY_LIMIT}}${CHARATCHI_GUEST:+,CHARATCHI_GUEST=${CHARATCHI_GUEST}}" \
   --set-secrets "ANTHROPIC_API_KEY=anthropic-api-key:latest,FAL_KEY=fal-key:latest,SESSION_SECRET=session-secret:latest,CRON_SECRET=cron-secret:latest"
 
 echo "=== Deploying Firebase Hosting ==="

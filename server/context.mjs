@@ -1,11 +1,11 @@
 // Compact JSON "what the character knows" for prompts.
 import { RULES, stageForAge } from "./rules.mjs";
-import { dayKey, hhmm } from "./clock.mjs";
-import { currentForm, petAge } from "./sim.mjs";
+import { hhmm } from "./clock.mjs";
+import { currentForm, petAge, liveDayKey } from "./sim.mjs";
 
 export const L = (value, lang) => (value && typeof value === "object" ? value[lang] ?? value.ja ?? value.en : value);
 
-// The ten mochi of the fight and race games, as the diary names them.
+// The ten mochi of the fight, race and baseball games, as the diary names them.
 const FIGHTER_NAMES = {
   mochi: "Plain Mochi (Japan)", rocket: "Rocket Mochi (USA)", peacock: "Peacock Mochi (India)", pizza: "Pizza Mochi (Italy)",
   carnival: "Carnival Mochi (Brazil)", panda: "Panda Mochi (China)", cuckoo: "Cuckoo Mochi (Germany)", pinata: "Piñata Mochi (Mexico)",
@@ -51,6 +51,16 @@ export function describeGame(event, lang = "en") {
       aheadOfTheOther: event.place < event.petPlace ? "the player" : "me",
     };
   }
+  if (event.game === "mochibaseball") {
+    return {
+      game: `Mochi Baseball (a video game: two teams of little mochi from around the world play three innings of baseball; the player batted and pitched for one team and I ran the other), on ${{ easy: "easy", hard: "hard" }[event.level] ?? "normal"}`,
+      playersCaptain: FIGHTER_NAMES[event.captain] ?? event.captain,
+      myCaptain: FIGHTER_NAMES[event.rival] ?? event.rival,
+      scorePlayerVsMe: `${event.runs}-${event.petRuns}`,
+      winner: event.won ? "the player" : event.petRuns > event.runs ? "me" : "nobody (a draw)",
+      playersHomeRuns: event.homers,
+    };
+  }
   return { game: "Star Catch (catching falling stars)", score: event.score };
 }
 
@@ -65,7 +75,7 @@ export function personaContext(state, t, lang, { includeToday = true, stage } = 
   const form = currentForm(state);
   const age = petAge(state, t);
   const tz = state.clock.tz;
-  const key = dayKey(t, tz);
+  const key = liveDayKey(state, t);
   const pet = state.pet;
   const memoriesById = new Map(state.memories.map((m) => [m.id, m]));
   const context = {

@@ -26,6 +26,8 @@ const firebase = firebaseConfigFromEnv(env);
 const auth = await createAuth({ firebase, dataDir, env });
 
 const cronSecret = env.CRON_SECRET || "";
+// How many new guests (players without an account) may start in a day: each one's first photo costs AI calls.
+const guestsPerDay = Math.max(0, Number(env.GUEST_DAILY_LIMIT) || 500);
 // Notifications need nothing set up: the keys are made on first start and kept beside the saves.
 let push = null;
 let pushProblem = "";
@@ -37,7 +39,7 @@ if (!/^(0|off|false|no)$/i.test(env.CHARATCHI_PUSH ?? "on")) {
   }
 }
 const app = createApp({
-  config: { dataDir, turbo, loopbackOnly, cronSecret },
+  config: { dataDir, turbo, loopbackOnly, cronSecret, guestsPerDay },
   llm: withAlerts(llm, "llm", ["json"]),
   fal: withAlerts(fal, "image", ["editImage", "editRoom"]),
   auth,
@@ -51,6 +53,7 @@ app.server.listen(port, host, () => {
   console.log(`  Claude (chat, tasting, diary): ${llm.configured ? `on (${llm.model})` : "off — set ANTHROPIC_API_KEY"}`);
   console.log(`  fal (evolution art): ${fal.configured ? `on (${fal.imageModel})` : "off — set FAL_KEY"}`);
   console.log(`  Google login: ${firebase ? `on (Firebase project ${firebase.projectId})` : "off — single local player"}`);
+  console.log(`  Guests (play first, sign in later): ${auth.guests ? `on (up to ${guestsPerDay} new guests a day)` : "off"}`);
   console.log(`  Turbo mode: ${turbo ? "available" : "disabled"}`);
   console.log(`  Notifications: ${push ? "available" : pushProblem ? `off — ${pushProblem}` : "off"}`);
   console.log(`  Scheduled tick (POST /api/cron/tick): ${cronSecret.length >= 16 ? "on" : "off — set CRON_SECRET"}`);
