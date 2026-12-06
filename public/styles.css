@@ -364,7 +364,8 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .watch-pad-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
 .watch-pad-btn:disabled { opacity: 0.4; box-shadow: none; }
 .game-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
-.game-emoji { grid-row: 1 / 3; font-size: 2rem; }
+.game-emoji { grid-row: 1 / 3; font-size: 2rem; line-height: 1; }
+.game-emoji .ic { width: 1.5em; height: 1.5em; }
 .game-card strong { font-size: 1.1rem; }
 .game-card span:last-child { font-size: 0.82rem; line-height: 1.45; }
 .game-area { display: grid; gap: 10px; }
@@ -588,6 +589,7 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .memory-card p { margin: 0; font-size: 0.8rem; line-height: 1.45; }
 /* A game it played, among the photos: a coloured tile with the game's sign where the photo would be
    (green when the player won, pink when the pet did). */
+.memory-card.play .play-tile .ic { width: 1.35em; height: 1.35em; }
 .memory-card.play .play-tile { display: grid; place-items: center; aspect-ratio: 2.4; font-size: 2.2rem; border-bottom: 2px solid var(--cocoa); background: var(--butter); }
 .memory-card.play.player .play-tile { background: var(--mint); }
 .memory-card.play.pet .play-tile { background: var(--pink-soft); }

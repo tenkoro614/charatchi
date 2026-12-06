@@ -3,7 +3,7 @@ import { api, ApiError } from "./api.js";
 import { t, pick, local, lang, setLang, onLangChange, applyStatic } from "./i18n.js";
 import { CharacterView, setLayout, formImage } from "./character.js";
 import { wait, el, replay, confetti, countUp } from "./fx.js";
-import { watchIcons } from "./icons.js";
+import { watchIcons, icon, GAME_ICONS } from "./icons.js";
 import { startAcchimuite } from "./games/acchimuite.js";
 import { startStarcatch } from "./games/starcatch.js";
 import { startWatch2048 } from "./games/watch2048.js";
@@ -1394,7 +1394,8 @@ function thumbsOf(memories) {
   return wrap;
 }
 
-const GAME_ICON = { acchimuite: "👉", starcatch: "⭐", watch2048: "🎮", nekojarashi: "🌾", mochifight: "🥊", mochirace: "🏁", mochibaseball: "⚾" };
+/** The drawn sign of a game (a star for one this page doesn't know). */
+const gameIcon = (game) => icon(GAME_ICONS[game] ?? "star");
 /** How many of a day's games its diary card lists before "and N more". */
 const DAY_GAMES_SHOWN = 4;
 
@@ -1403,11 +1404,11 @@ function playLines(plays) {
   const list = el("ul", "play-lines");
   for (const p of plays.slice(0, DAY_GAMES_SHOWN)) {
     const row = el("li", `play-line ${p.outcome}`);
-    const icon = el("span", "play-icon", GAME_ICON[p.game] ?? "🎲");
-    icon.setAttribute("aria-hidden", "true");
+    const sign = el("span", "play-icon");
+    sign.append(gameIcon(p.game));
     const text = el("span");
     text.append(el("span", "play-note", local(p.note)), el("small", "", `${local(p.title)} · ${local(p.result)}`));
-    row.append(icon, text);
+    row.append(sign, text);
     list.append(row);
   }
   if (plays.length > DAY_GAMES_SHOWN) list.append(el("li", "play-more", t("diary.moreGames", { n: plays.length - DAY_GAMES_SHOWN })));
@@ -1435,8 +1436,8 @@ function photoCard(m) {
 /** A game the pet played, as a card of the Memories tab: how it felt to the pet, then what it was and how it went. */
 function playCard(p) {
   const card = el("article", `memory-card play ${p.outcome}`);
-  const icon = el("span", "play-tile", GAME_ICON[p.game] ?? "🎲");
-  icon.setAttribute("aria-hidden", "true");
+  const sign = el("span", "play-tile");
+  sign.append(gameIcon(p.game));
   const body = el("div");
   body.append(
     el("strong", "", local(p.title)),
@@ -1444,7 +1445,7 @@ function playCard(p) {
     el("p", "", local(p.note)),
     el("small", "play-facts", [local(p.result), p.detail ? local(p.detail) : null].filter(Boolean).join(" ")),
   );
-  card.append(icon, body);
+  card.append(sign, body);
   return card;
 }
 
