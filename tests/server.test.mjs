@@ -425,6 +425,7 @@ test("time zones: each pet keeps the bedtime of the zone it was created in", () 
 test("scheduled tick: needs the secret, then runs night jobs for players who are away", () =>
   withApp({ now: Date.UTC(2026, 10, 28, 3, 0), config: { cronSecret: "s".repeat(24), cronWaitMs: 5000 } }, async (ctx) => {
     await ctx.post("/api/pet", { name: "モチ", tz: "Asia/Tokyo" }); // 12:00 in Tokyo
+  await ctx.post("/api/pat", {}); // a day with something in it gets a diary
     const { dataUrl } = await tinyJpegDataUrl();
     assert.equal((await ctx.post("/api/feed", { image: dataUrl })).status, 200);
     ctx.advance(11 * HOUR); // 23:00 in Tokyo, nobody visits
@@ -493,4 +494,121 @@ test("the pet's own 2048 session is rewarded, and the bundled game may only be f
     assert.match(home.headers["content-security-policy"], /frame-ancestors 'none'/);
     assert.match((await ctx.get("/games/2048/style/fonts/ClearSans-Bold-webfont.woff")).headers["content-type"], /font\/woff/);
     assert.match((await ctx.get("/games/2048/LICENSE.txt")).raw.toString(), /Gabriele Cirulli/);
+  }));
+
+/** A fake AI whose answers are held back until `open()` is called: a diary that takes a while to write. */
+function slowLlm() {
+  const llm = fakeLlm();
+  const json = llm.json.bind(llm);
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  llm.json = async (input) => {
+    await gate;
+    return json(input);
+  };
+  return { llm, open };
+}
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** A pet at ×1440 just after bedtime, its diary still being written. */
+async function turboNight(ctx) {
+  await ctx.post("/api/pet", { name: "モチ", tz: "Asia/Tokyo" }); // 12:00 in Tokyo
+  await ctx.post("/api/pat", {}); // a day with something in it gets a diary
+  await ctx.post("/api/clock", { speed: 1440 });
+  ctx.advance(15_000); // 18:00
+  await ctx.get("/api/state");
+  ctx.advance(12_000); // 22:48
+  const night = (await ctx.get("/api/state")).body;
+  assert.equal(night.pet.asleep, true);
+  assert.equal(night.jobs.length, 1);
+}
+
+test("turbo keeps running while the page waits for the night's diary, and the pet wakes at 07:00", async () => {
+  const { llm, open } = slowLlm();
+  await withApp({ now: Date.UTC(2026, 10, 28, 3, 0), llm }, async (ctx) => {
+    await turboNight(ctx);
+    const waiting = ctx.get("/api/wait");
+    await pause(50);
+    ctx.advance(25_000); // ten game hours with the request open the whole time: 08:48
+    open();
+    const state = (await waiting).body;
+    assert.equal(state.clock.speed, 1440);
+    assert.equal(state.pet.asleep, false);
+  });
+});
+
+test("a visit while the page waits does not stop turbo either", async () => {
+  const { llm, open } = slowLlm();
+  await withApp({ now: Date.UTC(2026, 10, 28, 3, 0), llm }, async (ctx) => {
+    await turboNight(ctx);
+    const waiting = ctx.get("/api/wait");
+    await pause(50);
+    ctx.advance(25_000);
+    const state = (await ctx.get("/api/state")).body;
+    open();
+    await waiting;
+    assert.equal(state.clock.speed, 1440);
+    assert.equal(state.pet.asleep, false);
+  });
+});
+
+test("turbo still stops when the waiting page goes away", async () => {
+  const { llm, open } = slowLlm();
+  await withApp({ now: Date.UTC(2026, 10, 28, 3, 0), llm }, async (ctx) => {
+    await turboNight(ctx);
+    const gone = ctx.abortable("GET", "/api/wait");
+    await pause(50);
+    gone.abort();
+    await pause(50);
+    ctx.advance(60_000);
+    open();
+    const state = (await ctx.get("/api/state")).body;
+    assert.equal(state.clock.speed, 1);
+    assert.equal(state.pet.asleep, true); // 22:48 + 8 game hours, then ×1
+  });
+});
+
+test("/api/wait answers at 07:00 even if the diary is still being written", async () => {
+  const { llm, open } = slowLlm();
+  await withApp({ now: Date.UTC(2026, 10, 28, 3, 0), llm, config: { waitMs: 5000 } }, async (ctx) => {
+    await turboNight(ctx);
+    ctx.advance(10_000); // 02:48
+    await ctx.get("/api/state");
+    ctx.advance(10_000); // 06:48
+    await ctx.get("/api/state");
+    ctx.advance(400); // 06:57:36 — morning is 100 real milliseconds away
+    const started = Date.now();
+    const waiting = ctx.get("/api/wait");
+    await pause(30);
+    ctx.advance(300);
+    const state = (await waiting).body;
+    const took = Date.now() - started;
+    open();
+    assert.ok(took < 2000, "held until the wait ran out");
+    assert.equal(state.pet.asleep, false);
+    assert.equal(state.jobs.length, 1);
+  });
+});
+
+test("pats lift the mood five times an hour; after that the page is told the pet has had enough", () =>
+  withApp({}, async (ctx) => {
+    await createPet(ctx);
+    ctx.advance(6 * HOUR); // 15:00, mood down to 62
+    let res = await ctx.get("/api/state");
+    assert.equal(res.body.pet.pattedEnough, false);
+    const before = res.body.pet.happiness;
+    for (let i = 0; i < 5; i++) {
+      res = await ctx.post("/api/pat", {});
+      assert.equal(res.body.delta.happiness, 2);
+      ctx.advance(1500);
+    }
+    assert.equal(res.body.state.pet.happiness, before + 10);
+    assert.equal(res.body.state.pet.pattedEnough, true);
+    res = await ctx.post("/api/pat", {});
+    assert.equal(res.body.delta.happiness, 0);
+    ctx.advance(HOUR); // a new hour: pats count again
+    res = await ctx.get("/api/state");
+    assert.equal(res.body.pet.pattedEnough, false);
+    assert.equal((await ctx.post("/api/pat", {})).body.delta.happiness, 2);
   }));

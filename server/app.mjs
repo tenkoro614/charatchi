@@ -187,6 +187,8 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     const state = player.state;
     if (!state) return;
     const realNow = now();
+    // A page holding /api/wait open is still here, however long its answer takes: turbo keeps running for it.
+    if (player.waiting > 0) state.clock.seen = realNow;
     settleTurbo(state.clock, realNow);
     if (visit) state.clock.seen = realNow;
     const target = gameTime(state.clock, realNow);
@@ -452,12 +454,24 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         const writing = player.notes?.size ? Promise.all([...player.notes]) : null;
         if (running || writing) {
           let timer;
-          await Promise.race([
-            Promise.all([running?.catch(() => {}), writing]),
-            new Promise((resolve) => { timer = setTimeout(resolve, config.waitMs ?? 40_000); }),
-            new Promise((resolve) => req.once("close", resolve)),
-          ]);
-          clearTimeout(timer);
+          // In turbo the next morning or bedtime can come before the job is done: answer then, so the page sees
+          // the pet wake up (or go to bed) on time instead of when the diary happens to be finished.
+          const clock = player.state.clock;
+          const gameNow = gameTime(clock, now());
+          const untilChange = (nextChange(gameNow, tzOf(player.state)) - gameNow) / clock.speed + 50;
+          player.waiting = (player.waiting ?? 0) + 1;
+          try {
+            await Promise.race([
+              Promise.all([running?.catch(() => {}), writing]),
+              new Promise((resolve) => { timer = setTimeout(resolve, Math.min(config.waitMs ?? 40_000, untilChange)); }),
+              new Promise((resolve) => req.once("close", resolve)),
+            ]);
+          } finally {
+            clearTimeout(timer);
+            player.waiting -= 1;
+            // The page was here until this moment, whether it gets its answer now or has just left.
+            if (player.state) player.state.clock.seen = Math.max(player.state.clock.seen, now());
+          }
           if (!player.state) return send(res, 200, { pet: null, providers: providers() });
           sync(player);
           if (writing) await player.store.flush(); // a GET is not saved before it is answered; the note must be

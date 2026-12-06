@@ -780,14 +780,15 @@ function schedulePoll(delay) {
   pollTimer = setTimeout(poll, ms);
 }
 
-async function poll() {
+/** `quick`: just ask how things are now, even while a job is running (the pet's bedtime or morning has come). */
+async function poll(quick = false) {
   if (authConfig.enabled && !user) return; // nobody to ask about yet
   if (document.hidden || busy || resetMode) return schedulePoll();
   // While a diary/evolution job is running, /api/wait stays open until it finishes (or ~40 s pass).
   const working = (state?.jobs ?? []).some((j) => j.status === "queued" || j.status === "running");
   const started = performance.now();
   try {
-    apply(await api(working ? "/api/wait" : "/api/state"));
+    apply(await api(working && quick !== true ? "/api/wait" : "/api/state"));
   } catch (error) {
     if (error.code === "auth" && authConfig.enabled) return onAuthLost();
   }
@@ -802,7 +803,7 @@ setInterval(() => {
   if (state.pet.asleep || state.pet.upLate) renderStatusLine();
   if (gameNow() >= state.clock.nextChangeAt && changeRefreshAt !== state.clock.nextChangeAt && !busy) {
     changeRefreshAt = state.clock.nextChangeAt;
-    poll();
+    poll(true);
   }
 }, 500);
 
@@ -871,7 +872,9 @@ async function onTap() {
     say(t("sleep.shh", { wake: state.rules.wakeHour }), { ms: 1800, typing: false });
     return;
   }
-  const lines = tapLines();
+  // Pats lift the mood only so far in one hour: once that is used up, the pet says it has had plenty for now.
+  const enough = state.pet.pattedEnough && state.pet.happiness < 100;
+  const lines = enough ? t("pat.enough").map((text) => ({ face: "happy", text })) : tapLines();
   let index = Math.floor(Math.random() * lines.length);
   if (lines.length > 1 && index === tapIndex) index = (index + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length;
   tapIndex = index;

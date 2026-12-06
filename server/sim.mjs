@@ -595,6 +595,8 @@ export function publicState(state, realNow, providers) {
       status,
       mood: baseMood(status),
       full: pet.fullness >= RULES.fullAt,
+      // Pats lift the mood only so far in one hour; after that the page has the pet say it has had plenty.
+      pattedEnough: pet.gains?.hour === Math.floor(now / HOUR) && pet.gains.pat >= RULES.pat.capPerHour,
       evolutionWaiting,
       upLate,
     },
