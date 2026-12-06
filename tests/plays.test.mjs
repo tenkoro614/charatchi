@@ -10,6 +10,8 @@ import { dictionaries } from "../public/i18n.js";
 import { playSystem, playUser, readPlayNote, PLAY_SCHEMA } from "../server/prompts.mjs";
 import { ORIGINAL_FORM, RULES } from "../server/rules.mjs";
 import { AppError } from "../server/errors.mjs";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { startApp, settle, fakeLlm } from "./helpers.mjs";
 
 async function withApp(options, fn) {
@@ -339,5 +341,36 @@ test("without the AI, or when it fails, a play keeps its stock line; and the pet
     assert.equal(plays.length, many);
     assert.equal(plays.filter((p) => p.written).length, RULES.limits.dayPlayNotes);
     assert.equal(ctx.llm.calls.length, RULES.limits.dayPlayNotes);
+  });
+});
+
+test("the page's wait request stays open until the pet's note is written and saved", () => {
+  // An AI that takes a while, as the real one does.
+  const slow = fakeLlm();
+  const answer = slow.json.bind(slow);
+  slow.json = async (input) => {
+    await new Promise((r) => setTimeout(r, 120));
+    return answer(input);
+  };
+  return withApp({ llm: slow }, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    const saved = async () => JSON.parse(await fs.readFile(path.join(ctx.dataDir, "save.json"), "utf8"));
+    const playsOf = (save) => Object.values(save.days).flatMap((d) => d.events).filter((e) => e.type === "play");
+
+    const started = Date.now();
+    assert.equal((await ctx.post("/api/play", { game: "mochifight", result: FIGHT })).status, 200);
+    assert.ok(Date.now() - started < 100, "the game is answered at once");
+    assert.equal(playsOf(await saved())[0].note, undefined, "the note is still being written");
+
+    const res = await ctx.get("/api/wait");
+    assert.equal(res.status, 200);
+    assert.ok(Date.now() - started >= 110, "the wait was held until the note came");
+    assert.equal(playsOf(await saved())[0].note.en, NOTE, "and it is on disk when the wait is answered");
+    assert.equal((await ctx.get("/api/journal")).body.plays[0].written, true);
+
+    // With nothing being written, the wait answers straight away.
+    const again = Date.now();
+    await ctx.get("/api/wait");
+    assert.ok(Date.now() - again < 100);
   });
 });

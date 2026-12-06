@@ -447,17 +447,20 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       // (and a host that only gives CPU to open requests keeps working on it).
       case "GET /api/wait": {
         if (!player.state) return send(res, 200, { pet: null, providers: providers() });
+        // The same goes for the note the pet writes after a game: the page asks here right after the game.
         const running = player.jobs.running;
-        if (running) {
+        const writing = player.notes?.size ? Promise.all([...player.notes]) : null;
+        if (running || writing) {
           let timer;
           await Promise.race([
-            running.catch(() => {}),
+            Promise.all([running?.catch(() => {}), writing]),
             new Promise((resolve) => { timer = setTimeout(resolve, config.waitMs ?? 40_000); }),
             new Promise((resolve) => req.once("close", resolve)),
           ]);
           clearTimeout(timer);
           if (!player.state) return send(res, 200, { pet: null, providers: providers() });
           sync(player);
+          if (writing) await player.store.flush(); // a GET is not saved before it is answered; the note must be
         }
         return send(res, 200, view(player));
       }
@@ -663,8 +666,10 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
 
   /**
    * A moment after a game the pet writes down how it felt, in its own words, and the note stays with the play as
-   * its memory (plays.mjs). Nobody waits for it: the player is already on the result screen. Without the AI, when
-   * it fails, or past the day's allowance, the play keeps the stock line it would show anyway.
+   * its memory (plays.mjs). The game's own answer doesn't wait for it: the player is already on the result screen.
+   * The page then holds GET /api/wait open until the note is written and saved, because a host that pauses the
+   * CPU between requests (Cloud Run) would otherwise leave it half done. Without the AI, when it fails, or past
+   * the day's allowance, the play keeps the stock line it would show anyway.
    */
   function notePlay(player, state, event) {
     if (!llm.configured) return;
@@ -697,8 +702,10 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       .finally(() => {
         player.noting -= 1;
         notes.delete(task);
+        player.notes.delete(task);
       });
     notes.add(task);
+    (player.notes ??= new Set()).add(task);
   }
 
   // ------------------------------------------------------------ static + media

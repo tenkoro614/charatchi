@@ -1274,6 +1274,9 @@ async function runGame(game) {
     area.append(el("p", "error", error.message));
     return;
   }
+  // The pet now writes down how the game felt. Holding this request open keeps the server at it until the note
+  // is saved (a host that pauses between requests would otherwise stop halfway); nothing here waits for it.
+  api("/api/wait").catch(() => {});
   if (controller.signal.aborted) return;
   apply(response.state);
   showReward(game, result, before, response);
