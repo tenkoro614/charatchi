@@ -2,7 +2,7 @@
 // (dictionaries, game code, speech lines); every such character is swapped for the matching drawing from
 // /assets/icons.svg as soon as it lands in the page, so no screen shows a platform emoji.
 
-const ICONS = {
+export const ICONS = {
   "🍙": "memory", "🎾": "ball", "📔": "diary", "⚙": "gear", "⚡": "bolt", "💬": "chat", "📷": "camera",
   "💗": "heart", "💕": "heart", "💖": "heart", "♥": "heart", "💛": "heart-yellow", "♡": "heart-off",
   "✨": "sparkle", "⭐": "star", "🌟": "star", "★": "star", "🎵": "note", "🎶": "note",
@@ -12,7 +12,14 @@ const ICONS = {
   "✊": "rock", "✌": "scissors", "✋": "paper",
   "👉": "point-right", "👈": "point-left", "☝": "point-up", "⬅": "arrow-left", "➡": "arrow-right",
   "👀": "eyes", "☁": "cloud", "🔒": "lock", "✕": "close",
+  "🎮": "gamepad", "🥊": "glove", "🏁": "flag", "⚾": "baseball", "🌾": "teaser",
 };
+
+/** The drawing that stands for each game: on the game list, and beside a game among the memories. */
+export const GAME_ICONS = Object.freeze({
+  watch2048: "tiles", mochifight: "glove", mochirace: "flag", mochibaseball: "baseball",
+  nekojarashi: "teaser", acchimuite: "point-right", starcatch: "star",
+});
 
 const TOKEN = new RegExp(`(${Object.keys(ICONS).join("|")})\\uFE0F?`, "gu");
 const SVG = "http://www.w3.org/2000/svg";
