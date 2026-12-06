@@ -30,6 +30,13 @@ export const pop = (x, at, len = 0.7) => (x < at ? 0 : ease.back(seg(x, at, at +
 export const slam = (x, at, len = 0.5) => (x < at ? 0 : lerp(1.9, 1, ease.out(seg(x, at, at + len))));
 
 const SPRITE = 256; // every mochi drawing is 256 × 256
+// Where the eyes are and where a hat sits on the mochi who dress up, in their 256 × 256 box.
+const HEAD = {
+  mochi: { eyes: 100, brim: 66, wide: 104 },
+  pizza: { eyes: 110, brim: 76, wide: 112 },
+  rocket: { eyes: 114, brim: 90, wide: 86 },
+};
+const HATS = ["cap", "band", "bowler", "bearskin", "ballcap"];
 
 /**
  * The pen: helpers bound to one canvas context. `images` maps "<mochi>/<pose>" (and any other name a show asks
@@ -281,7 +288,8 @@ export function createPen(c, images, sprites) {
 
   /**
    * A mochi standing with its feet at (x, y), `h` tall. `sx`/`sy` squash and stretch it about its feet, `rot` tips
-   * it over, `flip` mirrors it. `wear` lists what it has on: "tie", "boss" (gold tie and glasses), "cap", "band".
+   * it over, `flip` mirrors it. `wear` lists what it has on: "tie", "boss" (gold tie and glasses), "cap", "band",
+   * "bowler", "bearskin" (a guard's tall hat), "ballcap", "shades", "monocle".
    */
   g.mochi = (id, pose, x, y, h, { sx = 1, sy = 1, rot = 0, flip = false, alpha = 1, wear = null } = {}) => {
     const img = images[`${id}/${pose}`];
@@ -299,7 +307,8 @@ export function createPen(c, images, sprites) {
     const mid = box.cx * SPRITE;
     const back = pose.startsWith("back");
     for (const item of wear ? [].concat(wear) : []) {
-      if (back && item !== "cap" && item !== "band") continue;
+      if (back && !HATS.includes(item)) continue;
+      const head = HEAD[id] ?? HEAD.mochi;
       if (item === "tie" || item === "boss") {
         const colour = item === "boss" ? "#f2b632" : "#e8545f";
         g.path([[mid - 9, 134], [mid + 9, 134], [mid + 6, 146], [mid - 6, 146]]);
@@ -318,6 +327,39 @@ export function createPen(c, images, sprites) {
           g.rr(mid - 54, top + 16, 108, 14, 7, "#2b3f6e", INK, 4);
           g.oval(mid, top + 4, 8, 8, "#ffd23f", INK, 3);
         }
+      }
+      if (item === "bowler") {
+        c.beginPath();
+        c.ellipse(mid, head.brim - 4, head.wide * 0.42, 42, 0, Math.PI, 0);
+        c.closePath();
+        g.paint("#2e2a33", INK, 4);
+        g.rr(mid - head.wide * 0.4, head.brim - 17, head.wide * 0.8, 9, 0, "#7a7388", null, 0);
+        g.rr(mid - head.wide / 2 - 14, head.brim - 8, head.wide + 28, 13, 6, "#2e2a33", INK, 4);
+      }
+      if (item === "bearskin") {
+        g.rr(mid - head.wide * 0.47, head.brim - 96, head.wide * 0.94, 118, 42, "#26222b", INK, 4);
+        if (!back) {
+          c.beginPath();
+          c.arc(mid, head.eyes - 6, head.wide * 0.5, Math.PI * 0.14, Math.PI * 0.86);
+          g.paint(null, "#f2b632", 3.5);
+        }
+      }
+      if (item === "ballcap") {
+        if (!back) g.rr(mid + head.wide * 0.12, head.brim - 9, head.wide * 0.62, 13, 6, "#e8545f", INK, 4);
+        c.beginPath();
+        c.ellipse(mid, head.brim, head.wide * 0.5, 50, 0, Math.PI, 0);
+        c.closePath();
+        g.paint("#3c5a9a", INK, 4);
+        if (!back) g.star(mid, head.brim - 24, 11, "#fff");
+      }
+      if (item === "shades") {
+        for (const side of [-1, 1]) g.rr(mid + side * 29 - 23, head.eyes - 14, 46, 28, 11, "#2e2a33", INK, 4);
+        g.line(mid - 8, head.eyes - 4, mid + 8, head.eyes - 4, INK, 4.5);
+        for (const side of [-1, 1]) g.line(mid + side * 29 - 12, head.eyes - 6, mid + side * 29 - 4, head.eyes - 8, "rgba(255,255,255,0.7)", 3);
+      }
+      if (item === "monocle") {
+        g.oval(mid + 30, head.eyes, 17, 17, "rgba(210,236,255,0.35)", "#f2b632", 4);
+        g.line(mid + 44, head.eyes + 10, mid + 54, head.eyes + 52, "#f2b632", 2.5);
       }
       if (item === "band") {
         g.rr(mid - 62, top + 20, 124, 16, 6, "#fff", INK, 3.5);

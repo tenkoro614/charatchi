@@ -1,21 +1,17 @@
-// "I joined a Japanese company for one day": a one-minute travel video by Pizza Mochi, the mochi from Italy who
-// goes round the Charatchi world with a camera. Twelve quick scenes on a 150 BPM beat (150 beats = 60 seconds):
-// the packed train, the morning shout, the bowing contest, seven stamps for one pencil, the meeting about the
-// meeting, "ho-ren-so", waiting for the boss to go home, the party, the last train, the review, and the game.
+// "I joined a Japanese company for one day": an episode of Pizza Mochi's World Trip (see trip.js). Quick scenes on
+// a 150 BPM beat (150 beats = 60 seconds): the packed train, the morning shout, the bowing contest, seven stamps
+// for one pencil, the meeting about the meeting, "ho-ren-so", waiting for the boss to go home, the party, the last
+// train, and then the punchline: to go home it has to resign, and resigning takes seven stamps too.
 // Every frame is drawn from the time alone (see stage.js), and the sound is the game's own chip synth, so the
 // same episode can play in a page or be rendered to a movie: node scripts/make-show-video.mjs japan-company ja
-import { W, H, INK, clamp, lerp, seg, rnd, ease, pop, slam, timeline } from "./stage.js";
-import { seq, note, speech, synth, renderSfx } from "../public/sound.js";
+import { W, H, INK, clamp, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
+import { BEAT, HOST, frac, hop, bob, within, shaken, jolt, lunge, rec, room, plant, clock, sweat, hotelRoom, phone, manzaiStage, slapMark, hookScene, ctaScene, band, shifted, tone, makeShow } from "./trip.js";
 
-export const BEAT = 0.4; // seconds: 150 beats a minute
-
-const HOST = "pizza";
 const STAFF = "mochi";
 
 const TEXT = {
   ja: {
-    channel: "ピザもちの せかい旅", episode: "#12 日本",
-    ciao: "チャオ！\nピザもち だよ！", title1: "日本の 会社に", title2: "1日 入社", title3: "してみた！", wild: "ヤバい",
+    title1: "日本の 会社に", title2: "1日 入社", title3: "してみた！", wild: "ヤバい",
     lTrain: "AM 7:00 つうきん", train1: "まずは 電車に のる", canI: "の、のれる…？", train2: "えきいんさんが\nおしこむ！？", full: "乗車率 250%", flat: "ぼく… のびてる…",
     lChorei: "AM 8:30 ちょうれい", chorei1: "まいあさ ぜんいんで さけぶ", motto: "社訓", shout: ["ねばり！", "のびる！", "まごころ！"], pizza: "ピ、ピザ！",
     taiso: "つぎは たいそう！", count: ["いち", "に", "さん", "し"], sync: "ぜんいん ぴったり\n（ぼく いがい）", me: "ぼく",
@@ -28,14 +24,13 @@ const TEXT = {
     off: "じゃ、おさきに", gone: "0.2びょうで\nぜんいん きえた", fast: "はやっ！",
     lParty: "PM 10:30 のみかい", kanpai: "かんぱーい！", pour: "グラスが あいたら\nすぐ つぐ！", refills: "おかわり ×", song: "♪ ねばって〜 のびて〜", rounds: ["二次会！", "三次会！", "四次会！？"],
     lLast: "AM 0:12 しゅうでん", dash: "ぜんいん ダッシュ！", again: "また 250%", used: "…なれてきた",
-    lHotel: "AM 1:00 ホテル", r1: "つかれた…\nもう うごけない…", r2: "でも かえりぎわ、部長が\nおにぎりを くれた", r3: "「きょうは ありがとう」\nって。", r4: "…ちょっと ないた。",
-    tired: "つかれ", kind: "やさしさ", r5: "あしたも いく！",
-    subline: "チャンネルとうろく\nよろしく！", sub: "とうろく", subbed: "とうろくずみ",
-    app: "キャラっち", tag: "きみだけの もちを そだてよう", tag2: "写真を たべて まいにち しんか", url: "charatchi.web.app", next: "つぎは どこの くに？",
+    lHotel: "AM 1:00 ホテル", h1: "つかれた…\nでも 1日で おわり！", h2: "あした イタリアに\nかえるぞ〜！", h3: "あしたも 8時半\n朝礼な", h4: "え？ ぼく\n1日だけ…",
+    lQuit: "AM 1:05 たいしょくとどけ", q1: "やめるのにも", q2: "ハンコ 7こ！", qform: "たいしょく とどけ", home: "→ イタリア", q3: "…あれ？\nネクタイ？", card: "社員証", q4: "いつのまにか\n正社員！",
+    o1: "1日だけ って\nいうたやん！", o2: "まあまあ、\nおじぎ しとこ", o3: "あしたも 8時半な〜",
+    ctaLine: "ハンコ なしで あそべます",
   },
   en: {
-    channel: "Pizza Mochi's World Trip", episode: "#12 Japan",
-    ciao: "Ciao!\nPizza Mochi here!", title1: "I joined a", title2: "JAPANESE\nCOMPANY", title3: "for ONE day!", wild: "WILD",
+    title1: "I joined a", title2: "JAPANESE\nCOMPANY", title3: "for ONE day!", wild: "WILD",
     lTrain: "7:00 AM Commute", train1: "First, catch the train", canI: "C-can I fit...?", train2: "Station staff\nPUSH you in!?", full: "250% FULL", flat: "I'm... being flattened...",
     lChorei: "8:30 AM Morning assembly", chorei1: "Every morning, everyone shouts", motto: "MOTTO", shout: ["STICK!", "STRETCH!", "SINCERITY!"], pizza: "P-PIZZA!",
     taiso: "Next: exercises!", count: ["ONE", "TWO", "THREE", "FOUR"], sync: "Perfect sync\n(except me)", me: "me",
@@ -48,92 +43,14 @@ const TEXT = {
     off: "Well, I'm off", gone: "Everyone gone\nin 0.2 seconds", fast: "So fast!",
     lParty: "10:30 PM After-work party", kanpai: "KANPAI!", pour: "Empty glass?\nRefill it NOW!", refills: "Refills ×", song: "♪ Stick~ and stretch~", rounds: ["ROUND 2!", "ROUND 3!", "ROUND 4!?"],
     lLast: "12:12 AM Last train", dash: "EVERYBODY RUN!", again: "250% AGAIN", used: "...I'm getting used to it",
-    lHotel: "1:00 AM Hotel", r1: "I'm wiped out...\nI can't move...", r2: "But as I left, the boss\ngave me a rice ball", r3: "\"Thanks for today,\"\nhe said.", r4: "...I cried a little.",
-    tired: "Tiring", kind: "Kindness", r5: "I'm going back tomorrow!",
-    subline: "Subscribe,\nokay?", sub: "Subscribe", subbed: "Subscribed",
-    app: "Charatchi", tag: "Raise a mochi of your own", tag2: "It eats your photos and evolves", url: "charatchi.web.app", next: "Which country next?",
+    lHotel: "1:00 AM Hotel", h1: "I'm wiped out...\nbut it was only ONE day!", h2: "Tomorrow I fly\nhome to Italy!", h3: "Assembly at 8:30\ntomorrow", h4: "Huh? I only\ncame for a day...",
+    lQuit: "1:05 AM Resignation", q1: "To QUIT you need", q2: "7 stamps!", qform: "Letter of resignation", home: "→ ITALY", q3: "...wait.\nA tie?", card: "STAFF ID", q4: "Somehow I'm\nFULL-TIME!",
+    o1: "You said\nONE day!", o2: "Now, now.\nLet's bow.", o3: "See you at 8:30~",
+    ctaLine: "No stamps needed to play",
   },
 };
 
-// ------------------------------------------------------------------ small helpers
-
-const frac = (x) => x - Math.floor(x);
-/** A bounce on every beat: how far through the hop (0…1…0) a mochi is. */
-const hop = (b, k = 0) => Math.abs(Math.sin(Math.PI * (b + k)));
-/** Squash and stretch to the beat. */
-const bob = (b, k = 0, amount = 0.06) => ({ sy: 1 - amount / 2 + amount * hop(b, k), sx: 1 + amount / 2 - amount * hop(b, k) });
-/** Is x in [a, b)? */
-const within = (x, a, b) => x >= a && x < b;
-
-/** Runs `draw` with the whole picture jolted, `amount` pixels at most. */
-function shaken(g, amount, seed, draw) {
-  if (amount <= 0.2) return draw();
-  g.at((rnd(seed) - 0.5) * 2 * amount, (rnd(seed + 9) - 0.5) * 2 * amount, {}, draw);
-}
-/** The jolt after something lands at beat `at`: strong, gone within `len` beats. */
-const jolt = (b, at, strength = 16, len = 0.8) => (b < at ? 0 : strength * (1 - seg(b, at, at + len)) ** 2);
-
-/** The corners of a camera's viewfinder, and its red light. */
-function rec(g, s) {
-  const c = g.c;
-  c.save();
-  c.strokeStyle = "rgba(255,255,255,0.9)";
-  c.lineWidth = 5;
-  c.lineCap = "round";
-  for (const [x, y, dx, dy] of [[30, 150, 1, 1], [W - 30, 150, -1, 1], [30, H - 110, 1, -1], [W - 30, H - 110, -1, -1]]) {
-    c.beginPath();
-    c.moveTo(x + dx * 44, y);
-    c.lineTo(x, y);
-    c.lineTo(x, y + dy * 44);
-    c.stroke();
-  }
-  c.restore();
-  if (frac(s.t * 1.2) < 0.6) g.oval(W - 118, 176, 8, 8, "#ff4b4b", null, 0);
-  g.text("REC", W - 78, 177, 22, { fill: "#fff" });
-}
-
-function room(g, { wall, floor, floorY }) {
-  g.fill(wall);
-  g.c.fillStyle = floor;
-  g.c.fillRect(0, floorY, W, H - floorY);
-  g.line(0, floorY, W, floorY, INK, 4);
-}
-
-/** A potted plant, to make a wall an office. */
-function plant(g, x, y, sway = 0) {
-  for (const [dx, a] of [[-26, -0.5], [0, 0], [26, 0.5]]) {
-    g.at(x + dx * 0.4, y - 40, { rot: a + sway }, () => {
-      g.c.beginPath();
-      g.c.ellipse(0, -44, 17, 46, 0, 0, Math.PI * 2);
-      g.paint("#7cc58f", INK, 4);
-    });
-  }
-  g.path([[x - 30, y - 44], [x + 30, y - 44], [x + 22, y], [x - 22, y]]);
-  g.paint("#e08e5b", INK, 4);
-}
-
-function clock(g, x, y, r, hours) {
-  g.oval(x, y, r, r, "#fffdf6", INK, 5);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    g.line(x + Math.sin(a) * r * 0.8, y - Math.cos(a) * r * 0.8, x + Math.sin(a) * r * 0.9, y - Math.cos(a) * r * 0.9, INK, 2.5);
-  }
-  const hour = (hours / 12) * Math.PI * 2;
-  const minute = frac(hours) * Math.PI * 2;
-  g.line(x, y, x + Math.sin(hour) * r * 0.5, y - Math.cos(hour) * r * 0.5, INK, 6);
-  g.line(x, y, x + Math.sin(minute) * r * 0.75, y - Math.cos(minute) * r * 0.75, "#e8545f", 4);
-  g.oval(x, y, 4, 4, INK, null, 0);
-}
-
-function sweat(g, x, y, k, scale = 1) {
-  for (let i = 0; i < 3; i++) {
-    const p = frac(k * 1.5 + i / 3);
-    g.at(x + (i - 1) * 22 * scale + p * (i - 1) * 16, y - p * 34 * scale, { scale: scale * (1 - p * 0.5), alpha: 1 - p }, () => {
-      g.path([[0, -10], [7, 4], [0, 9], [-7, 4]]);
-      g.paint("#8fd3ff", INK, 2.5);
-    });
-  }
-}
+// ------------------------------------------------------------------ props
 
 /** A window of the packed train with the host pressed against the glass. */
 function squashedAtTheWindow(g, s, b, { night, pose, title, line, lineAt }) {
@@ -209,18 +126,6 @@ function mug(g, x, y, level, { tilt = 0, scale = 1 } = {}) {
   });
 }
 
-function riceBall(g, x, y, scale) {
-  g.at(x, y, { scale }, () => {
-    g.c.beginPath();
-    g.c.moveTo(0, -34);
-    g.c.quadraticCurveTo(44, 30, 30, 32);
-    g.c.lineTo(-30, 32);
-    g.c.quadraticCurveTo(-44, 30, 0, -34);
-    g.paint("#fffdf6", INK, 4);
-    g.rr(-15, 6, 30, 27, 4, "#3d4a3f", INK, 3);
-  });
-}
-
 function lantern(g, x, y, sway) {
   g.at(x, y, { rot: sway }, () => {
     g.line(0, -70, 0, -44, INK, 4);
@@ -234,33 +139,7 @@ function lantern(g, x, y, sway) {
 // ------------------------------------------------------------------ the scenes
 // Each scene draws itself from `s`: b (beats since it began), t (seconds since the show began), T (its words).
 
-const hook = {
-  id: "hook", beats: 8,
-  draw(g, s) {
-    const { b, T } = s;
-    shaken(g, jolt(b, 3, 14) + jolt(b, 4, 14) + jolt(b, 5, 14) + jolt(b, 6, 10), Math.floor(s.t * 30), () => {
-      g.rays(W / 2, 600, { turn: s.t * 0.6 });
-      g.dots("rgba(255,255,255,0.28)", 44, 5, s.t * 24);
-      if (b < 3) {
-        const up = ease.back(seg(b, 0, 0.9));
-        g.mochi(HOST, "win", W / 2 + Math.sin(b * Math.PI) * 10, lerp(1500, 930, up), 520, { ...bob(b, 0, 0.08), rot: 0.05 * Math.sin(b * Math.PI) });
-        g.bubble(T.ciao, 270, 372, { size: 44, scale: pop(b, 0.7), max: 420 });
-        rec(g, s);
-      } else {
-        for (const [i, x] of [[0, 78], [1, 196]]) {
-          g.mochi(STAFF, "win", x, lerp(1200, 905, ease.back(seg(b, 5.2 + i * 0.3, 6 + i * 0.3))), 190, { ...bob(b, i * 0.5), wear: "tie" });
-        }
-        g.mochi(HOST, "win", 410, 900, 250, { ...bob(b, 0, 0.1) });
-        g.telop(T.title1, W / 2, 262, 62, { fill: "#fff", scale: slam(b, 3) });
-        g.telop(T.title2, W / 2, 408, s.lang === "ja" ? 112 : 84, { scale: slam(b, 4) });
-        g.telop(T.title3, W / 2, 556, 70, { fill: "#fff", scale: slam(b, 5) });
-        g.burst(432, 168, 74, { scale: pop(b, 6, 0.5), rot: 0.2 + 0.05 * Math.sin(b * 6) });
-        g.telop(T.wild, 432, 168, 40, { fill: "#fff", scale: pop(b, 6, 0.5), rot: 0.2, max: 112 });
-      }
-    });
-    if (b >= 3) g.flash(0.9 * (1 - seg(b, 3, 3.5)));
-  },
-};
+const hook = hookScene([[STAFF, "tie"], [STAFF, "tie"]]);
 
 const train = {
   id: "train", beats: 12, label: "lTrain",
@@ -440,66 +319,80 @@ const bow = {
   },
 };
 
+const STAMPS = 6; // the seventh box stays empty
+/** How hard the desk is being thumped by stamps that start coming down at beat `first`. */
+const thump = (b, first) => Array.from({ length: STAMPS }, (_, i) => jolt(b, first + i * 0.5, 9, 0.4)).reduce((sum, x) => sum + x, 0);
+
+/**
+ * A form on a desk with seven boxes: six stamps come down on six half-beats from beat `first`, each with its pair of
+ * hands, and the seventh box stays empty. `picture` draws what is being asked for, in the paper's own coordinates.
+ */
+function stampedForm(g, s, b, { title, first, picture }) {
+  const { T } = s;
+  const c = g.c;
+  const at = (i) => first + i * 0.5;
+  const boxes = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ x: i < 4 ? 114 + i * 104 : 166 + (i - 4) * 104, y: i < 4 ? 548 : 668 }));
+  g.fill("#e7c79a");
+  for (let i = 0; i < 9; i++) g.line(-20, 150 + i * 100 + rnd(i) * 30, W + 20, 170 + i * 100 + rnd(i + 3) * 30, "rgba(90,58,44,0.12)", 3);
+  g.at(270, 520, { rot: -0.02 }, () => {
+    g.rr(-212, -262, 424, 524, 10, "#fffdf6", INK, 5);
+    g.text(title, 0, -216, 23, { max: 380 });
+    g.line(-180, -192, 180, -192, INK, 2.5);
+    picture();
+  });
+  boxes.forEach((box, i) => {
+    g.rr(box.x - 40, box.y - 40, 80, 80, 8, "#fffdf6", INK, 3.5);
+    g.text(T.ranks[i], box.x, box.y - 54, 16, { max: 96, weight: 700 });
+    if (i >= STAMPS) return;
+    sealMark(g, box.x, box.y, T.seal[i], i, b >= at(i) ? lerp(1.5, 1, ease.out(seg(b, at(i), at(i) + 0.25))) : 0);
+    // the stamp itself, down and away
+    const down = seg(b, at(i) - 0.3, at(i));
+    const away = seg(b, at(i) + 0.1, at(i) + 0.5);
+    if (down > 0 && away < 1) {
+      g.at(box.x, box.y - 30 - (1 - ease.in(down)) * 200 - away * 240, { alpha: 1 - away }, () => {
+        g.rr(-20, -76, 40, 60, 10, "#c98a5a", INK, 4);
+        g.rr(-26, -22, 52, 24, 5, "#8a5a3c", INK, 4);
+      });
+    }
+  });
+  // a pair of hands for every stamp
+  for (let i = 0; i < STAMPS; i++) {
+    const side = i % 2 ? 1 : -1;
+    const out = ease.out(seg(b, at(i) - 0.4, at(i))) * (1 - ease.in(seg(b, at(i) + 0.5, at(i) + 0.9)));
+    if (out > 0) g.mochi(STAFF, "win", 270 + side * (360 - out * 120), boxes[i].y + 130, 150, { wear: i === 3 ? "boss" : "tie", rot: -side * 0.18 });
+    if (within(b, at(i), at(i) + 0.5)) g.telop(T.pon, boxes[i].x + side * 14, boxes[i].y - 96, 30, { fill: "#fff", scale: pop(b, at(i), 0.2), rot: side * 0.15 });
+  }
+  // the seventh box stays empty
+  const asked = at(STAMPS) + 0.5;
+  if (b >= asked) {
+    const box = boxes[6];
+    c.save();
+    c.setLineDash([9, 9]);
+    g.oval(box.x, box.y, 30 + Math.sin(b * Math.PI * 2) * 3, 30 + Math.sin(b * Math.PI * 2) * 3, null, "#e23d4b", 4);
+    c.restore();
+    g.text("?", box.x, box.y + 2, 38, { fill: "#e23d4b" });
+    g.chip(`✈ ${T.away}`, 270, 790, { size: 24, fill: "#dff1ff", scale: pop(b, asked + 0.4, 0.5), align: "center" });
+  }
+}
+
 const hanko = {
   id: "hanko", beats: 12, label: "lHanko",
   draw(g, s) {
     const { b, T } = s;
-    const c = g.c;
-    const STAMP = (i) => 3 + i * 0.5; // six stamps on six half-beats
-    const boxes = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ x: i < 4 ? 114 + i * 104 : 166 + (i - 4) * 104, y: i < 4 ? 548 : 668 }));
-    let thump = 0;
-    for (let i = 0; i < 6; i++) thump += jolt(b, STAMP(i), 9, 0.4);
-    shaken(g, thump + jolt(b, 8, 16), Math.floor(s.t * 30), () => {
-      g.fill("#e7c79a");
-      for (let i = 0; i < 9; i++) g.line(-20, 150 + i * 100 + rnd(i) * 30, W + 20, 170 + i * 100 + rnd(i + 3) * 30, "rgba(90,58,44,0.12)", 3);
-      g.at(270, 520, { rot: -0.02 }, () => {
-        g.rr(-212, -262, 424, 524, 10, "#fffdf6", INK, 5);
-        g.text(T.form, 0, -216, 23, { max: 380 });
-        g.line(-180, -192, 180, -192, INK, 2.5);
-        // one pencil
-        g.at(-30, -110, { rot: -0.5 }, () => {
-          g.rr(-70, -13, 120, 26, 4, "#ffd23f", INK, 4);
-          g.path([[50, -13], [84, 0], [50, 13]]);
-          g.paint("#f4d9b0", INK, 4);
-          g.rr(-84, -13, 16, 26, 4, "#ff9bb0", INK, 4);
-        });
-        g.text("×1", 96, -112, 52);
+    shaken(g, thump(b, 3) + jolt(b, 8, 16), Math.floor(s.t * 30), () => {
+      stampedForm(g, s, b, {
+        title: T.form, first: 3,
+        picture: () => {
+          // one pencil
+          g.at(-30, -110, { rot: -0.5 }, () => {
+            g.rr(-70, -13, 120, 26, 4, "#ffd23f", INK, 4);
+            g.path([[50, -13], [84, 0], [50, 13]]);
+            g.paint("#f4d9b0", INK, 4);
+            g.rr(-84, -13, 16, 26, 4, "#ff9bb0", INK, 4);
+          });
+          g.text("×1", 96, -112, 52);
+        },
       });
-      boxes.forEach((box, i) => {
-        g.rr(box.x - 40, box.y - 40, 80, 80, 8, "#fffdf6", INK, 3.5);
-        g.text(T.ranks[i], box.x, box.y - 54, 16, { max: 96, weight: 700 });
-        if (i < 6) {
-          const at = STAMP(i);
-          sealMark(g, box.x, box.y, T.seal[i], i, b >= at ? lerp(1.5, 1, ease.out(seg(b, at, at + 0.25))) : 0);
-          // the stamp itself, down and away
-          const down = seg(b, at - 0.3, at);
-          const away = seg(b, at + 0.1, at + 0.5);
-          if (down > 0 && away < 1) {
-            g.at(box.x, box.y - 30 - (1 - ease.in(down)) * 200 - away * 240, { alpha: 1 - away }, () => {
-              g.rr(-20, -76, 40, 60, 10, "#c98a5a", INK, 4);
-              g.rr(-26, -22, 52, 24, 5, "#8a5a3c", INK, 4);
-            });
-          }
-        }
-      });
-      // a pair of hands for every stamp
-      for (let i = 0; i < 6; i++) {
-        const at = STAMP(i);
-        const side = i % 2 ? 1 : -1;
-        const out = ease.out(seg(b, at - 0.4, at)) * (1 - ease.in(seg(b, at + 0.5, at + 0.9)));
-        if (out > 0) g.mochi(STAFF, "win", 270 + side * (360 - out * 120), boxes[i].y + 130, 150, { wear: i === 3 ? "boss" : "tie", rot: -side * 0.18 });
-        if (within(b, at, at + 0.5)) g.telop(T.pon, boxes[i].x + side * 14, boxes[i].y - 96, 30, { fill: "#fff", scale: pop(b, at, 0.2), rot: side * 0.15 });
-      }
-      // the seventh box stays empty
-      if (b >= 6.5) {
-        const box = boxes[6];
-        c.save();
-        c.setLineDash([9, 9]);
-        g.oval(box.x, box.y, 30 + Math.sin(b * Math.PI * 2) * 3, 30 + Math.sin(b * Math.PI * 2) * 3, null, "#e23d4b", 4);
-        c.restore();
-        g.text("?", box.x, box.y + 2, 38, { fill: "#e23d4b" });
-        g.chip(`✈ ${T.away}`, 270, 790, { size: 24, fill: "#dff1ff", scale: pop(b, 6.9, 0.5), align: "center" });
-      }
     });
     if (b >= 8) {
       g.flash(0.5 * seg(b, 8, 8.3), "#3a2a22");
@@ -819,216 +712,140 @@ const lastTrain = {
   },
 };
 
-const review = {
-  id: "review", beats: 16, label: "lHotel",
+// The ending is told the way a manzai act ends: the day's jokes come back (the stamps, the bow, the basement), one
+// slap, "that's enough", and a bow.
+
+const hotel = {
+  id: "hotel", beats: 7, label: "lHotel",
   draw(g, s) {
     const { b, T } = s;
-    const c = g.c;
-    g.sky("#2b2a5a", "#6a548f");
-    // a quiet room with one lamp
-    for (let i = 0; i < 22; i++) g.oval(30 + rnd(i) * (W - 60), 160 + rnd(i + 20) * 440, 3, 3, "rgba(255,255,255,0.18)", null, 0);
-    c.save();
-    c.globalAlpha = 0.25;
-    g.oval(96, 430, 150, 150, "#ffd98a", null, 0);
-    c.restore();
-    g.path([[66, 400], [126, 400], [140, 460], [52, 460]]);
-    g.paint("#ffd98a", INK, 4);
-    g.line(96, 460, 96, 640, INK, 6);
-    c.fillStyle = "#4a3f72";
-    c.fillRect(0, 640, W, H - 640);
-    g.rr(-20, 820, W + 40, 200, 40, "#f4e9ff", INK, 5);
-    const pose = b < 4 ? "down" : b < 10 ? "idle" : b < 12 ? "hurt" : b < 14.5 ? "idle" : "win";
-    const leap = b >= 14.5 ? ease.bounce(seg(b, 14.5, 15.5)) * 50 + hop(b) * 8 : 0;
-    g.mochi(HOST, pose, 270, 1010 - leap, 430, { sy: 1 + Math.sin(b * Math.PI * 0.5) * 0.015, rot: b < 4 ? 0.06 : 0 });
+    const rings = within(b, 3.3, 3.7);
+    const called = b >= 3.3;
+    hotelRoom(g);
+    const pose = b < 2 ? "down" : b < 3.3 ? "win" : b < 5.4 ? "idle" : "hurt";
+    const leap = within(b, 2, 3.3) ? ease.bounce(seg(b, 2, 3)) * 60 : 0;
+    g.mochi(HOST, pose, called ? 200 : 270, 1010 - leap, 430, { sy: 1 + Math.sin(b * Math.PI * 0.5) * 0.015, rot: b < 2 ? 0.06 : 0 });
     rec(g, s);
-    // what the boss did at the door
-    if (within(b, 4.5, 12)) {
-      g.at(396, 470, { scale: pop(b, 4.5, 0.5) * (1 - seg(b, 11.6, 12)), rot: 0.07 }, () => {
-        g.rr(-104, -104, 208, 226, 10, "#fffdf6", INK, 5);
-        g.rr(-90, -90, 180, 170, 6, "#ffe9b8", INK, 3.5);
-        g.mochi(STAFF, "win", -36, 72, 128, { wear: "boss" });
-        riceBall(g, 46, 30 + Math.sin(b * Math.PI) * 4, 0.95);
-        g.star(74, -50, 13, "#fff3a8", { rot: b });
-      });
-    }
-    const LINES = [[0, T.r1], [4, T.r2], [8, T.r3], [10, T.r4]];
-    const [at, line] = LINES.findLast(([from]) => b >= from);
-    if (b < 12) {
-      const shown = [...line].slice(0, Math.floor((b - at) * 22)).join("");
+    if (b < 3.3) {
+      const [at, line] = b < 2 ? [0, T.h1] : [2, T.h2];
+      const shown = [...line].slice(0, Math.floor((b - at) * 26)).join("");
       // measure with the whole line, so the letters do not move as they appear
-      const size = g.fit(line.split("\n"), 40, W - 70);
-      g.telop(shown.padEnd(1, " "), W / 2, 252, size, { fill: "#fff", max: W * 2 });
-    } else if (b < 14.5) {
-      g.at(W / 2, 286, { scale: pop(b, 12, 0.4) }, () => {
-        g.rr(-200, -86, 400, 172, 20, "#fffdf6", INK, 5);
-        [T.tired, T.kind].forEach((label, row) => {
-          g.text(label, -180, -40 + row * 80, 28, { align: "left", max: 150 });
-          for (let i = 0; i < 5; i++) g.star(-6 + i * 44, -40 + row * 80, 19, "#ffd23f", { scale: pop(b, 12.4 + row * 1 + i * 0.16, 0.25) });
-        });
-      });
-    } else {
-      g.telop(T.r5, W / 2, 262, 72, { scale: slam(b, 14.5, 0.4) });
+      g.telop(shown.padEnd(1, " "), W / 2, 252, g.fit(line.split("\n"), b < 2 ? 40 : 52, W - 70), { fill: b < 2 ? "#fff" : "#ffe14d", max: W * 2 });
     }
+    // the telephone: the boss
+    phone(g, 400, 480, { scale: pop(b, 3.3, 0.4), rot: rings ? Math.sin(b * 60) * 0.12 : 0.06, name: T.boss, screen: "#ffe9b8" }, () => {
+      g.mochi(STAFF, "idle", 0, 150, 230, { ...bob(b), wear: "boss" });
+    });
+    if (rings) for (const side of [-1, 1]) for (let i = 0; i < 2; i++) {
+      g.c.beginPath();
+      g.c.arc(400 + side * 100, 420, 22 + i * 18, side < 0 ? Math.PI * 0.75 : -Math.PI * 0.25, side < 0 ? Math.PI * 1.25 : Math.PI * 0.25);
+      g.paint(null, "#fff", 5);
+    }
+    g.bubble(T.h3, 400, 304, { size: 30, scale: within(b, 3.7, 7) ? pop(b, 3.7, 0.4) : 0, max: 330, side: -0.2 });
+    g.bubble(T.h4, 196, 596, { size: 30, scale: pop(b, 5.4, 0.4), max: 280, side: 0.2 });
+    if (b >= 5.4) sweat(g, 200, 640, b, 1.1);
   },
 };
 
-const outro = {
-  id: "outro", beats: 16,
+const quit = {
+  id: "quit", beats: 9, label: "lQuit",
   draw(g, s) {
     const { b, T } = s;
     const c = g.c;
-    const pressed = b >= 2;
-    if (b < 5.3) {
-      g.rays(W / 2, 600, { a: "#ffc2d1", b: "#ffa9be", turn: s.t * 0.5 });
-      g.mochi(HOST, "win", 150, 900 - hop(b) * 14, 270, { ...bob(b, 0, 0.08) });
-      g.telop(T.subline, W / 2, 246, 60, { fill: "#fff", scale: pop(b, 0.2) });
-      const press = pressed ? 1 - 0.12 * (1 - seg(b, 2, 2.4)) : 1;
-      g.at(346, 500, { scale: press * pop(b, 0.8, 0.5) }, () => {
-        g.rr(-130, -42, 260, 84, 42, pressed ? "#8a8f98" : "#ff4b4b", INK, 5);
-        g.text(pressed ? `✓ ${T.subbed}` : T.sub, 0, 2, 32, { fill: "#fff", max: 220 });
+    shaken(g, thump(b, 2) + jolt(b, 5.8, 16) + jolt(b, 8.2, 12), Math.floor(s.t * 30), () => {
+      stampedForm(g, s, b, {
+        title: T.qform, first: 2,
+        picture: () => {
+          // a suitcase, and where it wants to go
+          g.rr(-150, -150, 100, 76, 12, "#e08e5b", INK, 4);
+          c.beginPath();
+          c.arc(-100, -150, 20, Math.PI, 0);
+          g.paint(null, INK, 5);
+          g.line(-150, -118, -50, -118, INK, 3);
+          g.text(T.home, 70, -112, 40, { max: 210 });
+        },
       });
-      // the pointer that presses it
-      const reach = ease.out(seg(b, 1.2, 2));
-      g.at(lerp(560, 400, reach), lerp(760, 540, reach) + (pressed ? 0 : 0), { scale: 1 - 0.15 * (pressed ? 1 - seg(b, 2, 2.4) : 0), alpha: 1 - seg(b, 3, 3.6) }, () => {
-        g.path([[0, 0], [0, 54], [14, 42], [26, 66], [38, 60], [26, 37], [44, 36]]);
-        g.paint("#fff", INK, 4);
-      });
-      if (pressed) for (let i = 0; i < 8; i++) {
-        const p = seg(b, 2, 3.6);
-        g.heart(346 + Math.cos(i * 0.8) * p * 190, 500 + Math.sin(i * 0.8) * p * 150 - p * 60, 16, i % 2 ? "#ff6b8b" : "#ffd23f", (1 - p) * 1.2);
-      }
-    }
-    // the picture opens out into the game the mochi come from
-    const open = ease.inOut(seg(b, 4, 5.3));
-    if (open <= 0) return;
-    c.save();
-    c.beginPath();
-    c.arc(W / 2, 560, open * 1150, 0, Math.PI * 2);
-    c.clip();
-    g.fill("#fff6e6");
-    g.dots("rgba(255,170,120,0.22)", 44, 6, s.t * 16);
-    for (let i = 0; i < 7; i++) {
-      const p = frac(s.t * 0.12 + i / 7);
-      g.heart(40 + rnd(i) * (W - 80), H - p * (H + 80), 13, i % 2 ? "#ffc2d1" : "#ffe9a8", 1);
-    }
-    const friends = [["rocket", 62], ["panda", 166], ["cuckoo", 374], ["peacock", 478]];
-    friends.forEach(([id, x], i) => g.mochi(id, "win", x, lerp(1160, 944, ease.back(seg(b, 9 + i * 0.4, 9.8 + i * 0.4))) - hop(b, i * 0.25) * 10, 132, {}));
-    g.image("pet/happy", W / 2, 500 - hop(b) * 14, 310, { sy: 1 - 0.03 + 0.06 * hop(b) });
-    g.telop(T.app, W / 2, 216, 100, { fill: "#ff8fa3", scale: slam(b, 5.2, 0.4) });
-    g.telop(T.tag, W / 2, 320, 38, { fill: "#fff", scale: pop(b, 6.2, 0.4) });
-    g.at(W / 2, 706, { scale: pop(b, 7.2, 0.4) }, () => {
-      g.rr(-214, -40, 428, 80, 40, "#fffdf6", INK, 5);
-      g.text(T.url, 0, 2, 36, { max: 390 });
     });
-    if (b >= 6.6) g.text(T.tag2, W / 2, 774, 25, { max: 440, weight: 700 });
-    g.chip(T.next, W / 2, 884, { size: 21, fill: "#ffe14d", scale: pop(b, 10.4, 0.4), align: "center" });
-    c.restore();
+    if (within(b, 5.8, 7.2)) {
+      g.flash(0.5 * seg(b, 5.8, 6.1), "#3a2a22");
+      g.telop(T.wait, W / 2, 400, 82, { fill: "#ff8a8a", scale: slam(b, 5.8, 0.4) });
+    }
+    if (b >= 7.2) {
+      g.flash(0.5, "#3a2a22");
+      g.mochi(HOST, b < 8.2 ? "idle" : "hurt", 372, lerp(1300, 930, ease.back(seg(b, 7.2, 7.8))), 330, { wear: "tie" });
+      g.bubble(T.q3, 372, 600, { size: 30, scale: b < 8.2 ? pop(b, 7.4, 0.3) : 0, max: 250, side: -0.3 });
+      // the card round its neck
+      g.at(140, 650, { scale: pop(b, 7.8, 0.4), rot: -0.1 + Math.sin(b * Math.PI) * 0.03 }, () => {
+        g.line(-30, -74, -60, -150, INK, 4);
+        g.line(30, -74, 60, -150, INK, 4);
+        g.rr(-100, -74, 200, 148, 14, "#fffdf6", INK, 5);
+        g.rr(-100, -74, 200, 40, 14, "#3c5a9a", INK, 5);
+        g.text(T.card, 0, -53, 22, { fill: "#fff", max: 180 });
+        g.rr(-84, -22, 72, 82, 8, "#ffe9b8", INK, 3.5);
+        g.mochi(HOST, "idle", -48, 58, 72, { wear: "tie" });
+        for (const [y, w] of [[-4, 84], [20, 60], [44, 74]]) g.rr(4, y - 6, w, 12, 6, "#d9cdbd", null, 0);
+      });
+      g.telop(T.q4, W / 2, 232, 70, { fill: "#ff8a8a", scale: slam(b, 8.2, 0.4) });
+    }
+    if (b < 1.5) g.telop(T.q1, W / 2, 200, 46, { fill: "#fff", scale: pop(b, 0.2) });
+    else if (b < 5.8) g.telop(T.q2, W / 2, 200, 76, { scale: slam(b, 1.5, 0.4) });
   },
 };
 
-// ------------------------------------------------------------------ the show
-
-const line = timeline([hook, train, chorei, bow, hanko, meeting, horenso, overtime, party, lastTrain, review, outro], BEAT);
-
-const POSES = ["idle", "attack", "hurt", "win", "down", "back-idle"];
-const IMAGES = { "pet/happy": "public/assets/happy.png" };
-for (const id of [HOST, STAFF]) for (const pose of POSES) IMAGES[`${id}/${pose}`] = `public/fighters/${id}/${pose}.webp`;
-for (const id of ["rocket", "panda", "cuckoo", "peacock"]) IMAGES[`${id}/win`] = `public/fighters/${id}/win.webp`;
-
-/** The channel's name in the corner, where and when we are, and how far through the video. */
-function overlay(g, s, scene) {
-  const c = g.c;
-  const closing = scene.id === "outro" ? 1 - seg(s.b, 4, 4.6) : 1;
-  if (closing > 0) {
-    c.save();
-    c.globalAlpha = closing;
-    g.chip(s.T.channel, 78, 66, { size: 19 });
-    g.oval(46, 66, 27, 27, "#ffe9b8", INK, 3.5);
-    c.save();
-    c.beginPath();
-    c.arc(46, 66, 25, 0, Math.PI * 2);
-    c.clip();
-    g.mochi(HOST, "idle", 46, 104, 62, {});
-    c.restore();
-    if (scene.label) g.chip(s.T[scene.label], 22, 116, { size: 21, fill: "#fff3c4", scale: pop(s.b, 0.1, 0.4) });
-    c.restore();
-  }
-  c.fillStyle = "rgba(255,255,255,0.45)";
-  c.fillRect(0, H - 7, W, 7);
-  c.fillStyle = "#ff4b4b";
-  c.fillRect(0, H - 7, (W * s.t) / line.duration, 7);
-}
-
-function draw(g, t, lang = "ja") {
-  const at = clamp(t, 0, line.duration - 1e-6);
-  const scene = line.sceneAt(at);
-  const s = { b: (at - scene.from) / BEAT, t: at, T: TEXT[lang] ?? TEXT.ja, lang };
-  const c = g.c;
-  c.save();
-  c.beginPath();
-  c.rect(0, 0, W, H);
-  c.clip();
-  scene.draw(g, s);
-  if (scene.from > 0) g.flash(0.6 * (1 - seg(s.b, 0, 0.3))); // every cut is a blink
-  overlay(g, s, scene);
-  c.restore();
-}
+const ochi = {
+  id: "ochi", beats: 8,
+  draw(g, s) {
+    const { b, T } = s;
+    const c = g.c;
+    const hit = lunge(b, 1.5);
+    const bowed = ease.out(seg(b, 5, 5.4)) * 90;
+    const apart = ease.out(seg(b, 4.9, 5.3)) * 92; // a step back, so that the two heads meet over the microphone
+    const flat = b >= 6.2;
+    const sink = ease.in(seg(b, 6.6, 7.1));
+    shaken(g, jolt(b, 1.5, 22) + jolt(b, 6.2, 16) + jolt(b, 6.6, 20, 1), Math.floor(s.t * 30), () => {
+      manzaiStage(g, s);
+      if (b >= 6.6) for (const x of [150, 390]) g.oval(x, 812, 96 * ease.out(seg(b, 6.6, 6.9)), 26 * ease.out(seg(b, 6.6, 6.9)), "#3a2a22", INK, 5);
+      if (!flat) {
+        g.mochi(HOST, b < 1.2 ? "attack" : within(b, 1.2, 2.2) ? "attack" : "idle", 150 + hit * 110 - apart, 812, 220, { ...(b < 5 ? bob(b) : {}), rot: (bowed * Math.PI) / 180 + hit * 0.25, wear: "tie" });
+        g.mochi(STAFF, within(b, 1.5, 2.8) ? "hurt" : b >= 3 ? "win" : "idle", 392 + hit * 30 + apart, 812, 224, { ...(b < 5 ? bob(b, 0.5) : {}), rot: (-bowed * Math.PI) / 180 + hit * 0.3, wear: "boss" });
+        slapMark(g, 318, 660, seg(b, 1.5, 2.2));
+        // bowing, the two of them bump heads over the microphone
+        if (b >= 5.3) g.star(270, 720, 30, "#fff3a8", { scale: pop(b, 5.3, 0.3), rot: b * 3 });
+      } else {
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, W, 822);
+        c.clip();
+        const squash = lerp(0.6, 0.2, ease.out(seg(b, 6.2, 6.5)));
+        const wide = lerp(1, 1.7, ease.out(seg(b, 6.2, 6.5))) * (1 - sink * 0.6);
+        g.mochi(HOST, "hurt", 150, 814 + sink * 130, 232, { sx: wide, sy: squash, wear: "tie" });
+        g.mochi(STAFF, "idle", 390, 814 + sink * 130, 232, { sx: wide, sy: squash, wear: "boss" });
+        c.restore();
+      }
+      if (b >= 7) {
+        g.at(270, 520, { scale: pop(b, 7, 0.4), rot: -0.04 }, () => {
+          g.rr(-150, -40, 300, 80, 12, "#fffdf6", INK, 5);
+          g.text(`${T.b1} ↓`, 0, 2, 36, { max: 270 });
+        });
+      }
+      g.bubble(T.o1, 170, 560, { size: 32, scale: b < 1.4 ? pop(b, 0.1, 0.3) : 0, max: 300, side: 0.2 });
+      g.bubble(T.o2, 392, 566, { size: 30, scale: within(b, 3, 4.2) ? pop(b, 3, 0.3) : 0, max: 280, side: -0.2 });
+      g.bubble(T.o3, 392, 800, { size: 28, scale: pop(b, 7.3, 0.3), max: 300, side: -0.3 });
+    });
+    if (within(b, 1.5, 3)) {
+      g.flash(0.8 * (1 - seg(b, 1.5, 1.9)));
+      g.telop(T.nande, W / 2, 300, 92, { fill: "#ff6b6b", scale: slam(b, 1.5, 0.35), rot: -0.05 });
+    }
+    if (within(b, 4.2, 5)) g.telop(T.enough, W / 2, 300, 84, { scale: slam(b, 4.2, 0.3) });
+    if (within(b, 5, 6.2)) g.telop(T.thanks, W / 2, 290, 50, { fill: "#fff", scale: pop(b, 5, 0.3) });
+    if (within(b, 6.2, 7)) g.telop("180°!?", W / 2, 300, 86, { fill: "#ff6b6b", scale: slam(b, 6.2, 0.3) });
+  },
+};
 
 // ------------------------------------------------------------------ the sound
-// One band on the game's four channels (lead, arpeggio, triangle bass, noise drums), a part per scene, with the
-// scene's own noises and the mochi's hummed voices on top.
-
-const STEP = BEAT / 2; // an eighth note
-const CHORD = { C: ["C4", "E4", "G4"], Am: ["A3", "C4", "E4"], F: ["F3", "A3", "C4"], G: ["G3", "B3", "D4"], Dm: ["D4", "F4", "A4"], Em: ["E4", "G4", "B4"] };
-const raise = (name, octaves) => name.replace(/\d/, (d) => String(Number(d) + octaves));
-const DRUM = {
-  k: (t) => ({ w: "noise", f: 500, f2: 110, t, d: 0.055, v: 0.34 }),
-  s: (t) => ({ w: "noise", f: 2600, f2: 1300, t, d: 0.07, v: 0.22 }),
-  h: (t) => ({ w: "noise", f: 9000, f2: 9000, t, d: 0.02, v: 0.1 }),
-};
-// The channel's tune: one bar over each of C, Am, F, G.
-const THEME = [
-  ["E5", "G5", "C6", "G5", "E5", "G5", "C6."],
-  ["E5", "A5", "C6", "A5", "E5", "A5", "B5."],
-  ["F5", "A5", "C6", "A5", "F5", "A5", "D6."],
-  ["G5", "B5", "D6", "B5", "G5.", "B5", "D6"],
-];
-
-/**
- * `beats` beats of the band. `riff` is one string per bar: eight marks, one an eighth — a digit picks a note of the
- * bar's chord (0 its root, up to 4), "-" rests, "_" holds the note before. `theme` plays bars of THEME instead.
- */
-function band(beats, { chords, drums = "k.h.s.h.", bass = 0.5, arp = 0.1, riff = null, theme = null, wave = "p50", lead = 0.28, octave = 1 }) {
-  const voices = [];
-  const eighths = Math.round(beats * 2);
-  for (let n = 0; n < eighths; n++) {
-    const bar = Math.floor(n / 8);
-    const tones = CHORD[chords[bar % chords.length]];
-    const t = n * STEP;
-    const hit = drums[n % 8];
-    if (DRUM[hit]) voices.push(DRUM[hit](t));
-    if (bass) voices.push({ w: "tri", f: note(raise(tones[n % 8 === 2 || n % 8 === 6 ? 2 : 0], -1)), t, d: STEP * 0.8, v: bass });
-    if (arp) for (let k = 0; k < 2; k++) voices.push({ w: "p25", f: note(tones[[0, 1, 2, 1][(n * 2 + k) % 4]]), t: t + (k * STEP) / 2, d: (STEP / 2) * 0.7, v: arp });
-    if (riff) {
-      const mark = riff[bar % riff.length].replace(/\s/g, "")[n % 8];
-      if (/\d/.test(mark)) {
-        const ladder = [tones[0], tones[1], tones[2], raise(tones[0], 1), raise(tones[1], 1)];
-        let length = 1;
-        while (riff[bar % riff.length].replace(/\s/g, "")[(n % 8) + length] === "_") length++;
-        voices.push({ w: wave, f: note(raise(ladder[Number(mark)], octave)), t, d: STEP * length * 0.9, v: lead, ...(wave === "soft" ? { env: "soft" } : {}) });
-      }
-    }
-  }
-  if (theme) theme.forEach((bar, i) => i * 8 < eighths && voices.push(...seq(wave, THEME[bar], { t: i * 8 * STEP, step: STEP, v: lead, gate: 0.85 }).filter((v) => v.t < beats * BEAT - 0.01)));
-  return voices;
-}
-
-const shifted = (voices, by) => voices.map((v) => ({ ...v, t: v.t + by * BEAT }));
-const tone = (w, from, to, d, v = 0.5, extra = {}) => [{ w, f: from, f2: to, t: 0, d, v, ...extra }];
 
 /** The band's part in each scene: lists of voices, in beats from the scene's start. */
 const MUSIC = {
-  hook: () => band(8, { chords: ["C", "Am"], drums: "k.h.s.hk", theme: [0, 1] }),
   train: () => [
     ...band(8, { chords: ["F", "G"], drums: "khshkhsh", theme: [2, 3] }),
     ...shifted(band(4, { chords: ["C"], drums: "..h...h.", arp: 0.06, bass: 0.35 }), 8),
@@ -1068,21 +885,22 @@ const MUSIC = {
     ...band(6, { chords: ["Am", "F"], drums: "khshkhsh", arp: 0.12, riff: ["00223344", "00223344"] }),
     ...shifted(band(3, { chords: ["C"], drums: "..h...h.", arp: 0.05 }), 7),
   ],
-  review: () => band(14, { chords: ["C", "Am", "F", "G"], drums: "........", bass: 0.32, arp: 0.05, riff: ["2___3___", "2___1___", "2___3___", "4___3___"], wave: "soft", lead: 0.42 }),
-  outro: () => [
-    ...band(15, { chords: ["C", "Am", "F", "G"], drums: "k.h.s.hk", theme: [0, 1, 2, 3] }),
-    ...shifted([{ w: "p50", f: note("C6"), t: 0, d: 0.5, v: 0.3 }, { w: "p25", f: note("E5"), t: 0, d: 0.5, v: 0.2 }, { w: "tri", f: note("C3"), t: 0, d: 0.5, v: 0.6 }], 15),
+  hotel: () => [
+    ...band(3, { chords: ["C", "Am"], drums: "........", bass: 0.32, arp: 0.05, riff: ["2___3___"], wave: "soft", lead: 0.42 }),
+    ...shifted(band(3.5, { chords: ["Am"], drums: "..h...h.", arp: 0.05, bass: 0.35 }), 3.5),
+  ],
+  quit: () => [
+    ...band(5.5, { chords: ["C", "C"], drums: "k...k...", arp: 0 }),
+    ...shifted(band(3, { chords: ["Am"], drums: "........", arp: 0, bass: 0.3, riff: ["4_3_2_1"], wave: "tri", lead: 0.5 }), 6),
+  ],
+  ochi: () => [
+    ...band(5, { chords: ["F", "G"], drums: "k.s.k.sk", riff: ["0-2-3-2-", "0-2-4-4-"] }),
+    ...shifted(band(1, { chords: ["C"], drums: "ssss", arp: 0, bass: 0.5 }), 5),
   ],
 };
 
-const VOICE = { host: note("F5"), staff: note("A4"), boss: note("D4") };
-
-/**
- * The noises of each scene: [beat, what, volume]. `what` is the name of one of the game's sound effects, or
- * { say, who } for a hummed line, or { voices } for something made here.
- */
+/** The noises of each scene: [beat, what, volume] (see makeShow in trip.js). */
 const CUES = {
-  hook: (T) => [[0, "hello", 0.6], [0.7, { say: T.ciao, who: "host" }, 0.8], [3, "bighit", 0.7], [4, "bighit", 0.7], [5, "bighit", 0.7], [6, "star", 0.7]],
   train: (T) => [
     [0, { voices: tone("noise", 300, 1800, 0.6, 0.3) }, 0.7], [2.8, "open", 0.7], [3.9, { say: T.canI, who: "host" }, 0.7], [5, "huh", 0.6],
     [5.6, "sticky", 0.7], [6.2, "sticky", 0.7], [6.8, "sticky", 0.7], [7.4, "sticky", 0.7], [8, "bighit", 0.8], [8, "ko", 0.5], [10, { say: T.flat, who: "host" }, 0.8],
@@ -1120,48 +938,27 @@ const CUES = {
     [1, "bighit", 0.7], ...[2, 3, 4, 5].map((at) => [at, "count", 0.7]), [5.4, "toss", 0.6], [6, "cloud", 0.8], [6.8, "block", 0.9],
     [7, "bighit", 0.8], [8.4, { say: T.used, who: "host" }, 0.8],
   ],
-  review: (T) => [
-    [0, { say: T.r1, who: "host", slow: true }, 0.7], [4, { say: T.r2, who: "host", slow: true }, 0.7], [4.5, "star", 0.4], [8, { say: T.r3, who: "host", slow: true }, 0.7],
-    [10, { say: T.r4, who: "host", slow: true }, 0.7], ...Array.from({ length: 10 }, (_, i) => [12.4 + Math.floor(i / 5) + (i % 5) * 0.16, "star", 0.35]), [14.5, "win", 0.6],
+  hotel: (T) => [
+    [0, { say: T.h1, who: "host", slow: true }, 0.7], [2, { say: T.h2, who: "host" }, 0.8], [2, "good", 0.5],
+    ...[3.3, 3.5].map((at) => [at, { voices: [0, 0.07].map((t) => ({ w: "p50", f: 1320, t, d: 0.05, v: 0.4 })) }, 0.8]),
+    [3.7, { say: T.h3, who: "boss" }, 0.9], [5.4, "huh", 0.7], [5.6, { say: T.h4, who: "host" }, 0.8],
   ],
-  outro: (T) => [[0.2, { say: T.subline, who: "host" }, 0.7], [2, "select", 0.8], [2, "good", 0.6], [4.2, "evolved", 0.5], [5.2, "bighit", 0.6], [7.2, "pon", 0.6], [9, "hello", 0.5]],
+  quit: (T) => [
+    [1.5, "bighit", 0.6], ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[2 + i * 0.5, "block", 0.9], [2 + i * 0.5, "hit", 0.6]]), [5.5, "huh", 0.7],
+    [5.8, "error", 0.8], [5.8, "bighit", 0.6], [7.4, { say: T.q3, who: "host" }, 0.8], [7.8, "pon", 0.6], [8.2, "bighit", 0.8], [8.2, "bad", 0.5],
+  ],
+  ochi: (T) => [
+    [0.1, { say: T.o1, who: "host" }, 0.9], [1.5, "bighit", 0.9], [1.5, "hit", 0.8], [1.6, { say: T.nande, who: "host" }, 0.9], [3, { say: T.o2, who: "boss" }, 0.8],
+    [4.2, "hit", 0.7], [4.2, { say: T.enough, who: "host" }, 0.9], [5, { say: T.thanks, who: "host" }, 0.7], [5, { say: T.thanks, who: "boss" }, 0.6], [5.3, "block", 0.9],
+    [6.2, "sticky", 0.9], [6.2, "pon", 0.7], [6.6, "ko", 0.8], [6.6, "bighit", 0.7], [7.3, { say: T.o3, who: "boss" }, 0.7],
+  ],
 };
 
-/** The whole soundtrack as mono samples in [-1, 1]. */
-function soundtrack(lang = "ja", rate = 44100) {
-  const T = TEXT[lang] ?? TEXT.ja;
-  const out = new Float32Array(Math.ceil(line.duration * rate));
-  const mix = (samples, at, gain) => {
-    const start = Math.round(at * rate);
-    for (let i = 0; i < samples.length && start + i < out.length; i++) out[start + i] += samples[i] * gain;
-  };
-  for (const scene of line.scenes) {
-    const part = MUSIC[scene.id]?.() ?? [];
-    if (part.length) mix(synth(part, rate), scene.from, 0.85);
-    for (const [beat, what, volume] of CUES[scene.id]?.(T) ?? []) {
-      const at = scene.from + beat * BEAT;
-      if (typeof what === "string") mix(renderSfx(what, rate), at, volume);
-      else if (what.voices) mix(synth(what.voices, rate), at, volume);
-      else mix(synth(speech(what.say.replace(/\n/g, " "), { pitch: VOICE[what.who], step: what.slow ? 0.07 : 0.045 }), rate), at, volume);
-    }
-  }
-  const fade = Math.round(0.35 * rate);
-  for (let i = 0; i < fade; i++) out[out.length - 1 - i] *= i / fade;
-  for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * 1.15) * 0.92;
-  return out;
-}
-
-export const show = {
+export const show = makeShow({
   id: "japan-company",
-  langs: ["ja", "en"],
-  fps: 30,
-  beat: BEAT,
-  duration: line.duration,
-  scenes: line.scenes.map(({ id, from, to }) => ({ id, from, to })),
-  /** Every picture the show needs: name → path from the top of the repository. */
-  images: IMAGES,
-  sprites: "public/fighters/fighters.json",
   text: TEXT,
-  draw,
-  soundtrack,
-};
+  cast: [STAFF],
+  scenes: [hook, train, chorei, bow, hanko, meeting, horenso, overtime, party, lastTrain, hotel, quit, ochi, ctaScene(8)],
+  music: MUSIC,
+  cues: CUES,
+});
