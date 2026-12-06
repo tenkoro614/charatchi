@@ -122,6 +122,7 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
 tests/    sim, images, server (API with fake Claude/fal, login isolation), guest (guests, moving a pet to an
           account, the first evolution), plays (games as memories, and what the AI is told of them)
+shows/    stage.js (the drawing kit for animated episodes) · japan-company.js (the first episode) · preview.html
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -220,6 +221,38 @@ that pauses between requests at work until the note is saved); the pet is told t
 last few notes so it doesn't repeat itself. It writes about at most 20 games a day. Past that, without an API key,
 or when the call fails, the game shows a stock line of feeling from `server/plays.mjs` instead, as do games played
 before this existed. The facts are always made from the stored result, never by the AI.
+
+## Shows
+
+`shows/` holds short animated episodes starring the mochi of the game's world. The first is
+`shows/japan-company.js`: "I joined a Japanese company for one day", a one-minute travel video by Pizza Mochi (the
+packed train, the morning shout, the bowing contest, seven stamps for one pencil, the meeting about the meeting,
+ho-ren-so, waiting for the boss to go home, the party, the last train), in Japanese and English.
+
+A show is plain code with no AI and nothing left to chance:
+
+- `shows/stage.js` is the drawing kit (Canvas 2D on a 540 × 960 stage: mochi sprites with squash and stretch, captions,
+  speech bubbles, a timeline that puts scenes on a beat).
+- An episode exports `show`: `duration`, `scenes`, the `images` it needs (the fighters' sprites in `public/fighters/`),
+  `draw(pen, seconds, lang)`, which draws any moment from its time alone, and `soundtrack(lang, rate)`, which
+  renders the music, noises and hummed voices with the game's own synth (`public/sound.js`).
+- `shows/preview.html` plays it in a page with sound (click to play, arrow keys to step).
+
+```bash
+node scripts/make-show-video.mjs japan-company ja        # → marketing/assets/show-japan-company-ja.mp4 (1080×1920)
+node scripts/make-show-video.mjs japan-company en
+node scripts/make-show-video.mjs japan-company ja still 12.5 frame.jpg   # one frame
+node scripts/make-show-video.mjs japan-company ja sheet sheet.jpg        # three frames of every scene on one sheet
+```
+
+The movie is framed for TikTok and YouTube Shorts: the whole stage sits in the part of the picture every phone shows
+(a centered column 800 px wide, above y = 1500) over a blurred copy of itself. `FRAME=full` in front of the command
+fills the picture with the stage instead.
+
+The script draws every frame in headless Google Chrome and joins them with the sound in ffmpeg (both must be
+installed; `CHROME_PATH` points at another Chrome), so a run always gives the same movie. To watch it live, serve the
+repository's top folder with any static file server and open `/shows/preview.html?show=japan-company&lang=ja`.
+Because a show only needs a canvas and the synth, the same module can later be played inside the game.
 
 ## License
 

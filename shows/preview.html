@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #15110f; color: #fff; font: 14px/1.4 sans-serif; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; height: 100vh; aspect-ratio: 9 / 16; max-width: 100vw; cursor: pointer; }
+  body.render { display: block; }
+  body.render canvas { height: auto; max-width: none; }
+  #hint { position: fixed; left: 12px; bottom: 12px; opacity: 0.7; }
+  body.render #hint { display: none; }
+</style>
+<canvas id="stage"></canvas>
+<div id="hint">click: play / pause · ← →: one second · 0: start</div>
+<script type="module">
+  // Plays a show in the page (?show=japan-company&lang=ja), with its sound. With &render it draws nothing until
+  // asked: scripts/make-show-video.mjs calls renderAt(seconds) for every frame of the movie.
+  import { W, H, createPen } from "./stage.js";
+
+  const query = new URLSearchParams(location.search);
+  const lang = query.get("lang") ?? "ja";
+  const scale = Number(query.get("scale") ?? 2);
+  const { show } = await import(`./${(query.get("show") ?? "japan-company").replace(/[^a-z0-9-]/g, "")}.js`);
+
+  const canvas = document.getElementById("stage");
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const out = canvas.getContext("2d");
+  // &frame=social is for the phone apps (TikTok, YouTube Shorts): phones taller than 9:16 cut the sides of a
+  // movie and the apps lay buttons and captions over its bottom, so the stage is shown whole in the part every
+  // phone shows (a centered column 800 of 1080 wide, above 1500 of 1920) over a blurred, darkened copy of itself.
+  const social = query.get("frame") === "social";
+  const SAFE = { x: 140 / 1080, y: 40 / 1920, w: 800 / 1080 };
+  const stage = social ? Object.assign(document.createElement("canvas"), { width: W * scale, height: H * scale }) : canvas;
+  const ctx = social ? stage.getContext("2d") : out;
+
+  const images = {};
+  await Promise.all(Object.entries(show.images).map(async ([name, path]) => {
+    const img = new Image();
+    img.src = `/${path}`;
+    await img.decode();
+    images[name] = img;
+  }));
+  const sprites = await (await fetch(`/${show.sprites}`)).json();
+  await document.fonts.load("900 40px 'Hiragino Maru Gothic ProN'").catch(() => {});
+  const pen = createPen(ctx, images, sprites);
+
+  window.renderAt = (t) => {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    show.draw(pen, t, lang);
+    if (!social) return;
+    const full = { w: canvas.width, h: canvas.height };
+    const box = { x: SAFE.x * full.w, y: SAFE.y * full.h, w: SAFE.w * full.w, h: (SAFE.w * full.w * H) / W };
+    const round = box.w * 0.045;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.filter = `blur(${Math.round(full.w * 0.03)}px) brightness(0.5)`;
+    out.drawImage(stage, -full.w * 0.08, -full.h * 0.08, full.w * 1.16, full.h * 1.16);
+    out.filter = "none";
+    out.save();
+    out.shadowColor = "rgba(0, 0, 0, 0.45)";
+    out.shadowBlur = full.w * 0.03;
+    out.shadowOffsetY = full.w * 0.008;
+    out.fillStyle = "#fff";
+    out.beginPath();
+    out.roundRect(box.x - 5, box.y - 5, box.w + 10, box.h + 10, round + 5);
+    out.fill();
+    out.restore();
+    out.save();
+    out.beginPath();
+    out.roundRect(box.x, box.y, box.w, box.h, round);
+    out.clip();
+    out.imageSmoothingQuality = "high";
+    out.drawImage(stage, box.x, box.y, box.w, box.h);
+    out.restore();
+  };
+  window.show = { duration: show.duration, fps: show.fps, scenes: show.scenes };
+
+  if (query.has("render")) {
+    document.body.classList.add("render");
+    canvas.style.width = `${canvas.width}px`;
+    window.renderAt(Number(query.get("t") ?? 0));
+    window.ready = true;
+  } else {
+    let audio = null;
+    let source = null;
+    let startedAt = 0; // audio time at which second 0 of the show fell
+    let at = Number(query.get("t") ?? 0);
+    let playing = false;
+    const stop = () => {
+      source?.stop();
+      source = null;
+      playing = false;
+    };
+    const play = () => {
+      audio ??= new AudioContext();
+      const samples = show.soundtrack(lang, audio.sampleRate);
+      const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
+      buffer.copyToChannel(samples, 0);
+      source = audio.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audio.destination);
+      if (at >= show.duration - 0.05) at = 0;
+      source.start(0, at);
+      startedAt = audio.currentTime - at;
+      playing = true;
+    };
+    const frame = () => {
+      if (playing) {
+        at = audio.currentTime - startedAt;
+        if (at >= show.duration) {
+          at = show.duration;
+          stop();
+        }
+      }
+      window.renderAt(at);
+      requestAnimationFrame(frame);
+    };
+    canvas.addEventListener("click", () => (playing ? stop() : play()));
+    addEventListener("keydown", (event) => {
+      const jump = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (jump === undefined && event.key !== "0") return;
+      const again = playing;
+      stop();
+      at = event.key === "0" ? 0 : Math.min(show.duration, Math.max(0, at + jump));
+      if (again) play();
+    });
+    frame();
+  }
+</script>
+</html>
