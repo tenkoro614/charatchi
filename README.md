@@ -215,7 +215,8 @@ sit the facts: which game, the level, who won and by how much, who played whom.
   itself are still told in full.
 
 The note is one small call to Claude per game (`playSystem` in `server/prompts.mjs`), made after the result is
-saved, so nobody waits for it; the pet is told the result, how that game has gone between the two before, and its
+saved, so the result screen doesn't wait for it (the page holds `GET /api/wait` open meanwhile, which keeps a host
+that pauses between requests at work until the note is saved); the pet is told the result, how that game has gone between the two before, and its
 last few notes so it doesn't repeat itself. It writes about at most 20 games a day. Past that, without an API key,
 or when the call fails, the game shows a stock line of feeling from `server/plays.mjs` instead, as do games played
 before this existed. The facts are always made from the stored result, never by the AI.
