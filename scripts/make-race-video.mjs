@@ -31,13 +31,13 @@ const TEXT = {
     name: "モチ",
     captions: ["ペットと レースゲーム！", "もち 10ぴき ・ コース 3つ", "そらとぶ ざぶとんで レース！", "ゴールまえ！ どっちが かつ？"],
     roster: "ためて → はなして ダッシュ！",
-    title: "キャラっち", sub: "写真を食べて しんかする ペット", ask: ["きみは ペットより はやい？", "あそんでみて！"],
+    title: "キャラっち", sub: ["写真を食べて しんかする ペット"], ask: ["きみは ペットより はやい？", "あそんでみて！"],
   },
   en: {
     name: "Mochi",
     captions: ["A racing game with my pet!", "Ten mochi · three courses", "Racing on flying cushions!", "The last bends! Who wins?"],
     roster: "Charge → let go to dash!",
-    title: "Charatchi", sub: "A pet that evolves by eating your photos", ask: ["Faster than your pet?", "Come and try!"],
+    title: "Charatchi", sub: ["A pet that evolves", "by eating your photos"], ask: ["Faster than your pet?", "Come and try!"],
   },
 }[lang];
 
@@ -50,9 +50,13 @@ const FINALE = 9.5; // seconds before the finish at which the second clip begins
 const CLOSE = 110; // the most the player and the pet may be apart at the finish, in track units
 const SEEN = 2; // the least time the pet must be in front of the player in those seconds, so that both are in the picture
 const OUTRO = 4.5;
+// Phones taller than 9:16 (an iPhone 15 is 19.5:9) fill the screen by cutting about 100 px off each side, and the
+// apps lay their buttons over the right edge and their caption over the bottom. So everything that matters sits in
+// a column 800 px wide in the middle, and nothing goes below about y = 1500.
+const SAFE = { x: 140, w: 800 };
 // The video shows the game itself, cut out of the phone screen and enlarged: on the rider select the whole
 // game area, and in a race a window from the top of the picture down (the race, the line under it, the touch pad).
-const BLOCK = { x: 20, y: 262, w: 1040, h: 1310 }; // where that sits in the video, under the caption
+const BLOCK = { x: SAFE.x, y: 290, w: SAFE.w, h: 1010 }; // where that sits in the video, under the caption
 const WINDOW = { pad: 4, h: 566 }; // the race window in page pixels: a margin round the picture, and how far down it goes
 const FONT = "'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif";
 const COCOA = "#5a3a2c", PAPER = "#fffdf8", PINK = "#e0507a", CREAM = "#fff3e4";
@@ -419,6 +423,8 @@ function soundtrack({ parts, play }, seconds) {
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 /** Rough text width in "em": full-width characters count as one, Latin letters as a bit over half. */
 const ems = (text) => [...text].reduce((n, ch) => n + (ch.codePointAt(0) > 0x2e7f ? 1.02 : 0.6), 0);
+/** A font size no bigger than `most` at which the longest of these lines fits in `width` pixels. */
+const fit = (lines, most, width = SAFE.w) => Math.min(most, Math.floor(width / Math.max(...[lines].flat().map(ems))));
 const cache = new Map();
 const once = (key, make) => {
   if (!cache.has(key)) cache.set(key, make());
@@ -438,7 +444,7 @@ const pill = (text, y, size) => {
   return layer(`p|${text}|${y}`, `<rect x="${(W - w) / 2}" y="${y - size * 1.05}" width="${w}" height="${size * 1.6}" rx="${size * 0.8}" fill="${COCOA}"/>
     <text x="${W / 2}" y="${y}" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="${size}" fill="${PAPER}">${esc(text)}</text>`);
 };
-const caption = (index) => words([TEXT.captions[index]], { y: 178, size: Math.min(lang === "ja" ? 70 : 74, Math.floor(940 / (ems(TEXT.captions[index]) + 1.2))), panel: true });
+const caption = (index) => words([TEXT.captions[index]], { y: 208, size: fit(TEXT.captions[index], lang === "ja" ? 64 : 68, SAFE.w - 70), panel: true });
 const cream = await sharp({ create: { width: W, height: H, channels: 3, background: CREAM } }).png().toBuffer();
 // The game sits on a sheet of the game's own paper, with rounded corners and the cocoa outline.
 const RADIUS = 46;
@@ -473,12 +479,12 @@ async function gameShot(part, frame, realTime) {
 const fighter = (id, size) => once(`f|${id}|${size}`, () => sharp(path.join(root, "public", "fighters", id, "win.webp")).resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer());
 /** All ten riders in a row along the bottom, with a line under them. */
 const roster = () => once("roster", async () => {
-  const size = 104;
+  const size = 76;
   const row = await Promise.all(FIGHTERS.map(async (id, n) => ({
     input: await sharp(path.join(root, "public", "fighters", id, "idle.webp")).resize(size, size).png().toBuffer(),
-    left: Math.round(W / 2 + (n - 4.5) * 102 - size / 2), top: 1598,
+    left: Math.round(W / 2 + (n - 4.5) * 78 - size / 2), top: 1322,
   })));
-  const line = await svg(W, H, `<text x="${W / 2}" y="1790" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="50" fill="${COCOA}">${esc(TEXT.roster)}</text>`);
+  const line = await svg(W, H, `<text x="${W / 2}" y="1468" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="${fit(TEXT.roster, 48)}" fill="${COCOA}">${esc(TEXT.roster)}</text>`);
   return sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([...row, { input: line }]).png().toBuffer();
 });
 async function picture(t, { parts, play }) {
@@ -498,17 +504,17 @@ async function picture(t, { parts, play }) {
   }
   // The end card: five of the riders hopping in turn.
   const u = t - play;
-  const size = 230;
+  const size = 176;
   const out = [
-    { input: await words([TEXT.title], { y: 470, size: 170 }) },
-    { input: await words([TEXT.sub], { y: 620, size: lang === "ja" ? 58 : 46 }) },
+    { input: await words([TEXT.title], { y: 430, size: fit(TEXT.title, 150) }) },
+    { input: await words(TEXT.sub, { y: 560, size: fit(TEXT.sub, 54) }) },
   ];
   for (const [n, id] of ["panda", "carnival", "mochi", "pinata", "rocket"].entries()) {
-    const hop = Math.abs(Math.sin(u * 5.2 + n * 0.9)) * 30;
-    out.push({ input: await fighter(id, n === 2 ? size + 60 : size), left: Math.round(W / 2 + (n - 2) * 196 - (n === 2 ? size + 60 : size) / 2), top: Math.round((n === 2 ? 880 : 930) - hop) });
+    const hop = Math.abs(Math.sin(u * 5.2 + n * 0.9)) * 26;
+    out.push({ input: await fighter(id, n === 2 ? size + 44 : size), left: Math.round(W / 2 + (n - 2) * 152 - (n === 2 ? size + 44 : size) / 2), top: Math.round((n === 2 ? 760 : 790) - hop) });
   }
-  if (u > 0.8) out.push({ input: await words(TEXT.ask, { y: 1440, size: Math.min(78, Math.floor(1000 / (Math.max(...TEXT.ask.map(ems)) + 1.2))), fill: PINK }) });
-  if (u > 0.8) out.push({ input: await pill("charatchi.web.app", 1700, 56) });
+  if (u > 0.8) out.push({ input: await words(TEXT.ask, { y: 1150, size: fit(TEXT.ask, 74), fill: PINK }) });
+  if (u > 0.8) out.push({ input: await pill("charatchi.web.app", 1400, 52) });
   return sharp(cream).composite(out).removeAlpha().raw().toBuffer();
 }
 

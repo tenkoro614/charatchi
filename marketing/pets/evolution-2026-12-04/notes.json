@@ -1,0 +1,28 @@
+{
+  "intro": {
+    "ja": [
+      "ペットに 3日間",
+      "日本の名物だけ",
+      "食べさせてみた"
+    ],
+    "en": [
+      "I fed my pet",
+      "only Japanese icons",
+      "for 3 days"
+    ]
+  },
+  "photos": {
+    "m1": {
+      "ja": "招き猫：手をあげて 福を まねく ねこ",
+      "en": "Maneki-neko: the waving cat that invites luck"
+    },
+    "m5": {
+      "ja": "だるま：願いごとで 片目を、かなったら もう片目を ぬる",
+      "en": "Daruma: paint one eye for a wish, the other when it comes true"
+    },
+    "m13": {
+      "ja": "富士山：日本一 高い、神聖な 山",
+      "en": "Mt. Fuji: Japan's tallest, most sacred mountain"
+    }
+  }
+}
