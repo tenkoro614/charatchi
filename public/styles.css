@@ -586,6 +586,22 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .memory-card strong { font-size: 0.9rem; }
 .memory-card small { color: var(--cocoa-soft); font-size: 0.72rem; font-weight: 700; }
 .memory-card p { margin: 0; font-size: 0.8rem; line-height: 1.45; }
+/* A game it played, among the photos: a coloured tile with the game's sign where the photo would be
+   (green when the player won, pink when the pet did). */
+.memory-card.play .play-tile { display: grid; place-items: center; aspect-ratio: 2.4; font-size: 2.2rem; border-bottom: 2px solid var(--cocoa); background: var(--butter); }
+.memory-card.play.player .play-tile { background: var(--mint); }
+.memory-card.play.pet .play-tile { background: var(--pink-soft); }
+.memory-card.play.team .play-tile { background: var(--sky); }
+.memory-filter { display: flex; gap: 6px; margin-bottom: 10px; }
+.memory-filter button { padding: 4px 12px; border: 2px solid var(--cocoa); border-radius: 999px; background: var(--paper); font-weight: 800; font-size: 0.78rem; }
+.memory-filter button[aria-pressed="true"] { background: var(--butter); }
+/* The games of a day, in its diary card. */
+.play-lines { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.82rem; line-height: 1.45; }
+.play-line { display: grid; grid-template-columns: 1.5em 1fr; gap: 4px; align-items: baseline; }
+.play-line .play-note { display: block; }
+.play-line small { display: block; color: var(--cocoa-soft); font-size: 0.72rem; font-weight: 700; }
+.memory-card .play-facts { margin-top: 2px; padding-top: 5px; border-top: 1.5px dashed var(--cocoa-faint); font-weight: 500; line-height: 1.4; }
+.play-more { padding-left: calc(1.5em + 4px); color: var(--cocoa-soft); font-size: 0.76rem; font-weight: 700; }
 .form-list { display: grid; gap: 10px; }
 .form-card { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; padding: 10px; border: 2.5px solid var(--cocoa); border-radius: 18px; background: var(--paper); }
 .form-card.current { background: #fff4d6; }

@@ -2,6 +2,10 @@
 import { RULES, stageForAge } from "./rules.mjs";
 import { hhmm } from "./clock.mjs";
 import { currentForm, petAge, liveDayKey } from "./sim.mjs";
+import { playLine, playRecord, playFeeling } from "./plays.mjs";
+
+/** How many games from earlier days the pet is reminded of. */
+const EARLIER_GAMES = 6;
 
 export const L = (value, lang) => (value && typeof value === "object" ? value[lang] ?? value.ja ?? value.en : value);
 
@@ -71,7 +75,31 @@ function lastDiary(state, beforeKey) {
   return days[0] ?? null;
 }
 
-export function personaContext(state, t, lang, { includeToday = true, stage } = {}) {
+/**
+ * The games the pet remembers: the latest few from before the day `key`, each as one line of what happened and,
+ * where the pet wrote one, its own note of how it felt (that day's own games are told in full elsewhere), and how
+ * every game has gone up to `t`. Null when nothing was ever played.
+ */
+function gamesContext(state, key, t) {
+  const days = Object.values(state.days).sort((a, b) => (a.key < b.key ? -1 : 1));
+  const all = [];
+  const earlier = [];
+  for (const day of days) {
+    for (const e of day.events) {
+      if (e.type !== "play" || e.at > t) continue;
+      all.push(e);
+      if (day.key < key) {
+        const felt = playFeeling(e);
+        earlier.push({ dayOfLife: day.age, summary: playLine(e), ...(felt ? { howIFelt: felt } : {}) });
+      }
+    }
+  }
+  if (!all.length) return null;
+  return { earlier: earlier.slice(-EARLIER_GAMES), record: playRecord(all) };
+}
+
+/** `dayKey`: the day being told about, when that isn't the day `t` falls in (the diary is written after bedtime). */
+export function personaContext(state, t, lang, { includeToday = true, stage, dayKey } = {}) {
   const form = currentForm(state);
   const age = petAge(state, t);
   const tz = state.clock.tz;
@@ -107,6 +135,9 @@ export function personaContext(state, t, lang, { includeToday = true, stage } = 
     };
   }
   context.memories = state.memories.slice(-8).map((m) => L(m.title, lang));
+  const games = gamesContext(state, dayKey ?? key, t);
+  if (games?.earlier.length) context.earlierGames = games.earlier;
+  if (games) context.gameRecord = games.record;
   const diaryDay = lastDiary(state, key);
   context.lastDiary = diaryDay ? { title: L(diaryDay.diary.title, lang), body: L(diaryDay.diary.body, lang) } : null;
   return context;

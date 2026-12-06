@@ -14,8 +14,12 @@ import {
 import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
 import { decodeDataUrl, preparePhoto } from "./images.mjs";
-import { personaContext } from "./context.mjs";
-import { FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat } from "./prompts.mjs";
+import { personaContext, describeGame } from "./context.mjs";
+import { playRecord, playNames } from "./plays.mjs";
+import {
+  FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
+  PLAY_SCHEMA, playSystem, playUser, readPlayNote,
+} from "./prompts.mjs";
 import { playerDirName } from "./auth.mjs";
 import { cleanSubscription } from "./push.mjs";
 import { pushState, addDevice, removeDevice, collectNotices, wordNotice } from "./notify.mjs";
@@ -504,8 +508,9 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
 
       case "POST /api/play": {
         const state = requireState(player);
-        const { delta } = applyPlay(state, state.sim.t, body.game, body.result);
+        const { delta, event } = applyPlay(state, state.sim.t, body.game, body.result);
         await player.store.save(state, { immediate: true });
+        notePlay(player, state, event);
         return send(res, 200, { delta, state: view(player) });
       }
 
@@ -652,6 +657,50 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     }
   }
 
+  // ------------------------------------------------------------ a game, remembered
+
+  const notes = new Set(); // the notes being written right now, so a caller can wait for them (idle)
+
+  /**
+   * A moment after a game the pet writes down how it felt, in its own words, and the note stays with the play as
+   * its memory (plays.mjs). Nobody waits for it: the player is already on the result screen. Without the AI, when
+   * it fails, or past the day's allowance, the play keeps the stock line it would show anyway.
+   */
+  function notePlay(player, state, event) {
+    if (!llm.configured) return;
+    const day = Object.values(state.days).find((d) => d.events.includes(event));
+    const today = (day?.events ?? []).filter((e) => e.type === "play");
+    if (today.filter((e) => e.note || e === event).length > RULES.limits.dayPlayNotes || (player.noting ?? 0) >= 3) return;
+    player.noting = (player.noting ?? 0) + 1;
+    const t = state.sim.t;
+    const context = personaContext(state, t, "en");
+    const plays = Object.values(state.days).sort((a, b) => (a.key < b.key ? -1 : 1)).flatMap((d) => d.events).filter((e) => e.type === "play");
+    const same = plays.filter((e) => e.game === event.game);
+    const recentNotes = plays.filter((e) => e.note?.en).slice(-4).map((e) => e.note.en);
+    const task = llm
+      .json({
+        system: playSystem({ name: state.pet.name, form: currentForm(state), stage: context.stage }),
+        text: playUser({ game: describeGame(event), names: playNames(event), record: playRecord(same)[0], recentNotes, status: context.status }),
+        schema: PLAY_SCHEMA,
+        maxTokens: 2048,
+        effort: "low",
+        timeoutMs: 45_000,
+      })
+      .then((raw) => {
+        const { note, mood } = readPlayNote(raw);
+        if (player.state !== state) return; // the pet was reset or handed over meanwhile
+        event.note = note;
+        event.mood = mood;
+        player.store.save(state);
+      })
+      .catch((error) => log.warn("play note failed:", error?.code ?? error?.message ?? error))
+      .finally(() => {
+        player.noting -= 1;
+        notes.delete(task);
+      });
+    notes.add(task);
+  }
+
   // ------------------------------------------------------------ static + media
 
   async function serveFile(req, res, file, headers) {
@@ -760,6 +809,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     },
     async idle() {
       await Promise.all([...players.values()].map((p) => p.jobs.running));
+      await Promise.all([...notes]);
       await settlePushes();
     },
   };

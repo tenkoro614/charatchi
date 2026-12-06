@@ -41,7 +41,7 @@ export async function tinyJpegDataUrl({ exif = false } = {}) {
   return { buffer: buf, dataUrl: `data:image/jpeg;base64,${buf.toString("base64")}` };
 }
 
-/** Fake Claude client: answers by schema (feed / chat / diary). */
+/** Fake Claude client: answers by schema (feed / chat / a game's note / diary). */
 export function fakeLlm({ fail = null } = {}) {
   const calls = [];
   return {
@@ -63,6 +63,7 @@ export function fakeLlm({ fail = null } = {}) {
         };
       }
       if (keys.includes("reply")) return { reply: "わーい！", mood: "happy" };
+      if (keys.includes("note")) return { note: { ja: "まけて くやしい〜！ でも たのしかった。", en: "Losing stung! But it was fun." }, mood: "proud" };
       const plan = {
         name: { ja: "ショートモチ", en: "Shortcake Mochi" },
         description: { ja: "いちごの もようが ついた。", en: "Strawberry spots appeared." },

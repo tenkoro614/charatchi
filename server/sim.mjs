@@ -6,8 +6,11 @@ import {
   newClock, gameTime, dayKey, hourOf, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
 } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
+import { playMemory } from "./plays.mjs";
 
 export const SAVE_VERSION = 2;
+/** How many games the Memories tab lists at most (the newest). */
+const PLAYS_SHOWN = 120;
 
 // ---------------------------------------------------------------- creation
 
@@ -410,8 +413,10 @@ export function applyPlay(state, t, game, result) {
   const before = { fullness: pet.fullness, happiness: pet.happiness };
   pet.happiness += gain;
   clampMeters(pet);
-  ensureDay(state, liveDayKey(state, t)).events.push({ type: "play", at: t, game, ...summary });
-  return { delta: deltaOf(before, pet) };
+  // The play is kept with its day: the diary reads it that night, and it stays as a memory (plays.mjs).
+  const event = { type: "play", id: nextId(state, "p"), at: t, game, ...summary };
+  ensureDay(state, liveDayKey(state, t)).events.push(event);
+  return { delta: deltaOf(before, pet), event };
 }
 
 export function applyChat(state, t, { text, reply, mood }) {
@@ -525,7 +530,15 @@ export function memoryView(state, memory) {
   };
 }
 
-export function dayView(state, day) {
+/** The games of a day as memories, in the order they were played. */
+export function playViews(day) {
+  return day.events
+    .map((e, i) => (e.type === "play" ? { id: e.id ?? `p${e.at}-${i}`, at: e.at, dayKey: day.key, ...playMemory(e) } : null))
+    .filter(Boolean);
+}
+
+/** `plays`: with the day's games as memories (the journal wants them; the state sent on every poll does not). */
+export function dayView(state, day, { plays = false } = {}) {
   const ids = new Set(day.events.filter((e) => e.type === "feed").map((e) => e.memoryId));
   // Photos that will still count tonight: not the one the first evolution used, or is using right now.
   const used = firstMemoryIds(state);
@@ -543,6 +556,7 @@ export function dayView(state, day) {
     care: careSummary(day),
     counts: dayCounts(day),
     memories: state.memories.filter((m) => ids.has(m.id)).map((m) => memoryView(state, m)),
+    ...(plays ? { plays: playViews(day) } : {}),
   };
 }
 
@@ -619,13 +633,19 @@ export function journalView(state) {
   const days = Object.values(state.days)
     .filter((d) => d.closed && d.diaryStatus !== "none" && !diaryHeldBack(state, d))
     .sort((a, b) => (a.key < b.key ? 1 : -1))
-    .map((d) => dayView(state, d));
+    .map((d) => dayView(state, d, { plays: true }));
   const forms = [...state.forms]
     .filter((f) => f.id !== state.pet.pendingFormId)
     .sort((a, b) => b.id - a.id)
     .map((f) => formView(state, f));
   const memories = [...state.memories].sort((a, b) => b.at - a.at).map((m) => memoryView(state, m));
-  return { days, forms, memories, currentFormId: state.pet.formId };
+  // Every game played, newest first: today's and those of a day whose diary isn't out yet too.
+  const plays = Object.values(state.days)
+    .sort((a, b) => (a.key < b.key ? 1 : -1))
+    .flatMap((d) => playViews(d).reverse())
+    .slice(0, PLAYS_SHOWN);
+  const today = state.days[liveDayKey(state, state.sim.t)];
+  return { days, forms, memories, plays, todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId };
 }
 
 // ---------------------------------------------------------------- migration

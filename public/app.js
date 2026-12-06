@@ -42,6 +42,7 @@ let pendingStageReaction = null;
 let gameAbort = null;
 let currentGame = null;
 let journalTab = "diary";
+let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos" or "games"
 let journalData = null;
 
 const petView = new CharacterView($("character-view"));
@@ -1390,6 +1391,60 @@ function thumbsOf(memories) {
   return wrap;
 }
 
+const GAME_ICON = { acchimuite: "👉", starcatch: "⭐", watch2048: "🎮", nekojarashi: "🌾", mochifight: "🥊", mochirace: "🏁", mochibaseball: "⚾" };
+/** How many of a day's games its diary card lists before "and N more". */
+const DAY_GAMES_SHOWN = 4;
+
+/** The games of a day: for each, how it felt to the pet (its own note), over what was played and how it went. */
+function playLines(plays) {
+  const list = el("ul", "play-lines");
+  for (const p of plays.slice(0, DAY_GAMES_SHOWN)) {
+    const row = el("li", `play-line ${p.outcome}`);
+    const icon = el("span", "play-icon", GAME_ICON[p.game] ?? "🎲");
+    icon.setAttribute("aria-hidden", "true");
+    const text = el("span");
+    text.append(el("span", "play-note", local(p.note)), el("small", "", `${local(p.title)} · ${local(p.result)}`));
+    row.append(icon, text);
+    list.append(row);
+  }
+  if (plays.length > DAY_GAMES_SHOWN) list.append(el("li", "play-more", t("diary.moreGames", { n: plays.length - DAY_GAMES_SHOWN })));
+  return list;
+}
+
+/** A photo the pet ate, as a card of the Memories tab. */
+function photoCard(m) {
+  const card = el("article", "memory-card");
+  const img = el("img");
+  img.src = m.thumb;
+  img.alt = "";
+  img.loading = "lazy";
+  const body = el("div");
+  body.append(
+    el("strong", "", local(m.title)),
+    el("small", "", `${fmtDayKey(m.dayKey)} · ${t("feed.flavor", { flavor: t(`flavor.${m.flavor}`) })} · +${m.nutrition}`),
+  );
+  if (m.caption) body.append(el("small", "", `“${m.caption}”`));
+  body.append(el("p", "", local(m.taste)));
+  card.append(img, body);
+  return card;
+}
+
+/** A game the pet played, as a card of the Memories tab: how it felt to the pet, then what it was and how it went. */
+function playCard(p) {
+  const card = el("article", `memory-card play ${p.outcome}`);
+  const icon = el("span", "play-tile", GAME_ICON[p.game] ?? "🎲");
+  icon.setAttribute("aria-hidden", "true");
+  const body = el("div");
+  body.append(
+    el("strong", "", local(p.title)),
+    el("small", "", [fmtDayKey(p.dayKey), p.level ? local(p.level) : null].filter(Boolean).join(" · ")),
+    el("p", "", local(p.note)),
+    el("small", "play-facts", [local(p.result), p.detail ? local(p.detail) : null].filter(Boolean).join(" ")),
+  );
+  card.append(icon, body);
+  return card;
+}
+
 function countsText(day) {
   return t("diary.counts", { plays: day.counts.plays, chats: day.counts.chats, pats: day.care?.pats ?? 0 });
 }
@@ -1412,34 +1467,38 @@ function renderJournal() {
         : t(today.counts.feeds > 0 ? "diary.todayFirst" : "diary.todayNote", { sleep })),
     );
     if (today.memories.length) todayCard.append(thumbsOf(today.memories));
+    if (journalData.todayPlays?.length) todayCard.append(playLines(journalData.todayPlays));
     todayCard.append(el("div", "meta", countsText(today)));
     nodes.push(todayCard);
     for (const day of journalData.days) nodes.push(diaryEntry(day, formsById));
     if (!journalData.days.length) nodes.push(el("p", "empty", t("diary.empty", { sleep })));
     root.replaceChildren(...nodes);
   } else if (journalTab === "memories") {
-    if (!journalData.memories.length) {
-      root.replaceChildren(el("p", "empty", t("memories.empty")));
+    // Photos it ate and games it played, newest first; the buttons on top choose which.
+    const photos = journalData.memories.map((m) => ({ at: m.at, card: () => photoCard(m) }));
+    const games = (journalData.plays ?? []).map((p, i) => ({ at: p.at, order: -i, card: () => playCard(p) }));
+    const shown = (memoryFilter === "photos" ? photos : memoryFilter === "games" ? games : [...photos, ...games])
+      .sort((a, b) => b.at - a.at || (b.order ?? 0) - (a.order ?? 0));
+    const filter = el("div", "memory-filter");
+    filter.setAttribute("role", "group");
+    for (const [id, count] of [["all", photos.length + games.length], ["photos", photos.length], ["games", games.length]]) {
+      const button = el("button", "", `${t(`memories.filter.${id}`)} ${count}`);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(memoryFilter === id));
+      button.addEventListener("click", () => {
+        memoryFilter = id;
+        renderJournal();
+      });
+      filter.append(button);
+    }
+    if (!shown.length) {
+      const empty = el("p", "empty", t(memoryFilter === "games" ? "memories.noGames" : "memories.empty"));
+      root.replaceChildren(...(photos.length + games.length ? [filter, empty] : [empty]));
       return;
     }
     const grid = el("div", "memory-grid");
-    for (const m of journalData.memories) {
-      const card = el("article", "memory-card");
-      const img = el("img");
-      img.src = m.thumb;
-      img.alt = "";
-      img.loading = "lazy";
-      const body = el("div");
-      body.append(
-        el("strong", "", local(m.title)),
-        el("small", "", `${fmtDayKey(m.dayKey)} · ${t("feed.flavor", { flavor: t(`flavor.${m.flavor}`) })} · +${m.nutrition}`),
-      );
-      if (m.caption) body.append(el("small", "", `“${m.caption}”`));
-      body.append(el("p", "", local(m.taste)));
-      card.append(img, body);
-      grid.append(card);
-    }
-    root.replaceChildren(grid);
+    for (const item of shown) grid.append(item.card());
+    root.replaceChildren(filter, grid);
   } else {
     const list = el("div", "form-list");
     for (const f of journalData.forms) {
@@ -1477,6 +1536,7 @@ function diaryEntry(day, formsById) {
     card.append(el("p", "", t(`diary.status.${day.diaryStatus}`) || ""));
   }
   if (day.memories.length) card.append(thumbsOf(day.memories));
+  if (day.plays?.length) card.append(playLines(day.plays));
   card.append(el("div", "meta", countsText(day)));
 
   const evo = day.evolution;
