@@ -1395,7 +1395,7 @@ const GAME_ICON = { acchimuite: "👉", starcatch: "⭐", watch2048: "🎮", nek
 /** How many of a day's games its diary card lists before "and N more". */
 const DAY_GAMES_SHOWN = 4;
 
-/** The games of a day, one line each: what was played and how it went. */
+/** The games of a day: for each, how it felt to the pet (its own note), over what was played and how it went. */
 function playLines(plays) {
   const list = el("ul", "play-lines");
   for (const p of plays.slice(0, DAY_GAMES_SHOWN)) {
@@ -1403,7 +1403,7 @@ function playLines(plays) {
     const icon = el("span", "play-icon", GAME_ICON[p.game] ?? "🎲");
     icon.setAttribute("aria-hidden", "true");
     const text = el("span");
-    text.append(el("strong", "", local(p.title)), ` ${local(p.result)}`);
+    text.append(el("span", "play-note", local(p.note)), el("small", "", `${local(p.title)} · ${local(p.result)}`));
     row.append(icon, text);
     list.append(row);
   }
@@ -1429,7 +1429,7 @@ function photoCard(m) {
   return card;
 }
 
-/** A game the pet played, as a card of the Memories tab: what it was, when, and how it went, in the pet's words. */
+/** A game the pet played, as a card of the Memories tab: how it felt to the pet, then what it was and how it went. */
 function playCard(p) {
   const card = el("article", `memory-card play ${p.outcome}`);
   const icon = el("span", "play-tile", GAME_ICON[p.game] ?? "🎲");
@@ -1438,7 +1438,8 @@ function playCard(p) {
   body.append(
     el("strong", "", local(p.title)),
     el("small", "", [fmtDayKey(p.dayKey), p.level ? local(p.level) : null].filter(Boolean).join(" · ")),
-    el("p", "", [local(p.result), p.detail ? local(p.detail) : null].filter(Boolean).join(" ")),
+    el("p", "", local(p.note)),
+    el("small", "play-facts", [local(p.result), p.detail ? local(p.detail) : null].filter(Boolean).join(" ")),
   );
   card.append(icon, body);
   return card;

@@ -2,7 +2,7 @@
 import { RULES, stageForAge } from "./rules.mjs";
 import { hhmm } from "./clock.mjs";
 import { currentForm, petAge, liveDayKey } from "./sim.mjs";
-import { playLine, playRecord } from "./plays.mjs";
+import { playLine, playRecord, playFeeling } from "./plays.mjs";
 
 /** How many games from earlier days the pet is reminded of. */
 const EARLIER_GAMES = 6;
@@ -76,8 +76,9 @@ function lastDiary(state, beforeKey) {
 }
 
 /**
- * The games the pet remembers: the latest few from before the day `key` as one line each (that day's own are
- * told in full elsewhere), and how every game has gone up to `t`. Null when nothing was ever played.
+ * The games the pet remembers: the latest few from before the day `key`, each as one line of what happened and,
+ * where the pet wrote one, its own note of how it felt (that day's own games are told in full elsewhere), and how
+ * every game has gone up to `t`. Null when nothing was ever played.
  */
 function gamesContext(state, key, t) {
   const days = Object.values(state.days).sort((a, b) => (a.key < b.key ? -1 : 1));
@@ -87,7 +88,10 @@ function gamesContext(state, key, t) {
     for (const e of day.events) {
       if (e.type !== "play" || e.at > t) continue;
       all.push(e);
-      if (day.key < key) earlier.push({ dayOfLife: day.age, summary: playLine(e) });
+      if (day.key < key) {
+        const felt = playFeeling(e);
+        earlier.push({ dayOfLife: day.age, summary: playLine(e), ...(felt ? { howIFelt: felt } : {}) });
+      }
     }
   }
   if (!all.length) return null;

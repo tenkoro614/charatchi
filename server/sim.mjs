@@ -414,8 +414,9 @@ export function applyPlay(state, t, game, result) {
   pet.happiness += gain;
   clampMeters(pet);
   // The play is kept with its day: the diary reads it that night, and it stays as a memory (plays.mjs).
-  ensureDay(state, liveDayKey(state, t)).events.push({ type: "play", id: nextId(state, "p"), at: t, game, ...summary });
-  return { delta: deltaOf(before, pet) };
+  const event = { type: "play", id: nextId(state, "p"), at: t, game, ...summary };
+  ensureDay(state, liveDayKey(state, t)).events.push(event);
+  return { delta: deltaOf(before, pet), event };
 }
 
 export function applyChat(state, t, { text, reply, mood }) {

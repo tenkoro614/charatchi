@@ -1,8 +1,10 @@
 // What the pet remembers of the games it played. Every play is kept as an event of its day (sim.mjs applyPlay:
-// which game, on what level, who won and by how much). This turns one of those into a memory: a title and a
-// short summary in the pet's own words, in Japanese and English. The Memories tab and the diary show it to the
-// player, and the same summary, with a win-loss record, goes to the AI so the pet can talk about older games.
-// The words are made here from the stored result, with no call to the AI, so old plays get them too.
+// which game, on what level, who won and by how much). This turns one of those into a memory, in Japanese and
+// English: a title, what happened (the result, and who played whom), and a note of how it felt to the pet, in
+// the first person, like a line of its diary. The pet writes that note itself a moment after the game (app.mjs
+// asks the AI and keeps the answer on the event); until it has, or where there is no AI, a stock line stands in,
+// so old plays have one too. The Memories tab and the diary show the memory to the player, and the facts, the
+// note and a win-loss record go to the AI so the pet can talk about older games.
 
 const N = (ja, en) => ({ ja, en });
 
@@ -128,17 +130,73 @@ function tell(e, who) {
 
 const titleOf = (e) => GAME_NAMES[e.game] ?? GAME_NAMES.starcatch;
 
+// How a game felt, when the pet hasn't written its own note: by game and by how it ended for the pet.
+const FEELINGS = {
+  acchimuite: {
+    pet: N("やった、ぼくの かち！ きみが つられて むいた しゅんかん、にやにや しちゃった。", "I won! The moment you looked the way I pointed, I couldn't stop grinning."),
+    player: N("つられちゃって くやしい〜！ でも わらいすぎて おなかが いたいよ。", "You got me, and it stung! But I laughed so hard my tummy hurts."),
+  },
+  starcatch: {
+    solo: N("きみが ほしを つぎつぎ とるのを みて、わくわく したよ。きらきらで きれいだったなあ。", "Watching you catch star after star made my heart race. They sparkled so prettily."),
+  },
+  watch2048: {
+    team: N("きみと ちからを あわせるの、だいすき。おおきな かずが できたとき、むねが ぽかぽか したよ。", "I love working things out with you. When the big number appeared, I felt warm and proud inside."),
+  },
+  nekojarashi: {
+    pet: N("つかまえた しゅんかん、うれしくて ぴょんと はねちゃった。ふわふわで きもちよかった〜。", "The moment I caught it I hopped for joy. It was so soft and fluffy."),
+    player: N("ぜんぜん つかまえられなくて くやしい〜！ でも むちゅうで とびついて、すごく たのしかった。", "I couldn't catch it at all, and that stung! But pouncing after it was the most fun."),
+  },
+  mochifight: {
+    pet: N("かてて うれしい！ ぼくの そうさ、なかなか でしょ。えっへん。", "I won and I'm so happy! I'm pretty good at this, aren't I? Ta-da."),
+    player: N("まけちゃって くやしい〜！ きみ、ほんとに つよいなあ。つぎは ぜったい かつぞ。", "I lost, and it stung! You really are strong. Next time I'm going to win."),
+    draw: N("ひきわけで どきどき した！ さいごまで わからなくて たのしかったなあ。", "A draw, and my heart was pounding! Not knowing who'd win until the end was the fun part."),
+  },
+  mochirace: {
+    pet: N("きみより さきに ゴールできて、うれしくて さけんじゃった。かぜに なった きぶん！", "I crossed the line ahead of you and shouted for joy. I felt like the wind!"),
+    player: N("きみが はやくて おいつけなかった、くやしい〜！ でも かぜが きもちよかったよ。", "You were so fast I couldn't catch up, and that stung! But the wind felt lovely."),
+  },
+  mochibaseball: {
+    pet: N("ぼくの チームが かって、うれしくて とびはねたよ。もう いっかい やりたいなあ。", "My team won and I jumped for joy. I want to play again already."),
+    player: N("まけちゃって くやしい〜！ きみの チーム、よく うつなあ。つぎは ぜったい おさえるぞ。", "We lost, and it stung! Your team can really hit. Next time I'll shut you down."),
+    draw: N("ひきわけ！ さいごまで どきどきで、てに あせ にぎっちゃった。つぎで きめよう。", "A draw! I was on edge to the very last out. Let's settle it next time."),
+  },
+};
+const feelingOf = (e, outcome) => (FEELINGS[e.game] ?? FEELINGS.starcatch)[outcome] ?? FEELINGS.starcatch.solo;
+const hasNote = (e) => Boolean(e.note?.ja && e.note?.en);
+
 /**
  * A play as a memory, for the player to read:
- * { game, outcome ("player" | "pet" | "draw" | "team" | "solo"), title, level (or null), result, detail (or null) },
+ * { game, outcome ("player" | "pet" | "draw" | "team" | "solo"), title, level (or null), result, detail (or null),
+ *   note (how it felt to the pet), written (the pet wrote the note itself), mood (its face then, or null) },
  * the words as { ja, en }.
  */
 export function playMemory(event) {
   const { outcome, level = null, result, detail = null } = tell(event, YOU);
-  return { game: event.game, outcome, title: titleOf(event), level, result, detail };
+  const written = hasNote(event);
+  return {
+    game: event.game, outcome, title: titleOf(event), level, result, detail,
+    note: written ? event.note : feelingOf(event, outcome),
+    written,
+    mood: written ? event.mood ?? null : null,
+  };
 }
 
-/** The same memory as one English line for the AI, e.g. "Mochi Baseball (hard): The player's team won 4–0. …". */
+/** The names in a play, in both languages, for the AI to use when it writes about it: the game, and the mochi and course if any. */
+export function playNames(event) {
+  const mine = event.rival;
+  const theirs = event.fighter ?? event.rider ?? event.captain;
+  return {
+    game: titleOf(event),
+    ...(theirs ? { playersMochi: mochi(theirs) } : {}),
+    ...(mine ? { myMochi: mochi(mine) } : {}),
+    ...(event.course ? { course: COURSE_NAMES[event.course] ?? null } : {}),
+  };
+}
+
+/** What the pet itself wrote about a play, in English, or null if it wrote nothing. */
+export const playFeeling = (event) => (hasNote(event) ? event.note.en : null);
+
+/** What happened in a play as one English line for the AI, e.g. "Mochi Baseball (hard): The player's team won 4–0. …". */
 export function playLine(event) {
   const { level, result, detail } = tell(event, PLAYER);
   return `${titleOf(event).en}${level ? ` (${level.en.toLowerCase()})` : ""}: ${result.en}${detail ? ` ${detail.en}` : ""}`;

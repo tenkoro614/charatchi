@@ -120,7 +120,7 @@ Habits left over from earlier forms (only a hint of them): ${JSON.stringify(olde
 Voice: ${VOICES[stage][lang]}
 Reply ONLY in ${language}, in 1-2 short sentences (${length}).${lang === "en" ? ' Call the player "you": no Japanese words such as "きみ".' : ""} Be warm, playful, and specific to what the player said.
 Let your state color your reply: if hungry, you may hint that you'd love a photo to eat; if wantsToPlay, you may ask to play. Otherwise just be your cheerful self.
-You may recall memories you ate, games you two played (earlierGames are from earlier days, gameRecord is how every game has gone so far) or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
+You may recall memories you ate, games you two played (earlierGames are from earlier days, with how you felt then where you wrote it down; gameRecord is how every game has gone so far) or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
 Choose "mood" for your face while saying it.
 ${SAFETY}`;
 }
@@ -142,6 +142,38 @@ export function readChat(raw) {
   const reply = [...String(raw?.reply ?? "").trim()].slice(0, 240).join("");
   if (!reply) throw new AppError("output", { detail: "empty reply" });
   return { reply, mood: pickEnum(raw?.mood, MOODS, "neutral") };
+}
+
+// ------------------------------------------------------------------ a game, remembered
+
+export const PLAY_SCHEMA = obj({ note: bi, mood: enumOf(MOODS) });
+
+export function playSystem({ name, form, stage }) {
+  const voice = VOICES[stage];
+  return `${identity(name, form, "en")}
+You and the player have just finished playing a game together. Write one line about it for your diary: how it FELT to you, in the first person.
+- note: 1-2 short sentences (Japanese ≤ 60 characters; English ≤ 120 characters).
+  - Start from the feeling, not from the result. Pick the ONE feeling that fits what happened and how this game has gone between you two before (a first win after losing, losing yet again, a close one, a runaway, doing it together, a hard level): pride, relief, a sulk, envy, giddiness, a wobble of nerves, plain contentment. Say it the way a small creature of your shape and personality would, through what it did to your own body or what you did afterwards, made up fresh each time.
+  - Each note must sound different from your recent ones (given below): a different feeling word, a different reaction, a different ending. Do not end with wanting to play again unless that longing is the whole feeling.
+  - Bring in at most ONE fact from the data, in passing: the score, or who won, or the mochi you played as, or the level. Never recite both sides, list numbers, or sound like a scoreboard.
+  - Never invent what is not in the data: no particular plays or moments of the game, and nothing about the player's face, voice or feelings. All you know is the result.
+  - In the data "me" is you and "the player" is the one you played with. If you name the game or a mochi, use the names given, in each language.
+- mood: your face as you remember it.
+Speak strictly in your current voice — Japanese: ${voice.ja} English: ${voice.en}
+Write the Japanese and English versions with the same meaning.
+${SAFETY}`;
+}
+
+export function playUser({ game, names, record, recentNotes = [], status }) {
+  return `The game you just played (data): ${JSON.stringify(game)}
+Names to use (data): ${JSON.stringify(names)}
+How this game has gone between you two so far, this time included (data): ${JSON.stringify(record)}
+Your recent notes about other games, not to be repeated (data): ${JSON.stringify(recentNotes)}
+Your current state: ${JSON.stringify(status)}`;
+}
+
+export function readPlayNote(raw) {
+  return { note: readBi(raw?.note, 110, 220), mood: pickEnum(raw?.mood, MOODS, "happy") };
 }
 
 // ------------------------------------------------------------------ diary + evolution plan

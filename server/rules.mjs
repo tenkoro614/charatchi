@@ -29,6 +29,7 @@ export const RULES = Object.freeze({
     chatLog: 200,
     events: 60,
     dayChats: 12,
+    dayPlayNotes: 20, // how many games a day the pet writes about in its own words (each is a call to the AI)
     artMemories: 3,
     uploadBytes: 8 * 1024 * 1024,
   }),

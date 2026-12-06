@@ -107,7 +107,7 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
 
 ```
 server/   index (entry) · app (HTTP, routes, per-player games) · rules · clock · sim · context · prompts
-          plays (a game that was played, as a memory in the pet's words)
+          plays (a game that was played, as a memory: the facts, and how it felt to the pet)
           llm (Claude) · fal (GPT Image) · images (sharp) · jobs (diary → evolution) · store · auth · errors
           notify (what to tell an absent player, and when) · push (Web Push: VAPID + encryption, node:crypto only)
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, the pet's babbling voice, and the mini-games' music, all synthesized; switch in settings)
@@ -201,19 +201,24 @@ the tests play whole games. The teams, the rules, the pictures and the music are
 
 ## Games as memories
 
-Every game played is kept with its day, and the pet remembers it: which game, on what level, who won and by how
-much, and who played whom.
+Every game played is kept with its day, and the pet remembers it. A moment after a game ends the pet writes a line
+about it for its diary: how it felt, in the first person and in the voice of its age and form ("ぼく、ほっぺが
+ぷくーって ふくれた。まけちゃった…ぷんぷん。", "I rolled into a little ball and sulked for a while."). Under it
+sit the facts: which game, the level, who won and by how much, who played whom.
 
-- **Diary → Memories** lists the games among the photos, newest first, each with a short summary in the pet's
-  words ("4-0で きみの チームの かち！", "I won 2–1. You fought as Plain Mochi; I fought as Rocket Mochi."). The
-  buttons on top show everything, only the photos, or only the games.
-- Each day in the diary lists what was played that day and how it went.
-- When the pet talks or writes its diary, the AI is given the latest six games from earlier days, one line each,
-  and a record of every game so far (who beat whom, the best 2048 tile, the best Star Catch score), so the pet can
-  answer "who won at baseball yesterday?" or call for a rematch. The games of the day itself are still told in full.
+- **Diary → Memories** lists the games among the photos, newest first: the pet's note, then the facts. The buttons
+  on top show everything, only the photos, or only the games.
+- Each day in the diary lists what was played that day, with the pet's note for each.
+- When the pet talks or writes its diary, the AI is given the latest six games from earlier days (what happened
+  and what the pet wrote then) and a record of every game so far (who beat whom, the best 2048 tile, the best Star
+  Catch score), so the pet can answer "who won at baseball yesterday?" or call for a rematch. The games of the day
+  itself are still told in full.
 
-The summaries are made in `server/plays.mjs` from the stored result, with no call to the AI, so games played before
-this existed have them too.
+The note is one small call to Claude per game (`playSystem` in `server/prompts.mjs`), made after the result is
+saved, so nobody waits for it; the pet is told the result, how that game has gone between the two before, and its
+last few notes so it doesn't repeat itself. It writes about at most 20 games a day. Past that, without an API key,
+or when the call fails, the game shows a stock line of feeling from `server/plays.mjs` instead, as do games played
+before this existed. The facts are always made from the stored result, never by the AI.
 
 ## License
 

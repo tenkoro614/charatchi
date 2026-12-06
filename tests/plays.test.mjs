@@ -2,12 +2,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { HOUR, GAMES, FIGHTERS, RACE_COURSES } from "../server/rules.mjs";
-import { playMemory, playLine, playRecord, GAME_NAMES, MOCHI_NAMES, COURSE_NAMES } from "../server/plays.mjs";
+import { playMemory, playLine, playRecord, playNames, GAME_NAMES, MOCHI_NAMES, COURSE_NAMES } from "../server/plays.mjs";
 import { playViews } from "../server/sim.mjs";
 import { kitOf } from "../public/games/fight.js";
 import { COURSES } from "../public/games/race.js";
 import { dictionaries } from "../public/i18n.js";
-import { startApp, settle } from "./helpers.mjs";
+import { playSystem, playUser, readPlayNote, PLAY_SCHEMA } from "../server/prompts.mjs";
+import { ORIGINAL_FORM, RULES } from "../server/rules.mjs";
+import { AppError } from "../server/errors.mjs";
+import { startApp, settle, fakeLlm } from "./helpers.mjs";
 
 async function withApp(options, fn) {
   const ctx = await startApp(options);
@@ -38,10 +41,12 @@ test("every game makes a memory with a title and a result in both languages", ()
     const memory = playMemory({ type: "play", game, ...summary });
     assert.equal(memory.game, game);
     assert.deepEqual(memory.title, GAME_NAMES[game]);
-    for (const part of [memory.title, memory.result, memory.detail, memory.level]) {
+    assert.equal(memory.written, false, "nothing written by the pet yet: a stock line stands in");
+    for (const part of [memory.title, memory.result, memory.detail, memory.level, memory.note]) {
       if (part === null) continue;
       assert.ok(part.ja && part.en, `${game}: both languages`);
-      assert.doesNotMatch(`${part.ja}${part.en}`, /undefined|NaN|\?/, game);
+      // A name this file doesn't know would come out as "?"; the feeling may well ask a question.
+      assert.doesNotMatch(`${part.ja}${part.en}`, part === memory.note ? /undefined|NaN/ : /undefined|NaN|\?/, game);
     }
     assert.ok(["player", "pet", "draw", "team", "solo"].includes(memory.outcome));
   }
@@ -84,6 +89,70 @@ test("the summary says who won, by how much, and who played whom, in the pet's w
   assert.equal(playMemory({ game: "watch2048", score: 900, best: 64 }).outcome, "team");
   assert.equal(playMemory({ game: "starcatch", score: 3, caught: 1 }).result.en, "You caught 1 star and scored 3.");
   assert.equal(playMemory({ game: "acchimuite", player: 1, pet: 3, won: false }).result.en, "I won 3–1.");
+});
+
+test("the note is how the game felt to the pet, in the first person: its own words when it wrote some", () => {
+  // Without a note of its own, a stock line by game and by how it ended for the pet.
+  const lost = playMemory({ game: "mochibaseball", ...BASEBALL });
+  assert.match(lost.note.ja, /くやしい/);
+  assert.match(lost.note.en, /\bI\b|\bWe\b/);
+  const won = playMemory({ game: "mochibaseball", ...BASEBALL, runs: 0, petRuns: 2, won: false });
+  assert.match(won.note.ja, /うれしく/);
+  assert.notDeepEqual(won.note, lost.note);
+  const lines = new Set();
+  for (const [game, outcomes] of [
+    ["acchimuite", [{ player: 3, pet: 0, won: true }, { player: 0, pet: 3, won: false }]],
+    ["nekojarashi", [{ dodged: 3, won: true }, { dodged: 3, won: false }]],
+    ["mochifight", [{ ...FIGHT, rounds: 2, lost: 0, won: true }, FIGHT, { ...FIGHT, rounds: 1, lost: 1 }]],
+    ["mochirace", [{ place: 1, petPlace: 2 }, { place: 3, petPlace: 2 }]],
+    ["mochibaseball", [BASEBALL, { ...BASEBALL, runs: 0, petRuns: 1, won: false }, { ...BASEBALL, runs: 1, petRuns: 1, won: false }]],
+    ["watch2048", [{ score: 10, best: 16 }]],
+    ["starcatch", [{ score: 3, caught: 2 }]],
+  ]) {
+    for (const result of outcomes) {
+      const { note } = playMemory({ game, ...result });
+      assert.match(note.ja, /ぼく|きみ|くやしい|うれし|たのし|わくわく|どきどき/, `${game}: a feeling, not a score`);
+      assert.doesNotMatch(note.ja + note.en, /\d/, `${game}: no scoreboard in the feeling`);
+      lines.add(note.ja);
+    }
+  }
+  assert.equal(lines.size, 14, "each game and ending has its own line");
+
+  // What the pet wrote itself replaces the stock line.
+  const note = { ja: "4-0で まけた… くやしくて ねむれないよ。", en: "Lost 4–0… I'm too sore about it to sleep." };
+  const own = playMemory({ game: "mochibaseball", ...BASEBALL, note, mood: "sad" });
+  assert.deepEqual(own.note, note);
+  assert.equal(own.written, true);
+  assert.equal(own.mood, "sad");
+  assert.equal(own.result.en, "Your team won 4–0.", "the facts stay beside it");
+  assert.equal(playMemory({ game: "mochibaseball", ...BASEBALL, note: { ja: "", en: "half" } }).written, false);
+});
+
+test("the pet is asked for a diary-like line about the game, in its own voice, from the result alone", () => {
+  const system = playSystem({ name: "モチ", form: ORIGINAL_FORM, stage: "child" });
+  assert.match(system, /first person/);
+  assert.match(system, /how it FELT/);
+  assert.match(system, /Start from the feeling, not from the result/);
+  assert.match(system, /Never invent/);
+  assert.match(system, /nothing about the player's face/);
+  assert.match(system, /A toddler/, "the voice of its age");
+  // It gets the names as the games show them, in both languages, so it doesn't make up its own.
+  const names = playNames({ game: "mochirace", course: "night", rider: "balloon", rival: "cuckoo" });
+  assert.deepEqual(names, {
+    game: GAME_NAMES.mochirace, playersMochi: MOCHI_NAMES.balloon, myMochi: MOCHI_NAMES.cuckoo, course: COURSE_NAMES.night,
+  });
+  assert.deepEqual(playNames({ game: "watch2048", score: 1, best: 2 }), { game: GAME_NAMES.watch2048 });
+  const user = playUser({
+    game: { game: "Mochi Baseball", winner: "the player" }, names: playNames({ game: "mochibaseball", ...BASEBALL }),
+    record: { game: "Mochi Baseball", played: 3, playerBeatMe: 3 }, recentNotes: ["I sulked."], status: { hungry: false },
+  });
+  assert.match(user, /"playerBeatMe":3/);
+  assert.match(user, /"myMochi":\{"ja":"ピザもち","en":"Pizza Mochi"\}/);
+  assert.match(user, /not to be repeated \(data\): \["I sulked\."\]/);
+  assert.doesNotMatch(user, /undefined/);
+  assert.deepEqual(Object.keys(PLAY_SCHEMA.properties), ["note", "mood"]);
+  assert.deepEqual(readPlayNote({ note: { ja: " かった！ ", en: "I won!" }, mood: "nope" }), { note: { ja: "かった！", en: "I won!" }, mood: "happy" });
+  assert.throws(() => readPlayNote({ note: { ja: "かった！", en: "" }, mood: "happy" }), AppError);
 });
 
 test("the names in the summaries are the ones the games show", () => {
@@ -146,6 +215,7 @@ test("a play from before plays had ids still becomes a memory", () => {
   assert.equal(views[0].dayKey, "2026-11-01");
 });
 
+const NOTE = "Losing stung! But it was fun."; // what the stand-in AI of the tests writes about every game
 const chatContext = (call) => JSON.parse(call.text.slice("Context (data): ".length, call.text.indexOf("\nThe player says")));
 const diaryRecord = (call) => JSON.parse(call.text.split("Today's record (data): ")[1]);
 
@@ -165,6 +235,17 @@ test("games stay in the journal as memories, and the pet is told about them on l
     assert.deepEqual(journal.plays.map((p) => p.game), ["watch2048", "mochibaseball"], "newest first");
     assert.equal(journal.plays[1].result.en, "Your team won 4–0.");
     assert.equal(new Set(journal.plays.map((p) => p.id)).size, 2);
+    // The pet wrote about each game a moment after it ended, from the result and how that game has gone so far.
+    assert.deepEqual(journal.plays.map((p) => [p.written, p.note.en, p.mood]), [[true, NOTE, "proud"], [true, NOTE, "proud"]]);
+    const asked = ctx.llm.calls.filter((c) => c.text.startsWith("The game you just played"));
+    assert.equal(asked.length, 2);
+    assert.match(asked[0].system, /for your diary/);
+    assert.match(asked[0].text, /Mochi Baseball/);
+    assert.match(asked[0].text, /"scorePlayerVsMe":"4-0"/);
+    assert.match(asked[0].text, /"played":1,"playerBeatMe":1/);
+    assert.match(asked[0].text, /"playersMochi":\{"ja":"パンダもち","en":"Panda Mochi"\}/);
+    assert.match(asked[0].text, /not to be repeated \(data\): \[\]/);
+    assert.ok(asked[1].text.includes(`not to be repeated (data): ${JSON.stringify([NOTE])}`), "it is shown what it wrote last, so as not to say it again");
 
     // Talking the same day: today's games are told in full, so they are not "earlier" ones.
     assert.equal((await ctx.post("/api/chat", { text: "やきゅう たのしかったね", lang: "ja" })).status, 200);
@@ -191,8 +272,8 @@ test("games stay in the journal as memories, and the pet is told about them on l
     assert.equal((await ctx.post("/api/chat", { text: "きのうの やきゅう おぼえてる？", lang: "ja" })).status, 200);
     context = chatContext(ctx.llm.calls.at(-1));
     assert.deepEqual(context.earlierGames, [
-      { dayOfLife: 1, summary: playLine({ game: "mochibaseball", ...BASEBALL }) },
-      { dayOfLife: 1, summary: "2048 Together: We made the 128 tile together. Our score was 1200." },
+      { dayOfLife: 1, summary: playLine({ game: "mochibaseball", ...BASEBALL }), howIFelt: NOTE },
+      { dayOfLife: 1, summary: "2048 Together: We made the 128 tile together. Our score was 1200.", howIFelt: NOTE },
     ]);
     assert.equal(context.today.played.length, 1);
     assert.deepEqual(context.gameRecord.find((r) => r.game === "Mochi Fight"), { game: "Mochi Fight", played: 1, iBeatThePlayer: 1 });
@@ -229,3 +310,34 @@ test("the pet is reminded of only the latest few earlier games", () =>
     assert.match(context.earlierGames.at(-1).summary, /scored 9\.$/);
     assert.deepEqual(context.gameRecord, [{ game: "Star Catch", played: 9, bestScore: 9 }]);
   }));
+
+test("without the AI, or when it fails, a play keeps its stock line; and the pet writes only so many notes a day", async () => {
+  const noAi = { configured: false, calls: [], async json() { throw new Error("not reached"); } };
+  await withApp({ llm: noAi }, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    assert.equal((await ctx.post("/api/play", { game: "mochifight", result: FIGHT })).status, 200);
+    const [play] = (await ctx.get("/api/journal")).body.plays;
+    assert.equal(play.written, false);
+    assert.match(play.note.ja, /うれしい/);
+  });
+
+  await withApp({ llm: fakeLlm({ fail: () => new AppError("busy") }) }, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    assert.equal((await ctx.post("/api/play", { game: "mochifight", result: FIGHT })).status, 200, "the game still counts");
+    await ctx.app.idle();
+    assert.equal((await ctx.get("/api/journal")).body.plays[0].written, false);
+  });
+
+  await withApp({}, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    const many = RULES.limits.dayPlayNotes + 3;
+    for (let i = 0; i < many; i++) {
+      await ctx.post("/api/play", { game: "starcatch", result: { score: 1, caught: 1, missed: 0 } });
+      await ctx.app.idle();
+    }
+    const { plays } = (await ctx.get("/api/journal")).body;
+    assert.equal(plays.length, many);
+    assert.equal(plays.filter((p) => p.written).length, RULES.limits.dayPlayNotes);
+    assert.equal(ctx.llm.calls.length, RULES.limits.dayPlayNotes);
+  });
+});
