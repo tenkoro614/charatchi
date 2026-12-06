@@ -162,6 +162,13 @@ export async function startApp({ dataDir, llm = fakeLlm(), fal = fakeFal(), now,
     },
     close: () => new Promise((r) => app.server.close(r)),
     request: (method, pathname, body, headers = {}) => request(port, method, pathname, body, headers),
+    /** A request the test can walk away from, like a page being closed. */
+    abortable(method, pathname) {
+      const req = http.request({ host: "127.0.0.1", port, method, path: pathname, headers: { host: `127.0.0.1:${port}` } });
+      req.on("error", () => {});
+      req.end();
+      return { abort: () => req.destroy() };
+    },
     get: (p, h) => request(port, "GET", p, undefined, h),
     post: (p, b = {}, h) => request(port, "POST", p, b, h),
   };
