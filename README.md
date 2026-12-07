@@ -252,7 +252,7 @@ habits played completely straight over something silly.
 | `peacock-shop` | Peacock Shopping (Peacock) | Late-night TV shopping: THE STONE, an ordinary rock. No charging, no updates, the price slashed twice, only four trillion left |
 | `confetti-noir` | Detective Carnival (Carnival) | A black-and-white detective story told in the detective's own weary voice. The only colour is the trail of confetti the culprit left, which leads to his own desk |
 
-Those all run a minute at 150 beats a minute. Five more are short-video formats, each at its own tempo and length
+Those all run a minute at 150 beats a minute. Eight more are short-video formats, each at its own tempo and length
 (`bpm` in `makeShow()`), so the feed does not keep one pulse:
 
 | Episode | Channel (host) | Format | Tempo, length |
@@ -262,6 +262,9 @@ Those all run a minute at 150 beats a minute. Five more are short-video formats,
 | `cuckoo-waitforit` | Cuckoo's Fixed Camera (Cuckoo) | "Wait for it": one shot of a clock tower and no cuts. Noon comes, nothing happens, and the cuckoo realises it is the cuckoo | 100 BPM, 30 s |
 | `pinata-glowup` | Pinata Glow Up (Piñata) | The transition trend: a new look on the drop, then every bar, then every beat. Look 5/5 is covered in candy | 128 BPM, 24 s |
 | `pizza-speedrun` | Pizza Mochi Speedruns (Pizza) | A speedrun of making a pizza, with a split timer and a glitch through the oven door. World record; the pizza is plain dough | 200 BPM, 40 s |
+| `peacock-utattemita` | Peacock Sings (Tried It) (Peacock) | 歌ってみた, a cover upload: karaoke lyrics over a flattering illustration, self-harmony in four windows, a high note that cracks the glass. Nobody sings or speaks: the voice is the game's sound effects tuned to the notes | 140 BPM, 45 s |
+| `rocket-mindset` | Rocket's Mindset (Rocket) | 意識高い系, the high achiever's 4 AM routine: thin captions, a cold shower, a habit tracker, buzzwords. Everything is done by 6:30; at 7:00, when the day begins, Rocket falls asleep standing | 120 BPM, 40 s |
+| `mochi-conspiracy` | Mochi Truth Files (Plain Mochi) | A conspiracy video, entirely invented: does the fridge light really go out? Red string, a redacted report, an anonymous source with panda ears. The camera in the fridge says yes; then Panda opens it for a snack | 90 BPM, 50 s |
 
 A show is plain code with no AI and nothing left to chance:
 
@@ -298,7 +301,7 @@ game and open `/shows/preview.html?show=japan-company&lang=ja`.
 The episodes also play inside the game. The **みる / Watch** button has the pet take out its phone (`public/watch.js`):
 a short-video app of the mochi world, with the episode on its screen, a like button, comments, a share button
 (`/?show=uk-day` opens the phone on that episode) and a swipe up or down to the next or previous episode. The phone
-plays an episode from its code, not from the rendered movie: about 750 KB for all fifteen instead of 17 MB each, in
+plays an episode from its code, not from the rendered movie: about 900 KB for all eighteen instead of 17 MB each, in
 whichever language the game is in. Each episode shows whose channel it is. The phone stops an episode before its last
 card (the one that advertises the game: `show.feature` is where the episode itself ends), and plays them in a new
 shuffled order every time it comes out, never two from the same channel in a row (`playlist()` in `feed.js`).
