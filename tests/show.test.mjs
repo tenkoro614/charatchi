@@ -1,14 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { BEAT } from "../shows/trip.js";
-import { createPen, W, H } from "../shows/stage.js";
+import { BEAT } from "../public/shows/trip.js";
+import { SHOW_IDS } from "../public/shows/feed.js";
+import { createPen, W, H } from "../public/shows/stage.js";
 
-// Every episode in shows/ goes through the same checks.
-const EPISODES = ["japan-company", "usa-day", "uk-day"];
-const shows = await Promise.all(EPISODES.map(async (id) => (await import(`../shows/${id}.js`)).show));
+// Every episode of the feed goes through the same checks. SHOW=<id> checks one, in the feed yet or not.
+const EPISODES = process.env.SHOW ? [process.env.SHOW] : SHOW_IDS;
+const shows = await Promise.all(EPISODES.map(async (id) => (await import(`../public/shows/${id}.js`)).show));
 
-const root = new URL("../", import.meta.url);
+const root = new URL("../public/", import.meta.url);
 
 /** A canvas context that takes every call and remembers nothing, with text as wide as its letters. */
 function fakeContext() {
@@ -33,9 +34,10 @@ function fakeContext() {
 }
 
 for (const show of shows) {
-  test(`${show.id}: the show is one minute of scenes, end to end`, () => {
+  test(`${show.id}: the show is scenes end to end, a short video's length`, () => {
     assert.equal(show.id, EPISODES[shows.indexOf(show)]);
-    assert.equal(show.duration, 60);
+    assert.ok(show.duration >= 12 && show.duration <= 75, `${show.duration} s`);
+    assert.equal(show.beat, 60 / show.bpm);
     assert.equal(BEAT * 150, 60);
     assert.equal(show.scenes[0].from, 0);
     show.scenes.forEach((scene, i) => i && assert.equal(scene.from, show.scenes[i - 1].to));

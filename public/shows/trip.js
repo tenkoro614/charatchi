@@ -3,11 +3,11 @@
 // minute): it opens on the same hook, ends the way a manzai double act does (a slap, "that's enough", a bow, and
 // one last gag), and then on the game. An episode gives its words, scenes, music and noises to makeShow().
 import { W, H, INK, clamp, lerp, seg, rnd, ease, pop, slam, timeline } from "./stage.js";
-import { seq, note, speech, synth, renderSfx } from "../public/sound.js";
+import { seq, note, speech, synth, renderSfx } from "../sound.js";
 
 export const BEAT = 0.4; // seconds: 150 beats a minute
 export const HOST = "pizza";
-const POSES = ["idle", "attack", "hurt", "win", "down", "back-idle"];
+const POSES = ["idle", "attack", "hurt", "win", "down", "back-idle", "back-attack", "back-hurt", "back-win"];
 const FRIENDS = [["rocket", 62], ["panda", 166], ["cuckoo", 374], ["peacock", 478]];
 
 /** The words every episode uses; an episode's own words are laid over these. */
@@ -239,7 +239,14 @@ export const ctaScene = (beats = 8) => ({
 // One band on the game's four channels (lead, arpeggio, triangle bass, noise drums), a part per scene.
 
 const STEP = BEAT / 2; // an eighth note
-const CHORD = { C: ["C4", "E4", "G4"], Am: ["A3", "C4", "E4"], F: ["F3", "A3", "C4"], G: ["G3", "B3", "D4"], Dm: ["D4", "F4", "A4"], Em: ["E4", "G4", "B4"] };
+const CHORD = {
+  C: ["C4", "E4", "G4"], Am: ["A3", "C4", "E4"], F: ["F3", "A3", "C4"], G: ["G3", "B3", "D4"], Dm: ["D4", "F4", "A4"], Em: ["E4", "G4", "B4"],
+  // for the shows that are not in C major all day: a march, a waltz, a rainy night
+  D: ["D4", "F#4", "A4"], E: ["E4", "G#4", "B4"], A: ["A3", "C#4", "E4"], Bb: ["A#3", "D4", "F4"], Eb: ["D#4", "G4", "A#4"], Ab: ["G#3", "C4", "D#4"],
+  Cm: ["C4", "D#4", "G4"], Fm: ["F3", "G#3", "C4"], Gm: ["G3", "A#3", "D4"], Bm: ["B3", "D4", "F#4"],
+  C7: ["C4", "E4", "A#4"], G7: ["G3", "B3", "F4"], D7: ["D4", "F#4", "C5"], E7: ["E4", "G#4", "D5"], A7: ["A3", "C#4", "G4"], B7: ["B3", "D#4", "A4"],
+  Am7: ["A3", "C4", "G4"], Dm7: ["D4", "F4", "C5"], Em7: ["E4", "G4", "D5"], Fmaj7: ["F3", "A3", "E4"], Cmaj7: ["C4", "E4", "B4"], Bdim: ["B3", "D4", "F4"],
+};
 const raise = (name, octaves) => name.replace(/\d/, (d) => String(Number(d) + octaves));
 const DRUM = {
   k: (t) => ({ w: "noise", f: 500, f2: 110, t, d: 0.055, v: 0.34 }),
@@ -255,15 +262,18 @@ const THEME = [
 ];
 
 /**
- * `beats` beats of the band. `riff` is one string per bar: eight marks, one an eighth — a digit picks a note of the
- * bar's chord (0 its root, up to 4), "-" rests, "_" holds the note before. `theme` plays bars of THEME instead.
+ * `beats` beats of the band. `chords` is one chord per bar (a name from CHORD, or its three notes). `drums` is eight
+ * marks, one an eighth: k a kick, s a snare, h a hat. `riff` is one string per bar: eight marks, one an eighth — a
+ * digit picks a note of the bar's chord (0 its root, up to 4), "-" rests, "_" holds the note before. `theme` plays
+ * bars of THEME instead. `wave` is the lead's sound: "p50", "p25", "p12" (square waves), "tri" or "soft".
  */
 export function band(beats, { chords, drums = "k.h.s.h.", bass = 0.5, arp = 0.1, riff = null, theme = null, wave = "p50", lead = 0.28, octave = 1 }) {
   const voices = [];
   const eighths = Math.round(beats * 2);
   for (let n = 0; n < eighths; n++) {
     const bar = Math.floor(n / 8);
-    const tones = CHORD[chords[bar % chords.length]];
+    const chord = chords[bar % chords.length];
+    const tones = Array.isArray(chord) ? chord : CHORD[chord]; // a name from CHORD, or three notes from low to high
     const t = n * STEP;
     const hit = drums[n % 8];
     if (DRUM[hit]) voices.push(DRUM[hit](t));
@@ -298,29 +308,42 @@ const SERIES_CUES = {
   hook: (T) => [[0, "hello", 0.6], [0.7, { say: T.ciao, who: "host" }, 0.8], [3, "bighit", 0.7], [4, "bighit", 0.7], [5, "bighit", 0.7], [6, "star", 0.7]],
   cta: () => [[0.1, "evolved", 0.5], [0.1, "bighit", 0.6], [1.3, "pon", 0.6], [2.4, "hello", 0.5]],
 };
-const VOICES = { host: note("F5"), staff: note("A4"), boss: note("D4"), local: note("A4"), deep: note("D4"), mamma: note("C5") };
+const VOICES = { host: note("F5"), staff: note("A4"), boss: note("D4"), local: note("A4"), deep: note("D4"), mamma: note("C5"), narrator: note("A3"), high: note("A5") };
 
 // ------------------------------------------------------------------ putting an episode together
 
 /**
- * An episode: `text` is { ja, en }, `scenes` a list of { id, beats, label?, chips?, draw(g, s) } where s is
+ * An episode: `text` is { ja, en }, `scenes` a list of { id, beats, label?, chips?, blink?, draw(g, s) } where s is
  * { b: beats since the scene began, t: seconds since the show began, T: the words, lang }. `music[id]()` gives a
  * scene's band part and `cues[id](T)` its noises as [beat, what, volume], `what` being the name of one of the game's
  * sound effects, { say, who, slow } for a hummed line, or { voices }. `cast` lists the mochi who appear beside the host.
+ *
+ * The shows that are not the World Trip say so here: `host` is whose channel it is (its face is in the corner, and
+ * text.channel its name), `blink` how white the blink at every cut is (0 for none; a scene's own `blink` wins),
+ * `finish(g, s, scene)` draws over every scene before the corner labels (the bars of a film, its grain), and
+ * `bar` is the colour of the line that shows how far through the video we are. A scene with `chips: false` has no
+ * corner labels.
+ *
+ * `bpm` is the episode's tempo (150 unless said): a beat lasts 60 / bpm seconds, so scenes, cues and `s.b` all follow
+ * it, and the band, written at 150, is played at that tempo (its notes are moved and stretched, not re-pitched). The
+ * length of an episode is the sum of its scenes' beats at that tempo.
  */
-export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], voices = {} }) {
+export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], voices = {}, host = HOST, blink = 0.6, finish = null, bar = "#ff4b4b", bpm = 150 }) {
   const tidy = (seconds) => Math.round(seconds * 1000) / 1000; // 150 beats of 0.4 s is not quite 60 in floating point
   const TEXT = Object.fromEntries(Object.keys(SERIES).map((lang) => [lang, { ...SERIES[lang], ...text[lang] }]));
-  const line = timeline(scenes, BEAT);
+  const beat = 60 / bpm;
+  const stretch = beat / BEAT; // the band and its own notes are written in beats of 0.4 s
+  const atTempo = (voices) => (stretch === 1 ? voices : voices.map((v) => ({ ...v, t: v.t * stretch, d: v.d * stretch })));
+  const line = timeline(scenes, beat);
   const MUSIC = { ...SERIES_MUSIC, ...music };
   const CUES = { ...SERIES_CUES, ...cues };
   const VOICE = { ...VOICES, ...voices };
-  const IMAGES = { "pet/happy": "public/assets/happy.png" };
-  for (const who of new Set([HOST, ...cast])) for (const pose of POSES) IMAGES[`${who}/${pose}`] = `public/fighters/${who}/${pose}.webp`;
-  for (const [who] of FRIENDS) IMAGES[`${who}/win`] = `public/fighters/${who}/win.webp`;
+  const IMAGES = { "pet/happy": "assets/happy.png" };
+  for (const who of new Set([host, ...cast])) for (const pose of POSES) IMAGES[`${who}/${pose}`] = `fighters/${who}/${pose}.webp`;
+  for (const [who] of FRIENDS) IMAGES[`${who}/win`] = `fighters/${who}/win.webp`;
 
   /** The channel's name in the corner, where and when we are, and how far through the video. */
-  function overlay(g, s, scene) {
+  function overlay(g, s, scene, length) {
     const c = g.c;
     if (scene.chips !== false) {
       g.chip(s.T.channel, 78, 66, { size: 19 });
@@ -329,28 +352,34 @@ export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], v
       c.beginPath();
       c.arc(46, 66, 25, 0, Math.PI * 2);
       c.clip();
-      g.mochi(HOST, "idle", 46, 104, 62, {});
+      g.mochi(host, "idle", 46, 104, 62, {});
       c.restore();
       if (scene.label) g.chip(s.T[scene.label], 22, 116, { size: 21, fill: "#fff3c4", scale: pop(s.b, 0.1, 0.4) });
     }
     c.fillStyle = "rgba(255,255,255,0.45)";
     c.fillRect(0, H - 7, W, 7);
-    c.fillStyle = "#ff4b4b";
-    c.fillRect(0, H - 7, (W * s.t) / line.duration, 7);
+    c.fillStyle = bar;
+    c.fillRect(0, H - 7, W * clamp(s.t / length), 7);
   }
 
-  function draw(g, t, lang = "ja") {
+  // The game's own phone stops before the last card (nobody in the game needs telling about the game).
+  const last = line.scenes[line.scenes.length - 1];
+  const feature = last.id === "cta" ? last.from : line.duration;
+
+  /** Draws second `t`. `length` is where the line along the bottom is full: the whole show, or `show.feature`. */
+  function draw(g, t, lang = "ja", { length = line.duration } = {}) {
     const at = clamp(t, 0, line.duration - 1e-6);
     const scene = line.sceneAt(at);
-    const s = { b: (at - scene.from) / BEAT, t: at, T: TEXT[lang] ?? TEXT.ja, lang };
+    const s = { b: (at - scene.from) / beat, t: at, T: TEXT[lang] ?? TEXT.ja, lang };
     const c = g.c;
     c.save();
     c.beginPath();
     c.rect(0, 0, W, H);
     c.clip();
     scene.draw(g, s);
-    if (scene.from > 0) g.flash(0.6 * (1 - seg(s.b, 0, 0.3))); // every cut is a blink
-    overlay(g, s, scene);
+    finish?.(g, s, scene);
+    if (scene.from > 0) g.flash((scene.blink ?? blink) * (1 - seg(s.b, 0, 0.3))); // every cut is a blink
+    overlay(g, s, scene, length);
     c.restore();
   }
 
@@ -364,11 +393,11 @@ export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], v
     };
     for (const scene of line.scenes) {
       const part = MUSIC[scene.id]?.(scene.beats) ?? [];
-      if (part.length) mix(synth(part, rate), scene.from, 0.85);
-      for (const [beat, what, volume] of CUES[scene.id]?.(T) ?? []) {
-        const at = scene.from + beat * BEAT;
+      if (part.length) mix(synth(atTempo(part), rate), scene.from, 0.85);
+      for (const [when, what, volume] of CUES[scene.id]?.(T) ?? []) {
+        const at = scene.from + when * beat;
         if (typeof what === "string") mix(renderSfx(what, rate), at, volume);
-        else if (what.voices) mix(synth(what.voices, rate), at, volume);
+        else if (what.voices) mix(synth(atTempo(what.voices), rate), at, volume);
         else mix(synth(speech(what.say.replace(/\n/g, " "), { pitch: VOICE[what.who], step: what.slow ? 0.07 : 0.045 }), rate), at, volume);
       }
     }
@@ -380,14 +409,18 @@ export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], v
 
   return {
     id,
+    host,
     langs: Object.keys(TEXT),
     fps: 30,
-    beat: BEAT,
+    beat,
+    bpm,
     duration: tidy(line.duration),
+    /** The seconds of the episode itself, without the card for the game at the end. */
+    feature: tidy(feature),
     scenes: line.scenes.map(({ id: scene, from, to }) => ({ id: scene, from: tidy(from), to: tidy(to) })),
     /** Every picture the show needs: name → path from the top of the repository. */
     images: IMAGES,
-    sprites: "public/fighters/fighters.json",
+    sprites: "fighters/fighters.json",
     text: TEXT,
     draw,
     soundtrack,

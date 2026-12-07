@@ -7,6 +7,7 @@ import { stageForAge, RULES } from "./rules.mjs";
 import { AppError, errorCode } from "./errors.mjs";
 import { currentForm, careSummary, addForm, pushEvent, roomOf, firstMemoryIds } from "./sim.mjs";
 import { personaContext, describeGame, L } from "./context.mjs";
+import { episodeOf } from "../public/shows/feed.js";
 import {
   DIARY_SCHEMA, diarySystem, diaryUser, readDiary, evolutionPrompt, roomPrompt, FIRST_SCHEMA, firstSystem, firstUser, readFirst,
 } from "./prompts.mjs";
@@ -212,6 +213,8 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
             motif: m.motif,
           })),
           games: day.events.filter((e) => e.type === "play").map((e) => describeGame(e)),
+          // New episodes of Mochi TV the pet watched with the player that day (public/shows/feed.js).
+          videosWatched: day.events.filter((e) => e.type === "watch").map((e) => episodeOf(e.show)?.title.en).filter(Boolean),
           conversations: chats.map((e) => ({ player: e.text, me: e.reply })),
           pats: day.care.pats,
           care: careSummary(day),

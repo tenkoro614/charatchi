@@ -1,8 +1,8 @@
-// Renders a show (shows/<id>.js) into a movie: marketing/assets/show-<id>-<lang>.mp4, 1080×1920 with sound.
+// Renders a show (public/shows/<id>.js) into a movie: marketing/assets/show-<id>-<lang>.mp4, 1080×1920 with sound.
 //   node scripts/make-show-video.mjs [id] [ja|en]                       the movie
 //   node scripts/make-show-video.mjs [id] [ja|en] still <seconds> <file.jpg>   one frame
 //   node scripts/make-show-video.mjs [id] [ja|en] sheet <file.jpg> [t,t,…]     many frames on one sheet, to look over
-// The pictures are drawn by shows/preview.html in headless Google Chrome, one frame at a time from the frame's own
+// The pictures are drawn by public/shows/preview.html in headless Google Chrome, one frame at a time from the frame's own
 // time, and the sound is rendered here by the same module, so a run always gives the same movie.
 // The movie is framed for the phone apps: the whole stage sits in the part of the picture every phone shows (a
 // centered column 800 px wide, above y = 1500) over a blurred copy of itself. FRAME=full fills the picture instead.
@@ -18,7 +18,7 @@ import sharp from "sharp";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [id = "japan-company", lang = "ja", mode, ...rest] = process.argv.slice(2);
 if (!/^[a-z0-9-]+$/.test(id)) throw new Error("usage: make-show-video.mjs [show] [ja|en] [still <seconds> <file> | sheet <file> [times]]");
-const { show } = await import(path.join(root, "shows", `${id}.js`));
+const { show } = await import(path.join(root, "public", "shows", `${id}.js`));
 if (!show.langs.includes(lang)) throw new Error(`${id} has no "${lang}" version (${show.langs.join(", ")})`);
 
 const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -36,12 +36,12 @@ async function cleanup() {
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml" };
 
-/** Serves shows/ and public/ from this machine only, so the page can import the modules and load the pictures. */
+/** Serves public/ from this machine only, so the page can import the modules and load the pictures. */
 async function serve() {
   server = http.createServer(async (req, res) => {
     try {
-      const file = path.join(root, decodeURIComponent(new URL(req.url, "http://x").pathname));
-      const inside = ["shows", "public"].some((dir) => file.startsWith(path.join(root, dir) + path.sep));
+      const file = path.join(root, "public", decodeURIComponent(new URL(req.url, "http://x").pathname));
+      const inside = file.startsWith(path.join(root, "public") + path.sep);
       if (!inside || !TYPES[path.extname(file)]) throw new Error("not served");
       const data = await fs.readFile(file);
       res.writeHead(200, { "Content-Type": TYPES[path.extname(file)], "Cache-Control": "no-store" });

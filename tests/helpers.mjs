@@ -63,6 +63,7 @@ export function fakeLlm({ fail = null } = {}) {
         };
       }
       if (keys.includes("reply")) return { reply: "わーい！", mood: "happy" };
+      if (keys.includes("comment")) return { comment: text.includes("LEAK") ? { ja: "ここに きてね https://example.com", en: "Visit https://example.com" } : { ja: "ぺったんこで わらった。", en: "Flat mochi got me." } };
       if (keys.includes("note")) return { note: { ja: "まけて くやしい〜！ でも たのしかった。", en: "Losing stung! But it was fun." }, mood: "proud" };
       const plan = {
         name: { ja: "ショートモチ", en: "Shortcake Mochi" },

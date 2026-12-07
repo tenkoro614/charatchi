@@ -16,6 +16,8 @@ export const RULES = Object.freeze({
   feed: Object.freeze({ minNutrition: 15, maxNutrition: 40, defaultNutrition: 20 }),
   chat: Object.freeze({ gain: 2, capPerHour: 10 }),
   pat: Object.freeze({ gain: 2, capPerHour: 10, cooldownMs: 1200 }),
+  // Watching an episode of Mochi TV to the end cheers the pet up, but only so much in one hour.
+  watch: Object.freeze({ gain: 12, capPerHour: 24 }),
   // A pet that walks its new player through the first minutes: a little hungry, and up for a while if born at night.
   intro: Object.freeze({ fullness: 45, awakeMs: 40 * MINUTE }),
   // Without an account: how much one guest may talk in a day (each line is a call to the AI).
