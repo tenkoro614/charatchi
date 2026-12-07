@@ -340,7 +340,8 @@ const intro = {
     const pose = b < 4 ? "idle" : b < 8 ? (b < 6 ? "attack" : "idle") : within(b, 8, 9) ? "back-idle" : b < 12 ? "win" : b < 14 ? "attack" : "win";
     g.at(W / 2, 660, { scale: z }, () => hero(g, b, { x: 0, y: FEET - 660, pose, rot: within(b, 4, 6) ? -0.06 : 0 }));
     if (b < 14) {
-      counter(g, s, b, lookCount(T, 0), T.before, { nameFill: "#fffdf6" });
+      // already in place on the first frame (it is the thumbnail, and where the phone waits for a tap): no slam
+      counter(g, s, b + 1, lookCount(T, 0), T.before, { nameFill: "#fffdf6" });
       if (b < 4) caption(g, T.normal, b, 0.6);
       else if (b < 8) caption(g, T.drops, b, 4, { size: 40, y: 350 });
       else if (b < 12) caption(g, T.wait, b, 8.5);
