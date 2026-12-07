@@ -23,6 +23,7 @@ import {
 } from "./prompts.mjs";
 import { playerDirName } from "./auth.mjs";
 import { createShows, cleanComment } from "./shows.mjs";
+import { createTally } from "./tally.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import sharp from "sharp";
 import { cleanSubscription } from "./push.mjs";
@@ -81,6 +82,7 @@ function csp(auth, { framedBySelf = false } = {}) {
 export function createApp({ config, llm, fal, auth, push = null, now = Date.now, log = console }) {
   const dataDir = path.resolve(config.dataDir);
   const shows = createShows({ dir: dataDir, now, log }); // Mochi TV: the likes and comments every player shares
+  const tally = createTally({ dir: dataDir, log }); // how many times every game and episode has been played, all players together
   const publicDir = config.publicDir ?? PUBLIC_DIR;
   const assetsDir = path.join(publicDir, "assets");
   const players = new Map(); // dirName → player
@@ -313,6 +315,11 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
   }
 
   const view = (player) => publicState(player.state, now(), providers());
+  /** Every episode as the phone lists it: likes and comments (shows.mjs), and how often it has been watched. */
+  async function showList(player) {
+    const plays = await tally.of("shows");
+    return (await shows.summary(player.key)).map((s) => ({ ...s, plays: plays[s.id] ?? 0 }));
+  }
 
   // ------------------------------------------------------------ HTTP helpers
 
@@ -535,6 +542,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         const state = requireState(player);
         const { delta, event } = applyPlay(state, state.sim.t, body.game, body.result);
         await player.store.save(state, { immediate: true });
+        await tally.add("games", event.game);
         notePlay(player, state, event);
         return send(res, 200, { delta, state: view(player) });
       }
@@ -543,7 +551,13 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "GET /api/shows": {
         const state = requireState(player);
         const watched = Object.fromEntries(Object.values(state.watched ?? {}).map((seen) => [seen.show, seen.count]));
-        return send(res, 200, { shows: await shows.summary(player.key), watched });
+        return send(res, 200, { shows: await showList(player), watched });
+      }
+
+      // How many times each game has been played, by everybody (the Play sheet shows it under each game).
+      case "GET /api/games": {
+        requireState(player);
+        return send(res, 200, { plays: await tally.of("games") });
       }
 
       case "GET /api/shows/comments": {
@@ -555,6 +569,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         const state = requireState(player);
         const { delta, first, enough, seen } = applyWatch(state, state.sim.t, body.show);
         await player.store.save(state, { immediate: true });
+        await tally.add("shows", seen.show);
         if (first) noteWatch(player, state, seen, user);
         return send(res, 200, { delta, first, enough, state: view(player) });
       }
@@ -562,7 +577,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/shows/like": {
         requireState(player);
         await shows.like(String(body.show), player.key, body.liked === true);
-        return send(res, 200, { shows: await shows.summary(player.key) });
+        return send(res, 200, { shows: await showList(player) });
       }
 
       case "POST /api/shows/report": {
@@ -949,6 +964,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     async flush() {
       await Promise.all([...players.values()].map((p) => p.store.flush()));
       await shows.flush();
+      await tally.flush();
     },
     async idle() {
       await Promise.all([...players.values()].map((p) => p.jobs.running));

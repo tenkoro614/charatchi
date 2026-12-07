@@ -13,6 +13,7 @@ import { icon } from "./icons.js";
 import { el, reducedMotion } from "./fx.js";
 import { W, H, createPen } from "./shows/stage.js";
 import { FEED, episodeOf, playlist, compact } from "./shows/feed.js";
+import { isRecent } from "./news.js";
 
 const $ = (id) => document.getElementById(id);
 const NEXT_AFTER = 3200; // how long the "up next" card stays before the next episode starts by itself
@@ -300,6 +301,8 @@ function renderInfo() {
   $("watch-handle").textContent = e.channel.handle;
   $("watch-by").src = `/fighters/${e.channel.by}/win.webp`;
   $("watch-place").textContent = `${index + 1} / ${order.length}`;
+  $("watch-new").hidden = Boolean(seen[e.id]) || !isRecent(e.released, Date.now());
+  $("watch-plays").textContent = s?.plays ? t("watch.plays", { n: compact(s.plays) }) : "";
   $("watch-seen").hidden = !seen[e.id];
   $("watch-seen").textContent = seen[e.id] > 1 ? t("watch.times", { n: seen[e.id] }) : t("watch.seen");
   $("watch-like").setAttribute("aria-pressed", String(Boolean(s?.liked)));

@@ -8,6 +8,7 @@ import {
 import { AppError } from "./errors.mjs";
 import { playMemory } from "./plays.mjs";
 import { episodeOf } from "../public/shows/feed.js";
+import { whatsNew } from "../public/news.js";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -415,6 +416,8 @@ export function applyPlay(state, t, game, result) {
   pet.happiness += gain;
   clampMeters(pet);
   // The play is kept with its day: the diary reads it that night, and it stays as a memory (plays.mjs).
+  state.played ??= playedGames(state); // before this play joins the day, or an older save would count it twice
+  state.played[game] = (state.played[game] ?? 0) + 1;
   const event = { type: "play", id: nextId(state, "p"), at: t, game, ...summary };
   ensureDay(state, liveDayKey(state, t)).events.push(event);
   return { delta: deltaOf(before, pet), event };
@@ -607,6 +610,14 @@ export function dayView(state, day, { plays = false } = {}) {
   };
 }
 
+/** How many times the player has played each game: kept as state.played, worked out from the days for older saves. */
+function playedGames(state) {
+  if (state.played) return state.played;
+  const played = {};
+  for (const day of Object.values(state.days ?? {})) for (const e of day.events ?? []) if (e.type === "play") played[e.game] = (played[e.game] ?? 0) + 1;
+  return played;
+}
+
 export function publicState(state, realNow, providers) {
   const t = gameTime(state.clock, realNow);
   const now = Math.max(t, state.sim.t);
@@ -631,6 +642,8 @@ export function publicState(state, realNow, providers) {
       tzOffsetMin: Math.round(tzOffsetMs(now, tz) / 60_000),
     },
     providers,
+    // The games and episodes that came out in the last few days and the player has not tried yet (public/news.js).
+    whatsNew: whatsNew({ played: playedGames(state), watched: state.watched ?? {} }, realNow),
     pet: {
       id: state.createdAt,
       name: pet.name,

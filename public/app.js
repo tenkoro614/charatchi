@@ -12,6 +12,7 @@ import { startMochifight } from "./games/mochifight.js";
 import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
 import { initWatch, openWatch } from "./watch.js";
+import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
 import { createCoach } from "./coach.js";
@@ -746,6 +747,9 @@ function render() {
   }
   feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
   playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
+  // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
+  $("play-new").hidden = pet.asleep || !state.whatsNew?.games.length;
+  $("tv-new").hidden = pet.asleep || !state.whatsNew?.shows.length;
 
   const input = $("chat-input");
   input._i18nParams = { name: pet.name };
@@ -1242,6 +1246,34 @@ function openPlay() {
   lastInteraction = Date.now();
   showPicker();
   $("play-dialog").showModal();
+  loadGamePlays();
+}
+
+let gamePlays = {}; // how many times each game has been played, by everybody (GET /api/games)
+
+/** Each game's card says how often everybody has played it, and wears NEW while it is new to this player. */
+function renderGameCards() {
+  for (const card of document.querySelectorAll("#game-picker .game-card")) {
+    const id = card.dataset.game;
+    let tag = card.querySelector(".new-tag");
+    if (!tag) card.append((tag = el("b", "new-tag", "NEW")));
+    tag.hidden = !state?.whatsNew?.games.includes(id);
+    let plays = card.querySelector(".game-plays");
+    if (!plays) card.append((plays = el("small", "game-plays")));
+    const n = gamePlays[id] ?? 0;
+    plays.hidden = n === 0;
+    plays.textContent = n ? t("play.plays", { n: compact(n) }) : "";
+  }
+}
+
+async function loadGamePlays() {
+  renderGameCards();
+  try {
+    gamePlays = (await api("/api/games")).plays ?? {};
+  } catch {
+    return; // the counts stay as they were
+  }
+  renderGameCards();
 }
 
 function showPicker() {
@@ -1252,6 +1284,7 @@ function showPicker() {
   $("game-area").hidden = true;
   $("game-area").replaceChildren();
   $("play-title").textContent = t("play.title");
+  if ($("play-dialog").open) loadGamePlays();
 }
 
 function gameContext(signal) {
