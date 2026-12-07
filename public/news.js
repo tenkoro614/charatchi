@@ -1,0 +1,36 @@
+// What is new in the game. A game or a Mochi TV episode wears a NEW mark for three days from the day it came out,
+// until the player has tried it: played the game once, or watched half of the episode. The server works out which
+// are new for a player (publicState → whatsNew, for the marks on the Play and Watch buttons); the page uses the same
+// rule for the marks inside the Play sheet and the phone.
+import { FEED } from "./shows/feed.js";
+
+export const NEW_DAYS = 3;
+const DAY = 24 * 60 * 60 * 1000;
+
+/** The day each game came out (the day it was added to the game). A new game gets its line here. */
+export const GAME_RELEASED = Object.freeze({
+  watch2048: "2026-11-29",
+  acchimuite: "2026-11-29",
+  starcatch: "2026-11-29",
+  nekojarashi: "2026-11-30",
+  mochifight: "2026-12-03",
+  mochirace: "2026-12-04",
+  mochibaseball: "2026-12-05",
+});
+
+/** Whether something released on `released` ("YYYY-MM-DD", UTC as for the likes in feed.js) is still new at `now`. */
+export function isRecent(released, now) {
+  const from = Date.parse(`${released}T00:00:00Z`);
+  return Number.isFinite(from) && now < from + NEW_DAYS * DAY;
+}
+
+/**
+ * The games and episodes that are new for a player at `now`: `played` and `watched` are what the player has tried
+ * (anything with a truthy value under the id counts).
+ */
+export function whatsNew({ played = {}, watched = {} }, now) {
+  return {
+    games: Object.keys(GAME_RELEASED).filter((id) => isRecent(GAME_RELEASED[id], now) && !played[id]),
+    shows: FEED.filter((e) => isRecent(e.released, now) && !watched[e.id]).map((e) => e.id),
+  };
+}

@@ -303,6 +303,13 @@ whichever language the game is in. Each episode shows whose channel it is. The p
 card (the one that advertises the game: `show.feature` is where the episode itself ends), and plays them in a new
 shuffled order every time it comes out, never two from the same channel in a row (`playlist()` in `feed.js`).
 
+What is new, and how popular. A game or an episode wears a **NEW** mark for three days from the day it came out
+(`released` in `feed.js`, `GAME_RELEASED` in `public/news.js`), on the Play or Watch button and on its own card or
+under the video, until the player has tried it: played the game once, or watched half of the episode. Every game card
+and every video also says how many times it has been played by all players together. `server/tally.mjs` keeps only
+those totals (`<data>/tally.json`), never who; a game counts when its result comes back, an episode when half of it
+has played. A new game needs its line in `GAME_RELEASED` (a test checks every game has one).
+
 - **The pet watches along.** At set seconds of each episode it says what it thinks in a bubble beside the phone and
   makes a face (`reactions` in `public/shows/feed.js`, which holds everything around the episodes: titles, the
   facts of each episode, comments and stock lines).
