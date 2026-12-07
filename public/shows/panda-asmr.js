@@ -319,7 +319,7 @@ const intro = {
     if (dark > 0) {
       g.at(0, 0, { alpha: dark }, () => {
         g.fill("#1b1411");
-        const a = ease.out(seg(b, 0.2, 1.4));
+        const a = 1; // there from the first frame: it is the thumbnail, and what the phone shows before the tap
         g.at(W / 2, 430, { alpha: a, scale: 1 + 0.02 * Math.sin(b * 2) }, () => {
           g.c.beginPath();
           g.c.arc(0, 10, 78, Math.PI * 1.08, Math.PI * 1.92);
