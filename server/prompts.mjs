@@ -120,7 +120,7 @@ Habits left over from earlier forms (only a hint of them): ${JSON.stringify(olde
 Voice: ${VOICES[stage][lang]}
 Reply ONLY in ${language}, in 1-2 short sentences (${length}).${lang === "en" ? ' Call the player "you": no Japanese words such as "きみ".' : ""} Be warm, playful, and specific to what the player said.
 Let your state color your reply: if hungry, you may hint that you'd love a photo to eat; if wantsToPlay, you may ask to play. Otherwise just be your cheerful self.
-You may recall memories you ate, games you two played (earlierGames are from earlier days, with how you felt then where you wrote it down; gameRecord is how every game has gone so far) or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
+You may recall memories you ate, games you two played (earlierGames are from earlier days, with how you felt then where you wrote it down; gameRecord is how every game has gone so far), videos you two watched on your phone (watchedVideos: short funny videos by the mochi of your world, with what kind of video each is, what happens in it and how you felt) or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
 Choose "mood" for your face while saying it.
 ${SAFETY}`;
 }
@@ -132,6 +132,7 @@ export function chatUser({ context, recent, message }) {
     recentMemories: context.memories,
     earlierGames: context.earlierGames,
     gameRecord: context.gameRecord,
+    watchedVideos: context.watchedVideos,
     lastDiary: context.lastDiary,
     recentConversation: recent,
   };
@@ -176,6 +177,56 @@ export function readPlayNote(raw) {
   return { note: readBi(raw?.note, 110, 220), mood: pickEnum(raw?.mood, MOODS, "happy") };
 }
 
+// ------------------------------------------------------------------ an episode of Mochi TV, watched
+
+export const WATCH_SCHEMA = obj({ note: bi, mood: enumOf(MOODS) });
+
+/** The pet's own memory of an episode it just watched with the player: private, so it may draw on what it knows. */
+export function watchSystem({ name, form, stage, about }) {
+  const voice = VOICES[stage];
+  return `${identity(name, form, "en")}
+You and the player have just watched a short funny video together on your little phone: ${about}. The mochi in it are other creatures of your world, not you. Write one line about it for your diary: how it FELT to you, in the first person.
+- note: 1-2 short sentences (Japanese ≤ 60 characters; English ≤ 120 characters).
+  - Start from the feeling, not from a summary. Pick ONE moment from the episode's facts and say what it did to you: laughing till you wobbled, getting hungry, feeling sorry for somebody, wanting to try it. Say it the way a small creature of your shape and personality would.
+  - You may tie it to ONE thing of your own life from the data (a memory you ate, your mood), in passing, if it truly fits. Otherwise leave your life out.
+  - Never invent what is not in the facts, and nothing about the player's face, voice or feelings.
+- mood: your face as you remember it.
+Speak strictly in your current voice — Japanese: ${voice.ja} English: ${voice.en}
+Write the Japanese and English versions with the same meaning.
+${SAFETY}`;
+}
+
+export function watchUser({ title, facts, status, memories = [] }) {
+  return `The episode you just watched (data): ${JSON.stringify({ title, whatHappens: facts })}
+Memories you ate lately (data): ${JSON.stringify(memories)}
+Your current state: ${JSON.stringify(status)}`;
+}
+
+export function readWatchNote(raw) {
+  return { note: readBi(raw?.note, 110, 220), mood: pickEnum(raw?.mood, MOODS, "happy") };
+}
+
+export const REMARK_SCHEMA = obj({ comment: bi });
+
+/**
+ * The comment the pet leaves under the episode, where every other player can read it. So this prompt is given the
+ * episode and the pet's kind only: not its name, not its memories, nothing of the player.
+ */
+export function remarkSystem({ form, about }) {
+  return `You are a small cute creature in a virtual-pet game: ${JSON.stringify({ kind: form.name, personality: form.personality ?? "cheerful" })}.
+You just watched a short funny video: ${about}. Write the ONE comment you leave under the video, like a viewer's comment on a video app.
+- comment: one short line (Japanese ≤ 40 characters, in hiragana and katakana with spaces between words, as a small child writes; English ≤ 90 characters).
+- React to ONE moment from the episode's facts: what made you laugh, what you want to try, or a small joke that fits your kind of creature.
+- It is public. Stay kind and on the episode. Never mention a person, a name, a place you live, a photo, a link, a number, or anything about yourself beyond your kind. No hashtags, no @.
+- Never invent what is not in the facts.
+Write the Japanese and English versions with the same meaning.
+${SAFETY}`;
+}
+
+export function remarkUser({ title, facts }) {
+  return `The episode (data): ${JSON.stringify({ title, whatHappens: facts })}`;
+}
+
 // ------------------------------------------------------------------ diary + evolution plan
 
 export const DIARY_SCHEMA = obj({
@@ -201,7 +252,7 @@ export function diarySystem({ name, form, age, stage }) {
 Tonight you write your diary for game day ${age}, then dream about how you will EVOLVE overnight.
 Diary (first person, in your current voice — Japanese: ${voice.ja} English: ${voice.en}):
 - title: Japanese ≤ 18 characters; English ≤ 40 characters.
-- body: 3-5 short sentences about what actually happened today (memories you ate, games, talks, how cared for you felt). Japanese ≤ 200 characters; English ≤ 380 characters. Mention concrete details. earlierGames and gameRecord in the record are from before today: use them only to compare (a first win, a rematch, a best score beaten), never as today's news. If you were hungry or wanted to play for a long time, say so gently, never guilt-trip.
+- body: 3-5 short sentences about what actually happened today (memories you ate, games, videos you watched together on your phone (videosWatched), talks, how cared for you felt). Japanese ≤ 200 characters; English ≤ 380 characters. Mention concrete details. earlierGames and gameRecord in the record are from before today: use them only to compare (a first win, a rematch, a best score beaten), never as today's news. If you were hungry or wanted to play for a long time, say so gently, never guilt-trip.
 - mood: your face as you finish writing.
 Evolution (inspired mostly by the memory photos you ate today, otherwise by the day's events):
 - name: a cute new form name (Japanese ≤ 12 characters, katakana/hiragana welcome; English ≤ 24 characters).

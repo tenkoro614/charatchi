@@ -122,8 +122,9 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
 tests/    sim, images, server (API with fake Claude/fal, login isolation), guest (guests, moving a pet to an
           account, the first evolution), plays (games as memories, and what the AI is told of them)
-shows/    stage.js (the drawing kit for animated episodes) · trip.js (what the episodes of "Pizza Mochi's World
+public/shows/  stage.js (the drawing kit for animated episodes) · trip.js (what the episodes of "Pizza Mochi's World
           Trip" share) · japan-company.js · usa-day.js · uk-day.js (the episodes) · preview.html
+          feed.js (Mochi TV: titles, the pet's reactions, the world's comments) · ../watch.js (the phone that plays them)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -225,9 +226,9 @@ before this existed. The facts are always made from the stored result, never by 
 
 ## Shows
 
-`shows/` holds short animated episodes starring the mochi of the game's world. They are one series, "Pizza Mochi's
-World Trip": Pizza Mochi (the mochi from Italy) spends one day somewhere and films it. Every episode is one minute,
-in Japanese and English, and plays on fond stereotypes of the place:
+`public/shows/` holds short animated episodes starring the mochi of the game's world, each one minute, in Japanese and
+English. The first three are one series, "Pizza Mochi's World Trip": Pizza Mochi (the mochi from Italy) spends one day
+somewhere and films it, playing on fond stereotypes of the place:
 
 | Episode | What happens |
 |---|---|
@@ -238,17 +239,43 @@ in Japanese and English, and plays on fond stereotypes of the place:
 Every episode ends the way a manzai double act does, on a punchline rather than a moral: the running jokes come
 back, one slap with "なんでやねん！", "もうええわ！", a bow, one last gag, and then the game.
 
+The other mochi have channels of their own, and each is a different kind of video, told its own way: the genre's
+habits played completely straight over something silly.
+
+| Episode | Channel (host) | Kind of video |
+|---|---|---|
+| `mochi-news` | Mochi News 7 (Cuckoo) | Breaking news, with a ticker, a live reporter, an expert and the weather: the office printer is jammed. It is fixed by turning it off and on; then the cyan runs out |
+| `monday-quest` | Mochi Quest (Plain Mochi) | An old role-playing game: message windows, command menus, HP and Gold. The quest is getting to work on a Monday; the alarm clock is the first monster and "Save? Yes / Yes" the end |
+| `wild-sunday` | Mochi Planet (Pyramid, narrating) | A solemn nature documentary, subtitles under a letterboxed picture: the Panda Mochi's Sunday. The hunt (a cake in the fridge), the great migration (three metres to the sofa), its one predator (Monday) |
+| `balloon-love` | Balloon Pictures (Balloon) | A sepia silent film told in intertitle cards, with a piano: a balloon in love with a cactus, a villain with a pin, "POP.", and bubble wrap |
+| `pinata-trailer` | Piñata Studios (Piñata) | A trailer for an action film, in black cards and booms: "In a world where every party ends the same way, one piñata has had enough." Then he sneezes |
+| `peacock-shop` | Peacock Shopping (Peacock) | Late-night TV shopping: THE STONE, an ordinary rock. No charging, no updates, the price slashed twice, only four trillion left |
+| `confetti-noir` | Detective Carnival (Carnival) | A black-and-white detective story told in the detective's own weary voice. The only colour is the trail of confetti the culprit left, which leads to his own desk |
+
+Those all run a minute at 150 beats a minute. Five more are short-video formats, each at its own tempo and length
+(`bpm` in `makeShow()`), so the feed does not keep one pulse:
+
+| Episode | Channel (host) | Format | Tempo, length |
+|---|---|---|---|
+| `rocket-wait` | Rocket Can't Wait (Rocket) | A loop: can Rocket wait ten seconds? He lifts off at 3, the clock hits 0 over an empty pad, and he falls back to the first frame | 180 BPM, 15 s |
+| `panda-asmr` | Panda's Quiet Kitchen (Panda) | "Oddly satisfying" ASMR in long, quiet shots: a roll cake, pancakes, a mirror glaze, each eaten just before it is finished. The finale is a clean empty plate | 72 BPM, 45 s |
+| `cuckoo-waitforit` | Cuckoo's Fixed Camera (Cuckoo) | "Wait for it": one shot of a clock tower and no cuts. Noon comes, nothing happens, and the cuckoo realises it is the cuckoo | 100 BPM, 30 s |
+| `pinata-glowup` | Pinata Glow Up (Piñata) | The transition trend: a new look on the drop, then every bar, then every beat. Look 5/5 is covered in candy | 128 BPM, 24 s |
+| `pizza-speedrun` | Pizza Mochi Speedruns (Pizza) | A speedrun of making a pizza, with a split timer and a glitch through the oven door. World record; the pizza is plain dough | 200 BPM, 40 s |
+
 A show is plain code with no AI and nothing left to chance:
 
-- `shows/stage.js` is the drawing kit (Canvas 2D on a 540 × 960 stage: mochi sprites with squash and stretch and
+- `public/shows/stage.js` is the drawing kit (Canvas 2D on a 540 × 960 stage: mochi sprites with squash and stretch and
   things to wear, captions, speech bubbles, a timeline that puts scenes on a beat).
-- `shows/trip.js` is what the series shares: the opening, the manzai stage, the last card, the band, and
-  `makeShow()`, which turns an episode's words, scenes, music and noises into a show. A new episode is one file
-  that calls it (and one line in `tests/show.test.mjs`).
+- `public/shows/trip.js` is what the episodes share: the World Trip's opening and manzai stage, the last card, the
+  band, and `makeShow()`, which turns an episode's words, scenes, music and noises into a show (with its own host,
+  and anything drawn over every scene: a film's bars and grain, a news ticker). A new episode is one file that
+  calls it, and an entry in `public/shows/feed.js`; the tests then check it like the others
+  (`SHOW=<id> node --test tests/show.test.mjs` before it is in the feed).
 - An episode exports `show`: `duration`, `scenes`, the `images` it needs (the fighters' sprites in `public/fighters/`),
   `draw(pen, seconds, lang)`, which draws any moment from its time alone, and `soundtrack(lang, rate)`, which
   renders the music, noises and hummed voices with the game's own synth (`public/sound.js`).
-- `shows/preview.html` plays it in a page with sound (click to play, arrow keys to step).
+- `public/shows/preview.html` plays it in a page with sound (click to play, arrow keys to step).
 
 ```bash
 node scripts/make-show-video.mjs japan-company ja        # → marketing/assets/show-japan-company-ja.mp4 (1080×1920)
@@ -263,9 +290,39 @@ The movie is framed for TikTok and YouTube Shorts: the whole stage sits in the p
 fills the picture with the stage instead.
 
 The script draws every frame in headless Google Chrome and joins them with the sound in ffmpeg (both must be
-installed; `CHROME_PATH` points at another Chrome), so a run always gives the same movie. To watch it live, serve the
-repository's top folder with any static file server and open `/shows/preview.html?show=japan-company&lang=ja`.
-Because a show only needs a canvas and the synth, the same module can later be played inside the game.
+installed; `CHROME_PATH` points at another Chrome), so a run always gives the same movie. To watch it live, start the
+game and open `/shows/preview.html?show=japan-company&lang=ja`.
+
+## Mochi TV
+
+The episodes also play inside the game. The **みる / Watch** button has the pet take out its phone (`public/watch.js`):
+a short-video app of the mochi world, with the episode on its screen, a like button, comments, a share button
+(`/?show=uk-day` opens the phone on that episode) and a swipe up or down to the next or previous episode. The phone
+plays an episode from its code, not from the rendered movie: about 750 KB for all fifteen instead of 17 MB each, in
+whichever language the game is in. Each episode shows whose channel it is. The phone stops an episode before its last
+card (the one that advertises the game: `show.feature` is where the episode itself ends), and plays them in a new
+shuffled order every time it comes out, never two from the same channel in a row (`playlist()` in `feed.js`).
+
+- **The pet watches along.** At set seconds of each episode it says what it thinks in a bubble beside the phone and
+  makes a face (`reactions` in `public/shows/feed.js`, which holds everything around the episodes: titles, the
+  facts of each episode, comments and stock lines).
+- **Mood.** Watching half of an episode counts as watching it and lifts the pet's mood by 12, up to 24 in one hour
+  (`RULES.watch`); past that the pet says it has seen plenty.
+- **Memory.** The first time the pet sees an episode it becomes a memory (Diary → Memories → Videos): a line of how
+  it felt, written by the pet in the first person like the notes about games. Seeing it again adds no second memory,
+  only counts up. The diary of that night and later chats know which episodes it has seen.
+- **Likes and comments are shared by all players** and kept on the server (`server/shows.mjs`,
+  `<data>/shows/<episode>.json`). Under each episode are comments by the mochi of the world and one by each player's
+  pet, posted when it first watches. A comment shows the pet's form name, a four-letter tag and a small picture of
+  it: never the name the player gave it, nor anything else of the player. The AI writes that comment from the
+  episode's facts and the pet's kind alone (its private memory is a separate request), and the server checks the
+  result again (short, both languages, no links, addresses or numbers), falling back to a stock line. Guests' pets
+  watch, like and read but do not comment. A new pet replaces the old one's comments.
+- **Reports.** Any player can report another pet's comment; it is hidden from everybody at once. To look them over:
+  `node scripts/moderate-comments.mjs [data-dir]` lists every comment, `... restore <id>` shows one again and
+  `... delete <id>` removes it (restart the server afterwards).
+- The store is one file per episode held in memory, which fits the single server instance `deploy.sh` runs. More
+  instances would need a database.
 
 ## License
 

@@ -7,6 +7,7 @@ import {
 } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import { playMemory } from "./plays.mjs";
+import { episodeOf } from "../public/shows/feed.js";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -285,7 +286,7 @@ export function assertAwake(state, t) {
 
 function rollGainWindow(pet, t) {
   const hour = Math.floor(t / HOUR);
-  if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0 };
+  if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0, watch: 0 };
 }
 
 export function assertCanFeed(state, t) {
@@ -460,6 +461,52 @@ export function applyPat(state, t, realNow) {
   return { delta: deltaOf(before, pet) };
 }
 
+/**
+ * The pet watched an episode of Mochi TV (public/shows/) with the player. It cheers the pet up, up to a cap per
+ * hour. The first time it sees an episode that becomes a memory, kept in state.watched and as an event of the day
+ * (for the diary); seeing it again only counts up, so one episode is never two memories.
+ */
+export function applyWatch(state, t, show) {
+  assertAwake(state, t);
+  if (!episodeOf(show)) throw new AppError("invalid");
+  const pet = state.pet;
+  rollGainWindow(pet, t);
+  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const gain = Math.max(0, Math.min(RULES.watch.gain, RULES.watch.capPerHour - (pet.gains.watch ?? 0)));
+  if (gain > 0) {
+    pet.gains.watch = (pet.gains.watch ?? 0) + gain;
+    pet.happiness += gain;
+    clampMeters(pet);
+  }
+  state.watched ??= {};
+  const first = !state.watched[show];
+  const key = liveDayKey(state, t);
+  const seen = (state.watched[show] ??= { show, at: t, dayKey: key, count: 0, last: t, note: null, mood: null });
+  seen.count += 1;
+  seen.last = t;
+  if (first) ensureDay(state, key).events.push({ type: "watch", id: nextId(state, "w"), at: t, show });
+  return { delta: deltaOf(before, pet), first, enough: gain < RULES.watch.gain, seen };
+}
+
+/** The episodes the pet has watched, as memories, newest first: { id, show, at, dayKey, count, title, note, written, mood }. */
+export function watchViews(state) {
+  return Object.values(state.watched ?? {})
+    .reverse() // two seen at the same minute: the later one first
+    .map((seen) => {
+      const episode = episodeOf(seen.show);
+      if (!episode) return null;
+      const written = Boolean(seen.note?.ja && seen.note?.en);
+      return {
+        id: `w-${seen.show}`, show: seen.show, at: seen.at, dayKey: seen.dayKey, count: seen.count, title: episode.title,
+        note: written ? seen.note : episode.notes[Math.floor(seen.at / 60_000) % episode.notes.length],
+        written,
+        mood: written ? seen.mood ?? null : null,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.at - a.at);
+}
+
 // ---------------------------------------------------------------- care summary
 
 export function careSummary(day) {
@@ -597,6 +644,7 @@ export function publicState(state, realNow, providers) {
       full: pet.fullness >= RULES.fullAt,
       // Pats lift the mood only so far in one hour; after that the page has the pet say it has had plenty.
       pattedEnough: pet.gains?.hour === Math.floor(now / HOUR) && pet.gains.pat >= RULES.pat.capPerHour,
+      watchedEnough: pet.gains?.hour === Math.floor(now / HOUR) && (pet.gains.watch ?? 0) >= RULES.watch.capPerHour,
       evolutionWaiting,
       upLate,
     },
@@ -647,7 +695,7 @@ export function journalView(state) {
     .flatMap((d) => playViews(d).reverse())
     .slice(0, PLAYS_SHOWN);
   const today = state.days[liveDayKey(state, state.sim.t)];
-  return { days, forms, memories, plays, todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId };
+  return { days, forms, memories, plays, watches: watchViews(state), todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId };
 }
 
 // ---------------------------------------------------------------- migration

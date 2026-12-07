@@ -8,7 +8,7 @@ import { RULES, DAY, stageForAge } from "./rules.mjs";
 import { gameTime, setSpeed, settleTurbo, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
-  createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat,
+  createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch,
   assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf, liveDayKey, queueFirstEvolution, INTRO_STEPS,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
@@ -19,8 +19,12 @@ import { playRecord, playNames } from "./plays.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
   PLAY_SCHEMA, playSystem, playUser, readPlayNote,
+  WATCH_SCHEMA, watchSystem, watchUser, readWatchNote, REMARK_SCHEMA, remarkSystem, remarkUser,
 } from "./prompts.mjs";
 import { playerDirName } from "./auth.mjs";
+import { createShows, cleanComment } from "./shows.mjs";
+import { episodeOf } from "../public/shows/feed.js";
+import sharp from "sharp";
 import { cleanSubscription } from "./push.mjs";
 import { pushState, addDevice, removeDevice, collectNotices, wordNotice } from "./notify.mjs";
 
@@ -45,6 +49,7 @@ const TYPES = {
 };
 
 const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const SHOW_AVATAR = /^\/media\/shows\/(c[0-9a-f]{12})\.webp$/;
 const MEDIA = /^\/media\/(forms\/(\d{1,6})\/([a-z-]+)\.png|memories\/(m\d+)(_t)?\.jpg|forms\/(\d{1,6})\/room\.jpg)$/;
 const FORM_FILES = new Set(["happy", "sad", "sick", "sleepy", "in-bed", "hungry", "playing", "angry", "neutral", "sheet"]);
 
@@ -75,6 +80,7 @@ function csp(auth, { framedBySelf = false } = {}) {
 
 export function createApp({ config, llm, fal, auth, push = null, now = Date.now, log = console }) {
   const dataDir = path.resolve(config.dataDir);
+  const shows = createShows({ dir: dataDir, now, log }); // Mochi TV: the likes and comments every player shares
   const publicDir = config.publicDir ?? PUBLIC_DIR;
   const assetsDir = path.join(publicDir, "assets");
   const players = new Map(); // dirName → player
@@ -248,6 +254,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     await player.store.flush();
     player.state = null;
     players.delete(player.key);
+    await shows.forget(player.key);
     await fs.rm(playerDir(user), { recursive: true, force: true });
   }
 
@@ -490,6 +497,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         const intro = body.intro === true && !player.state;
         if (player.state) {
           player.state = null;
+          await shows.forget(player.key); // the old pet's comments on Mochi TV go with it
           await player.store.reset();
         }
         player.state = createSave({ name: body.name, realNow: now(), tz: cleanTz(body.tz) ?? undefined, intro });
@@ -529,6 +537,38 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         await player.store.save(state, { immediate: true });
         notePlay(player, state, event);
         return send(res, 200, { delta, state: view(player) });
+      }
+
+      // Mochi TV: the pet watches an episode on its phone (public/shows/, public/watch.js).
+      case "GET /api/shows": {
+        const state = requireState(player);
+        const watched = Object.fromEntries(Object.values(state.watched ?? {}).map((seen) => [seen.show, seen.count]));
+        return send(res, 200, { shows: await shows.summary(player.key), watched });
+      }
+
+      case "GET /api/shows/comments": {
+        requireState(player);
+        return send(res, 200, { comments: await shows.comments(String(url.searchParams.get("show")), player.key) });
+      }
+
+      case "POST /api/watch": {
+        const state = requireState(player);
+        const { delta, first, enough, seen } = applyWatch(state, state.sim.t, body.show);
+        await player.store.save(state, { immediate: true });
+        if (first) noteWatch(player, state, seen, user);
+        return send(res, 200, { delta, first, enough, state: view(player) });
+      }
+
+      case "POST /api/shows/like": {
+        requireState(player);
+        await shows.like(String(body.show), player.key, body.liked === true);
+        return send(res, 200, { shows: await shows.summary(player.key) });
+      }
+
+      case "POST /api/shows/report": {
+        requireState(player);
+        await shows.report(String(body.show), String(body.id), player.key);
+        return send(res, 200, { comments: await shows.comments(String(body.show), player.key) });
       }
 
       case "POST /api/pat": {
@@ -722,6 +762,79 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     (player.notes ??= new Set()).add(task);
   }
 
+  // ------------------------------------------------------------ an episode of Mochi TV, remembered
+
+  /** A small picture of the pet as it is now, for beside its comment; null for the first form (every page has that one). */
+  async function petPicture(player, form) {
+    if (form.kind !== "evolved") return null;
+    try {
+      const file = player.store.mediaPath(path.join("forms", String(form.id), "happy.png"));
+      return await sharp(file).resize(96, 96, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 80 }).toBuffer();
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The first time the pet watches an episode it writes two things, a moment after the page was answered (the page
+   * holds GET /api/wait open meanwhile, as after a game):
+   *  - its own memory of it, in its diary voice, which only its player reads. The AI gets the pet's own context.
+   *  - one comment under the video, which every player reads. The AI gets the episode and the pet's kind, nothing
+   *    else, and what it writes is checked again (shows.mjs cleanComment).
+   * Without the AI, or when it fails, stock lines of the episode stand in. A guest's pet keeps its memory but
+   * writes no comment: it may be gone tomorrow.
+   */
+  function noteWatch(player, state, seen, user) {
+    const episode = episodeOf(seen.show);
+    const form = currentForm(state);
+    const pick = (lines) => lines[Math.floor(seen.at / 60_000) % lines.length];
+    const ai = llm.configured && !user.guest && (player.noting ?? 0) < 3;
+    const brief = { title: episode.title.en, facts: episode.facts };
+    const context = personaContext(state, state.sim.t, "en");
+
+    const remember = !ai
+      ? Promise.resolve()
+      : llm
+          .json({
+            system: watchSystem({ name: state.pet.name, form, stage: context.stage, about: episode.about }),
+            text: watchUser({ ...brief, status: context.status, memories: context.memories }),
+            schema: WATCH_SCHEMA,
+            maxTokens: 2048,
+            effort: "low",
+            timeoutMs: 45_000,
+          })
+          .then((raw) => {
+            const { note, mood } = readWatchNote(raw);
+            if (player.state !== state) return; // the pet was reset or handed over meanwhile
+            seen.note = note;
+            seen.mood = mood;
+            player.store.save(state);
+          })
+          .catch((error) => log.warn("watch note failed:", error?.code ?? error?.message ?? error));
+
+    const remark = user.guest
+      ? Promise.resolve()
+      : (ai
+          ? llm
+              .json({ system: remarkSystem({ form: { name: form.name?.en, personality: form.personality?.en }, about: episode.about }), text: remarkUser(brief), schema: REMARK_SCHEMA, maxTokens: 1024, effort: "low", timeoutMs: 45_000 })
+              .then((raw) => cleanComment(raw?.comment))
+              .catch((error) => (log.warn("watch comment failed:", error?.code ?? error?.message ?? error), null))
+          : Promise.resolve(null)
+        ).then(async (text) => {
+          if (player.state !== state) return;
+          await shows.post(seen.show, player.key, { name: form.name, text: text ?? pick(episode.remarks), picture: await petPicture(player, form) });
+        }).catch((error) => log.warn("watch comment was not posted:", error?.code ?? error?.message ?? error));
+
+    player.noting = (player.noting ?? 0) + 1;
+    const task = Promise.all([remember, remark]).finally(() => {
+      player.noting -= 1;
+      notes.delete(task);
+      player.notes.delete(task);
+    });
+    notes.add(task);
+    (player.notes ??= new Set()).add(task);
+  }
+
   // ------------------------------------------------------------ static + media
 
   async function serveFile(req, res, file, headers) {
@@ -760,6 +873,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
   }
 
   async function handleMedia(req, res, url) {
+    const avatar = SHOW_AVATAR.exec(url.pathname);
+    if (avatar) {
+      // The picture beside a pet's comment on Mochi TV: any player may see it, as they see the comment.
+      if (!auth.userFor(req)) throw new AppError("auth");
+      const file = await shows.avatarFile(avatar[1]);
+      if (!file) throw new AppError("notFound");
+      return serveFile(req, res, file, { "Content-Type": "image/webp", "Cache-Control": "private, max-age=86400" });
+    }
     const match = MEDIA.exec(url.pathname);
     if (!match) throw new AppError("notFound");
     if (match[3] && !FORM_FILES.has(match[3])) throw new AppError("notFound");
@@ -827,6 +948,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     },
     async flush() {
       await Promise.all([...players.values()].map((p) => p.store.flush()));
+      await shows.flush();
     },
     async idle() {
       await Promise.all([...players.values()].map((p) => p.jobs.running));

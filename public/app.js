@@ -11,6 +11,7 @@ import { startNekojarashi } from "./games/nekojarashi.js";
 import { startMochifight } from "./games/mochifight.js";
 import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
+import { initWatch, openWatch } from "./watch.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
 import { createCoach } from "./coach.js";
@@ -42,7 +43,8 @@ let pendingStageReaction = null;
 let gameAbort = null;
 let currentGame = null;
 let journalTab = "diary";
-let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos" or "games"
+let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos", "games" or "videos"
+let wantedShow = new URLSearchParams(location.search).get("show"); // a shared link to an episode of Mochi TV
 let journalData = null;
 
 const petView = new CharacterView($("character-view"));
@@ -496,6 +498,7 @@ function apply(data) {
   }
   lastPetId = data.pet.id;
   lastAsleep = data.pet.asleep;
+  queueMicrotask(followShowLink);
   storyStep = null;
   // News first: an evolution that is about to be shown keeps the old form on screen until then.
   handleEvents(data.events ?? []);
@@ -737,7 +740,7 @@ function render() {
 
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
-  for (const btn of [feedBtn, playBtn]) {
+  for (const btn of [feedBtn, playBtn, $("watch-btn")]) {
     btn.classList.toggle("locked", pet.asleep);
     btn.disabled = pet.asleep;
   }
@@ -1215,6 +1218,23 @@ function showMemoryCard(memory) {
   card.focus({ preventScroll: true });
 }
 
+// ------------------------------------------------------------------ watch (Mochi TV, public/watch.js)
+
+function openTv(id = null, options) {
+  if (!state?.pet || state.pet.asleep || busy || coach.running()) return;
+  lastInteraction = Date.now();
+  openWatch(id, options);
+}
+
+/** A shared link (/?show=uk-day) opens the phone on that episode, once the pet is there and awake. */
+function followShowLink() {
+  if (!wantedShow || !state?.pet || state.pet.asleep || coach.running()) return;
+  const id = wantedShow;
+  wantedShow = null;
+  history.replaceState(null, "", location.pathname);
+  openTv(id, { autoplay: false }); // the browser plays no sound before the first tap
+}
+
 // ------------------------------------------------------------------ play
 
 function openPlay() {
@@ -1436,6 +1456,22 @@ function photoCard(m) {
   return card;
 }
 
+/** An episode of Mochi TV the pet watched, as a card of the Memories tab: how it felt to the pet, and how often it has seen it. */
+function watchCard(w) {
+  const card = el("article", "memory-card play watch");
+  const sign = el("span", "play-tile");
+  sign.append(icon("phone"));
+  const body = el("div");
+  body.append(
+    el("strong", "", local(w.title)),
+    el("small", "", fmtDayKey(w.dayKey)),
+    el("p", "", local(w.note)),
+    el("small", "play-facts", t("watch.memory", { n: w.count })),
+  );
+  card.append(sign, body);
+  return card;
+}
+
 /** A game the pet played, as a card of the Memories tab: how it felt to the pet, then what it was and how it went. */
 function playCard(p) {
   const card = el("article", `memory-card play ${p.outcome}`);
@@ -1484,11 +1520,12 @@ function renderJournal() {
     // Photos it ate and games it played, newest first; the buttons on top choose which.
     const photos = journalData.memories.map((m) => ({ at: m.at, card: () => photoCard(m) }));
     const games = (journalData.plays ?? []).map((p, i) => ({ at: p.at, order: -i, card: () => playCard(p) }));
-    const shown = (memoryFilter === "photos" ? photos : memoryFilter === "games" ? games : [...photos, ...games])
+    const videos = (journalData.watches ?? []).map((w) => ({ at: w.at, card: () => watchCard(w) }));
+    const shown = (memoryFilter === "photos" ? photos : memoryFilter === "games" ? games : memoryFilter === "videos" ? videos : [...photos, ...games, ...videos])
       .sort((a, b) => b.at - a.at || (b.order ?? 0) - (a.order ?? 0));
     const filter = el("div", "memory-filter");
     filter.setAttribute("role", "group");
-    for (const [id, count] of [["all", photos.length + games.length], ["photos", photos.length], ["games", games.length]]) {
+    for (const [id, count] of [["all", photos.length + games.length + videos.length], ["photos", photos.length], ["games", games.length], ["videos", videos.length]]) {
       const button = el("button", "", `${t(`memories.filter.${id}`)} ${count}`);
       button.type = "button";
       button.setAttribute("aria-pressed", String(memoryFilter === id));
@@ -1499,8 +1536,8 @@ function renderJournal() {
       filter.append(button);
     }
     if (!shown.length) {
-      const empty = el("p", "empty", t(memoryFilter === "games" ? "memories.noGames" : "memories.empty"));
-      root.replaceChildren(...(photos.length + games.length ? [filter, empty] : [empty]));
+      const empty = el("p", "empty", t(memoryFilter === "games" ? "memories.noGames" : memoryFilter === "videos" ? "memories.noVideos" : "memories.empty"));
+      root.replaceChildren(...(photos.length + games.length + videos.length ? [filter, empty] : [empty]));
       return;
     }
     const grid = el("div", "memory-grid");
@@ -1982,6 +2019,15 @@ function bindUi() {
   });
   $("feed-btn").addEventListener("click", openFeed);
   $("play-btn").addEventListener("click", openPlay);
+  $("watch-btn").addEventListener("click", () => openTv());
+  initWatch({
+    form: () => shownForm ?? state.form,
+    guest: () => Boolean(user?.guest),
+    onWatched: (result) => {
+      apply(result.state);
+      journalData = null; // the memory of it is new
+    },
+  });
   $("diary-btn").addEventListener("click", openJournal);
 
   // Feed sheet

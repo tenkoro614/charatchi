@@ -262,6 +262,32 @@ export function createPen(c, images, sprites) {
     c.restore();
   };
 
+  /**
+   * Takes the colour out of everything drawn so far: "mono" leaves black and white, "sepia" an old film's brown.
+   * What is drawn afterwards keeps its colour.
+   */
+  g.grade = (kind = "mono", amount = 1) => {
+    c.save();
+    c.globalAlpha = clamp(amount);
+    c.globalCompositeOperation = "saturation";
+    c.fillStyle = "#808080";
+    c.fillRect(0, 0, W, H);
+    if (kind === "sepia") {
+      c.globalCompositeOperation = "color";
+      c.globalAlpha = clamp(amount) * 0.55;
+      c.fillStyle = "#a9713a";
+      c.fillRect(0, 0, W, H);
+    }
+    c.restore();
+  };
+
+  /** Black bars above and below, as a film has: the picture is what lies between y = top and y = H - bottom. */
+  g.letterbox = (top = 96, bottom = top, color = "#0d0b0a") => {
+    c.fillStyle = color;
+    c.fillRect(0, 0, W, top);
+    c.fillRect(0, H - bottom, W, bottom);
+  };
+
   g.star = (x, y, r, fill = "#ffd23f", { rot = 0, scale = 1 } = {}) => {
     g.burst(x, y, r, { points: 5, fill, rot: rot - Math.PI / 2, scale, depth: 0.46 });
   };
@@ -289,7 +315,10 @@ export function createPen(c, images, sprites) {
   /**
    * A mochi standing with its feet at (x, y), `h` tall. `sx`/`sy` squash and stretch it about its feet, `rot` tips
    * it over, `flip` mirrors it. `wear` lists what it has on: "tie", "boss" (gold tie and glasses), "cap", "band",
-   * "bowler", "bearskin" (a guard's tall hat), "ballcap", "shades", "monocle".
+   * "bowler", "bearskin" (a guard's tall hat), "ballcap", "shades", "monocle". An episode's own costume is a function
+   * in the list: it is called as draw(g, { id, pose, back, mid, top, head }) and draws in the mochi's 256 × 256 box,
+   * `mid` its middle, `top` the top of its head, `head` = { eyes, brim, wide } (how high its eyes and a hat's brim
+   * are, and how wide its head is).
    */
   g.mochi = (id, pose, x, y, h, { sx = 1, sy = 1, rot = 0, flip = false, alpha = 1, wear = null } = {}) => {
     const img = images[`${id}/${pose}`];
@@ -307,8 +336,12 @@ export function createPen(c, images, sprites) {
     const mid = box.cx * SPRITE;
     const back = pose.startsWith("back");
     for (const item of wear ? [].concat(wear) : []) {
-      if (back && !HATS.includes(item)) continue;
       const head = HEAD[id] ?? HEAD.mochi;
+      if (typeof item === "function") {
+        item(g, { id, pose, back, mid, top, head });
+        continue;
+      }
+      if (back && !HATS.includes(item)) continue;
       if (item === "tie" || item === "boss") {
         const colour = item === "boss" ? "#f2b632" : "#e8545f";
         g.path([[mid - 9, 134], [mid + 9, 134], [mid + 6, 146], [mid - 6, 146]]);

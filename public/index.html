@@ -103,6 +103,7 @@
       <nav class="actions">
         <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span></button>
         <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">あそぶ</span></button>
+        <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">みる</span></button>
         <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">にっき</span><span class="dot" id="diary-dot" hidden></span></button>
       </nav>
     </main>
@@ -207,6 +208,52 @@
       </button>
     </div>
     <div class="game-area" id="game-area" hidden></div>
+  </dialog>
+
+  <!-- Mochi TV: the pet's phone, playing short videos (public/watch.js) -->
+  <dialog class="watch" id="watch-dialog" aria-labelledby="watch-app">
+    <div class="watch-room">
+      <div class="watch-phone">
+        <div class="watch-bar">
+          <strong id="watch-app" data-i18n="watch.app">もちもちTV</strong>
+          <span class="watch-place" id="watch-place"></span>
+          <button type="button" class="icon-btn small" id="watch-close" data-i18n-attr="aria-label:common.close">✕</button>
+        </div>
+        <div class="watch-screen" id="watch-screen">
+          <canvas id="watch-canvas" width="540" height="960"></canvas>
+          <div class="watch-progress"><i id="watch-progress"></i></div>
+          <div class="watch-center" id="watch-center" hidden></div>
+          <p class="watch-toast" id="watch-toast" role="status" hidden></p>
+          <div class="watch-rail">
+            <button type="button" id="watch-like" aria-pressed="false" data-i18n-attr="aria-label:watch.like"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#heart-off"/></svg></button>
+            <small id="watch-like-count"></small>
+            <button type="button" id="watch-comment" data-i18n-attr="aria-label:watch.comments"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chat"/></svg></button>
+            <small id="watch-comment-count"></small>
+            <button type="button" id="watch-share" data-i18n-attr="aria-label:watch.share"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#share"/></svg></button>
+            <button type="button" id="watch-sound" aria-pressed="true" data-i18n-attr="aria-label:watch.sound"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#sound"/></svg></button>
+          </div>
+          <section class="watch-sheet" id="watch-sheet" aria-labelledby="watch-sheet-title" hidden>
+            <div class="watch-sheet-head">
+              <strong id="watch-sheet-title"></strong>
+              <button type="button" class="icon-btn small" id="watch-sheet-close" data-i18n-attr="aria-label:common.close">✕</button>
+            </div>
+            <ul class="watch-comments" id="watch-comments"></ul>
+          </section>
+        </div>
+        <div class="watch-info">
+          <img id="watch-by" src="/fighters/pizza/win.webp" alt="">
+          <div>
+            <strong><span id="watch-handle"></span> <span class="badge-tag" id="watch-seen" hidden></span></strong>
+            <span id="watch-title"></span>
+            <small id="watch-caption"></small>
+          </div>
+        </div>
+      </div>
+      <div class="watch-pet">
+        <div class="watch-char" id="watch-char"></div>
+        <p class="watch-bubble" id="watch-bubble" hidden></p>
+      </div>
+    </div>
   </dialog>
 
   <dialog class="sheet tall" id="diary-dialog" aria-labelledby="diary-title">

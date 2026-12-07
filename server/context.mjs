@@ -3,6 +3,7 @@ import { RULES, stageForAge } from "./rules.mjs";
 import { hhmm } from "./clock.mjs";
 import { currentForm, petAge, liveDayKey } from "./sim.mjs";
 import { playLine, playRecord, playFeeling } from "./plays.mjs";
+import { episodeOf } from "../public/shows/feed.js";
 
 /** How many games from earlier days the pet is reminded of. */
 const EARLIER_GAMES = 6;
@@ -135,6 +136,14 @@ export function personaContext(state, t, lang, { includeToday = true, stage, day
     };
   }
   context.memories = state.memories.slice(-8).map((m) => L(m.title, lang));
+  // The episodes of Mochi TV the pet has watched, so it can talk about them: what happens, and how it felt.
+  const videos = Object.values(state.watched ?? {})
+    .filter((seen) => seen.at <= t && episodeOf(seen.show))
+    .map((seen) => {
+      const episode = episodeOf(seen.show);
+      return { title: episode.title.en, kind: episode.about, whatHappens: episode.facts.slice(1, 6), timesWatched: seen.count, ...(seen.note?.en ? { howIFelt: seen.note.en } : {}) };
+    });
+  if (videos.length) context.watchedVideos = videos;
   const games = gamesContext(state, dayKey ?? key, t);
   if (games?.earlier.length) context.earlierGames = games.earlier;
   if (games) context.gameRecord = games.record;
