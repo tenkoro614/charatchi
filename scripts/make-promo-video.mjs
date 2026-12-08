@@ -50,7 +50,7 @@ const SHOW = {
   ja: { id: "japan-company", moments: [2.0, 7.0, 17.6] }, // the title, the 250 % train, the 180° bow
   en: { id: "usa-day", moments: [2.2, 16.0, 24.6] }, // the title, the burger, the $31 tip
 }[lang];
-const FEED = [["show-rocket-wait", 9.6], ["show-pinata-glowup", 12.2], ["show-cuckoo-waitforit", 26.5]]; // swiped past
+const FEED = [["show-rocket-wait", 9.6], ["show-pinata-glowup", 11.3], ["show-cuckoo-waitforit", 26.5]]; // swiped past
 
 const TEXT = {
   ja: {
@@ -239,18 +239,27 @@ for (const [i, cut] of CUTS.entries()) {
   // Behind the picture, filling the whole frame (the bottom too, where the apps put their captions), a blurred copy of
   // the same picture under a cream veil, so no part of the frame is left empty.
   const graph = [
-    `[${src}:v]${cut.still ? "trim=end_frame=1," : held}split=2[src][back]`,
-    `[back]${box},scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,gblur=sigma=36` +
-      `${cut.still ? `,loop=loop=${frames}:size=1,setpts=N/${FPS}/TB` : `,fps=${FPS}`}[blur]`,
+    ...(cut.swipe
+      ? [`[${src}:v]null[src]`]
+      : [
+          `[${src}:v]${cut.still ? "trim=end_frame=1," : held}split=2[src][back]`,
+          `[back]${box},scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,gblur=sigma=36` +
+            `${cut.still ? `,loop=loop=${frames}:size=1,setpts=N/${FPS}/TB` : `,fps=${FPS}`}[blur]`,
+        ]),
     `[${cream}:v]format=rgba,colorchannelmixer=aa=0.45[veil]`,
-    `[blur][veil]overlay=0:0[base]`,
   ];
-  const p0 = 0.1, p1 = 0.42; // a swipe, in seconds from the start of the cut
+  const backdrop = () => graph.push(`[blur][veil]overlay=0:0[base]`);
+  if (!cut.swipe) backdrop();
+  // a swipe starts on the first frame and eases in and out, as a thumb flicks the feed
+  const p0 = 0, p1 = 0.36;
   const k = `min(1,max(0,(t-${p0})/${p1 - p0}))`;
+  const eased = `${k}*${k}*(3-2*${k})`;
   if (cut.swipe) {
     // the video before slides up and out while this one slides in from below
     const prev = input(...recording(cut.swipe.file, cut.swipe.t));
-    graph.push(`[src]${pick},fps=${FPS}[next]`, `[${prev}:v]${pick},fps=${FPS}[prev]`, `[prev][next]vstack=2,crop=${w}:${h}:0:'${h}*${k}*(2-${k})'[pic]`);
+    graph.push(`[src]${pick},fps=${FPS}[next]`, `[${prev}:v]${pick},fps=${FPS}[prev]`, `[prev][next]vstack=2,crop=${w}:${h}:0:'${h}*${eased}',split=2[pic][back]`,
+      `[back]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,gblur=sigma=36[blur]`);
+    backdrop();
   } else graph.push(`[src]${pick}${move}[pic]`);
   let pic = "pic";
   const edge = EDGE_OF(cut);
@@ -267,7 +276,7 @@ for (const [i, cut] of CUTS.entries()) {
   if (cut.swipe) {
     // the finger that swipes up
     const f = input("-loop", "1", "-i", finger);
-    graph.push(`[${f}:v]format=rgba,fps=${FPS}[finger]`, `[bg][finger]overlay=x=${x + w / 2 + 60}:y='${y + h - 260}-${h - 520}*${k}':enable='between(t,0.03,${p1 + 0.12})':shortest=1[swiped]`);
+    graph.push(`[${f}:v]format=rgba,fps=${FPS}[finger]`, `[bg][finger]overlay=x=${x + w / 2 + 60}:y='${y + h - 260}-${h - 520}*${eased}':enable='lte(t,${p1 + 0.1})':shortest=1[swiped]`);
     last = "swiped";
   }
   if (cut.sprite) {
