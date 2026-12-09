@@ -57,7 +57,7 @@ test("a game or an episode is new for three days from the day it came out, until
   assert.ok(shows.includes("rocket-wait") && shows.includes("japan-company"));
   assert.ok(!whatsNew({}, NOON_JST(2026, 12, 9)).shows.includes("japan-company"), "out on the 5th, new no more on the 8th");
   assert.ok(!whatsNew({ watched: { "rocket-wait": { count: 1 } } }, now).shows.includes("rocket-wait"));
-  assert.deepEqual(whatsNew({}, NOON_JST(2027, 1, 1)), { games: [], shows: [] }, "a month on, nothing is new");
+  assert.deepEqual(whatsNew({}, NOON_JST(2027, 1, 1)), { games: [], shows: [], study: [] }, "a month on, nothing is new");
 });
 
 test("the NEW marks go when a player tries the thing, for that player only; plays and views are counted for everybody", async () => {
@@ -101,7 +101,7 @@ test("the NEW marks go when a player tries the thing, for that player only; play
     assert.equal((await ctx.get("/api/games", alice)).body.plays.mochibaseball, 2);
     const res = await ctx.post("/api/play", { game: "mochirace", result: RACE }, alice);
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.state.whatsNew, { games: [], shows: [] }, "two weeks on, nothing is new");
+    assert.deepEqual(res.body.state.whatsNew, { games: [], shows: [], study: [] }, "two weeks on, nothing is new");
     assert.equal((await ctx.get("/api/games", alice)).body.plays.mochirace, 1);
   });
 });

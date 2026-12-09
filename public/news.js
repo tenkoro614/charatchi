@@ -1,8 +1,9 @@
-// What is new in the game. A game or a Mochi TV episode wears a NEW mark for three days from the day it came out,
-// until the player has tried it: played the game once, or watched half of the episode. The server works out which
-// are new for a player (publicState → whatsNew, for the marks on the Play and Watch buttons); the page uses the same
-// rule for the marks inside the Play sheet and the phone.
+// What is new in the game. A game, a Mochi TV episode or a study topic wears a NEW mark for three days from the day it came out,
+// until the player has tried it: played the game once, watched half of the episode, or studied the topic (its lesson or its exam). The server
+// works out which are new for a player (publicState → whatsNew, for the marks on the Play, Watch and Study buttons);
+// the page uses the same rule for the marks inside the Play sheet, the phone and the Study sheet.
 import { FEED } from "./shows/feed.js";
+import { TOPICS } from "./study/topics.js";
 
 export const NEW_DAYS = 3;
 const DAY = 24 * 60 * 60 * 1000;
@@ -25,12 +26,14 @@ export function isRecent(released, now) {
 }
 
 /**
- * The games and episodes that are new for a player at `now`: `played` and `watched` are what the player has tried
+ * The games, episodes and study topics that are new for a player at `now`: `played`, `watched` and `studied` are
+ * what the player has tried
  * (anything with a truthy value under the id counts).
  */
-export function whatsNew({ played = {}, watched = {} }, now) {
+export function whatsNew({ played = {}, watched = {}, studied = {} }, now) {
   return {
     games: Object.keys(GAME_RELEASED).filter((id) => isRecent(GAME_RELEASED[id], now) && !played[id]),
     shows: FEED.filter((e) => isRecent(e.released, now) && !watched[e.id]).map((e) => e.id),
+    study: TOPICS.filter((topic) => isRecent(topic.released, now) && !studied[topic.id]).map((topic) => topic.id),
   };
 }

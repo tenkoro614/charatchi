@@ -9,6 +9,7 @@ import { AppError } from "./errors.mjs";
 import { playMemory } from "./plays.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import { whatsNew } from "../public/news.js";
+import { topicOf, mark } from "../public/study/topics.js";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -287,7 +288,7 @@ export function assertAwake(state, t) {
 
 function rollGainWindow(pet, t) {
   const hour = Math.floor(t / HOUR);
-  if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0, watch: 0 };
+  if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0, watch: 0, study: 0 };
 }
 
 export function assertCanFeed(state, t) {
@@ -491,6 +492,52 @@ export function applyWatch(state, t, show) {
   return { delta: deltaOf(before, pet), first, enough: gain < RULES.watch.gain, seen };
 }
 
+/**
+ * The pet studied a topic (public/study/topics.js) with the player: it watched the lesson to the end
+ * (`{ lesson: true }`) or sat the exam (`{ answers }`, one choice per question). Either cheers it up, an exam
+ * passed the most, up to a cap per hour. What it knows is kept per topic in state.study, and the day keeps one
+ * event per topic for the diary, however often the exam is tried.
+ */
+export function applyStudy(state, t, id, { lesson = false, answers = null } = {}) {
+  assertAwake(state, t);
+  const topic = topicOf(id);
+  if (!topic) throw new AppError("invalid");
+  const exam = !lesson;
+  if (exam && !(Array.isArray(answers) && answers.length === topic.exam.length && answers.every((a, i) => isInt(a, 0, topic.exam[i].choices.length - 1)))) {
+    throw new AppError("invalid");
+  }
+  const result = exam ? mark(topic, answers) : null;
+  const pet = state.pet;
+  rollGainWindow(pet, t);
+  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const wanted = exam ? (result.passed ? RULES.study.pass : RULES.study.tried) : RULES.study.lesson;
+  const gain = Math.max(0, Math.min(wanted, RULES.study.capPerHour - (pet.gains.study ?? 0)));
+  if (gain > 0) {
+    pet.gains.study = (pet.gains.study ?? 0) + gain;
+    pet.happiness += gain;
+    clampMeters(pet);
+  }
+  const key = liveDayKey(state, t);
+  state.study ??= {};
+  const progress = (state.study[id] ??= { topic: id, at: t, dayKey: key, lessons: 0, tries: 0, best: null, passed: false, last: t });
+  progress.last = t;
+  const day = ensureDay(state, key);
+  let event = day.events.find((e) => e.type === "study" && e.topic === id);
+  if (!event) day.events.push((event = { type: "study", id: nextId(state, "s"), at: t, topic: id, lesson: false, tries: 0, score: null, total: topic.exam.length, passed: false }));
+  if (exam) {
+    progress.tries += 1;
+    progress.best = Math.max(progress.best ?? 0, result.score);
+    progress.passed ||= result.passed;
+    event.tries += 1;
+    event.score = Math.max(event.score ?? 0, result.score);
+    event.passed ||= result.passed;
+  } else {
+    progress.lessons += 1;
+    event.lesson = true;
+  }
+  return { delta: deltaOf(before, pet), result, progress, enough: gain < wanted };
+}
+
 /** The episodes the pet has watched, as memories, newest first: { id, show, at, dayKey, count, title, note, written, mood }. */
 export function watchViews(state) {
   return Object.values(state.watched ?? {})
@@ -643,7 +690,7 @@ export function publicState(state, realNow, providers) {
     },
     providers,
     // The games and episodes that came out in the last few days and the player has not tried yet (public/news.js).
-    whatsNew: whatsNew({ played: playedGames(state), watched: state.watched ?? {} }, realNow),
+    whatsNew: whatsNew({ played: playedGames(state), watched: state.watched ?? {}, studied: state.study ?? {} }, realNow),
     pet: {
       id: state.createdAt,
       name: pet.name,

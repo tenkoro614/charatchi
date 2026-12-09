@@ -104,6 +104,7 @@
         <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span></button>
         <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">あそぶ</span><span class="new-tag" id="play-new" hidden>NEW</span></button>
         <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">みる</span><span class="new-tag" id="tv-new" hidden>NEW</span></button>
+        <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="new-tag" id="study-new" hidden>NEW</span></button>
         <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">にっき</span><span class="dot" id="diary-dot" hidden></span></button>
       </nav>
     </main>
@@ -254,6 +255,20 @@
         <p class="watch-bubble" id="watch-bubble" hidden></p>
       </div>
     </div>
+  </dialog>
+
+  <dialog class="sheet tall study" id="study-dialog" aria-labelledby="study-title">
+    <div class="sheet-head">
+      <button type="button" class="icon-btn small" id="study-back" data-i18n-attr="aria-label:study.back" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+      <h2 id="study-title" data-i18n="study.title">べんきょう</h2>
+      <button type="button" class="icon-btn small" id="study-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="study-body" id="study-body"></div>
+    <div class="study-pet">
+      <div class="study-char" id="study-char"></div>
+      <p class="watch-bubble" id="study-bubble" role="status" hidden></p>
+    </div>
+    <div class="fx-stage" id="study-fx"></div>
   </dialog>
 
   <dialog class="sheet tall" id="diary-dialog" aria-labelledby="diary-title">
