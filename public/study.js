@@ -130,7 +130,10 @@ function listScreen() {
     const text = el("span", "study-card-text");
     text.append(el("small", "", local(item.subject)), el("strong", "", local(item.title)), el("span", "", local(item.summary)), badges(item.id));
     card.append(teacher(item.teacher), text);
-    if (done(item.id).passed) card.append(hanamaru());
+    if (done(item.id).passed) {
+      card.classList.add("passed");
+      card.append(hanamaru());
+    }
     card.addEventListener("click", () => {
       topic = item;
       go("topic");
@@ -146,7 +149,10 @@ function topicScreen() {
   const text = el("div");
   text.append(el("small", "", local(topic.subject)), el("strong", "", local(topic.title)), el("p", "", local(topic.summary)), badges(topic.id));
   head.append(teacher(topic.teacher), text);
-  if (p.passed) head.append(hanamaru());
+  if (p.passed) {
+    head.classList.add("passed");
+    head.append(hanamaru());
+  }
 
   const step = (n, glyph, title, note, onClick, seen) => {
     const card = el("button", `study-step${seen ? " seen" : ""}`);
