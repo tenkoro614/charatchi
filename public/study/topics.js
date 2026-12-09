@@ -246,7 +246,7 @@ export const TOPICS = Object.freeze([
     released: "2026-12-08",
     teacher: "peacock",
     lesson: "dinosaur-extinction",
-    about: "why the dinosaurs disappeared: they lived for about 165 million years until 66 million years ago, when an asteroid about 10 km wide hit near the Yucatan Peninsula in Mexico (the Chicxulub crater, about 180 km across); the clue was a thin iridium-rich layer of rock found worldwide (the Alvarez team, 1980); dust and soot caused an impact winter that broke the food chains; about three quarters of species vanished (volcanoes in India may have added stress); small mammals and birds survived, and birds are living dinosaurs",
+    about: "why the dinosaurs disappeared: they lived for about 165 million years until 66 million years ago, when an asteroid about 10 km wide hit near the Yucatan Peninsula in Mexico (the Chicxulub crater, about 180 km across); the clue was a thin iridium-rich layer of rock found worldwide (the Alvarez team, 1980); dust and soot caused an impact winter that broke the food chains; about three quarters of species vanished (volcanoes in India may have added stress); small mammals and birds survived, and birds are living dinosaurs; latest news (Science Advances, July 2026, a team from the University of British Columbia and others): nickel in the thin clay layer shows the asteroid was a rare, dry kind (a CO chondrite) with little sulfur, probably from the outer asteroid belt near Jupiter or beyond, so the long cold came mainly from dust blocking the sun rather than sulfur; the asteroid is still the main cause",
     passAt: 4,
     reactions: [
       R(1.5, "excited", "きょうりゅうの じゅぎょうだ！", "A dinosaur class!"),
@@ -256,15 +256,10 @@ export const TOPICS = Object.freeze([
       R(30.5, "curious", "イリジウムが てがかり なんだね", "So iridium is the clue!"),
       R(40, "worried", "まっくらで さむそう…", "So dark and cold..."),
       R(52, "surprised", "えっ、とりって きょうりゅう なの！？", "Wait, birds are dinosaurs!?"),
-      R(59, "proud", "ぜんぶ おぼえた…かも！", "I remember it all... maybe!"),
+      R(59, "curious", "ニッケルで そんな ことまで わかるんだ！", "Nickel can tell us all that!?"),
+      R(65, "proud", "ぜんぶ おぼえた…かも！", "I remember it all... maybe!"),
     ],
     exam: [
-      Q(
-        N("きょうりゅうは どのくらい 地球で くらしていた？", "About how long did dinosaurs live on Earth?"),
-        [N("やく 6600ねん", "About 6,600 years"), N("やく 1おく6500まんねん", "About 165 million years"), N("やく 100ねん", "About 100 years")],
-        1,
-        N("やく2おく3000まんねん まえから 6600まんねん まえまで、1おく6500まんねんも くらしていたよ。", "From about 230 to 66 million years ago: about 165 million years."),
-      ),
       Q(
         N("6600まんねん まえ、地球に ぶつかった ものは？", "What hit the Earth 66 million years ago?"),
         [N("はば やく10kmの 小惑星（しょうわくせい）", "An asteroid about 10 km wide"), N("大きな 月", "A big moon"), N("たいようの かけら", "A piece of the sun")],
@@ -282,6 +277,12 @@ export const TOPICS = Object.freeze([
         [N("きんかの やま", "A pile of gold coins"), N("イリジウムの おおい うすい そう", "A thin layer rich in iridium"), N("こおりの そう", "A layer of ice")],
         1,
         N("イリジウムは 小惑星に おおい 金ぞく。1980ねんに アルバレスたちが 見つけたよ。", "Iridium is a metal common in asteroids. The Alvarez team found the layer in 1980."),
+      ),
+      Q(
+        N("2026ねんの あたらしい けんきゅう。ぶつかった あと 地球を くらく さむく した おもな ものは？", "New 2026 research: what mostly made Earth dark and cold after the impact?"),
+        [N("日を さえぎった ほこり", "Dust blocking the sun"), N("小惑星の イオウ", "Sulfur from the asteroid"), N("月から ふった ゆき", "Snow from the Moon")],
+        0,
+        N("小惑星は イオウの すくない めずらしい しゅるい だった。だから ながい さむさは おもに ほこりの せい なんだ。", "The asteroid was a rare kind with little sulfur, so the long cold came mostly from dust."),
       ),
       Q(
         N("いまも いきている きょうりゅうの なかまは？", "Which animals today are living dinosaurs?"),
