@@ -6,9 +6,12 @@
 //   crater, about 180 km across · the thin iridium layer (the Alvarez team, 1980) · impact winter and the broken
 //   food chain · about three quarters of species gone (and, some think, India's volcanoes) · small mammals and birds
 //   survived, and birds are dinosaurs.
-// It ends on the seven again, as a list, and sends the class to the exam (public/study/topics.js asks about exactly
+// Then the latest news (July 2026, Science Advances): nickel in the thin clay layer shows the asteroid was a rare,
+// dry kind with little sulfur, from far out in the solar system, so the long cold came mostly from dust. The asteroid
+// is still the cause; this only tells more of how.
+// It ends on the main points again, as a list, and sends the class to the exam (public/study/topics.js asks about exactly
 // these things). The dinosaurs are drawn here with the pen, round as mochi. Nobody is hurt on screen: they look
-// worried, they fade away. Tempo: 120 BPM, 124 beats (62 s).
+// worried, they fade away. Tempo: 120 BPM, 136 beats (68 s).
 import { W, INK, lerp, seg, rnd, ease, pop, slam } from "../shows/stage.js";
 import { frac, hop, bob, within, shaken, jolt, band, tone, makeShow } from "../shows/trip.js";
 import { note } from "../sound.js";
@@ -36,7 +39,8 @@ const TEXT = {
     y5: "なんねんも", r5: "しょうとつの ふゆ", t5: "衝突の冬", l5: "ほこりと すすで 何年も 日が ささない。\nくらくて さむくて、しょくぶつが そだたない", cold: "くらい… さむい…", chain: "たべものの つながり", broken: "きれた！",
     y6: "そして…", r6: "やく 4ぶんの3の しゅるいが", t6: "いなくなった", l6: "とり いがいの きょうりゅうは みんな きえた。\nインドの 火山も えいきょう した という せつも", pct: "やく75%", india: "インドの 火山も？",
     y7: "いまも", r7: "いきのこった なかま", t7: "とりは きょうりゅう！", l7: "小さな ほにゅうるいと とりが いきのこった。\nとりは きょうりゅうの しそん なんだ！", mammal: "ほにゅうるい", bird: "とり", me: "ぼくも\nきょうりゅうの なかま！",
-    recap: "まとめ", keys: ["1おく6500まんねん くらした", "はば10kmの 小惑星", "チクシュルーブ 180km", "イリジウムの うすい そう", "しょうとつの ふゆ", "とりは いきている きょうりゅう"], exam: "つぎは\nテスト！", bye: "おぼえた かな？",
+    y8: "2026ねん 7がつ", news: "さいしん ニュース", r8: "ニッケルで わかった", t8: "さむさの もとは ほこり", l8: "イオウの すくない めずらしい 小惑星だった。\nながい さむさは おもに ほこりの せい", ni: "Ni", rare: "めずらしい しゅるい", far: "とおくから きた？", still: "やっぱり げんいんは\n小惑星！",
+    recap: "まとめ", keys: ["1おく6500まんねん くらした", "はば10kmの 小惑星", "チクシュルーブ 180km", "イリジウムの うすい そう", "ほこりで しょうとつの ふゆ", "とりは いきている きょうりゅう"], exam: "つぎは\nテスト！", bye: "おぼえた かな？",
   },
   en: {
     channel: "Peacock Mochi's Earth Class",
@@ -48,7 +52,8 @@ const TEXT = {
     y5: "For years", r5: "dark, cold years", t5: "Impact winter", l5: "Dust and soot hid the sun for years.\nIt got dark and cold, and plants struggled", cold: "So dark... so cold...", chain: "The food chain", broken: "Broken!",
     y6: "And so...", r6: "about three quarters of all species", t6: "Disappeared", l6: "Every dinosaur but the birds was gone.\nSome think volcanoes in India added stress", pct: "About 75%", india: "India's volcanoes?",
     y7: "Still today", r7: "the survivors", t7: "Birds are dinosaurs!", l7: "Small mammals and birds survived.\nBirds come from dinosaurs!", mammal: "Mammals", bird: "Birds", me: "I'm part of\nthe dinosaur family!",
-    recap: "Recap", keys: ["Lived 165 million years", "A 10 km asteroid", "Chicxulub: 180 km", "A thin iridium layer", "Impact winter", "Birds are living dinosaurs"], exam: "Now,\nthe exam!", bye: "Got it all?",
+    y8: "July 2026", news: "Latest news", r8: "what nickel told us", t8: "Dust made the cold", l8: "It was a rare, dry asteroid with little sulfur.\nSo mostly dust hid the sun for so long", ni: "Ni", rare: "Rare type", far: "From far away?", still: "Still, the asteroid\nwas the cause!",
+    recap: "Recap", keys: ["Lived 165 million years", "A 10 km asteroid", "Chicxulub: 180 km", "A thin iridium layer", "Impact winter: dust hid the sun", "Birds are living dinosaurs"], exam: "Now,\nthe exam!", bye: "Got it all?",
   },
 };
 const DOTS = [GOLD, "#ffb347", "#b88a58", GREY, "#4a4452", SEA];
@@ -519,6 +524,44 @@ const survivors = {
   },
 };
 
+// The latest news (Science Advances, July 2026; a team from the University of British Columbia and others): the
+// nickel in the thin clay layer says the rock was a rare, dry kind (a "CO chondrite") with little sulfur, likely from
+// far out, near Jupiter or beyond. So the long cold came mostly from dust, not sulfur. The asteroid is still the cause.
+const NEWS_LAYERS = [[470, 46, "#d4b07a"], [516, 14, "#5b5560"], [530, 50, "#b88a58"], [580, 60, "#a77a4a"], [640, 70, "#946a40"]];
+const news = {
+  id: "news", beats: 12, label: "y8",
+  draw(g, s) {
+    const { b, T, t } = s;
+    g.sky("#dfe9ff", "#fff6e6", 470);
+    g.dots("rgba(79,168,216,0.12)", 44, 5, t * 10);
+    g.chip(T.news, W / 2, 170, { size: 26, fill: "#ffe14d", scale: pop(b, 0.3, 0.5), align: "center" });
+    // the rock, cut open again, and the thin clay layer from 66 million years ago
+    for (const [y, h, fill] of NEWS_LAYERS) g.rr(-10, y, W + 20, h, 0, fill, INK, 3);
+    [[400, 570, 0.3], [470, 620, -0.3]].forEach(([x, y, rot]) => bone(g, x, y, rot));
+    // a scientist looks at it with a magnifying glass, and finds nickel
+    const mx = lerp(210, 290, ease.inOut(seg(b, 1, 3.4)));
+    g.line(mx - 34, 489, mx - 66, 452, "#7a4a30", 12);
+    g.oval(mx, 523, 44, 44, "rgba(210,236,255,0.35)", INK, 7);
+    g.burst(250, 420, 36, { fill: "#a8e0c8", scale: pop(b, 3.4, 0.5), rot: Math.sin(b * Math.PI) * 0.06 });
+    if (b >= 3.4) g.telop(T.ni, 250, 422, 34, { fill: "#fff", scale: pop(b, 3.4, 0.5), max: 60 });
+    g.mochi("panda", b >= 8 ? "win" : "idle", 100, 478 - hop(b, 0.2) * 6, 110, { wear: ["monocle"] });
+    // where the rock came from: far out, near Jupiter
+    const jk = pop(b, 4.4, 0.5);
+    if (jk > 0) {
+      g.at(492, 246, { scale: jk }, () => {
+        g.oval(0, 0, 34, 34, "#f2c48a", INK, 4);
+        for (const y of [-12, 4]) g.rr(-30, y, 60, 7, 3, "#d8955a", null, 0);
+      });
+    }
+    const p = ease.out(seg(b, 5, 7));
+    if (b >= 5) asteroid(g, lerp(470, 400, p), lerp(280, 316, p), lerp(14, 34, p), t * 1.5);
+    g.chip(T.rare, 410, 378, { size: 21, fill: "#fff3c4", scale: pop(b, 6.4, 0.4), align: "center" });
+    g.chip(T.far, 410, 428, { size: 20, fill: "#e6e3f0", scale: pop(b, 7, 0.4) * (1 - seg(b, 9.4, 9.8)), align: "center" });
+    g.bubble(T.still, 140, 360, { size: 22, scale: pop(b, 8.6, 0.4), max: 250 });
+    board(g, s, 8);
+  },
+};
+
 const recap = {
   id: "recap", beats: 12,
   draw(g, s) {
@@ -556,6 +599,7 @@ const MUSIC = {
   winter: calm(["Am", "Em", "F", "E"], ["0_______", "0___1___", "2_______", "1_______"]),
   gone: calm(["Dm", "Am", "F", "E"], ["0___2___", "0_______", "2___1___", "0_______"]),
   survivors: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___"], wave: "p25", lead: 0.22 }),
+  news: (beats) => band(beats, { chords: ["F", "G", "Em", "Am"], drums: "k..hs..h", bass: 0.4, arp: 0.1, riff: ["0-2-4---", "1-2-3---", "2-1-0---", "0_______"], wave: "p12", lead: 0.2 }),
   recap: (beats) => band(beats, { chords: ["C", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2] }),
 };
 
@@ -570,6 +614,7 @@ const CUES = {
   winter: (T) => [[0.4, "cloud", 0.4], [1.2, said(T.r5), 0.6], [3, "shh", 0.4], ...[0, 1, 2].map((i) => [6.4 + i * 0.6, "pon", 0.4]), [BREAK, "bad", 0.5], [BREAK + 0.8, "block", 0.6]],
   gone: (T) => [[1.2, said(T.r6), 0.6], [5, "select", 0.5], [6, "lose", 0.3], [9, "pon", 0.4]],
   survivors: (T) => [[0.8, "pon", 0.5], [1.2, said(T.r7), 0.6], [2.6, "candy", 0.4], [EQUALS, "evolved", 0.5], [8, "bighit", 0.5], [8.6, said(T.me), 0.6]],
+  news: (T) => [[0.3, "star", 0.5], [1.2, said(T.r8), 0.6], [3.4, "candy", 0.4], [4.4, "pon", 0.4], [6.4, "select", 0.5], [8.6, said(T.still), 0.6]],
   recap: (T) => [...T.keys.map((_, i) => [0.8 + i * 0.9, "select", 0.4]), [7.4, said(T.bye), 0.6], [8.6, "bighit", 0.7], [8.8, "win", 0.4]],
 };
 
@@ -578,7 +623,7 @@ export const show = makeShow({
   host: HOST,
   text: TEXT,
   cast: ["mochi", "panda"],
-  scenes: [title, age, impact, crater, clue, winter, gone, survivors, recap],
+  scenes: [title, age, impact, crater, clue, winter, gone, survivors, news, recap],
   music: MUSIC,
   cues: CUES,
   voices: { host: note("A4") },
