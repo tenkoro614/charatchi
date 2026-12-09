@@ -129,12 +129,12 @@ export const TOPICS = Object.freeze([
   {
     id: "abc-conjecture",
     title: N("ABC予想（よそう）", "The abc Conjecture"),
-    summary: N("たし算と かけ算の ふしぎな なぞ。しょうめいは いまも ぎろん中！", "A puzzle where adding meets multiplying, and a proof still being debated!"),
+    summary: N("たし算と かけ算の ふしぎな なぞ。AIも てつだう さいしんの しょうめいは、まだ たしかめ中！", "A puzzle where adding meets multiplying. The newest proofs, even one made with AI, are still being checked!"),
     subject: N("算数・数学", "Math"),
     released: "2026-12-08",
     teacher: "cuckoo",
     lesson: "abc-conjecture",
-    about: "the abc conjecture: whole numbers a + b = c with no common factor, primes as the building blocks of multiplication, the radical rad(abc) (each different prime once, e.g. rad(1·8·9) = 6), c is usually smaller than rad(abc) but rarely bigger (1 + 8 = 9 > 6), the conjecture by Oesterlé and Masser (1985) that c is almost never much bigger than rad(abc), and Shinichi Mochizuki's IUT proof (announced 2012, published in PRIMS in 2021) whose correctness is still debated (Scholze and Stix, 2018)",
+    about: "the abc conjecture: whole numbers a + b = c with no common factor, primes as the building blocks of multiplication, the radical rad(abc) (each different prime once, e.g. rad(1·8·9) = 6), c is usually smaller than rad(abc) but rarely bigger (1 + 8 = 9 > 6), the conjecture by Oesterlé and Masser (1985) that c is almost never much bigger than rad(abc), and Shinichi Mochizuki's IUT proof (announced 2012, published in PRIMS in 2021) whose correctness is still debated (Scholze and Stix, 2018); latest news as of December 2026: computers have begun checking IUT with the Lean proof assistant (not finished), and on December 7, 2026 Levent Alpöge announced that he and a colleague proved the abc conjecture for number fields with heavy help from AI, but the full proof has not been released, so other mathematicians have not checked it; nothing is settled yet",
     passAt: 4,
     reactions: [
       R(1.2, "excited", "さんすうの じかん だ！", "Math time!"),
@@ -144,7 +144,8 @@ export const TOPICS = Object.freeze([
       R(31.5, "happy", "5 は 30 より ずっと 小さいね", "5 is way smaller than 30"),
       R(38.5, "surprised", "えっ、9 の ほうが 大きい！？", "Wait, 9 is bigger!?"),
       R(56, "curious", "まだ だれにも わからない なんて… ドキドキ", "Nobody is sure yet... my heart is racing"),
-      R(68, "proud", "すうじの なぞ、すこし わかった 気がする！", "I think I get the mystery a little!"),
+      R(69, "curious", "AIも しょうめいを てつだう んだ… でも まだ わからないね", "AI helped with a proof... but nobody knows yet"),
+      R(74, "proud", "すうじの なぞ、すこし わかった 気がする！", "I think I get the mystery a little!"),
     ],
     exam: [
       Q(
@@ -160,10 +161,10 @@ export const TOPICS = Object.freeze([
         N("1×8×9 = 2×2×2×3×3。ちがう 素数 2 と 3 を 1こずつ かけて 2×3 = 6。", "1×8×9 = 2×2×2×3×3. Take each different prime once: 2×3 = 6."),
       ),
       Q(
-        N("2 + 3 = 5 の とき、c と rad(2×3×5) は どちらが 大きい？", "For 2 + 3 = 5, which is bigger: c or rad(2×3×5)?"),
-        [N("c（5）の ほうが 大きい", "c (5) is bigger"), N("rad（30）の ほうが 大きい", "rad (30) is bigger"), N("おなじ", "They are equal")],
+        N("2026ねん 12月、AIの 力を かりた 新しい しょうめいが はっぴょう された。ただしいのは どれ？", "In December 2026 a new proof was announced with the help of AI. What is true about it?"),
+        [N("みんなが ただしいと みとめた", "Everyone agreed it is right"), N("ほかの 数学者は まだ たしかめて いない", "It hasn't been checked by other mathematicians yet"), N("ABC予想は まちがいだと わかった", "It proved that abc is false")],
         1,
-        N("rad(2×3×5) = 30。5 < 30 で、これが ふつうの すがた だよ。", "rad(2×3×5) = 30, and 5 < 30. That is the usual case."),
+        N("しょうめいの 中みは まだ 見せて いないので、ほかの 数学者は まだ たしかめられない。だから ABC予想は まだ きまって いないよ。", "The full proof hasn't been released, so other mathematicians can't check it yet. The abc conjecture is still not settled."),
       ),
       Q(
         N("ABC予想は かんたんに いうと どんな 予想？", "Put simply, what does the abc conjecture say?"),

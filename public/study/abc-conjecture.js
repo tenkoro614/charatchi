@@ -5,9 +5,12 @@
 //   a + b = c (1 + 8 = 9) · primes are the building blocks · rad(abc): each different prime once (rad(1·8·9) = 6) ·
 //   usually c < rad (2 + 3 = 5 < 30) · rarely c > rad (9 > 6) · the conjecture (Oesterlé and Masser, 1985) ·
 //   Mochizuki's IUT proof (2012, published in PRIMS in 2021), still debated (Scholze and Stix, 2018) ·
-//   why it matters: adding meets multiplying, and Fermat's Last Theorem for big exponents.
+//   why it matters: adding meets multiplying, and Fermat's Last Theorem for big exponents ·
+//   the latest news (as of December 2026): computers have begun checking IUT with the Lean proof assistant (not
+//   finished), and on December 7, 2026 Levent Alpöge announced a new proof made with heavy help from AI, not yet
+//   released, so nobody else has checked it. Two roads to a proof, both still being checked: nothing is settled.
 // It ends on a recap and sends the class to the exam (public/study/topics.js asks about exactly these things).
-// Tempo: 120 BPM, 142 beats (71 s).
+// Tempo: 120 BPM, 154 beats (77 s).
 import { W, INK, lerp, seg, rnd, ease, pop, slam } from "../shows/stage.js";
 import { frac, hop, bob, shaken, jolt, band, makeShow } from "../shows/trip.js";
 import { note } from "../sound.js";
@@ -37,7 +40,10 @@ const TEXT = {
     k7: "2012ねん〜", r7: "もちづき しんいち（京都大学 RIMS）", t7: "望月 新一", l7: "「IUT理論」で しょうめいを はっぴょう。\nただしいかは いまも ぎろん中",
     e2012: "しょうめいを はっぴょう", e2018: "ショルツェと スティックス\n「ここが うまく いかない」", e2021: "ざっし PRIMS に のる", debated: "いまも ぎろん中",
     k8: "なぜ？", r8: "なぜ だいじ？", t8: "たし算 と かけ算", l8: "ただしければ フェルマーの 最終定理（大きな n）\nなども みじかく しめせる！", fermat: "フェルマーの 最終定理",
-    recap: "まとめ", keys: ["c は a と b の たし算", "素数は かけ算の ブロック", "ちがう 素数を 1こずつ かける", "ふつう c は rad より 小さい", "しょうめいは いまも ぎろん中"], exam: "つぎは\nテスト！", bye: "わかった かな？",
+    k9: "2026ねん", r9: "しょうめいへの 2つの みち", t9: "まだ たしかめ中", l9: "どちらも まだ たしかめ おわって いない。\nABC予想は まだ きまって いない！",
+    news: "さいしん ニュース", lean: "IUT を コンピューターで\nチェック しはじめた", leanNot: "まだ とちゅう",
+    ai: "12月7日 アルポゲさん たちが\nAIの 力で しょうめいを はっぴょう", aiNot: "中みは まだ 見せて いない", nobody: "まだ だれも たしかめて いない",
+    recap: "まとめ", keys: ["c は a と b の たし算", "素数は かけ算の ブロック", "ちがう 素数を 1こずつ かける", "ふつう c は rad より 小さい", "しょうめいは まだ たしかめ中"], exam: "つぎは\nテスト！", bye: "わかった かな？",
   },
   en: {
     channel: "Cuckoo Mochi's Math Class",
@@ -52,7 +58,10 @@ const TEXT = {
     k7: "From 2012", r7: "Kyoto University (RIMS)", t7: "Shinichi Mochizuki", l7: "He announced a proof with his new\nIUT theory. Is it right? Still debated",
     e2012: "A proof is announced", e2018: "Scholze and Stix:\n\"one step does not work\"", e2021: "Printed in PRIMS", debated: "Still debated",
     k8: "Why?", r8: "why it matters", t8: "Adding meets ×", l8: "If true, it gives short proofs of things\nlike Fermat's Last Theorem (big n)", fermat: "Fermat's Last Theorem",
-    recap: "Recap", keys: ["c is a plus b", "Primes are the blocks of ×", "Each different prime, once", "c is usually below rad", "The proof: still debated"], exam: "Now,\nthe exam!", bye: "Got it?",
+    k9: "2026", r9: "two roads to a proof", t9: "Still being checked", l9: "Neither one has been fully checked yet.\nThe abc conjecture is not settled!",
+    news: "Latest news", lean: "Computers have started\nchecking IUT, step by step", leanNot: "Not finished",
+    ai: "Dec 7: Levent Alpöge and a colleague\nannounce a proof made with AI's help", aiNot: "The full proof isn't out yet", nobody: "Nobody else has checked it yet",
+    recap: "Recap", keys: ["c is a plus b", "Primes are the blocks of ×", "Each different prime, once", "c is usually below rad", "Proofs: still being checked"], exam: "Now,\nthe exam!", bye: "Got it?",
   },
 };
 const SYMS = ["1+8=9", "2, 3, 5", "rad", "c<rad", "?"];
@@ -391,6 +400,51 @@ const why = {
   },
 };
 
+/** A news card: an icon on the left, what happened, and in red what is still missing. */
+function newsCard(g, y, k, head, not, icon) {
+  if (k <= 0) return;
+  g.at(W / 2, y, { scale: k }, () => {
+    g.rr(-246, -64, 492, 128, 18, PAPER, INK, 4);
+    icon();
+    g.text(head, 56, -18, 19, { max: 296, weight: 800 });
+    g.text(not, 56, 38, 19, { fill: RED, max: 296 });
+  });
+}
+const NOBODY = 7.6;
+const news = {
+  id: "news", beats: 12, label: "k9",
+  draw(g, s) {
+    const { b, T, t } = s;
+    g.fill("#f2f6ff");
+    g.dots("rgba(122,92,192,0.12)", 44, 6, t * 14);
+    g.chip(T.news, W / 2, 190, { size: 28, fill: "#ffd1e0", scale: pop(b, 0.3, 0.5), align: "center" });
+    // road 1: a computer checks IUT one step at a time, and is not done
+    const fill = 0.62 * ease.out(seg(b, 2, 5));
+    newsCard(g, 304, pop(b, 1.2, 0.45), T.lean, T.leanNot, () => {
+      g.rr(-226, -44, 104, 72, 10, "#2f3b52", INK, 4);
+      g.text("Lean", -174, -18, 22, { fill: "#fff", max: 90 });
+      g.rr(-214, 4, 80, 12, 6, "#55607a", null, 0);
+      if (fill > 0) g.rr(-214, 4, 80 * fill, 12, 6, GREEN, null, 0);
+      g.rr(-186, 28, 24, 14, 3, "#9aa3b5", INK, 3);
+    });
+    // road 2: a new proof made with AI, still in a closed box
+    newsCard(g, 456, pop(b, 4.4, 0.45), T.ai, T.aiNot, () => {
+      g.at(-174, 0, { rot: Math.sin(t * 3) * 0.04 }, () => {
+        g.rr(-48, -30, 96, 66, 10, "#c08a5a", INK, 4);
+        g.rr(-54, -42, 108, 18, 6, "#d9a674", INK, 4);
+        g.text("AI", 0, 4, 30, { fill: "#fff", max: 70 });
+      });
+    });
+    // nobody has opened the box to check it yet
+    if (b >= NOBODY) {
+      [[90, 402], [250, 396], [140, 520]].forEach(([x, y], i) => g.text("?", x, y - hop(b, i * 0.3) * 8, 30, { fill: "#7a5cc0", max: 30 }));
+    }
+    g.chip(T.nobody, 214, 582, { size: 21, fill: "#fff3c4", scale: pop(b, NOBODY, 0.5), align: "center" });
+    g.mochi(HOST, b >= NOBODY ? "hurt" : "idle", 484, 672, 92, { ...bob(b, 0.5), flip: true });
+    board(g, s, 9);
+  },
+};
+
 const recap = {
   id: "recap", beats: 12,
   draw(g, s) {
@@ -429,6 +483,7 @@ const MUSIC = {
   conjecture: calm(["F", "C", "Dm", "G"], ["0_2_4_2_", "0_2_4_2_", "0_2_3_2_", "4___4___"]),
   mochizuki: calm(["Am", "F", "C", "G"], ["0___2___", "0___1___", "2___1___", "0_______"]),
   why: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___"], wave: "p25", lead: 0.22 }),
+  news: calm(["Am", "F", "Dm", "E"], ["0___2___", "1___2___", "0___1___", "2_______"]),
   recap: (beats) => band(beats, { chords: ["C", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2] }),
 };
 
@@ -443,6 +498,7 @@ const CUES = {
   conjecture: (T) => [[1, "pon", 0.5], [1.6, "pon", 0.5], [1.8, said(T.l6), 0.5], [7.6, "huh", 0.4], [9.5, "select", 0.4]],
   mochizuki: (T) => [[1, "swish", 0.4], [1.4, said(T.t7), 0.5], ...ROWS.map((_, i) => [2.4 + i * 2.6, "select", 0.45]), [10.5, "huh", 0.5], [11.5, "pon", 0.4]],
   why: (T) => [[0.8, "swish", 0.4], [1.2, said(T.r8), 0.5], [2.6, "star", 0.5], [5, "evolved", 0.5]],
+  news: (T) => [[0.3, "bighit", 0.5], [0.8, said(T.news), 0.5], [1.2, "select", 0.4], [4.4, "select", 0.4], [NOBODY, "huh", 0.5]],
   recap: (T) => [...SYMS.map((_, i) => [0.8 + i, "select", 0.4]), [7, said(T.bye), 0.6], [8.6, "bighit", 0.7], [8.8, "win", 0.4]],
 };
 
@@ -451,7 +507,7 @@ export const show = makeShow({
   host: HOST,
   text: TEXT,
   cast: ["mochi", "panda", "pizza"],
-  scenes: [title, addition, primes, radical, usual, rare, conjecture, mochizuki, why, recap],
+  scenes: [title, addition, primes, radical, usual, rare, conjecture, mochizuki, why, news, recap],
   music: MUSIC,
   cues: CUES,
   voices: { host: note("G4") },
