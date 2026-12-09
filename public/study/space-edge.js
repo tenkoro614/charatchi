@@ -5,8 +5,11 @@
 //   a light-year · looking far away is looking into the past · the Big Bang, about 13.8 billion years ago ·
 //   the oldest light we can see (the cosmic microwave background) · the observable universe, 46.5 billion
 //   light-years in radius · the expanding universe (Hubble, 1929) · is there an edge? nobody knows yet.
+// Then a scene of the latest news: the James Webb Space Telescope (JWST) found MoM-z14, the farthest galaxy known
+// so far, whose light left it about 280 million years after the Big Bang (redshift 14.44); seen in 2025, the paper
+// came out in January 2026, and it still holds the record. We see closer and closer to the start, but no edge.
 // It ends on the numbers again and sends the class to the exam (public/study/topics.js asks about what is shown
-// here). Tempo: 120 BPM, 126 beats (63 s).
+// here). Tempo: 120 BPM, 138 beats (69 s).
 import { W, INK, lerp, seg, rnd, ease, pop, slam } from "../shows/stage.js";
 import { frac, hop, bob, within, shaken, jolt, band, makeShow } from "../shows/trip.js";
 import { note } from "../sound.js";
@@ -41,6 +44,8 @@ const TEXT = {
     hubble: "1929ねん ハッブルが はっけん",
     k7: "まだ なぞ", r7: "うちゅうの はしっこは ある？", t7: "まだ わからない！", l7: "どこまでも つづく？ ボールの おもての ように\nはしの ない かたち？ かがくでも まだ なぞ",
     walk: "あるいても あるいても はしに つかない", endless: "どこまでも？", noEdge: "はしの ない たま？", horizon: "さかいは かべ じゃなく 地平線",
+    k8: "さいしん ニュース", r8: "ジェイムズ・ウェッブ うちゅう ぼうえんきょう", t8: "いちばん とおい ぎんが", l8: "なまえは MoM-z14。ビッグバンから やく\n2おく8000まんねん あとに 出た ひかりが 見えた",
+    jwst: "JWST", dated: "2025ねんに 見つけ、2026ねんに はっぴょう", galaxyName: "MoM-z14", record: "いまも せかい きろく！", closer: "はじまりに ちかづく… でも はしは 見えない",
     recap: "まとめ", nums: ["1こうねん", "138おくねん", "38まんねん", "465おくこうねん", "？"],
     keys: ["ひかりの 1ねんの たび", "ビッグバンから いままで", "いちばん むかしの ひかり", "見える うちゅうの はんけい", "はしっこは まだ なぞ"],
     exam: "つぎは\nテスト！", bye: "おぼえた かな？",
@@ -62,6 +67,8 @@ const TEXT = {
     hubble: "1929: Hubble finds it",
     k7: "Still a mystery", r7: "is there an edge?", t7: "Nobody knows yet!", l7: "Endless? Or like a ball's surface, with\nno edge at all? Science doesn't know yet",
     walk: "Walk and walk, and never reach an edge", endless: "Endless?", noEdge: "No-edge ball?", horizon: "A horizon, not a wall",
+    k8: "Latest news", r8: "the James Webb Space Telescope (JWST)", t8: "The farthest galaxy", l8: "It's called MoM-z14. Its light left it about\n280 million years after the Big Bang",
+    jwst: "JWST", dated: "Seen in 2025, reported in January 2026", galaxyName: "MoM-z14", record: "Still the record!", closer: "Closer to the start, but still no edge",
     recap: "Recap", nums: ["1 light-year", "13.8 bn years", "380,000 years", "46.5 bn ly", "?"],
     keys: ["light's trip in a year", "since the Big Bang", "the oldest light we see", "radius of what we see", "the edge: a mystery"],
     exam: "Now,\nthe exam!", bye: "Got it all?",
@@ -169,6 +176,38 @@ function ringed(g, x, y, r, fill, t) {
     g.c.beginPath();
     g.c.ellipse(0, 0, r * 1.8, r * 0.5, 0, 0, Math.PI);
     g.paint(null, "#ffe9a8", 7);
+  });
+}
+
+/** A six-sided tile, pointy at the top. */
+function hex(g, x, y, r, fill, lw = 2.5) {
+  const points = [];
+  for (let k = 0; k < 6; k++) points.push([x + Math.cos(Math.PI / 6 + (k * Math.PI) / 3) * r, y + Math.sin(Math.PI / 6 + (k * Math.PI) / 3) * r]);
+  g.path(points);
+  g.paint(fill, INK, lw);
+}
+
+/** The James Webb Space Telescope: a gold mirror of 18 six-sided tiles on top of a layered sunshield. */
+function webb(g, x, y, s, scale = 1) {
+  if (scale <= 0) return;
+  g.at(x, y, { scale }, () => {
+    for (let i = 2; i >= 0; i--) {
+      g.path([[-96 + i * 8, 84 + i * 9], [0, 52 + i * 9], [96 - i * 8, 84 + i * 9], [0, 116 + i * 9]]);
+      g.paint(["#c9b8ff", "#e0d4ff", "#f3eeff"][i], INK, 3);
+    }
+    g.line(0, 70, 0, 40, INK, 6);
+    // the mirror: two rings of tiles round a hole in the middle
+    for (let q = -2; q <= 2; q++) {
+      for (let r = -2; r <= 2; r++) {
+        const d = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
+        if (d === 0 || d > 2) continue;
+        hex(g, s * Math.sqrt(3) * (q + r / 2), s * 1.5 * r, s * 0.96, (q + r) % 2 ? GOLD : "#ffc21a");
+      }
+    }
+    hex(g, 0, 0, s * 0.9, "#3a3352");
+    // three legs hold the small mirror out in front
+    for (const a of [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6]) g.line(Math.cos(a) * s * 3.4, Math.sin(a) * s * 3.4, 0, 0, "#5a5470", 3);
+    g.oval(0, 0, s * 0.32, s * 0.32, "#d8d0e8", INK, 2.5);
   });
 }
 
@@ -492,6 +531,43 @@ const edge = {
   },
 };
 
+const news = {
+  id: "news", beats: 12, label: "k8",
+  draw(g, s) {
+    const { b, T, t } = s;
+    space(g, t, { seed: 9, top: "#0a0c1e", bottom: NIGHT });
+    // far, far away: a tiny young galaxy, glowing red
+    const gx = 420;
+    const gy = 280;
+    const seen = pop(b, 2, 0.5);
+    if (seen > 0) {
+      const glow = 1 + Math.sin(t * 3) * 0.12;
+      g.oval(gx, gy, 30 * glow * seen, 30 * glow * seen, "rgba(255,140,120,0.22)", null, 0);
+      g.oval(gx, gy, 16 * glow * seen, 16 * glow * seen, "rgba(255,180,150,0.35)", null, 0);
+      galaxy(g, gx, gy, 9, t * 0.3, "#ffb3a0", seen);
+      dashed(g, gx, gy, 44 * pop(b, 3, 0.5), "#ffd3e0", 3, t * 0.4);
+    }
+    g.chip(T.galaxyName, gx, gy + 66, { size: 22, fill: "#ffd3e0", scale: pop(b, 3.4, 0.4), align: "center" });
+    // its light, on a very long trip to the telescope
+    const wx = 150;
+    const wy = 400;
+    if (b > 2.5) {
+      for (let i = 0; i < 3; i++) {
+        const p = frac(b * 0.3 + i / 3);
+        photon(g, lerp(gx, wx + 20, p), lerp(gy, wy - 10, p), 6, [(wx - gx) * 0.06, (wy - gy) * 0.06]);
+      }
+    }
+    webb(g, wx, wy, 17, pop(b, 0.4, 0.6));
+    g.chip(T.jwst, wx, 560, { size: 20, fill: "#fff3c4", scale: pop(b, 1.4, 0.4), align: "center" });
+    // when it was seen, that it still holds the record, and what it means
+    g.chip(T.dated, W / 2, 168, { size: 20, fill: "#fff3c4", scale: pop(b, 1.6, 0.4) * (1 - seg(b, 5.2, 5.6)), align: "center" });
+    g.telop(T.record, W / 2, 172, 40, { fill: LIGHT, scale: slam(b, 5.8) * (1 - seg(b, 8.4, 8.8)), max: W - 80 });
+    g.chip(T.closer, W / 2, 168, { size: 20, fill: "#ffd3e0", scale: pop(b, 9, 0.4), align: "center" });
+    g.mochi(HOST, within(b, 5.8, 8.4) ? "win" : "idle", 482, 668, 100, { ...bob(b, 0.5), flip: true });
+    board(g, s, 8);
+  },
+};
+
 const recap = {
   id: "recap", beats: 12,
   draw(g, s) {
@@ -529,6 +605,7 @@ const MUSIC = {
   observable: dreamy(["C", "Em", "F", "G"], ["0_2_4___", "0_2_4___", "0_2_3___", "4_______"]),
   expand: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___"], wave: "p25", lead: 0.22 }),
   edge: dreamy(["Am", "F", "Dm", "E"], ["0___2___", "1___0___", "2___1___", "2_______"]),
+  news: dreamy(["F", "G", "Em", "Am"], ["0_2_4___", "2_4_2___", "4___2___", "0_______"]),
   recap: (beats) => band(beats, { chords: ["C", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2] }),
 };
 
@@ -542,6 +619,7 @@ const CUES = {
   observable: (T) => [[0.6, "pon", 0.5], [1.2, said(T.r5), 0.6], [3, "swish", 0.4], [4.6, "pon", 0.5], [8, "select", 0.4], [11, "good", 0.4]],
   expand: (T) => [[1.2, said(T.r6), 0.6], ...[1.5, 3.5, 5.5, 8.5, 10.5].map((at) => [at, "shh", 0.3]), [7, "pon", 0.5]],
   edge: (T) => [[1, "pon", 0.4], [1.2, said(T.r7), 0.6], [SPLIT, "swish", 0.4], [SPLIT + 2.4, "huh", 0.5], [12, "pon", 0.5]],
+  news: (T) => [[0.4, "pon", 0.4], [1.2, said(T.r8), 0.6], [2, "star", 0.4], [3.4, "select", 0.4], [5.8, "bighit", 0.6], [9, "huh", 0.4]],
   recap: (T) => [...T.nums.map((_, i) => [0.8 + i, "select", 0.4]), [7, said(T.bye), 0.6], [8.6, "bighit", 0.7], [8.8, "win", 0.4]],
 };
 
@@ -550,7 +628,7 @@ export const show = makeShow({
   host: HOST,
   text: TEXT,
   cast: ["mochi", "pizza", "panda", "balloon"],
-  scenes: [title, light, past, bigbang, cmb, observable, expand, edge, recap],
+  scenes: [title, light, past, bigbang, cmb, observable, expand, edge, news, recap],
   music: MUSIC,
   cues: CUES,
   voices: { host: note("E4") },

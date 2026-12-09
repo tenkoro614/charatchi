@@ -81,7 +81,7 @@ export const TOPICS = Object.freeze([
     released: "2026-12-08",
     teacher: "rocket",
     lesson: "space-edge",
-    about: "how far we can see into the universe: a light-year (the distance light travels in a year, about 9.5 trillion km), looking far away is looking into the past, the Big Bang about 13.8 billion years ago, the cosmic microwave background as the oldest light we can see (from about 380,000 years after the Big Bang), the observable universe about 46.5 billion light-years in radius because space stretched while the light travelled, the expanding universe shown by Hubble in 1929, and that nobody yet knows whether the universe has an edge: it may be infinite, or finite with no edge like the surface of a ball, and what we cannot see past is a horizon, not a wall",
+    about: "how far we can see into the universe: a light-year (the distance light travels in a year, about 9.5 trillion km), looking far away is looking into the past, the Big Bang about 13.8 billion years ago, the cosmic microwave background as the oldest light we can see (from about 380,000 years after the Big Bang), the observable universe about 46.5 billion light-years in radius because space stretched while the light travelled, the expanding universe shown by Hubble in 1929, and that nobody yet knows whether the universe has an edge: it may be infinite, or finite with no edge like the surface of a ball, and what we cannot see past is a horizon, not a wall. Latest news: the James Webb Space Telescope (JWST) found MoM-z14, the farthest galaxy known so far, whose light left it about 280 million years after the Big Bang (redshift 14.44); it was first seen in 2025, the paper came out in January 2026, and it is still the record holder. New telescopes see closer and closer to the beginning, but still no edge",
     passAt: 4,
     reactions: [
       R(1.2, "excited", "うちゅうの じゅぎょうだ！", "Space class!"),
@@ -91,7 +91,8 @@ export const TOPICS = Object.freeze([
       R(29, "curious", "いちばん むかしの ひかり かぁ", "The oldest light there is..."),
       R(44, "happy", "ふうせん みたいに ふくらんでる！", "It grows like a balloon!"),
       R(54, "worried", "はしっこ… まだ だれも しらないんだ", "The edge... nobody knows yet!"),
-      R(59, "proud", "うちゅうの こと ちょっと わかった！", "I know a bit about space now!"),
+      R(60.5, "surprised", "いちばん とおい ぎんが！ すごい ニュース！", "The farthest galaxy ever! Big news!"),
+      R(65, "proud", "うちゅうの こと ちょっと わかった！", "I know a bit about space now!"),
     ],
     exam: [
       Q(
@@ -113,16 +114,16 @@ export const TOPICS = Object.freeze([
         N("うちゅうは やく 138おくねん まえに、とても あつくて ぎゅっと つまった すがたで はじまったよ。", "The universe began about 13.8 billion years ago, very hot and squeezed tight."),
       ),
       Q(
-        N("1929ねんに ハッブルが たしかめた ことは？", "What did Hubble show in 1929?"),
-        [N("うちゅうは ちぢんでいる", "The universe is shrinking"), N("ぎんがが はなれていく：うちゅうは ふくらんでいる", "Galaxies are moving apart: the universe is expanding"), N("地球が うちゅうの まんなか", "Earth is the centre of the universe")],
-        1,
-        N("ぎんがは おたがいに はなれていく。ふうせんの もようの ように、うちゅうは ふくらんでいるんだ。", "Galaxies are all moving apart, like spots on a balloon being blown up: the universe is expanding."),
-      ),
-      Q(
         N("うちゅうに はしっこは ある？", "Does the universe have an edge?"),
         [N("まだ だれにも わからない", "Nobody knows yet"), N("ある。おおきな かべが ある", "Yes, there is a giant wall"), N("ある。138おく こうねん さきで おわる", "Yes, it ends 13.8 billion light-years away")],
         0,
         N("どこまでも つづくのか、ボールの おもての ように はしの ない かたちなのか、かがくでも まだ なぞ。見えない さかいは かべ じゃなくて 地平線だよ。", "It may go on for ever, or have no edge like a ball's surface. Science doesn't know yet. What we can't see past is a horizon, not a wall."),
+      ),
+      Q(
+        N("ジェイムズ・ウェッブ うちゅう ぼうえんきょう（JWST）が 見つけた ものは？", "What did the James Webb Space Telescope (JWST) find?"),
+        [N("うちゅうの はしっこに ある おおきな かべ", "A giant wall at the edge of the universe"), N("いちばん とおい ぎんが：ビッグバンから やく 2おく8000まんねん あとの もの", "The farthest galaxy known, from about 280 million years after the Big Bang"), N("ビッグバンより まえに できた 星", "A star made before the Big Bang")],
+        1,
+        N("JWSTが 見つけた MoM-z14は、いま しられている いちばん とおい ぎんが。その ひかりは ビッグバンから やく 2おく8000まんねん あとに 出たよ。それでも はしっこは まだ 見えない。", "JWST found MoM-z14, the farthest galaxy known so far. Its light left it about 280 million years after the Big Bang. Even so, no edge is in sight."),
       ),
     ],
   },
