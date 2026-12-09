@@ -286,6 +286,7 @@ node scripts/make-show-video.mjs japan-company en
 node scripts/make-show-video.mjs usa-day ja              # and uk-day; each in ja and en
 node scripts/make-show-video.mjs japan-company ja still 12.5 frame.jpg   # one frame
 node scripts/make-show-video.mjs japan-company ja sheet sheet.jpg        # three frames of every scene on one sheet
+node scripts/make-study-promo.mjs ja                     # → marketing/assets/study-promo-ja.mp4: the Study tab promotion (public/shows/study-promo.js)
 ```
 
 The movie is framed for TikTok and YouTube Shorts: the whole stage sits in the part of the picture every phone shows
