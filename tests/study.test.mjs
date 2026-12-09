@@ -111,7 +111,7 @@ test("the Study sheet has its words in both languages, and a drawn icon on its b
   const button = /<button[^>]*id="study-btn"[^>]*>([\s\S]*?)<\/button>/.exec(html)[1];
   assert.doesNotMatch(button, /\p{Extended_Pictographic}/u);
   const icons = readFileSync(new URL("assets/icons.svg", root), "utf8");
-  for (const id of ["book", "pencil"]) assert.ok(icons.includes(`<symbol id="${id}"`), id);
+  for (const id of ["book", "pencil", "hanamaru"]) assert.ok(icons.includes(`<symbol id="${id}"`), id);
   assert.ok(button.includes("/assets/icons.svg#book"));
 });
 

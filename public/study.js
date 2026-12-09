@@ -98,13 +98,20 @@ function badges(id) {
   const row = el("span", "study-badges");
   if (p.passed) {
     const tag = el("span", "badge-tag study-passed");
-    tag.append(icon("star"), el("span", "", t("study.passed")));
+    tag.append(icon("hanamaru"), el("span", "", t("study.passed")));
     row.append(tag);
   }
   if (p.tries) row.append(el("span", "badge-tag", t("study.best", { n: p.best, total: topicOf(id).exam.length })));
   else if (p.lessons) row.append(el("span", "badge-tag", t("study.watched")));
   else if (isRecent(topicOf(id).released, Date.now())) row.append(el("span", "badge-tag new-badge", t("study.new")));
   return row;
+}
+
+/** The teacher's red flower circle (hanamaru), stamped on what was passed. */
+function hanamaru(cls = "") {
+  const node = el("span", `study-hanamaru${cls ? ` ${cls}` : ""}`);
+  node.append(icon("hanamaru"));
+  return node;
 }
 
 function teacher(id, cls = "study-teacher") {
@@ -123,6 +130,10 @@ function listScreen() {
     const text = el("span", "study-card-text");
     text.append(el("small", "", local(item.subject)), el("strong", "", local(item.title)), el("span", "", local(item.summary)), badges(item.id));
     card.append(teacher(item.teacher), text);
+    if (done(item.id).passed) {
+      card.classList.add("passed");
+      card.append(hanamaru());
+    }
     card.addEventListener("click", () => {
       topic = item;
       go("topic");
@@ -138,6 +149,10 @@ function topicScreen() {
   const text = el("div");
   text.append(el("small", "", local(topic.subject)), el("strong", "", local(topic.title)), el("p", "", local(topic.summary)), badges(topic.id));
   head.append(teacher(topic.teacher), text);
+  if (p.passed) {
+    head.classList.add("passed");
+    head.append(hanamaru());
+  }
 
   const step = (n, glyph, title, note, onClick, seen) => {
     const card = el("button", `study-step${seen ? " seen" : ""}`);
@@ -437,6 +452,7 @@ function resultScreen({ result, delta }) {
     el("p", "study-verdict", t(result.passed ? "study.pass" : "study.fail", { pass: topic.passAt })),
   );
   if (gain > 0) card.append(el("span", "badge-tag", t("delta.happiness", { n: `+${gain}` })));
+  if (result.passed) card.append(hanamaru("big"));
   const actions = el("div", "study-actions");
   actions.append(
     button(result.passed ? "ghost-btn wide" : "primary-btn wide", t("study.retry"), startExam, "pencil"),
