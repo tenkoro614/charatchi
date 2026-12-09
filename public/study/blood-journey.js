@@ -6,8 +6,11 @@
 //   arteries out, veins back, capillaries between · two loops: heart → lungs → heart → body → heart ·
 //   blood's team: red cells (oxygen, red from the iron in hemoglobin), white cells (germs), platelets (small cuts) ·
 //   100,000 km of vessels, 2.5 times round the Earth, and a trip round the body in about a minute.
-// It ends on the six again, as a list, and sends the class to the exam (public/study/topics.js asks about exactly
-// these things). Tempo: 120 BPM, 120 beats (60 s).
+// Then the latest news: in 2026 a Stanford team (Stem Cell Reports) grew tiny bundles of blood vessels from human
+// cells, "vascular organoids", and put them as a patch on tired pig hearts, where they joined the heart's own tiny
+// vessels and helped it pump better. Tried in pigs, not yet in people.
+// It ends on the six and the news again, as a list, and sends the class to the exam (public/study/topics.js asks
+// about exactly these things). Tempo: 120 BPM, 132 beats (66 s).
 import { W, INK, lerp, seg, rnd, ease, pop, slam } from "../shows/stage.js";
 import { frac, hop, bob, band, tone, shifted, makeShow } from "../shows/trip.js";
 import { note } from "../sound.js";
@@ -34,7 +37,8 @@ const TEXT = {
     k5: "その5", r5: "けつえきの なかま", t5: "血の チーム", l5: "赤血球が 赤いのは ヘモグロビンの\nおかげ。中に 鉄（てつ）が あるよ",
     rn1: "せっけっきゅう", n1: "赤血球", j1: "さんそを はこぶ", rn2: "はっけっきゅう", n2: "白血球", j2: "ばいきんと たたかう", rn3: "けっしょうばん", n3: "血小板", j3: "小さな きずを ふさぐ",
     k6: "その6", r6: "血かんを ぜんぶ つなぐと", t6: "10まん km", l6: "地球を 2しゅう はんも する ながさ！\nでも 血は 1ぷん くらいで 一しゅう", laps: "しゅう", minute: "1ぷん くらい か もっと はやい！",
-    recap: "まとめ", keys: ["4つの へやの ポンプ", "1日 10まん回 ドクン", "動脈で でて 静脈で もどる", "はい と からだの 2つの わっか", "赤血球が さんそを はこぶ"], exam: "つぎは\nテスト！", bye: "おぼえた かな？",
+    k7: "さいしん ニュース", year: "2026ねん", r7: "けっかんの オルガノイド", t7: "ミニ 血かん", l7: "ラボで そだてた 小さな 血かんを\nブタの しんぞうに はったら げんきに！", lab: "ラボで そだてた", pig: "ブタで ためしたよ", better: "げんきに ドクン！", someday: "いつか 人の しんぞうも？",
+    recap: "まとめ", keys: ["4つの へやの ポンプ", "1日 10まん回 ドクン", "動脈で でて 静脈で もどる", "はい と からだの 2つの わっか", "赤血球が さんそを はこぶ", "ミニ血かんで ブタの しんぞう げんき"], exam: "つぎは\nテスト！", bye: "おぼえた かな？",
   },
   en: {
     channel: "Balloon Mochi's Body Class",
@@ -46,10 +50,11 @@ const TEXT = {
     k5: "Part 5", r5: "what's in blood", t5: "Blood's Team", l5: "Red cells are red thanks to hemoglobin,\nwhich has iron in it",
     rn1: "", n1: "Red cells", j1: "carry oxygen", rn2: "", n2: "White cells", j2: "fight germs", rn3: "", n3: "Platelets", j3: "patch small cuts",
     k6: "Part 6", r6: "all the vessels end to end", t6: "100,000 km", l6: "That's 2.5 times around the Earth!\nYet blood gets round you in about a minute", laps: "laps", minute: "About a minute, or less!",
-    recap: "Recap", keys: ["A pump with 4 rooms", "100,000 beats a day", "Out by arteries, back by veins", "Two loops: lungs and body", "Red cells carry oxygen"], exam: "Now,\nthe exam!", bye: "Got it all?",
+    k7: "Latest news", year: "2026", r7: "vascular organoids", t7: "Mini Blood Vessels", l7: "Tiny vessels grown in a lab, put on tired\npig hearts, helped them pump better!", lab: "Grown in a lab", pig: "Tested in pigs", better: "Pumping better!", someday: "Someday, people too?",
+    recap: "Recap", keys: ["A pump with 4 rooms", "100,000 beats a day", "Out by arteries, back by veins", "Two loops: lungs and body", "Red cells carry oxygen", "Mini vessels helped pig hearts"], exam: "Now,\nthe exam!", bye: "Got it all?",
   },
 };
-const SPOTS = [RED, "#ff8a5c", BLUE, "#4fb3a8", HEART];
+const SPOTS = [RED, "#ff8a5c", BLUE, "#4fb3a8", HEART, "#b07ad8"];
 
 // ------------------------------------------------------------------ what the teacher wears
 
@@ -538,20 +543,107 @@ const far = {
   },
 };
 
+/** A tiny ring of blood vessel, the kind grown in the lab dish. */
+function vesselLoop(g, x, y, r, rot = 0) {
+  const ring = [];
+  for (let i = 0; i <= 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    const d = r * (1 + 0.12 * Math.sin(a * 3 + rot));
+    ring.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8]);
+  }
+  g.path(ring);
+  g.paint(null, INK, 8);
+  g.path(ring);
+  g.paint(null, "#e37a96", 4);
+}
+
+/** A lab dish, seen from the side and a little above, with mini blood vessels growing in it (`grow` 0…1). */
+function dish(g, x, y, grow, t) {
+  g.oval(x, y + 14, 112, 34, "#d6ecf5", INK, 4);
+  g.rr(x - 112, y - 6, 224, 20, 0, "#d6ecf5", null, 0);
+  g.line(x - 112, y - 6, x - 112, y + 14, INK, 4);
+  g.line(x + 112, y - 6, x + 112, y + 14, INK, 4);
+  g.oval(x, y - 6, 112, 34, "#eef8fc", INK, 4);
+  g.oval(x, y - 6, 96, 26, "#ffe6ea", null, 0);
+  [[-60, -8], [-20, -16], [24, -4], [62, -12], [0, 8], [-40, 8], [44, 10]].forEach(([dx, dy], i) => {
+    const k = ease.back(seg(grow, i / 9, i / 9 + 0.3));
+    if (k > 0) vesselLoop(g, x + dx, y + dy - 6, 13 * k, t * 2 + i);
+  });
+}
+
+/** A small patch, like a bandage, made of the mini vessels. */
+function patch(g, x, y, k, rot = -0.25) {
+  if (k <= 0) return;
+  g.at(x, y, { scale: k, rot }, () => {
+    g.rr(-40, -24, 80, 48, 16, "#ffe0c2", INK, 4);
+    g.rr(-18, -14, 36, 28, 8, "#ffd0d8", INK, 2.5);
+    for (const dx of [-8, 8]) vesselLoop(g, dx, 0, 6, dx);
+  });
+}
+
+/** A round pink pig friend, drawn like a mochi. */
+function pig(g, x, y, k, b) {
+  if (k <= 0) return;
+  g.at(x, y - hop(b) * 6, { scale: k }, () => {
+    for (const side of [-1, 1]) {
+      g.path([[side * 22, -40], [side * 44, -58], [side * 42, -26]]);
+      g.paint("#ffb6c8", INK, 4);
+    }
+    g.oval(0, 0, 56, 46, "#ffc4d2", INK, 4);
+    for (const side of [-1, 1]) {
+      g.oval(side * 20, -10, 4.5, 6, INK, null, 0);
+      g.oval(side * 36, 12, 9, 6, "rgba(255,120,150,0.45)", null, 0);
+    }
+    g.oval(0, 10, 18, 12, "#ff9fb6", INK, 3.5);
+    for (const side of [-1, 1]) g.oval(side * 6, 10, 3, 4, INK, null, 0);
+  });
+}
+
+const news = {
+  id: "news", beats: 12, label: "k7",
+  draw(g, s) {
+    const { b, T, t } = s;
+    g.fill("#f2fbff");
+    g.dots("rgba(91,127,224,0.1)", 44, 6, t * 10);
+    g.chip(T.year, W - 96, 116, { size: 21, fill: "#dff4ff", scale: pop(b, 0.3, 0.4), align: "center" });
+    // mini blood vessels grow in the lab dish
+    dish(g, 150, 300, seg(b, 0.6, 2.6), t);
+    g.chip(T.lab, 150, 220, { size: 20, fill: "#fff3c4", scale: pop(b, 1, 0.4), align: "center" });
+    // a patch of them flies over to a tired heart and sticks on like a bandage
+    const fly = ease.inOut(seg(b, 3, 4.6));
+    const on = b >= 4.6;
+    heart(g, 390, 400, 0.58, on ? thump(b) : 0.4 * thump(b / 2));
+    if (b >= 3) {
+      if (!on) g.line(220, 280, 330, 330, "rgba(90,58,44,0.25)", 4);
+      patch(g, lerp(150, 430, fly), lerp(280, 390, fly) - Math.sin(fly * Math.PI) * 80, lerp(0.8, 0.9, fly));
+    }
+    if (on) {
+      for (let i = 0; i < 3; i++) g.star(390 + [-110, 110, 90][i], 400 + [-70, -60, 70][i], 14, GOLD, { scale: pop(b, 4.8 + i * 0.3, 0.4), rot: t * 2 + i });
+    }
+    g.chip(T.better, 390, 520, { size: 22, fill: "#ffd9de", scale: pop(b, 5.2, 0.5), align: "center" });
+    // tried in pigs; people, someday
+    pig(g, 110, 560, pop(b, 6.4, 0.5), b);
+    g.chip(T.pig, 122, 636, { size: 20, fill: "#ffe3ea", scale: pop(b, 6.6, 0.4), align: "center" });
+    g.chip(T.someday, 380, 610, { size: 22, fill: "#fff3c4", scale: pop(b, 8.4, 0.5), align: "center" });
+    g.mochi(HOST, "win", 470, 230, 100, { ...bob(b, 0, 0.1), wear: [mirror], flip: true });
+    board(g, s, 7);
+  },
+};
+
 const recap = {
   id: "recap", beats: 12,
   draw(g, s) {
     const { b, T, t } = s;
     g.fill("#fff0f0");
     g.dots("rgba(255,143,163,0.2)", 44, 6, t * 14);
-    g.telop(T.recap, W / 2, 168, 54, { fill: PINK, scale: slam(b, 0.2, 0.4) });
-    g.line(70, 248, 70, lerp(248, 640, ease.out(seg(b, 0.4, 5.4))), INK, 6);
+    g.telop(T.recap, W / 2, 156, 54, { fill: PINK, scale: slam(b, 0.2, 0.4) });
+    g.line(70, 228, 70, lerp(228, 608, ease.out(seg(b, 0.4, 5.4))), INK, 6);
     T.keys.forEach((key, i) => {
-      const k = pop(b, 0.8 + i, 0.45);
-      const y = 248 + i * 98;
+      const k = pop(b, 0.8 + i * 0.9, 0.45);
+      const y = 228 + i * 76;
       g.heart(70, y, 20, SPOTS[i], k);
       g.at(104, y, { scale: k }, () => {
-        g.rr(0, -34, 412, 68, 18, PAPER, INK, 4);
+        g.rr(0, -30, 412, 60, 18, PAPER, INK, 4);
         g.text(key, 206, 2, 25, { max: 380, weight: 800 });
       });
     });
@@ -574,6 +666,7 @@ const MUSIC = {
   loops: (beats) => band(beats, { chords: ["C", "F", "G", "C", "Am"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___", "0-2-4-2-"], wave: "p25", lead: 0.22 }),
   team: (beats) => band(beats, { chords: ["F", "G", "Em", "Am"], drums: "k.h.s.hk", bass: 0.45, arp: 0.08, riff: ["0-2-4___", "0-2-4___", "4-2-0___", "0_______"], wave: "p50", lead: 0.2 }),
   far: calm(["F", "G", "C", "C"], ["0_2_4_2_", "0_2_4_2_", "0_2_4_3_", "4___4___"]),
+  news: (beats) => band(beats, { chords: ["C", "F", "G"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "1-2-4___", "4-2-0___"], wave: "p25", lead: 0.2 }),
   recap: (beats) => band(beats, { chords: ["C", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2] }),
 };
 
@@ -588,7 +681,8 @@ const CUES = {
   loops: (T) => [[1.2, said(T.r4), 0.6], [1.4, "pon", 0.5], [2, "good", 0.35], [2.6, "select", 0.4], [9.4, "pon", 0.5], [10, "hello", 0.4]],
   team: (T) => [[1.2, said(T.r5), 0.5], [0.8, "pon", 0.5], [4.5, "pon", 0.5], [7.4, "block", 0.5], [8, "star", 0.5], [9, "pon", 0.5], [11.4, "good", 0.4], [12.4, "star", 0.5]],
   far: (T) => [[1.2, said(T.r6), 0.6], [1, "swish", 0.4], [7, "bighit", 0.6], [8.6, "pon", 0.5], [12, "evolved", 0.5]],
-  recap: (T) => [...T.keys.map((_, i) => [0.8 + i, "select", 0.4]), [7, said(T.bye), 0.6], [8.6, "bighit", 0.7], [8.8, "win", 0.4]],
+  news: (T) => [[0.3, "bighit", 0.5], [1.2, said(T.r7), 0.6], [1, "pon", 0.45], [3, "swish", 0.4], [4.6, "pon", 0.5], [4.8, "star", 0.5], [5, lubdub, 0.5], [6, lubdub, 0.5], [6.4, "pon", 0.45], [8.4, "good", 0.4]],
+  recap: (T) => [...T.keys.map((_, i) => [0.8 + i * 0.9, "select", 0.4]), [7, said(T.bye), 0.6], [8.6, "bighit", 0.7], [8.8, "win", 0.4]],
 };
 
 export const show = makeShow({
@@ -596,7 +690,7 @@ export const show = makeShow({
   host: HOST,
   text: TEXT,
   cast: ["mochi", "pizza", "panda"],
-  scenes: [title, pump, beat, roads, loops, team, far, recap],
+  scenes: [title, pump, beat, roads, loops, team, far, news, recap],
   music: MUSIC,
   cues: CUES,
   voices: { host: note("A4") },
