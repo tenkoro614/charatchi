@@ -193,7 +193,7 @@ export const TOPICS = Object.freeze([
     released: "2026-12-08",
     teacher: "pyramid",
     lesson: "oldest-civilization",
-    about: "Mesopotamia, the oldest civilization, between the Tigris and Euphrates rivers in today's Iraq: the Sumerians' first cities like Uruk (about 3500 BCE) fed by irrigation, cuneiform pressed into clay tablets (about 3200 BCE), the wheel for carts and pottery, ziggurat temple towers, counting in sixties (why an hour has 60 minutes), and King Hammurabi's code of laws in Babylon (about 1754 BCE); one of the four great river civilizations with Egypt, the Indus and the Yellow River",
+    about: "Mesopotamia, the oldest civilization, between the Tigris and Euphrates rivers in today's Iraq: the Sumerians' first cities like Uruk (about 3500 BCE) fed by irrigation, cuneiform pressed into clay tablets (about 3200 BCE), the wheel for carts and pottery, ziggurat temple towers, counting in sixties (why an hour has 60 minutes), and King Hammurabi's code of laws in Babylon (about 1754 BCE); latest news (November 2026): at Larsa in southern Iraq a French-Iraqi team is digging up a 3,800-year-old brick bridge over a canal about 22 m wide, with King Sin-iddinam's name on a brick, and a February 2026 study found Sumerian craftsmen mixed bitumen glue by careful recipes; one of the four great river civilizations with Egypt, the Indus and the Yellow River",
     passAt: 4,
     reactions: [
       R(1.2, "excited", "じゅぎょう はじまるよ！", "Class is starting!"),
@@ -203,7 +203,8 @@ export const TOPICS = Object.freeze([
       R(31, "excited", "くるくる まわる〜", "Round and round it goes~"),
       R(43.5, "surprised", "だから 60ぷん なんだ！", "So that's why it's 60 minutes!"),
       R(51, "worried", "目には 目を…きびしい！", "An eye for an eye... strict!"),
-      R(57, "proud", "テスト、がんばるぞ！", "I'll do my best on the exam!"),
+      R(57.5, "surprised", "3800ねん まえの 橋が でてきた！", "A 3,800-year-old bridge!"),
+      R(63, "proud", "テスト、がんばるぞ！", "I'll do my best on the exam!"),
     ],
     exam: [
       Q(
@@ -219,12 +220,6 @@ export const TOPICS = Object.freeze([
         N("あしの ペンで ねんどに おして かいた くさび形文字。せかいで いちばん 古い もじの ひとつだよ。", "Cuneiform was pressed into clay with a reed pen. It is some of the oldest writing in the world."),
       ),
       Q(
-        N("川の 水を 畑に ひいて、たべものが あまると なにが できた？", "When river water for the fields made extra food, what could grow?"),
-        [N("ウルクなどの まち", "Cities like Uruk"), N("大きな さばく", "A big desert"), N("ゆきの 山", "Snowy mountains")],
-        0,
-        N("たべものが あまったので、人が あつまって ウルクなどの まちが できたよ。", "With extra food, people could live together, and cities like Uruk grew."),
-      ),
-      Q(
         N("1じかんが 60ぷん なのは どうして？", "Why does an hour have 60 minutes?"),
         [N("王さまが 60さい だったから", "Because the king was 60 years old"), N("メソポタミアの 人が 60で かぞえて いたから", "Because people in Mesopotamia counted in sixties"), N("1にちが 60じかん だったから", "Because a day had 60 hours")],
         1,
@@ -235,6 +230,12 @@ export const TOPICS = Object.freeze([
         [N("ナポレオン", "Napoleon"), N("ツタンカーメン", "Tutankhamun"), N("ハンムラビ王", "King Hammurabi")],
         2,
         N("きげんぜん 1754ねんごろ、ハンムラビ王が 282の きまりを 石に きざんだ。ハンムラビ法典だよ。", "About 1754 BCE, King Hammurabi had 282 laws carved in stone: the Code of Hammurabi."),
+      ),
+      Q(
+        N("2026ねん、イラクの ラルサで みつかった ものは？", "In 2026, what was found at Larsa in Iraq?"),
+        [N("れんがに 王の なまえが ある、3800ねん まえの 橋", "A 3,800-year-old bridge with a king's name on a brick"), N("きんで できた ピラミッド", "A pyramid made of gold"), N("100ねん まえの でんしゃ", "A 100-year-old train")],
+        0,
+        N("フランスと イラクの チームが、大きな 運河に かかる 3800ねん まえの れんがの 橋を ほりだして いるよ。れんがには シン・イディナム王の なまえ！", "A French-Iraqi team is digging up a 3,800-year-old brick bridge over a big canal. One brick has King Sin-iddinam's name on it!"),
       ),
     ],
   },

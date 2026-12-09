@@ -6,8 +6,11 @@
 //   about 3500 BCE the Sumerians farm with river water and build the first cities, like Uruk · about 3200 BCE
 //   cuneiform pressed into clay · about 3500 BCE the wheel, for carts and pots · about 2100 BCE the ziggurats ·
 //   counting in sixties, still in every clock · about 1754 BCE the Code of Hammurabi of Babylon.
+// Then the latest news (reported November 2026): at Larsa in southern Iraq a French-Iraqi team is digging up a brick
+// bridge about 3,800 years old over a canal about 22 m wide, with King Sin-iddinam's name (he ruled about 1849-1843 BCE)
+// on one brick; and a February 2026 study found Sumerian bitumen glue was mixed by careful recipes.
 // It ends on the dates again, as a timeline, and sends the class to the exam (public/study/topics.js asks about
-// exactly these things). Tempo: 120 BPM, 120 beats (60 s).
+// exactly these things). Tempo: 120 BPM, 132 beats (66 s).
 import { W, INK, lerp, seg, rnd, ease, pop, slam } from "../shows/stage.js";
 import { hop, bob, within, shaken, jolt, band, makeShow } from "../shows/trip.js";
 import { note } from "../sound.js";
@@ -43,7 +46,9 @@ const TEXT = {
     hour: "1じかん ＝ 60ぷん", minute: "1ぷん ＝ 60びょう", split: "60は いろいろに わけられる！",
     y7: "きげんぜん 1754ねんごろ", r7: "バビロンの ハンムラビ王", t7: "ハンムラビ法典", l7: "石に きざんだ 282の きまり。\n「目には 目を、歯には 歯を」",
     babylon: "バビロン", king: "ハンムラビ王", eye: "目には 目を！", laws: "282の きまり",
-    recap: "まとめ", when: ["前3500", "前3200", "前2100", "前1754", "いま"], keys: ["まちと 車輪", "くさび形文字", "ジッグラト", "ハンムラビ法典", "60ぷん・60びょう"], exam: "つぎは\nテスト！", bye: "おぼえた かな？",
+    y8: "2026ねん 11がつ", news: "さいしん ニュース", r8: "イラクの むかしの まち ラルサで", t8: "3800ねん まえの 橋", l8: "大きな 運河（うんが）に かかる れんがの 橋を、\nいま ほりだして いる ところ！",
+    larsa: "ラルサ（いまの イラク）", team: "フランスと イラクの チーム", width: "はば 22m", brick: "王の なまえ入りの れんが", sin: "シン・イディナム王", reign: "前1849〜1843ねんごろの 王", glue: "アスファルトの のりの\nレシピも あったんだって！", glueWhen: "4000ねん いじょう まえ",
+    recap: "まとめ", when: ["前3500", "前3200", "前2100", "前1849", "前1754", "いま"], keys: ["まちと 車輪", "くさび形文字", "ジッグラト", "ラルサの れんがの 橋", "ハンムラビ法典", "60ぷん・60びょう"], exam: "つぎは\nテスト！", bye: "おぼえた かな？",
   },
   en: {
     channel: "Pyramid Mochi's History Class",
@@ -62,7 +67,9 @@ const TEXT = {
     hour: "1 hour = 60 minutes", minute: "1 minute = 60 seconds", split: "60 splits up in lots of ways!",
     y7: "About 1754 BCE", r7: "King Hammurabi of Babylon", t7: "Code of Hammurabi", l7: "282 laws carved in stone, like\n\"an eye for an eye\"",
     babylon: "Babylon", king: "King Hammurabi", eye: "An eye for an eye!", laws: "282 laws",
-    recap: "Recap", when: ["3500 BCE", "3200 BCE", "2100 BCE", "1754 BCE", "Today"], keys: ["Cities and the wheel", "Cuneiform", "Ziggurats", "Hammurabi's laws", "60 minutes, 60 seconds"], exam: "Now,\nthe exam!", bye: "Got it all?",
+    y8: "November 2026", news: "Latest news", r8: "found at Larsa, an old city in Iraq", t8: "A 3,800-Year-Old Bridge", l8: "A brick bridge over a big canal\nis being dug up right now!",
+    larsa: "Larsa, in today's Iraq", team: "A French-Iraqi team", width: "22 m wide", brick: "A brick with a king's name", sin: "King Sin-iddinam", reign: "King around 1849-1843 BCE", glue: "They even had recipes\nfor asphalt glue!", glueWhen: "Over 4,000 years ago",
+    recap: "Recap", when: ["3500 BCE", "3200 BCE", "2100 BCE", "1849 BCE", "1754 BCE", "Today"], keys: ["Cities and the wheel", "Cuneiform", "Ziggurats", "The bridge at Larsa", "Hammurabi's laws", "60 minutes, 60 seconds"], exam: "Now,\nthe exam!", bye: "Got it all?",
   },
 };
 
@@ -494,6 +501,97 @@ const hammurabi = {
   },
 };
 
+/** The brick bridge at Larsa: a deck over one arch, its feet in the canal. `k` is how much is dug out, 0…1. */
+function bridge(g, k = 1) {
+  const c = g.c;
+  const outline = () => {
+    c.beginPath();
+    c.moveTo(80, 660);
+    c.lineTo(80, 440);
+    c.lineTo(400, 440);
+    c.lineTo(400, 660);
+    c.lineTo(340, 660);
+    c.arc(240, 660, 100, 0, Math.PI, true);
+    c.closePath();
+  };
+  outline();
+  g.paint(CLAY, null, 0);
+  c.save();
+  outline();
+  c.clip();
+  for (let r = 0; r < 11; r++) {
+    const y = 440 + r * 20;
+    g.line(80, y, 400, y, "rgba(90,58,44,0.4)", 2.5);
+    for (let x = 80 + (r % 2 ? 20 : 0); x < 400; x += 40) g.line(x, y, x, y + 20, "rgba(90,58,44,0.4)", 2.5);
+  }
+  // what is not dug out yet is still under the earth, dug away from the top down
+  if (k < 1) {
+    const top = lerp(430, 670, k);
+    g.rr(70, top, 340, 670 - top, 0, "#a5784e", null, 0);
+    for (let i = 0; i < 12; i++) g.oval(90 + rnd(i + 40) * 300, top + 12 + rnd(i + 60) * 200, 8, 4, "rgba(70,44,28,0.35)", null, 0);
+  }
+  c.restore();
+  outline();
+  g.paint(null, INK, 4);
+}
+
+/** One brick seen up close, with the king's name pressed into it in wedges. */
+function nameBrick(g, x, y, k) {
+  if (k <= 0) return;
+  g.at(x, y, { scale: k, rot: -0.05 }, () => {
+    g.rr(-110, -56, 220, 112, 10, MUD, INK, 5);
+    g.rr(-96, -42, 192, 84, 6, null, "rgba(90,58,44,0.3)", 3);
+    for (let i = 0; i < 12; i++) wedge(g, -78 + (i % 6) * 30, -16 + Math.floor(i / 6) * 34, 0.8, markRot(i + 3));
+  });
+}
+
+const news = {
+  id: "news", beats: 12, label: "y8",
+  draw(g, s) {
+    const { b, T, t } = s;
+    g.sky("#9bd8ff", "#fff1d6", 330);
+    g.oval(470, 236, 36, 36, "#ffb347", INK, 4);
+    g.rr(-10, 330, W + 20, 190, 0, SAND, INK, 4);
+    // the big canal, and the bridge being dug out over it
+    g.rr(-10, 510, W + 20, 170, 0, SEA, INK, 4);
+    for (let i = 0; i < 6; i++) {
+      const x = ((rnd(i) * 700 + t * 16) % 700) - 80;
+      g.c.beginPath();
+      g.c.arc(x, 540 + (i % 3) * 40, 14, Math.PI * 1.15, Math.PI * 1.85);
+      g.paint(null, "rgba(255,255,255,0.6)", 3);
+    }
+    bridge(g, ease.inOut(seg(b, 0.4, 4.4)));
+    g.chip(T.width, 240, 636, { size: 19, fill: "#dff1ff", scale: pop(b, 3, 0.4), align: "center" });
+    // a friend digging on the bank
+    const dig = within(b, 0.6, 4.4);
+    g.mochi("panda", dig ? "attack" : "win", 470, 500 - hop(dig ? b * 2 : b) * 8, 84, { wear: [headcloth], flip: true });
+    g.chip(T.news, W / 2, 178, { size: 26, fill: "#ffd9e1", scale: pop(b, 0.2, 0.5), align: "center" });
+    const where = 1 - seg(b, 4.6, 5);
+    g.chip(T.larsa, 150, 250, { size: 21, fill: "#fff3c4", scale: pop(b, 0.8, 0.4) * where, align: "center" });
+    g.chip(T.team, 150, 300, { size: 20, scale: pop(b, 1.6, 0.4) * where, align: "center" });
+    // one brick of it, up close: the king's name in wedges
+    const gone = 1 - seg(b, 8.2, 8.6);
+    const close = pop(b, 5, 0.5) * gone;
+    if (close > 0) g.line(320, 450, 360, 376, INK, 3);
+    nameBrick(g, 360, 320, close);
+    g.chip(T.sin, 360, 236, { size: 22, fill: "#ffd9e1", scale: pop(b, 5.6, 0.4) * gone, align: "center" });
+    g.chip(T.reign, 360, 404, { size: 18, scale: pop(b, 6.2, 0.4) * gone, align: "center" });
+    g.chip(T.brick, 130, 300, { size: 19, fill: "#fff3c4", scale: pop(b, 6.8, 0.4) * gone, align: "center" });
+    // and one more finding: glue of black asphalt, mixed by recipe
+    const pot = pop(b, 8.6, 0.4);
+    if (pot > 0) {
+      g.at(370, 440, { scale: pot }, () => {
+        g.rr(-30, -46, 60, 50, 16, "#9a6440", INK, 4);
+        g.oval(0, -44, 26, 9, "#2a2630", INK, 3);
+      });
+    }
+    g.chip(T.glueWhen, 370, 360, { size: 18, fill: "#fff3c4", scale: pop(b, 9, 0.4), align: "center" });
+    g.mochi(HOST, b >= 4 ? "win" : "idle", 160, 442 - hop(b) * 6, 84, { ...bob(b, 0.5) });
+    if (b >= 8.8) g.bubble(T.glue, 160, 350, { size: 22, scale: pop(b, 8.8, 0.4), max: 260, side: 1 });
+    board(g, s, 8);
+  },
+};
+
 const recap = {
   id: "recap", beats: 12,
   draw(g, s) {
@@ -501,13 +599,13 @@ const recap = {
     g.fill("#fff6e6");
     g.dots("rgba(255,170,120,0.2)", 44, 6, t * 14);
     g.telop(T.recap, W / 2, 168, 54, { fill: PINK, scale: slam(b, 0.2, 0.4) });
-    g.line(96, 248, 96, lerp(248, 600, ease.out(seg(b, 0.4, 5.4))), INK, 6);
+    g.line(96, 248, 96, lerp(248, 598, ease.out(seg(b, 0.4, 5.6))), INK, 6);
     T.when.forEach((when, i) => {
-      const k = pop(b, 0.8 + i, 0.45);
-      const y = 248 + i * 88;
-      g.oval(96, y, 15 * k, 15 * k, [GOLD, "#ffb347", MUD, "#4a4452", SEA][i], INK, 4);
+      const k = pop(b, 0.8 + i * 0.9, 0.45);
+      const y = 248 + i * 70;
+      g.oval(96, y, 15 * k, 15 * k, [GOLD, "#ffb347", MUD, CLAY, "#4a4452", SEA][i], INK, 4);
       g.at(126, y, { scale: k }, () => {
-        g.rr(0, -34, 380, 68, 18, PAPER, INK, 4);
+        g.rr(0, -30, 380, 60, 18, PAPER, INK, 4);
         g.text(when, 60, 2, 26, { fill: RED, max: 104 });
         g.text(T.keys[i], 244, 2, 24, { max: 240, weight: 800 });
       });
@@ -531,6 +629,7 @@ const MUSIC = {
   temple: calm(["Dm", "Am", "E", "Am"], ["0___2___", "4___2___", "0_1_2___", "0_______"]),
   sixty: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___"], wave: "p25", lead: 0.22 }),
   hammurabi: (beats) => band(beats, { chords: ["Am", "Dm", "E", "Am"], drums: "k.k.s.kk", bass: 0.55, arp: 0.06, riff: ["0___0___", "0___0___", "2___1___", "0_______"], wave: "p50", lead: 0.18, octave: 0 }),
+  news: calm(["F", "C", "Dm", "G"], ["0_2_4___", "2_1_0___", "0_2_4_2_", "1_______"]),
   recap: (beats) => band(beats, { chords: ["C", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2] }),
 };
 
@@ -544,7 +643,8 @@ const CUES = {
   temple: (T) => [[1.2, said(T.r5), 0.6], ...[0, 1, 2, 3].map((i) => [0.8 + i * 1.1, "block", 0.4]), [9.4, "star", 0.5], [7.4, "huh", 0.4]],
   sixty: (T) => [[0.2, "pon", 0.4], [1.2, said(T.r6), 0.6], [1.4, "bighit", 0.6], [3, "select", 0.4], [4.6, "select", 0.4], ...[0, 1, 2, 3, 4].map((i) => [7.6 + i * 0.7, "candy", 0.3])],
   hammurabi: (T) => [[0.6, "swish", 0.4], [1.2, said(T.r7), 0.5], [1.6, "bighit", 0.7], [3.4, "evolved", 0.4], [LAW, "bad", 0.4], [10.4, "pon", 0.5]],
-  recap: (T) => [...T.when.map((_, i) => [0.8 + i, "select", 0.4]), [7, said(T.bye), 0.6], [8.6, "bighit", 0.7], [8.8, "win", 0.4]],
+  news: (T) => [[0.2, "bighit", 0.6], [1.2, said(T.r8), 0.6], ...[0, 1, 2].map((i) => [1 + i * 1.1, "block", 0.35]), [5, "pon", 0.5], [5.6, "star", 0.5], [8.6, "pon", 0.4], [8.8, said(T.glue), 0.5]],
+  recap: (T) => [...T.when.map((_, i) => [0.8 + i * 0.9, "select", 0.4]), [7, said(T.bye), 0.6], [8.6, "bighit", 0.7], [8.8, "win", 0.4]],
 };
 
 export const show = makeShow({
@@ -552,7 +652,7 @@ export const show = makeShow({
   host: HOST,
   text: TEXT,
   cast: ["mochi", "pizza", "panda", "rocket", "cuckoo"],
-  scenes: [title, rivers, cities, writing, wheels, temple, sixty, hammurabi, recap],
+  scenes: [title, rivers, cities, writing, wheels, temple, sixty, hammurabi, news, recap],
   music: MUSIC,
   cues: CUES,
   voices: { host: note("D4") },
