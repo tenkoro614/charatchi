@@ -576,7 +576,7 @@ const news = {
     nameBrick(g, 360, 320, close);
     g.chip(T.sin, 360, 236, { size: 22, fill: "#ffd9e1", scale: pop(b, 5.6, 0.4) * gone, align: "center" });
     g.chip(T.reign, 360, 404, { size: 18, scale: pop(b, 6.2, 0.4) * gone, align: "center" });
-    g.chip(T.brick, 130, 300, { size: 19, fill: "#fff3c4", scale: pop(b, 6.8, 0.4) * gone, align: "center" });
+    g.chip(T.brick, 124, 300, { size: 17, fill: "#fff3c4", scale: pop(b, 6.8, 0.4) * gone, align: "center" });
     // and one more finding: glue of black asphalt, mixed by recipe
     const pot = pop(b, 8.6, 0.4);
     if (pot > 0) {
