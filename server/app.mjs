@@ -8,7 +8,7 @@ import { RULES, DAY, stageForAge } from "./rules.mjs";
 import { gameTime, setSpeed, settleTurbo, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
-  createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch,
+  createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
   assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf, liveDayKey, queueFirstEvolution, INTRO_STEPS,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
@@ -572,6 +572,19 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         await tally.add("shows", seen.show);
         if (first) noteWatch(player, state, seen, user);
         return send(res, 200, { delta, first, enough, state: view(player) });
+      }
+
+      // Study: a lesson to watch and an exam to sit, per topic (public/study/, public/study.js).
+      case "GET /api/study": {
+        const state = requireState(player);
+        return send(res, 200, { study: state.study ?? {} });
+      }
+
+      case "POST /api/study": {
+        const state = requireState(player);
+        const { delta, result, progress, enough } = applyStudy(state, state.sim.t, String(body.topic), { lesson: body.lesson === true, answers: body.answers });
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { delta, result, progress, enough, study: state.study, state: view(player) });
       }
 
       case "POST /api/shows/like": {

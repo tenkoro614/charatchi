@@ -8,6 +8,7 @@ import { AppError, errorCode } from "./errors.mjs";
 import { currentForm, careSummary, addForm, pushEvent, roomOf, firstMemoryIds } from "./sim.mjs";
 import { personaContext, describeGame, L } from "./context.mjs";
 import { episodeOf } from "../public/shows/feed.js";
+import { topicOf } from "../public/study/topics.js";
 import {
   DIARY_SCHEMA, diarySystem, diaryUser, readDiary, evolutionPrompt, roomPrompt, FIRST_SCHEMA, firstSystem, firstUser, readFirst,
 } from "./prompts.mjs";
@@ -215,6 +216,15 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
           games: day.events.filter((e) => e.type === "play").map((e) => describeGame(e)),
           // New episodes of Mochi TV the pet watched with the player that day (public/shows/feed.js).
           videosWatched: day.events.filter((e) => e.type === "watch").map((e) => episodeOf(e.show)?.title.en).filter(Boolean),
+          // What the pet studied with the player that day (public/study/topics.js): the lesson, and its best exam.
+          studied: day.events
+            .filter((e) => e.type === "study" && topicOf(e.topic))
+            .map((e) => ({
+              topic: topicOf(e.topic).title.en,
+              about: topicOf(e.topic).about,
+              watchedLesson: e.lesson,
+              exam: e.tries ? { bestScore: `${e.score}/${e.total}`, passed: e.passed, tries: e.tries } : null,
+            })),
           conversations: chats.map((e) => ({ player: e.text, me: e.reply })),
           pats: day.care.pats,
           care: careSummary(day),

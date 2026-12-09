@@ -18,6 +18,8 @@ export const RULES = Object.freeze({
   pat: Object.freeze({ gain: 2, capPerHour: 10, cooldownMs: 1200 }),
   // Watching an episode of Mochi TV to the end cheers the pet up, but only so much in one hour.
   watch: Object.freeze({ gain: 12, capPerHour: 24 }),
+  // Study (public/study/): a lesson watched to the end, an exam passed, or an exam only tried. Capped per hour too.
+  study: Object.freeze({ lesson: 8, pass: 15, tried: 4, capPerHour: 30 }),
   // A pet that walks its new player through the first minutes: a little hungry, and up for a while if born at night.
   intro: Object.freeze({ fullness: 45, awakeMs: 40 * MINUTE }),
   // Without an account: how much one guest may talk in a day (each line is a call to the AI).

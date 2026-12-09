@@ -12,6 +12,7 @@ import { startMochifight } from "./games/mochifight.js";
 import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
 import { initWatch, openWatch } from "./watch.js";
+import { initStudy, openStudy, closeStudy } from "./study.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
@@ -741,7 +742,7 @@ function render() {
 
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
-  for (const btn of [feedBtn, playBtn, $("watch-btn")]) {
+  for (const btn of [feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
     btn.classList.toggle("locked", pet.asleep);
     btn.disabled = pet.asleep;
   }
@@ -750,6 +751,7 @@ function render() {
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
   $("play-new").hidden = pet.asleep || !state.whatsNew?.games.length;
   $("tv-new").hidden = pet.asleep || !state.whatsNew?.shows.length;
+  $("study-new").hidden = pet.asleep || !state.whatsNew?.study?.length;
 
   const input = $("chat-input");
   input._i18nParams = { name: pet.name };
@@ -769,6 +771,7 @@ function render() {
   if (pet.asleep) {
     if ($("feed-dialog").open) $("feed-dialog").close();
     if ($("play-dialog").open) $("play-dialog").close();
+    closeStudy();
   }
   if ($("turbo-dialog").open) renderTurbo();
   if ($("chat-dialog").open) renderChatLog();
@@ -2060,6 +2063,15 @@ function bindUi() {
       apply(result.state);
       journalData = null; // the memory of it is new
     },
+  });
+  $("study-btn").addEventListener("click", () => {
+    if (!state?.pet || state.pet.asleep || busy || coach.running()) return;
+    lastInteraction = Date.now();
+    openStudy();
+  });
+  initStudy({
+    form: () => shownForm ?? state.form,
+    onStudied: (result) => apply(result.state),
   });
   $("diary-btn").addEventListener("click", openJournal);
 
