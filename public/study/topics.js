@@ -297,7 +297,7 @@ export const TOPICS = Object.freeze([
     released: "2026-12-08",
     teacher: "balloon",
     lesson: "blood-journey",
-    about: "how blood travels around the body: the heart is a fist-sized pump with four rooms that beats about 100,000 times a day (70 to 100 times a minute in a child, felt as the pulse at the wrist); arteries carry blood out, veins bring it back, and tiny capillaries join them; two loops, heart to lungs (pick up oxygen, drop carbon dioxide) and heart to the whole body; red cells carry oxygen and are red from iron-rich hemoglobin, white cells fight germs, platelets patch small cuts; all the vessels end to end reach about 100,000 km, two and a half times round the Earth, and one trip round the body takes about a minute",
+    about: "how blood travels around the body: the heart is a fist-sized pump with four rooms that beats about 100,000 times a day (70 to 100 times a minute in a child, felt as the pulse at the wrist); arteries carry blood out, veins bring it back, and tiny capillaries join them; two loops, heart to lungs (pick up oxygen, drop carbon dioxide) and heart to the whole body; red cells carry oxygen and are red from iron-rich hemoglobin, white cells fight germs, platelets patch small cuts; all the vessels end to end reach about 100,000 km, two and a half times round the Earth, and one trip round the body takes about a minute; and the latest news: in 2026 Stanford scientists grew tiny bundles of blood vessels from human cells in the lab (vascular organoids) and put them as a patch on tired pig hearts, where they joined the heart's own tiny vessels and helped it pump better; it was tried in pigs, not yet in people",
     passAt: 4,
     reactions: [
       R(1.5, "excited", "ドキドキ する じゅぎょう！", "A heart-pounding class!"),
@@ -307,15 +307,10 @@ export const TOPICS = Object.freeze([
       R(33, "happy", "はいで さんそ ゲット！", "Oxygen from the lungs, got it!"),
       R(42.5, "proud", "白血球 かっこいい！", "White cells are so cool!"),
       R(50, "surprised", "地球 2しゅう はん！？", "Two and a half times round the Earth!?"),
-      R(57, "happy", "ありがとう、しんぞう！", "Thank you, heart!"),
+      R(57.5, "surprised", "ラボで 血かんを そだてたの！？", "They grew blood vessels in a lab!?"),
+      R(63, "happy", "ありがとう、しんぞう！", "Thank you, heart!"),
     ],
     exam: [
-      Q(
-        N("しんぞうの 中には へやが いくつ ある？", "How many rooms are inside the heart?"),
-        [N("2つ", "2"), N("4つ", "4"), N("6つ", "6")],
-        1,
-        N("上に 2つの しんぼう、下に 2つの しんしつ。ぜんぶで 4つの へやだよ。", "Two atria on top and two ventricles below: 4 rooms in all."),
-      ),
       Q(
         N("しんぞうは 1日に だいたい なん回 ドクンと する？", "About how many times does the heart beat in a day?"),
         [N("100回 くらい", "About 100"), N("1000回 くらい", "About 1,000"), N("10まん回 くらい", "About 100,000")],
@@ -339,6 +334,12 @@ export const TOPICS = Object.freeze([
         [N("白血球（はっけっきゅう）", "White blood cells"), N("血小板（けっしょうばん）", "Platelets"), N("赤血球（せっけっきゅう）", "Red blood cells")],
         2,
         N("赤血球が さんそを はこぶよ。白血球は ばいきんと たたかい、血小板は 小さな きずを ふさぐ。", "Red blood cells carry oxygen. White cells fight germs, and platelets patch small cuts."),
+      ),
+      Q(
+        N("2026ねん、かがくしゃが ラボで 小さな 血かんを そだてたよ。それで なにを した？", "In 2026, scientists grew tiny blood vessels in a lab. What did they do?"),
+        [N("人の 足を はやく した", "Made people run faster"), N("ブタの つかれた しんぞうを げんきに した", "Helped tired pig hearts pump better"), N("ブタの 血を 青く した", "Turned pigs' blood blue")],
+        1,
+        N("ミニ血かんを ブタの しんぞうに はったら、しんぞうの 血かんと つながって ポンプが げんきに なったよ。人で ためすのは まだ これから。", "Put as a patch on pig hearts, the mini vessels joined the heart's own tiny vessels and helped it pump better. People come later."),
       ),
     ],
   },
