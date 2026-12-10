@@ -8,6 +8,7 @@
 // It never says the abc conjecture is proven: the proof is announced and not yet checked, as the lesson says.
 // The sound is the lessons' own soundtracks cut at the same moments (with short crossfades), and the band of the
 // shows under the cards. Rendered by scripts/make-study-promo.mjs; plays in preview.html?show=study-promo.
+// Its end card, its words and its band are shared with the videos of single lessons (study-video.js).
 import { W, H, INK, clamp, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
 import { BEAT as BAND_BEAT, frac, hop, bob, band } from "./trip.js";
 import { synth, renderSfx, speech, note } from "../sound.js";
@@ -26,7 +27,7 @@ const PAPER = "#fffdf6";
 const SOFT = "#a07c68";
 const GOLD = "#ffd23f";
 
-const TEXT = {
+export const TEXT = {
   ja: {
     hookTop: "数学の 大なぞ", hookBig: "『ABC予想』", hookNews: "2026ねん AIで\nしょうめい はっぴょう！？", study: "キャラっちの べんきょう",
     more: "ほかにも\nさいしん ニュースで\nべんきょう！", news: "さいしん ニュース",
@@ -87,7 +88,7 @@ const LESSONS = [abc, space, oldest, dino, blood];
 // ------------------------------------------------------------------ props
 
 /** The teacher's red flower circle: a spiral inside a ring of petals, drawn in as `draw` goes 0…1. */
-function hanamaru(g, x, y, r, { scale = 1, rot = 0, draw = 1, lw = r * 0.09 } = {}) {
+export function hanamaru(g, x, y, r, { scale = 1, rot = 0, draw = 1, lw = r * 0.09 } = {}) {
   if (scale <= 0) return;
   const c = g.c;
   g.at(x, y, { scale, rot }, () => {
@@ -164,7 +165,7 @@ function ribbon(g, label, k, T, lang) {
 
 // ------------------------------------------------------------------ the cards
 
-const CARDS = {
+export const CARDS = {
   hook(g, b, t, T) {
     g.rays(W / 2, 470, { turn: t * 0.4, a: "#d6f0ff", b: "#b5e2ff" });
     g.dots("rgba(255,255,255,0.35)", 44, 5, t * 20);
@@ -238,7 +239,8 @@ const CARDS = {
     g.mochi("cuckoo", b >= 3.9 ? "win" : "idle", 450, 960, 104, { ...bob(b, 0.5), flip: true });
   },
 
-  end(g, b, t, T) {
+  /** The end card: the game, its address, free to play. `host` is the teacher who stands beside the pet. */
+  end(g, b, t, T, lang, host = "cuckoo") {
     g.rays(W / 2, 420, { turn: t * 0.3, a: "#fff3c4", b: "#ffe39a" });
     g.dots("rgba(255,255,255,0.35)", 44, 5, t * 20);
     hanamaru(g, 440, 170, 60, { scale: pop(b, 1.4, 0.4), rot: -0.2 });
@@ -254,7 +256,7 @@ const CARDS = {
       g.rr(-236, -32, 472, 64, 18, "#2f3b52", INK, 4);
       g.text(T.free, 0, 2, 28, { fill: "#fff", max: 440 });
     });
-    g.mochi("cuckoo", "win", 360, lerp(1250, 880, ease.back(seg(b, 0.4, 1.4))), 240, { ...bob(b, 0, 0.08), flip: true });
+    g.mochi(host, "win", 360, lerp(1250, 880, ease.back(seg(b, 0.4, 1.4))), 240, { ...bob(b, 0, 0.08), flip: true });
     g.image("pet/happy", 160, lerp(1250, 790, ease.back(seg(b, 0.7, 1.7))) - hop(b, 0.5) * 10, 200);
   },
 };
@@ -288,17 +290,17 @@ function draw(g, t, lang = "ja") {
 
 // ------------------------------------------------------------------ sound
 
-const stretch = BEAT / BAND_BEAT; // the band is written at 150 BPM; the lessons and this run at 120
+export const stretch = BEAT / BAND_BEAT; // the band is written at 150 BPM; the lessons and this run at 120
 const atTempo = (voices) => voices.map((v) => ({ ...v, t: v.t * stretch, d: v.d * stretch }));
 const lastChord = (at) => [{ w: "p50", f: note("C6"), t: at, d: 0.6, v: 0.3 }, { w: "p25", f: note("E5"), t: at, d: 0.6, v: 0.2 }, { w: "tri", f: note("C3"), t: at, d: 0.6, v: 0.6 }];
-const CARD_MUSIC = {
+export const CARD_MUSIC = {
   hook: (beats) => band(beats, { chords: ["C", "G"], drums: "k.h.s.hk", theme: [0, 3] }),
   more: (beats) => band(beats, { chords: ["F", "G"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "4-2-0___"], wave: "p25", lead: 0.22 }),
   exam: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k..hs..h", bass: 0.4, arp: 0.08, riff: ["0_2_4_2_", "0_2_4___", "1_2_4_2_", "4___4___"], wave: "soft", lead: 0.28 }),
   end: (beats) => [...band(beats - 1, { chords: ["C", "Am", "F", "G"], drums: "k.h.s.hk", theme: [0, 1, 2, 3] }), ...lastChord((beats - 1) * BAND_BEAT)],
 };
 const said = (T, key, pitch) => ({ say: T[key], pitch });
-const CARD_CUES = {
+export const CARD_CUES = {
   hook: (T) => [[0.2, "bighit", 0.7], [1, "bighit", 0.7], [1.2, said(T, "hookBig", note("G4")), 0.5], [2, "evolved", 0.5], [3, "huh", 0.45]],
   more: (T) => [[0.4, "bighit", 0.6], [0.6, said(T, "news", note("G4")), 0.45], ...[0, 1, 2, 3].map((i) => [1 + i * 0.35, "pon", 0.35])],
   exam: (T) => [[0, "swish", 0.4], ...[0, 1, 2].map((i) => [0.6 + i * 0.25, "select", 0.35]), [2, "good", 0.5], [3.2, "bighit", 0.6], [3.4, "star", 0.6], [3.9, "win", 0.5], [4.6, said(T, "passed", note("G4")), 0.5]],
