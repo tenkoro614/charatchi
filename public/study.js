@@ -473,7 +473,8 @@ function resultScreen({ result, delta }) {
 
 // ------------------------------------------------------------------ opening and closing
 
-export async function openStudy() {
+/** Opens the Study sheet; `{ test: "<topic id>" }` goes straight to that topic's exam (a shared /?test= link). */
+export async function openStudy({ test = null } = {}) {
   if (open || !host) return;
   open = true;
   const Ctor = globalThis.AudioContext ?? globalThis.webkitAudioContext;
@@ -494,9 +495,13 @@ export async function openStudy() {
   pet.setForm(host.form());
   pet.setMood("curious");
   $("study-bubble").hidden = true;
-  topic = TOPICS[0];
-  go("list");
-  say(pick("study.hello"), "happy");
+  const wanted = test && TOPICS.find((x) => x.id === test);
+  topic = wanted ?? TOPICS[0];
+  if (wanted) startExam();
+  else {
+    go("list");
+    say(pick("study.hello"), "happy");
+  }
   try {
     progress = (await api("/api/study")).study ?? {};
     if (open && screen === "list") go("list");

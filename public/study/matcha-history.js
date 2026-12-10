@@ -726,17 +726,19 @@ const recap = {
 
 // ------------------------------------------------------------------ sound
 
-const calm = (chords, riff) => (beats) => band(beats, { chords, drums: "k..hs..h", bass: 0.4, arp: 0.08, riff, wave: "soft", lead: 0.3 });
+// Each stop on the trip has its own groove, so the lesson never sits on one loop: a bouncy kitchen for the whisk,
+// taiko and a plucked koto for old China, a slow sway at sea, the stone mill's clatter, a hush under the shade
+// cloth, almost nothing in Rikyu's quiet room, a pop beat for today's sweets and a busy pulse for the news.
 const MUSIC = {
   title: (beats) => band(beats, { chords: ["C", "G"], drums: "k.h.s.hk", theme: [0, 3] }),
-  what: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.h.s.h.", bass: 0.45, arp: 0.08, riff: ["0-2-4-2-", "0-2-4-2-", "1-2-3-2-", "0_______"], wave: "p25", lead: 0.22 }),
-  china: calm(["Am", "Dm", "G", "C"], ["0___2___", "4___2___", "0_1_2___", "0_______"]),
-  eisai: calm(["F", "C", "Dm", "Am"], ["0_2_4___", "2_1_0___", "0_2_4_2_", "1_______"]),
-  uji: (beats) => band(beats, { chords: ["C", "Am", "F", "G"], drums: "k..hs..h", bass: 0.4, arp: 0.1, riff: ["0-2-4---", "0-2-3---", "1-2-4---", "4_______"], wave: "p12", lead: 0.2 }),
-  shade: calm(["F", "G", "Em", "Am"], ["0___2___", "0___1___", "2___1___", "0_______"]),
-  rikyu: calm(["Am", "Em", "F", "C"], ["0_______", "2___1___", "0___2___", "0_______"]),
-  today: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.h.s.hk", arp: 0.1, riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___"], wave: "p25", lead: 0.22 }),
-  news: (beats) => band(beats, { chords: ["F", "G", "Em", "Am"], drums: "k..hs..h", bass: 0.4, arp: 0.1, riff: ["0-2-4---", "1-2-3---", "2-1-0---", "0_______"], wave: "p12", lead: 0.2 }),
+  what: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.c.k.cc", bass: 0.45, bassStyle: "walk", arp: 0.08, arpStyle: "strum", riff: ["0-2-4-2-", "0-2-4-2-", "1-2-3-2-", "0_______"], wave: "p25", lead: 0.22 }),
+  china: (beats) => band(beats, { chords: ["Am", "Dm", "Am", "Em"], drums: "t...t.t.t...tt..", bass: 0.35, bassStyle: "root", arp: 0.09, arpStyle: "pluck", riff: ["0___2___", "4___2___", "0_1_2___", "0_______"], wave: "tri", lead: 0.32, octave: 1 }),
+  eisai: (beats) => band(beats, { chords: ["F", "C", "Dm", "Am"], drums: "k.....h.", bass: 0.4, bassStyle: "root", arp: 0.08, arpStyle: "pluck", riff: ["0_2_4___", "2_1_0___", "0_2_4_2_", "1_______"], wave: "soft", lead: 0.3 }),
+  uji: (beats) => band(beats, { chords: ["C", "Am", "F", "G"], drums: "kc.ck.cc", bass: 0.4, bassStyle: "octave", arp: 0.09, arpStyle: "strum", riff: ["0-2-4---", "0-2-3---", "1-2-4---", "4_______"], wave: "p12", lead: 0.2 }),
+  shade: (beats) => band(beats, { chords: ["Fmaj7", "G", "Em7", "Am7"], drums: "........", bass: 0.35, bassStyle: "root", arp: 0.07, arpStyle: "pad", riff: ["0___2___", "0___1___", "2___1___", "0_______"], wave: "soft", lead: 0.3 }),
+  rikyu: (beats) => band(beats, { chords: ["Am", "Em", "F", "C"], drums: "........", bass: 0.25, bassStyle: "root", arp: 0.05, arpStyle: "pad", riff: ["0_______", "--2_____", "----1___", "0_______"], wave: "tri", lead: 0.22, octave: 2 }),
+  today: (beats) => band(beats, { chords: ["C", "Am", "F", "G"], drums: "k.hsk.hsk.hsk.hc", bass: 0.45, bassStyle: "walk", arp: 0.08, arpStyle: "strum", riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___"], wave: "p50", lead: 0.2 }),
+  news: (beats) => band(beats, { chords: ["F", "G", "Em", "Am"], drums: "k.s.k.s.", bass: 0.45, bassStyle: "octave", arp: 0.1, riff: ["0-2-4---", "1-2-3---", "2-1-0---", "0_______"], wave: "p12", lead: 0.2 }),
   recap: (beats) => band(beats, { chords: ["C", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2] }),
 };
 

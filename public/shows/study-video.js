@@ -33,6 +33,9 @@ function hook(g, b, t, T, topic, lang) {
   g.bubble("?", 150, 690, { size: 40, scale: pop(b, 2.6, 0.4) });
 }
 
+// The end card points at this lesson's own test: the link opens the Study sheet straight on its exam.
+const TEST_NOTE = { ja: "このリンクで すぐ テストに ちょうせん！", en: "This link opens the test. Try it now!" };
+
 /** The video of `lesson` (the `show` of public/study/<id>.js). */
 export function lessonVideo(lesson) {
   const topic = topicOf(lesson.id);
@@ -54,7 +57,7 @@ export function lessonVideo(lesson) {
     else if (at < end) lesson.draw(g, at - start, lang);
     else {
       const b = (at - end) / beat;
-      CARDS.end(g, b, at, PROMO[lang] ?? PROMO.ja, lang, topic.teacher);
+      CARDS.end(g, b, at, { ...(PROMO[lang] ?? PROMO.ja), url: `charatchi.web.app/?test=${topic.id}`, free: TEST_NOTE[lang] ?? TEST_NOTE.ja }, lang, topic.teacher);
       g.flash(0.55 * (1 - seg(b, 0, 0.3)));
     }
     if (at >= start && at < end) g.flash(0.55 * (1 - seg((at - start) / beat, 0, 0.3)));

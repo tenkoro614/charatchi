@@ -252,6 +252,8 @@ const DRUM = {
   k: (t) => ({ w: "noise", f: 500, f2: 110, t, d: 0.055, v: 0.34 }),
   s: (t) => ({ w: "noise", f: 2600, f2: 1300, t, d: 0.07, v: 0.22 }),
   h: (t) => ({ w: "noise", f: 9000, f2: 9000, t, d: 0.02, v: 0.1 }),
+  t: (t) => ({ w: "tri", f: 160, f2: 70, t, d: 0.12, v: 0.4 }), // a low tom, or a taiko
+  c: (t) => ({ w: "noise", f: 5200, f2: 3000, t, d: 0.03, v: 0.16 }), // a clap of wood
 };
 // The channel's tune: one bar over each of C, Am, F, G.
 const THEME = [
@@ -266,8 +268,13 @@ const THEME = [
  * marks, one an eighth: k a kick, s a snare, h a hat. `riff` is one string per bar: eight marks, one an eighth — a
  * digit picks a note of the bar's chord (0 its root, up to 4), "-" rests, "_" holds the note before. `theme` plays
  * bars of THEME instead. `wave` is the lead's sound: "p50", "p25", "p12" (square waves), "tri" or "soft".
+ * `drums` may also be sixteen marks, one an eighth over two bars (t a low tom, c a wooden clap). How the bass and the
+ * chord under the tune move: `bassStyle` "pulse" (the bounce every eighth), "root" (one long note a bar), "walk"
+ * (root, third, fifth, third on the beats) or "octave" (low and high in turn); `arpStyle` "updown" (the quick
+ * broken chord), "pluck" (one plucked note a beat, climbing like a koto), "pad" (the chord held soft all bar) or
+ * "strum" (the chord on beats 1 and 3).
  */
-export function band(beats, { chords, drums = "k.h.s.h.", bass = 0.5, arp = 0.1, riff = null, theme = null, wave = "p50", lead = 0.28, octave = 1 }) {
+export function band(beats, { chords, drums = "k.h.s.h.", bass = 0.5, arp = 0.1, riff = null, theme = null, wave = "p50", lead = 0.28, octave = 1, bassStyle = "pulse", arpStyle = "updown" }) {
   const voices = [];
   const eighths = Math.round(beats * 2);
   for (let n = 0; n < eighths; n++) {
@@ -275,10 +282,18 @@ export function band(beats, { chords, drums = "k.h.s.h.", bass = 0.5, arp = 0.1,
     const chord = chords[bar % chords.length];
     const tones = Array.isArray(chord) ? chord : CHORD[chord]; // a name from CHORD, or three notes from low to high
     const t = n * STEP;
-    const hit = drums[n % 8];
+    const hit = drums[n % drums.length];
     if (DRUM[hit]) voices.push(DRUM[hit](t));
-    if (bass) voices.push({ w: "tri", f: note(raise(tones[n % 8 === 2 || n % 8 === 6 ? 2 : 0], -1)), t, d: STEP * 0.8, v: bass });
-    if (arp) for (let k = 0; k < 2; k++) voices.push({ w: "p25", f: note(tones[[0, 1, 2, 1][(n * 2 + k) % 4]]), t: t + (k * STEP) / 2, d: (STEP / 2) * 0.7, v: arp });
+    const e = n % 8; // the eighth within the bar
+    const low = (i) => note(raise(tones[i], -1));
+    if (bass && bassStyle === "pulse") voices.push({ w: "tri", f: low(e === 2 || e === 6 ? 2 : 0), t, d: STEP * 0.8, v: bass });
+    if (bass && bassStyle === "root" && e === 0) voices.push({ w: "tri", f: low(0), t, d: STEP * 7.6, v: bass, env: "soft" });
+    if (bass && bassStyle === "walk" && e % 2 === 0) voices.push({ w: "tri", f: low([0, 1, 2, 1][e / 2]), t, d: STEP * 1.7, v: bass });
+    if (bass && bassStyle === "octave") voices.push({ w: "tri", f: note(raise(tones[0], e % 2 ? 0 : -1)), t, d: STEP * 0.7, v: bass });
+    if (arp && arpStyle === "updown") for (let k = 0; k < 2; k++) voices.push({ w: "p25", f: note(tones[[0, 1, 2, 1][(n * 2 + k) % 4]]), t: t + (k * STEP) / 2, d: (STEP / 2) * 0.7, v: arp });
+    if (arp && arpStyle === "pluck" && e % 2 === 0) voices.push({ w: "tri", f: note(raise([tones[0], tones[1], tones[2], tones[0]][e / 2], e === 6 ? 1 : 0)), t, d: STEP * 1.8, v: arp * 2.2 });
+    if (arp && arpStyle === "pad" && e === 0) for (const tone of tones) voices.push({ w: "soft", f: note(tone), t, d: STEP * 7.8, v: arp * 1.2, env: "soft" });
+    if (arp && arpStyle === "strum" && e % 4 === 0) tones.forEach((tone, k) => voices.push({ w: "p25", f: note(tone), t: t + k * 0.018, d: STEP * 1.5, v: arp }));
     if (riff) {
       const mark = riff[bar % riff.length].replace(/\s/g, "")[n % 8];
       if (/\d/.test(mark)) {

@@ -248,8 +248,9 @@ export const CARDS = {
     const url = pop(b, 0.8, 0.4);
     if (url > 0) {
       g.at(W / 2, 404, { scale: url }, () => {
-        g.rr(-190, -34, 380, 68, 34, "#fff", INK, 4);
-        g.text(T.url, 0, 2, 32, { max: 350 });
+        const wide = T.url.length > 20 ? 250 : 190; // a link straight to one lesson's test is longer than the address
+        g.rr(-wide, -34, wide * 2, 68, 34, "#fff", INK, 4);
+        g.text(T.url, 0, 2, wide > 190 ? 27 : 32, { max: wide * 2 - 30 });
       });
     }
     g.at(W / 2, 490, { scale: pop(b, 1.2, 0.4) }, () => {
