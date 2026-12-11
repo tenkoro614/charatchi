@@ -270,7 +270,7 @@ Those all run a minute at 150 beats a minute. Eight more are short-video formats
 | `balloon-utattemita` | Balloon Sings (Balloon Mochi) | 歌ってみた, pattern 1: the channel's own idol-pop song "Fluffy Flight" on a pink stage, a crowd with penlights calling HEY!, the words lighting up karaoke-style (shared kit: `sing.js`) | 140 BPM, 30 s |
 | `rocket-utattemita` | Rocket Sings (Rocket Mochi) | 歌ってみた, pattern 2: the channel's own fast rock song "Rocket Before Dawn" as a lyric video, every word slammed huge onto a black screen; he is asleep by the end | 176 BPM, 25 s |
 | `panda-utattemita` | Panda's Enka (Panda Mochi) | 歌ってみた, pattern 3: the channel's own enka "Rain on Bamboo Hill", sung very seriously in front of a gold screen in the rain, the words written downwards, long notes with kobushi | 84 BPM, 46 s |
-| `carnival-kinkyu` | Carnival's Emergency Video (Carnival Mochi) | 「緊急で動画を回しています」: a whispered, too-close selfie at 2:14 AM with no music. His pudding is gone from the fridge; he finds an empty cup, a spoon and a trail of crumbs to his own bed, and a photo from 2:03 of himself eating it in his sleep. A deep bow, and the recording cuts off mid-word | 100 BPM, 35 s |
+| `donut-kinkyu` | Donut Mochi's Emergency Video (Donut Mochi) | 「緊急で動画を回しています」: a siren, a red strip, a face too close to the camera. There is a HOLE in his belly and you can see through it. A ball, a paper plane and Cactus Mochi fly through it; Chef Mochi mends it with cream and nobody knows who he is any more; Moonlight Mochi points out that a donut has a hole. Then Toro Mochi's own emergency: a fish on his head. The whole cast is the newer mochi (`scripts/cast.mjs`, `scripts/make-cast.mjs`) | 120 BPM, 31 s |
 
 A show is plain code with no AI and nothing left to chance:
 
