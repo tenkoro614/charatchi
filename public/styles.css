@@ -81,21 +81,27 @@ img { max-width: 100%; }
 /* The home screen is laid out like a phone's: the stage is the wallpaper behind everything, edge to edge, and the
    widgets and app icons sit on top of it. --feet is how far above the bottom of the screen the pet stands: just above
    the icons (app.js measures them, so a new row of icons lifts the pet and its hill). */
-.home { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; --feet: 280px; }
+.home { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; --feet: 280px; --w: min(100vw, 480px); }
 .home > * { position: relative; z-index: 1; }
+/* --ground: the pet's feet, measured up from the bottom of the screen. A little above the middle of a tall screen,
+   and never lower than the icons. The hills and the sky are placed from the same line, so they follow the pet. */
 .home > .stage {
   position: absolute; z-index: 0; inset: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-bottom));
   overflow: hidden; isolation: isolate; user-select: none; container-type: inline-size;
-  background: url("/assets/meadow-sky.svg") center top / 100% auto no-repeat, linear-gradient(#9fd8f6, #e9f7fd 60%);
-  --ground: calc(var(--feet) + var(--pad-bottom));
-  --char-size: max(150px, min(70cqw, 330px, 100dvh - var(--ground) - 230px));
+  --ground: max(var(--feet) + var(--pad-bottom), 37dvh);
+  --char-size: max(150px, min(var(--w) * 0.7, 330px, 100dvh - var(--ground) - 230px));
+  background:
+    url("/assets/meadow-sky.svg") center bottom calc(var(--ground) + var(--char-size) * 0.62) / 100% auto no-repeat,
+    linear-gradient(#8fd0f4, #dff3fc calc(100% - var(--ground) - var(--w) * 0.2));
 }
 .home > .stage::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -2; height: calc(var(--ground) + 30.8cqw);
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -2; height: calc(var(--ground) + var(--w) * 0.3846);
   background: #93d6b6 url("/assets/meadow-hills.svg") center top / 100% auto no-repeat; transition: filter 1.2s ease;
 }
 .home > .stage[data-time="night"] {
-  background: url("/assets/meadow-night.svg") center top / 100% auto no-repeat, linear-gradient(#2c3163, #6b5c9f 62%);
+  background:
+    url("/assets/meadow-night.svg") center bottom calc(var(--ground) + var(--char-size) * 0.62) / 100% auto no-repeat,
+    linear-gradient(#2c3163, #6b5c9f calc(100% - var(--ground) - var(--w) * 0.2));
 }
 .home > .stage[data-time="night"]::before { filter: brightness(0.5) saturate(0.75) hue-rotate(18deg); }
 .home > .stage[data-time="night"] .room-light { background: none; }
