@@ -108,10 +108,15 @@ img { max-width: 100%; }
 .game-stage { background: #fdecd8 var(--room, url("/assets/room.svg")) center bottom / cover no-repeat; }
 .home .pet-id strong, .home .form-name { paint-order: stroke; -webkit-text-stroke: 5px var(--paper); overflow: visible; }
 .home .form-name { -webkit-text-stroke-width: 4px; }
-.home:not(.talking) .chat-bar, .home.talking .actions { display: none; }
-/* Swapping the icons for the message box slides in like the sheets do. */
-.home.talking .chat-bar { animation: slideUp 0.25s ease-out; }
-.home.swapped:not(.talking) .actions { animation: slideUp 0.25s ease-out; }
+/* おはなし: the icons and the message box share the dock and cross-fade, so nothing around them moves. */
+.dock { position: relative; }
+.dock .actions, .dock .chat-bar { transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s; }
+.dock .chat-bar { position: absolute; left: 0; right: 0; bottom: 0; }
+.home:not(.talking) .dock .chat-bar, .home.talking .dock .actions {
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s 0.16s;
+}
+.home:not(.talking) .dock .chat-bar { transform: translateY(14px); }
+.home.talking .dock .actions { transform: scale(0.97); }
 .room-light { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: background 1.2s ease; }
 .stage[data-time="dawn"] .room-light { background: rgba(246, 170, 180, 0.16); }
 .stage[data-time="evening"] .room-light { background: rgba(247, 150, 100, 0.18); }

@@ -937,9 +937,8 @@ setInterval(() => {
 function setTalking(on) {
   const home = $("home");
   if (home.classList.contains("talking") === on) return;
-  home.classList.add("swapped"); // from now on the icons slide back in (not on the first paint)
   home.classList.toggle("talking", on);
-  if (on) $("chat-input").focus();
+  if (on) $("chat-input").focus({ preventScroll: true });
 }
 
 /** Stands the pet (and its hill) just above the app icons, however many rows of them there are. */
@@ -947,7 +946,7 @@ function watchIconHeight() {
   const home = $("home");
   const icons = $("actions");
   const measure = () => {
-    if (!icons.offsetParent) return; // hidden (talking, or another screen): keep the last height
+    if (!icons.offsetParent) return; // another screen is showing: keep the last height
     // 64px more than the icons: room for the status chips and the hint, which sit right above them.
     const feet = home.getBoundingClientRect().bottom - icons.getBoundingClientRect().top + 64;
     home.style.setProperty("--feet", `${Math.round(feet)}px`);

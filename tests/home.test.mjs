@@ -18,7 +18,7 @@ test("the message box opens from the talk icon and can be closed again", () => {
   const html = read("index.html");
   const form = html.slice(html.indexOf('<form class="chat-bar"'), html.indexOf("</form>"));
   for (const id of ["chat-log-btn", "chat-input", "chat-send", "chat-close"]) assert.match(form, new RegExp(`id="${id}"`));
-  assert.match(read("styles.css"), /\.home:not\(\.talking\) \.chat-bar, \.home\.talking \.actions \{ display: none; \}/);
+  assert.match(read("styles.css"), /\.home:not\(\.talking\) \.dock \.chat-bar, \.home\.talking \.dock \.actions \{\s+opacity: 0; visibility: hidden;/);
   assert.match(read("coach.js"), /id === "chat-form"[^\n]*id = "talk-btn"/, "the guidance points at the icon while the box is closed");
 });
 
