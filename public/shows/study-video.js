@@ -83,9 +83,17 @@ export function lessonVideo(lesson) {
       }
     };
     const hookCues = [[0.3, "bighit", 0.7], [0.4, { say: T.hook ?? topic.title[lang], pitch: note("G4") }, 0.5], [1.6, "bighit", 0.6], [2.6, "huh", 0.45]];
-    card(band(HOOK, { chords: ["C", "G"], drums: "k.h.s.hk", theme: [0, 3] }), hookCues, 0);
-    mix(lesson.soundtrack(lang, rate), start, 1);
-    card(CARD_MUSIC.end(END), CARD_CUES.end(), end);
+    if (lesson.score) {
+      // A lesson with one song of its own keeps it under the whole video, cards and all.
+      mix(synth(lesson.score(duration / beat), rate), 0, 0.85);
+      card([], hookCues, 0);
+      mix(lesson.soundtrack(lang, rate, { music: false }), start, 1);
+      card([], CARD_CUES.end(), end);
+    } else {
+      card(band(HOOK, { chords: ["C", "G"], drums: "k.h.s.hk", theme: [0, 3] }), hookCues, 0);
+      mix(lesson.soundtrack(lang, rate), start, 1);
+      card(CARD_MUSIC.end(END), CARD_CUES.end(), end);
+    }
     const fade = Math.round(0.6 * rate);
     for (let i = 0; i < fade; i++) out[out.length - 1 - i] *= i / fade;
     for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * 1.05) * 0.95;

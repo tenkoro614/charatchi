@@ -726,21 +726,18 @@ const recap = {
 
 // ------------------------------------------------------------------ sound
 
-// Each stop on the trip has its own groove, so the lesson never sits on one loop: a bouncy kitchen for the whisk,
-// taiko and a plucked koto for old China, a slow sway at sea, the stone mill's clatter, a hush under the shade
-// cloth, almost nothing in Rikyu's quiet room, a pop beat for today's sweets and a busy pulse for the news.
-const MUSIC = {
-  title: (beats) => band(beats, { chords: ["C", "G"], drums: "k.h.s.hk", theme: [0, 3] }),
-  what: (beats) => band(beats, { chords: ["C", "F", "G", "C"], drums: "k.c.k.cc", bass: 0.45, bassStyle: "walk", arp: 0.08, arpStyle: "strum", riff: ["0-2-4-2-", "0-2-4-2-", "1-2-3-2-", "0_______"], wave: "p25", lead: 0.22 }),
-  china: (beats) => band(beats, { chords: ["Am", "Dm", "Am", "Em"], drums: "t...t.t.t...tt..", bass: 0.35, bassStyle: "root", arp: 0.09, arpStyle: "pluck", riff: ["0___2___", "4___2___", "0_1_2___", "0_______"], wave: "tri", lead: 0.32, octave: 1 }),
-  eisai: (beats) => band(beats, { chords: ["F", "C", "Dm", "Am"], drums: "k.....h.", bass: 0.4, bassStyle: "root", arp: 0.08, arpStyle: "pluck", riff: ["0_2_4___", "2_1_0___", "0_2_4_2_", "1_______"], wave: "soft", lead: 0.3 }),
-  uji: (beats) => band(beats, { chords: ["C", "Am", "F", "G"], drums: "kc.ck.cc", bass: 0.4, bassStyle: "octave", arp: 0.09, arpStyle: "strum", riff: ["0-2-4---", "0-2-3---", "1-2-4---", "4_______"], wave: "p12", lead: 0.2 }),
-  shade: (beats) => band(beats, { chords: ["Fmaj7", "G", "Em7", "Am7"], drums: "........", bass: 0.35, bassStyle: "root", arp: 0.07, arpStyle: "pad", riff: ["0___2___", "0___1___", "2___1___", "0_______"], wave: "soft", lead: 0.3 }),
-  rikyu: (beats) => band(beats, { chords: ["Am", "Em", "F", "C"], drums: "........", bass: 0.25, bassStyle: "root", arp: 0.05, arpStyle: "pad", riff: ["0_______", "--2_____", "----1___", "0_______"], wave: "tri", lead: 0.22, octave: 2 }),
-  today: (beats) => band(beats, { chords: ["C", "Am", "F", "G"], drums: "k.hsk.hsk.hsk.hc", bass: 0.45, bassStyle: "walk", arp: 0.08, arpStyle: "strum", riff: ["0-2-4-2-", "0-2-3-2-", "1-2-4-2-", "4-2-0___"], wave: "p50", lead: 0.2 }),
-  news: (beats) => band(beats, { chords: ["F", "G", "Em", "Am"], drums: "k.s.k.s.", bass: 0.45, bassStyle: "octave", arp: 0.1, riff: ["0-2-4---", "1-2-3---", "2-1-0---", "0_______"], wave: "p12", lead: 0.2 }),
-  recap: (beats) => band(beats, { chords: ["C", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2] }),
-};
+// One song under the whole lesson, in a tone of its own (the other lessons play the channel's chiptune band): a slow,
+// laid-back tea-room tune. Soft jazzy chords held under everything, a koto plucking up each chord, a breathy flute
+// singing a phrase in the pentatonic yo scale, a soft bass and a lazy swung beat. It never changes between scenes.
+const YO = ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5", "G5", "A5"];
+const TEA = ["Fmaj7", "Em7", "Dm7", "Cmaj7"];
+const score = (beats) => [
+  ...band(beats, { chords: TEA, drums: "........", bass: 0, arp: 0.06, arpStyle: "pad" }),
+  ...band(beats, {
+    chords: TEA, drums: "k.h.c.kh", swing: 0.25, bass: 0.35, bassStyle: "root", arp: 0.05, arpStyle: "pluck",
+    scale: YO, melody: ["7___5_6_", "4_______", "5___6_7_", "8_______", "9___8_7_", "6___5___", "4_5_3___", "--------"], wave: "soft", lead: 0.3,
+  }),
+];
 
 const said = (line) => ({ say: line, who: "host", slow: true });
 const CUES = {
@@ -762,7 +759,7 @@ export const show = makeShow({
   text: TEXT,
   cast: ["mochi", "pizza", "rocket", "cuckoo"],
   scenes: [title, what, china, eisai, uji, shade, rikyu, today, news, recap],
-  music: MUSIC,
+  score,
   cues: CUES,
   voices: { host: note("G4") },
   blink: 0.5,
