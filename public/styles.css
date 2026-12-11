@@ -1012,3 +1012,14 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 @keyframes hanamaruIn { from { transform: rotate(-50deg) scale(2.6); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .study-hanamaru.big { animation: none; } }
 .study-result { position: relative; }
+
+/* No header: the gear sits beside the time; language, Turbo and How to play are inside Settings. */
+.clock { align-items: center; }
+.clock .icon-btn { flex: none; }
+#settings-btn.on { background: var(--butter); }
+.sheet > .lang-switch, .welcome-card > .lang-switch { align-self: center; width: max-content; margin: 0 auto 6px; }
+.sheet .turbo-btn { justify-content: center; gap: 6px; }
+.sheet .turbo-btn .ic, #help-btn .ic { width: 1.3em; height: 1.3em; vertical-align: -0.25em; margin-right: 4px; }
+.form-name { white-space: normal; line-height: 1.25; }
+.clock { gap: 4px; }
+.sheet .turbo-btn { display: flex; align-items: center; }

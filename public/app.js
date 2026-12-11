@@ -767,6 +767,7 @@ function render() {
   const turbo = $("turbo-btn");
   turbo.hidden = !state.providers.turbo;
   turbo.classList.toggle("on", state.clock.speed > 1);
+  $("settings-btn").classList.toggle("on", state.clock.speed > 1); // the gear glows while time runs fast
   $("turbo-tag").hidden = state.clock.speed <= 1;
   $("turbo-tag").textContent = `×${state.clock.speed}`;
 
@@ -2125,6 +2126,7 @@ function bindUi() {
 
   // Turbo
   $("turbo-btn").addEventListener("click", () => {
+    $("settings-dialog").close(); // it lives in Settings now
     renderTurbo();
     $("turbo-error").hidden = true;
     $("turbo-dialog").showModal();
@@ -2136,6 +2138,7 @@ function bindUi() {
 
   // Help & settings
   $("help-btn").addEventListener("click", () => {
+    $("settings-dialog").close();
     renderHelp();
     $("help-dialog").showModal();
   });

@@ -24,28 +24,6 @@
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <img src="/assets/icon-32.png" alt="" width="28" height="28">
-        <span data-i18n="app.title">キャラっち</span>
-      </div>
-      <div class="top-actions">
-        <div class="lang-switch" role="group" aria-label="Language / 言語">
-          <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <button type="button" class="icon-btn turbo-btn" id="turbo-btn" data-i18n-attr="aria-label:turbo.title" hidden>
-          <span aria-hidden="true">⚡</span><span class="turbo-tag" id="turbo-tag" hidden></span>
-        </button>
-        <button type="button" class="icon-btn" id="help-btn" data-i18n-attr="aria-label:help.title" hidden>
-          <span aria-hidden="true">？</span>
-        </button>
-        <button type="button" class="icon-btn" id="settings-btn" data-i18n-attr="aria-label:settings.title" hidden>
-          <span aria-hidden="true">⚙️</span>
-        </button>
-      </div>
-    </header>
-
     <main class="home" id="home" hidden>
       <section class="info-row">
         <div class="pet-id">
@@ -55,6 +33,9 @@
         <div class="clock">
           <span class="day-pill" id="day-label"></span>
           <span class="time-pill"><span id="clock-icon" aria-hidden="true">☀️</span><span id="clock-time">--:--</span></span>
+          <button type="button" class="icon-btn small" id="settings-btn" data-i18n-attr="aria-label:settings.title" hidden>
+            <span aria-hidden="true">⚙️</span>
+          </button>
         </div>
       </section>
 
@@ -111,6 +92,10 @@
 
     <section class="welcome" id="welcome" hidden>
       <div class="welcome-card">
+        <div class="lang-switch" role="group" aria-label="Language / 言語">
+          <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
         <div class="story-stage" id="story-stage">
           <div class="bubble story-bubble" id="story-bubble" hidden><p id="story-text" aria-live="polite"></p></div>
           <button type="button" class="welcome-hero" id="story-char" data-i18n-attr="aria-label:story.charLabel">
@@ -316,9 +301,19 @@
       <h2 id="settings-title" data-i18n="settings.title">せってい</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
+    <div class="lang-switch" role="group" aria-label="Language / 言語">
+      <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
     <button type="button" class="ghost-btn wide" id="sound-btn" aria-pressed="true" data-i18n="settings.soundOn">こうかおん：オン</button>
     <button type="button" class="ghost-btn wide" id="notify-btn" aria-pressed="false" hidden></button>
     <p class="fineprint" id="notify-hint" hidden></p>
+    <button type="button" class="ghost-btn wide turbo-btn" id="turbo-btn" hidden>
+      <span aria-hidden="true">⚡</span><span data-i18n="turbo.title">ターボモード</span><span class="turbo-tag" id="turbo-tag" hidden></span>
+    </button>
+    <button type="button" class="ghost-btn wide" id="help-btn" hidden>
+      <span aria-hidden="true">？</span><span data-i18n="help.title">あそびかた</span>
+    </button>
     <button type="button" class="danger-btn" id="reset-btn" data-i18n="settings.reset">さいしょから はじめる</button>
   </dialog>
 
