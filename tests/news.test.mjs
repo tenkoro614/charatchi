@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { GAME_NAMES } from "../server/plays.mjs";
-import { GAME_RELEASED, isRecent, whatsNew } from "../public/news.js";
+import { GAME_RELEASED, isRecent, whatsNew, newFirst } from "../public/news.js";
 import { FEED } from "../public/shows/feed.js";
 import { createAuth } from "../server/auth.mjs";
 import { AppError } from "../server/errors.mjs";
@@ -125,4 +125,11 @@ test("an older save without state.played still knows which games the player has 
     const news = (await ctx.get("/api/state", alice)).body.whatsNew;
     assert.deepEqual(news.games, ["mochibaseball"], "mochirace was played: worked out from the day's events");
   });
+});
+
+test("new things go first, newest on top, and the rest keep their order", () => {
+  const items = [{ id: "a", d: "2026-11-29" }, { id: "b", d: "2026-12-08" }, { id: "c", d: "2026-12-01" }, { id: "d", d: "2026-12-09" }];
+  const order = newFirst(items, (x) => x.d >= "2026-12-08", (x) => x.d).map((x) => x.id);
+  assert.deepEqual(order, ["d", "b", "a", "c"]);
+  assert.deepEqual(newFirst(items, () => false, (x) => x.d), items);
 });
