@@ -33,6 +33,18 @@ export function settleTurbo(clock, realNow) {
   return true;
 }
 
+/**
+ * Back at ×1 after turbo, the game clock is usually hours ahead of the real one, and at ×1 it would stay ahead for
+ * good: a pet put to bed by turbo at noon would sleep on until the game's 07:00, the real evening. The game cannot go
+ * back in time, so it goes forward to the next moment that reads the same hour as the real clock (less than a day
+ * on). Returns that moment, or null when the game is not ahead.
+ */
+export function catchUpTarget(clock, realNow) {
+  const game = gameTime(clock, realNow);
+  if (game <= realNow) return null;
+  return realNow + Math.ceil((game - realNow) / DAY) * DAY;
+}
+
 export function pad2(n) {
   return String(n).padStart(2, "0");
 }
