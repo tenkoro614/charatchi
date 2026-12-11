@@ -1,450 +1,503 @@
-// "HEALTHY TOUR of my LOCAL SUPERMARKET!!": a haul video from the channel "Carnival's Healthy Haul". Carnival Mochi,
-// the loudest YouTuber in town, walks the aisles of the little supermarket round the corner and rates everything for
-// health, with a HEALTH meter in the corner that overreacts to everything. The automatic doors: healthy already.
-// Broccoli is a TINY TREE, so eating it makes you a forest (9999%). A banana turns your bones to steel (it does not).
-// Tofu is white like a cloud, and clouds are healthy (not how it works). Then aisle 3: the snack aisle, shot like a
-// horror film, chip bags with eyes and the SUGAR KING, and the meter crashes to 3%. Water is 100% water. At the
-// checkout the cart is 38 broccoli and Panda Mochi at the till is concerned. On the way home he sneaks a donut out of
-// the bag: it has a hole, so it is LESS donut. Balance is everything. A note in the corner says it is all exaggerated.
-// Fast: 150 BPM, a cut or a zoom on nearly every beat, 104 beats (42 s), then the card for the game.
+// "THE SUPERMARKET CARNIVAL": a health parade from the channel "Carnival's Healthy Haul". Carnival Mochi does not
+// review his local supermarket, he throws it a samba parade. Every food rolls down aisle 1 on its own float with its
+// health claim on a banner, Carnival riding along, and three judges at a table (Pyramid, Cuckoo, Peacock) hold up
+// score cards. Broccoli has TREE POWER and gets 10, 10 and 11. A carrot gives him X-ray eyes: through the shelf he
+// sees Panda Mochi eating ice cream in the frozen aisle. Natto holds your body together, and its strings tie up the
+// whole jury. The candy float fires sugar out of a cannon, the judges go hyper and then crash asleep mid-score. A tiny
+// cup of water on a huge float makes the judges cry until the floor floods. Then the manager blows a whistle: please
+// stop the parade. Everybody congas out into the street, and the grand prize goes to a cabbage that sat on the shelf
+// the whole time. A note in the corner says it is all exaggerated.
+// The sound is a samba school, not the channel band: surdo, caixa, tamborim, agogô, ganzá, a cuíca, the apito and
+// brass stabs, at 100 BPM, two beats a bar. 80 beats (48 s), then the card for the game.
 //   node scripts/make-show-video.mjs carnival-supermarket ja
 import { W, H, INK, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
-import { frac, hop, bob, within, shaken, jolt, sweat, rec, ctaScene, band, shifted, tone, makeShow } from "./trip.js";
+import { frac, hop, bob, within, shaken, jolt, rec, ctaScene, shifted, makeShow } from "./trip.js";
 import { note } from "../sound.js";
 
+const BPM = 100;
 const HOST = "carnival";
-const GREEN = "#2fae5b";
-const LEAF = "#3f8f3a";
-const PINK = "#ff6b8b";
+const JUDGES = ["pyramid", "cuckoo", "peacock"];
+const GOLD = "#ffd23f";
+const PINK = "#ff5fa2";
+const TEAL = "#19b5a5";
+const FLOOR = 560; // where aisle 1's floor starts
+const FLOAT_Y = 545; // the floats' deck
+const TABLE = 800; // the top of the judges' table
 
 const TEXT = {
   ja: {
     channel: "カーニバルの げんき マーケット", store: "まるもち スーパー",
-    hookTitle: "じもとの スーパーで\nけんこう ツアー！！", hookSub: "3ばん つうろが ヤバい", hi: "みんな〜！\nカーニバル だよ！！",
-    warn: "※ ぜんぶ おおげさ です", meter: "けんこう",
-    doors: "ドアが かってに あいた！", doorsSub: "もう けんこう。",
-    aisle1: "やさい", broc1: "みて… ちいさい 木！！", broc2: "たべたら もりに なる！", vit: "ビタミン C！！！", brocAside: "（ただの ブロッコリー）",
-    banana1: "バナナ！ カリウム！！", banana2: "ほねが はがねに なる！", bananaAside: "（なりません）",
-    tofu1: "とうふ… しろい…", tofu2: "くもと おなじ。\nくもは けんこう。", tofuAside: "（そういう ものでは ない）",
-    aisle3: "3ばん つうろ：おかし", danger: "きけん ちたい", snack1: "かれらは… みている。", sugar: "さとう だいまおう", snackAside: "（ときどきなら だいじょうぶ）",
-    water1: "みず：100% みず！", water2: "これいじょう みずな ものは ない。",
-    checkout: "おかいけい", total: "ブロッコリー × 38", body: "ぼくの からだ、\nもう 80% ブロッコリー。", cashier: "（パンダもち、ひいてる）",
-    outside: "（かえりみち）", donut1: "…これは けんこうな ドーナツ。", donut2: "あなが あいてる ぶん\nドーナツが すくない。", balance: "バランスが いちばん！",
-    ctaLine: "けんこう 9999%：むりょうで あそぶ", next: "つぎ：コンビニ ツアー（2じかん）",
+    open1: "スーパーで\nカーニバル だーー！！", open2: "けんこう パレード、かいし！", warn: "※ ぜんぶ おおげさ です",
+    judges: "しんさいん", plates: ["ピラミッド", "はとどけい", "くじゃく"],
+    brocClaim: "木の パワー +9999", brocSay: "ブロッコリーは ちいさい 木！\nたべたら もりに なる！", brocAside: "（なりません）",
+    carrotClaim: "め が よくなる", carrotSay: "にんじんで めが よくなる！\nかべの むこうも みえる！", xray: "X せん モード", caught: "（パンダもち、アイス たべてる）",
+    nattoClaim: "からだを つなぎとめる", nattoSay: "なっとうは ねばねば！\nからだが バラバラに ならない！", sticky: "うごけない",
+    candyClaim: "げんき ×100（3びょう だけ）", candySay: "おかしの だし！\nげんき 100ばい！", crash: "…3びょう たった。", candyAside: "（ときどきなら だいじょうぶ）",
+    waterClaim: "みず です", waterSay: "みず！ 100% みず！", waterAside: "（しんさいん、なきすぎ）",
+    manager: "てんちょう", stop: "パレードは\nおやめ ください！", conga: "みんなで そとへ〜！",
+    prize: "ゆうしょう：キャベツ", prizeAside: "（パレードに でて いない）",
+    ctaLine: "けんこう 11てん：むりょうで あそぶ", next: "つぎ：コンビニで サンバ",
   },
   en: {
     channel: "Carnival's Healthy Haul", store: "MOCHIMART",
-    hookTitle: "HEALTHY TOUR of my\nLOCAL SUPERMARKET!!", hookSub: "AISLE 3 IS INSANE", hi: "HEY GUYS!!\nCARNIVAL HERE!!",
-    warn: "*everything is exaggerated", meter: "HEALTH",
-    doors: "The doors opened BY THEMSELVES!", doorsSub: "Healthy already.",
-    aisle1: "PRODUCE", broc1: "LOOK... a TINY TREE!!", broc2: "Eat it = become a FOREST!", vit: "VITAMIN C!!!", brocAside: "(it is just broccoli)",
-    banana1: "BANANA! POTASSIUM!!", banana2: "Your bones turn to STEEL!", bananaAside: "(they do not)",
-    tofu1: "TOFU... it's so WHITE...", tofu2: "Like a CLOUD.\nClouds are healthy.", tofuAside: "(that's not how it works)",
-    aisle3: "AISLE 3: SNACKS", danger: "DANGER ZONE", snack1: "They are... WATCHING.", sugar: "THE SUGAR KING", snackAside: "(fine sometimes!)",
-    water1: "WATER: 100% water!", water2: "Nothing is more water than this.",
-    checkout: "CHECKOUT", total: "BROCCOLI x 38", body: "My body is now\n80% broccoli.", cashier: "(Panda Mochi is concerned)",
-    outside: "(on the way home)", donut1: "...this is a HEALTHY donut.", donut2: "It has a hole.\nSo it's LESS donut.", balance: "BALANCE IS EVERYTHING!",
-    ctaLine: "Health 9999%: play for FREE", next: "Next: convenience store tour (2 hours)",
+    open1: "IT'S A SUPERMARKET\nCARNIVAL!!", open2: "The HEALTH PARADE begins!", warn: "*everything is exaggerated",
+    judges: "THE JUDGES", plates: ["PYRAMID", "CUCKOO", "PEACOCK"],
+    brocClaim: "TREE POWER +9999", brocSay: "Broccoli is a TINY TREE!\nEat it, become a FOREST!", brocAside: "(you won't)",
+    carrotClaim: "SUPER EYES", carrotSay: "Carrots fix your eyes!\nI can see through WALLS!", xray: "X-RAY MODE", caught: "(Panda Mochi, eating ice cream)",
+    nattoClaim: "HOLDS YOUR BODY TOGETHER", nattoSay: "Natto is STICKY!\nYou'll never fall apart!", sticky: "STUCK",
+    candyClaim: "ENERGY x100 (for 3 seconds)", candySay: "The CANDY float!\nENERGY x100!", crash: "...3 seconds later.", candyAside: "(fine sometimes!)",
+    waterClaim: "IT IS WATER", waterSay: "WATER! 100% WATER!", waterAside: "(the judges are crying a lot)",
+    manager: "MANAGER", stop: "PLEASE stop\nthe parade!", conga: "Everybody OUTSIDE!",
+    prize: "GRAND PRIZE: CABBAGE", prizeAside: "(it was never in the parade)",
+    ctaLine: "Health 11/10: play for FREE", next: "Next: samba at the corner store",
   },
 };
 
-// ------------------------------------------------------------------ the food
+// ------------------------------------------------------------------ the foods, big enough to ride a float
 
-function broccoli(g, x, y, s = 1, rot = 0) {
-  g.at(x, y, { scale: s, rot }, () => {
+function broccoli(g, s = 1, rot = 0) {
+  g.at(0, 0, { scale: s, rot }, () => {
     g.rr(-14, 0, 28, 70, 10, "#a9d77a", INK, 4);
-    for (const [dx, dy, r] of [[-34, -6, 30], [34, -6, 30], [0, -30, 36], [-18, -40, 26], [20, -42, 26], [0, 0, 28]]) g.oval(dx, dy, r, r, LEAF, INK, 4);
-    for (let i = 0; i < 8; i++) g.oval(-30 + rnd(i) * 60, -46 + rnd(i + 8) * 50, 5, 5, "#5fb04f", null, 0);
+    for (const [dx, dy, r] of [[-34, -6, 30], [34, -6, 30], [0, -30, 36], [-18, -40, 26], [20, -42, 26], [0, 0, 28]]) g.oval(dx, dy, r, r, "#3f8f3a", INK, 4);
   });
 }
-function banana(g, x, y, s = 1, rot = 0) {
-  g.at(x, y, { scale: s, rot }, () => {
-    g.path([[-70, -20], [-40, 20], [10, 34], [60, 14], [74, -12], [50, 0], [6, 10], [-40, -2]]);
-    g.paint("#ffd84a", INK, 4);
-    g.rr(-80, -30, 16, 16, 4, "#6b4a2a", INK, 3);
+function carrot(g, s = 1, rot = 0) {
+  g.at(0, 0, { scale: s, rot }, () => {
+    g.path([[-26, -40], [26, -40], [0, 90]]);
+    g.paint("#ff8a2a", INK, 4);
+    for (let i = 0; i < 3; i++) g.line(-14 + i * 4, -10 + i * 26, 6 - i * 3, -6 + i * 26, "rgba(90,40,10,0.5)", 3);
+    for (const r of [-0.5, 0, 0.5]) g.at(0, -40, { rot: r }, () => g.oval(0, -26, 10, 26, "#4fb04f", INK, 3));
   });
 }
-function tofu(g, x, y, s = 1) {
-  g.at(x, y, { scale: s }, () => {
-    g.rr(-80, -50, 160, 100, 10, "rgba(200,230,255,0.7)", INK, 4);
-    g.rr(-62, -36, 124, 72, 6, "#fffdf6", INK, 3);
-    g.oval(-30, -16, 12, 6, "rgba(255,255,255,0.9)", null, 0);
+function natto(g, s = 1) {
+  g.at(0, 0, { scale: s }, () => {
+    g.rr(-70, -10, 140, 60, 8, "#fff6e0", INK, 4);
+    for (let i = 0; i < 14; i++) g.oval(-54 + (i % 7) * 18, -14 - Math.floor(i / 7) * 14, 11, 9, "#a8742e", INK, 2.5);
+    g.rr(-70, 20, 140, 14, 4, "#e2183d", null, 0);
   });
 }
-function chips(g, x, y, s = 1, { eyes = 0, rot = 0, fill = "#ff8a3d" } = {}) {
-  g.at(x, y, { scale: s, rot }, () => {
-    g.path([[-50, -64], [-36, -72], [-22, -64], [-8, -72], [6, -64], [20, -72], [34, -64], [50, -72], [46, 70], [-46, 70]]);
-    g.paint(fill, INK, 4);
-    g.oval(0, 20, 30, 22, "#ffe07a", INK, 3);
-    if (eyes > 0) {
-      for (const dx of [-18, 18]) {
-        g.oval(dx, -24, 13, 10 * eyes, "#fff", INK, 3);
-        g.oval(dx, -22, 5, 5 * eyes, "#e2183d", null, 0);
+function lollipop(g, s, t) {
+  g.at(0, 0, { scale: s }, () => {
+    g.rr(-8, 0, 16, 140, 6, "#fff", INK, 4);
+    g.oval(0, -40, 80, 80, "#fff", INK, 5);
+    const c = g.c;
+    c.save();
+    c.lineWidth = 14;
+    c.lineCap = "round";
+    for (let k = 0; k < 3; k++) {
+      c.strokeStyle = [PINK, TEAL, GOLD][k];
+      c.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const a = i * 0.4 + k * 2.1 + t * 2;
+        const r = i * 1.8;
+        if (i) c.lineTo(Math.cos(a) * r, -40 + Math.sin(a) * r);
+        else c.moveTo(Math.cos(a) * r, -40 + Math.sin(a) * r);
       }
-      g.line(-30, -40, -8, -32, INK, 4);
-      g.line(30, -40, 8, -32, INK, 4);
+      c.stroke();
     }
+    c.restore();
   });
 }
-function bottle(g, x, y, s = 1) {
-  g.at(x, y, { scale: s }, () => {
-    g.rr(-30, -70, 60, 150, 16, "rgba(150,210,255,0.85)", INK, 4);
-    g.rr(-16, -92, 32, 26, 6, "#3d7fd6", INK, 3.5);
-    g.rr(-30, -14, 60, 40, 0, "#ffffff", INK, 3);
-    g.oval(0, 6, 10, 10, "#7cc4ff", null, 0);
-    g.line(-16, -56, -16, 60, "rgba(255,255,255,0.7)", 5);
+function cup(g, s = 1) {
+  g.at(0, 0, { scale: s }, () => {
+    g.path([[-20, -26], [20, -26], [14, 24], [-14, 24]]);
+    g.paint("rgba(220,240,255,0.9)", INK, 3);
+    g.path([[-17, -10], [17, -10], [14, 20], [-14, 20]]);
+    g.paint("#7cc4ff", null, 0);
   });
 }
-function donut(g, x, y, s = 1, bite = 0) {
-  g.at(x, y, { scale: s }, () => {
-    g.oval(0, 0, 70, 56, "#d9a066", INK, 4);
-    g.oval(0, -4, 62, 46, "#ff9fc0", null, 0);
-    for (let i = 0; i < 9; i++) g.rr(-46 + rnd(i) * 90, -30 + rnd(i + 9) * 50, 10, 4, 2, ["#fff", "#ffd23f", "#7cc4ff"][i % 3], null, 0);
-    g.oval(0, -2, 20, 14, "#5a4030", INK, 3.5); // the hole
-    if (bite > 0) g.oval(58, -30, 26 * bite, 24 * bite, "#e9f1d8", null, 0);
-  });
-}
-/** The SUGAR KING: a cake as tall as the shelf, in a crown, with eyes. */
-function sugarKing(g, x, y, s, t) {
-  g.at(x, y, { scale: s, rot: 0.04 * Math.sin(t * 3) }, () => {
-    g.rr(-150, -60, 300, 200, 20, "#f7d2a8", INK, 5);
-    g.rr(-150, -60, 300, 60, 20, "#ff9fc0", INK, 5);
-    for (let i = 0; i < 6; i++) g.oval(-125 + i * 50, 2, 14, 22, "#ff9fc0", null, 0);
-    g.path([[-90, -60], [-90, -150], [-45, -100], [0, -170], [45, -100], [90, -150], [90, -60]]);
-    g.paint("#ffd23f", INK, 5);
-    for (const dx of [-50, 50]) {
-      g.oval(dx, 60, 24, 18, "#fff", INK, 4);
-      g.oval(dx, 64, 9, 9, "#e2183d", null, 0);
-    }
-    g.path([[-60, 104], [-30, 120], [0, 104], [30, 120], [60, 104]], false);
-    g.paint(null, INK, 5);
+function cabbage(g, s = 1) {
+  g.at(0, 0, { scale: s }, () => {
+    g.oval(0, 0, 70, 62, "#b9e08a", INK, 5);
+    for (const [dx, r] of [[-30, -0.4], [30, 0.4], [0, 0]]) g.at(dx, 0, { rot: r }, () => g.oval(0, 0, 26, 56, "rgba(130,190,90,0.6)", INK, 3));
   });
 }
 
-// ------------------------------------------------------------------ the shop
+// ------------------------------------------------------------------ the parade
 
-/** A wall of shelves, each row stocked with blobs of one colour. */
-function shelves(g, colours, { dark = 0 } = {}) {
-  g.fill(dark ? "#2a1418" : "#fff4e0");
-  g.c.fillStyle = dark ? "#1a0c10" : "#e9dcc6";
-  g.c.fillRect(0, 960, W, H - 960);
-  for (let r = 0; r < 4; r++) {
-    const y = 300 + r * 170;
-    g.rr(-20, y + 120, W + 40, 22, 4, dark ? "#4a2a30" : "#d8c4a8", INK, 4);
+/**
+ * A float: a fan of feathers behind, the food on top, Carnival riding on the right, a scalloped skirt, wheels, and
+ * its claim on a banner. In its own box: the deck at 0, 400 wide.
+ */
+function float(g, x, y, s, { claim, colour, t, b, top, pose = "win", hostRot = 0, hand = null }) {
+  g.at(x, y, { scale: s }, () => {
     for (let i = 0; i < 9; i++) {
-      const fill = colours[(r + i) % colours.length];
-      g.rr(8 + i * 60, y + 40 + (i % 2) * 8, 48, 80 - (i % 2) * 8, 8, fill, INK, 3);
+      const a = (i - 4) * 0.28 + 0.06 * Math.sin(t * 4 + i);
+      g.at(0, -40, { rot: a }, () => g.oval(0, -150, 24, 110, [PINK, GOLD, TEAL][i % 3], INK, 3.5));
     }
-  }
-}
-/** Other shoppers at the back, going about their day and pretending not to hear him. */
-function shoppers(g, t, who = ["rocket", "pyramid"]) {
-  who.forEach((id, i) => {
-    const x = frac(t * 0.05 * (i ? -1 : 1) + i * 0.5) * (W + 160) - 80;
-    g.mochi(id, "idle", x, 960, 120, { flip: i === 1, alpha: 0.9, sy: 1 + 0.03 * hop(t * 2.5, i * 0.5) });
+    top();
+    g.mochi(HOST, pose, 160, 4, 190, { ...bob(b, 0, 0.1), flip: true, rot: hostRot });
+    hand?.();
+    g.rr(-200, 0, 400, 90, 14, colour, INK, 5);
+    for (let i = 0; i < 8; i++) g.oval(-175 + i * 50, 90, 25, 18, GOLD, INK, 3);
+    for (let i = 0; i < 12; i++) g.oval(-180 + i * 33, 14 + 5 * Math.sin(t * 6 + i), 6, 6, "#fff", null, 0); // bulbs
+    for (const dx of [-140, 140]) g.oval(dx, 112, 26, 26, "#3a3a46", INK, 4);
+    g.rr(-180, 30, 360, 48, 10, "#fff", INK, 3.5);
+    g.text(claim, 0, 55, 26, { fill: INK, max: 340 });
   });
 }
 
-/** A sign hanging over the aisle. */
-function aisleSign(g, str, colour, scale = 1) {
-  g.at(W / 2, 270, { scale }, () => {
-    g.line(-120, -60, -120, -20, INK, 4);
-    g.line(120, -60, 120, -20, INK, 4);
-    g.rr(-200, -26, 400, 64, 14, colour, INK, 5);
-    g.text(str, 0, 6, 30, { fill: "#fff", max: 370 });
-  });
-}
-function cart(g, x, y, s = 1, load = null) {
-  g.at(x, y, { scale: s }, () => {
-    if (load) load();
-    g.path([[-110, -70], [110, -70], [90, 40], [-90, 40]]);
-    g.paint("rgba(220,230,240,0.55)", INK, 5);
-    for (let i = 1; i < 6; i++) g.line(-110 + i * 37, -70, -90 + i * 30, 40, "rgba(47,58,106,0.5)", 3);
-    g.line(110, -70, 150, -110, INK, 6);
-    g.rr(-90, 40, 180, 12, 4, "#9aa4b0", INK, 3);
-    for (const dx of [-70, 70]) g.oval(dx, 74, 14, 14, "#3a3a46", INK, 3);
-  });
-}
-
-// ------------------------------------------------------------------ what is over every scene
-
-/** How healthy the meter says things are, scene by scene: it believes everything he says. */
-function healthAt(id, b) {
-  if (id === "enter") return lerp(50, 64, seg(b, 2, 6));
-  if (id === "broccoli") return b < 6 ? lerp(64, 120, seg(b, 1, 6)) : lerp(120, 9999, ease.in(seg(b, 6, 7.5)));
-  if (id === "banana" || id === "tofu" || id === "checkout") return 9999;
-  if (id === "snacks") return b < 4 ? 9999 : lerp(9999, 3, ease.out(seg(b, 4, 5)));
-  if (id === "water") return lerp(3, 100, ease.out(seg(b, 2, 3.5)));
-  if (id === "twist") return b < 5 ? 9999 : null; // the donut: the meter does not know what to think
-  return undefined;
-}
-function finish(g, s, scene) {
-  if (scene.id === "cta") return;
-  const T = s.T;
-  const v = healthAt(scene.id, s.b);
-  if (v !== undefined) {
-    const x = 300;
-    const y = 150;
-    const over = v != null && v > 100;
-    g.at(0, 0, { scale: 1 }, () => {
-      shaken(g, over ? 3 : v != null && v < 10 ? 5 : 0, Math.floor(s.t * 30), () => {
-        g.rr(x, y, 220, 64, 12, "rgba(20,20,30,0.82)", INK, 3);
-        g.text(T.meter, x + 12, y + 18, 17, { align: "left", fill: "#c9f7d8", weight: 800, max: 100 });
-        const fill = v == null ? 0.5 : Math.min(1, v / 100);
-        g.rr(x + 12, y + 34, 196, 18, 9, "#3a3a46", null, 0);
-        const hue = v == null ? "#c9c3d6" : v < 10 ? "#ff4b4b" : over ? `hsl(${(s.t * 400) % 360}, 90%, 60%)` : "#4cd97b";
-        g.rr(x + 12, y + 34, 196 * fill, 18, 9, hue, null, 0);
-        g.text(v == null ? "???" : `${Math.round(v)}%`, x + 208, y + 18, 20, { align: "right", fill: over ? "#ffd23f" : "#fff", max: 110 });
+/** The jury: three mochi behind a long table with name plates, score cards up when `cards` is given. */
+function jury(g, s, { cards = null, up = 0, poses = [], tilt = [], stuck = 0, asleep = 0, crying = 0, t }) {
+  JUDGES.forEach((id, i) => {
+    const x = 110 + i * 160;
+    const rot = (tilt[i] ?? 0) + 0.35 * asleep;
+    g.mochi(id, poses[i] ?? "idle", x, TABLE + 20, 150, { rot, sy: 1 + 0.02 * hop(t * 2, i * 0.3) });
+    if (crying > 0) for (const dx of [-22, 22]) g.line(x + dx, TABLE - 80, x + dx * 1.8, TABLE + 10, "rgba(124,196,255,0.9)", 9 * crying);
+    if (asleep > 0.5) g.telop("Z", x + 50 + Math.sin(t * 2 + i) * 6, TABLE - 150 - frac(t * 0.6 + i * 0.3) * 40, 34, { fill: "#fff" });
+    if (cards && up > 0) {
+      const lift = ease.back(seg(up, i * 0.15, 0.4 + i * 0.15));
+      if (lift > 0) g.at(x, lerp(TABLE, TABLE - 140, lift), { rot: (rnd(i) - 0.5) * 0.15 + 0.8 * asleep }, () => {
+        g.line(0, 34, 0, 80, "#b88a5a", 7);
+        g.rr(-52, -36, 104, 72, 8, "#fff", INK, 4);
+        g.text(String(cards[i]), 0, 3, 44, { fill: cards[i] === "11" ? "#e2183d" : INK, max: 96 });
       });
-    });
+    }
+  });
+  g.rr(10, TABLE, W - 20, 76, 8, "#c8323c", INK, 5);
+  for (let i = 0; i < 3; i++) {
+    g.rr(60 + i * 160, TABLE + 16, 100, 32, 6, "#fff6e0", INK, 3);
+    g.text(s.T.plates[i], 110 + i * 160, TABLE + 33, 16, { fill: INK, max: 92 });
   }
-  // the note that keeps everyone honest
-  g.chip(T.warn, 24, 960, { size: 17, fill: "rgba(255,255,255,0.85)" });
+  if (stuck > 0) {
+    const c = g.c; // natto strings over everyone
+    c.save();
+    c.strokeStyle = `rgba(232,216,168,${0.9 * stuck})`;
+    c.lineWidth = 3;
+    for (let i = 0; i < 26; i++) {
+      const x0 = rnd(i) * W;
+      c.beginPath();
+      c.moveTo(x0, FLOAT_Y + 40);
+      c.quadraticCurveTo(x0 + 80 * Math.sin(t + i), TABLE - 120 + rnd(i + 3) * 100, rnd(i + 7) * W, TABLE + 40);
+      c.stroke();
+    }
+    c.restore();
+  }
 }
+
+/** Aisle 1, dressed for the parade: shelves at the back, bunting overhead, the floor shining. */
+function aisle(g, t, tint = null) {
+  g.fill("#fff4e0");
+  for (let r = 0; r < 3; r++) {
+    const y = 140 + r * 140;
+    g.rr(-20, y + 110, W + 40, 18, 4, "#d8c4a8", INK, 3.5);
+    for (let i = 0; i < 9; i++) g.rr(8 + i * 60, y + 36, 48, 74, 8, ["#7cd38b", "#ffd84a", "#ff9f6b", "#9fd4ff"][(r + i) % 4], INK, 3);
+  }
+  g.c.fillStyle = "#e9dcc6";
+  g.c.fillRect(0, FLOOR, W, H - FLOOR);
+  for (let i = 0; i < 10; i++) {
+    const x = i * 60;
+    g.path([[x, 110], [x + 60, 110], [x + 30, 160 + 4 * Math.sin(t * 3 + i)]]);
+    g.paint([PINK, GOLD, TEAL][i % 3], INK, 2.5);
+  }
+  g.line(0, 110, W, 110, INK, 3);
+  if (tint) {
+    g.c.fillStyle = tint;
+    g.c.fillRect(0, 0, W, H);
+  }
+}
+
+function confetti(g, t, n = 40) {
+  for (let i = 0; i < n; i++) {
+    const p = frac(t * (0.12 + rnd(i) * 0.1) + rnd(i + 40));
+    g.at(rnd(i + 80) * W + Math.sin(t * 2 + i) * 20, p * H, { rot: t * 3 + i }, () => g.rr(-6, -3, 12, 6, 1, [PINK, GOLD, TEAL, "#fff"][i % 4], null, 0));
+  }
+}
+
+/** The float rolls in from the right, stops in the middle, and rolls out left at `leave`. */
+const rollX = (b, leave) => lerp(W + 300, W / 2 - 20, ease.out(seg(b, 0, 1.6))) - (W + 340) * ease.in(seg(b, leave, leave + 1.4));
+const bounceY = (t) => FLOAT_Y + Math.sin(t * 6) * 4;
+const say = (g, s, str, at) => {
+  if (s.b >= at) g.bubble(str, W / 2, 215, { size: s.lang === "ja" ? 34 : 32, scale: pop(s.b, at, 0.3), max: 500 });
+};
+const aside = (g, s, str, at) => {
+  if (s.b >= at) g.chip(str, W / 2, 905, { size: 23, fill: "#e9e4ff", scale: pop(s.b, at, 0.35), align: "center" });
+};
 
 // ------------------------------------------------------------------ the scenes
 
-const hook = {
-  id: "hook", beats: 10, chips: false,
+const open = {
+  id: "open", beats: 8, chips: false,
   draw(g, s) {
     const { b, T, t } = s;
-    shaken(g, jolt(b, 4, 14) + jolt(b, 6, 14), Math.floor(t * 30), () => {
-      g.sky("#7cc8ff", "#d8f1ff", 700);
-      g.c.fillStyle = "#bfc7cf";
-      g.c.fillRect(0, 700, W, H - 700);
-      // the shop
-      g.rr(30, 300, 480, 420, 10, "#fff6e6", INK, 5);
-      for (let i = 0; i < 8; i++) g.rr(30 + i * 60, 300, 60, 60, 0, i % 2 ? "#fff" : GREEN, INK, 3);
-      g.rr(90, 230, 360, 70, 14, GREEN, INK, 5);
-      g.text(T.store, W / 2, 266, 36, { fill: "#fff", max: 330 });
-      g.rr(150, 420, 240, 300, 6, "rgba(170,220,255,0.6)", INK, 5);
-      g.line(270, 420, 270, 720, INK, 4);
-      for (const [x, i] of [[70, 0], [420, 1]]) g.at(x, 600, {}, () => [broccoli, banana][i](g, 0, 0, 0.9));
-      g.mochi(HOST, "win", lerp(-200, 290, ease.back(seg(b, 0, 1.2))), 1000, 380, { ...bob(b, 0, 0.1), rot: 0.06 * Math.sin(b * Math.PI) });
+    shaken(g, jolt(b, 2, 18) + jolt(b, 4, 14), Math.floor(t * 30), () => {
+      g.sky("#ff9fc0", "#ffe0a8");
+      g.rays(W / 2, 640, { turn: t * 0.5 });
+      g.rr(40, 360, 460, 420, 10, "#fff6e6", INK, 5);
+      g.rr(100, 300, 340, 70, 14, "#2fae5b", INK, 5);
+      g.text(T.store, W / 2, 336, 34, { fill: "#fff", max: 320 });
+      const doors = ease.out(seg(b, 2, 2.4));
+      g.rr(160, 470, 110 * (1 - doors) + 2, 310, 0, "rgba(170,220,255,0.7)", INK, 4);
+      g.rr(270 + 110 * doors, 470, 110 * (1 - doors) + 2, 310, 0, "rgba(170,220,255,0.7)", INK, 4);
+      // through the doors, on a shopping cart dressed as a float
+      const ride = ease.back(seg(b, 2, 3.2));
+      g.at(270, lerp(760, 850, ride), { scale: lerp(0.4, 1.1, ride) }, () => {
+        for (let i = 0; i < 7; i++) g.at(0, -60, { rot: (i - 3) * 0.3 + 0.05 * Math.sin(t * 5 + i) }, () => g.oval(0, -140, 18, 90, [PINK, GOLD, TEAL][i % 3], INK, 3));
+        g.mochi(HOST, "win", 0, 40, 300, { ...bob(b, 0, 0.1) });
+        g.rr(-120, 40, 240, 70, 12, "#c0c8d0", INK, 4);
+        for (const dx of [-80, 80]) g.oval(dx, 124, 18, 18, "#3a3a46", INK, 3);
+      });
+      if (b >= 2) confetti(g, t, 50);
     });
     rec(g, s);
-    if (b < 4) g.bubble(T.hi, 300, 560, { size: 38, scale: pop(b, 0.8, 0.35), max: 380 });
-    else {
-      g.telop(T.hookTitle, W / 2, 470, s.lang === "ja" ? 50 : 46, { fill: "#fff", scale: slam(b, 4), max: W - 40 });
-      g.burst(410, 640, 80, { scale: pop(b, 6, 0.4), rot: 0.2 + 0.05 * Math.sin(b * 6), fill: "#ff3b3b" });
-      g.telop(T.hookSub, 410, 640, 30, { fill: "#fff", scale: pop(b, 6, 0.4), rot: 0.2, max: 140 });
+    if (b >= 2) g.telop(T.open1, W / 2, 230, s.lang === "ja" ? 50 : 44, { fill: "#fff", edge: "#8a2a44", scale: slam(b, 2), rot: -0.04, max: W - 30 });
+    if (b >= 4.5) g.chip(T.open2, W / 2, 905, { size: 26, fill: GOLD, scale: pop(b, 4.5, 0.3), align: "center" });
+  },
+};
+
+const judgesScene = {
+  id: "judges", beats: 6,
+  draw(g, s) {
+    const { b, T, t } = s;
+    aisle(g, t);
+    g.rays(W / 2, 700, { turn: t * 0.2 });
+    jury(g, s, { t, poses: JUDGES.map((_, i) => (b >= 1 + i * 0.8 ? "win" : "idle")) });
+    g.mochi(HOST, "win", 270, 640, 220, { ...bob(b, 0, 0.1) });
+    g.telop(T.judges, W / 2, 300, 64, { fill: GOLD, scale: slam(b, 0.2), max: W - 40 });
+  },
+};
+
+/** One float, the judges, and their scores at `scoreAt`. */
+function parade({ id, beats, claim, colour, top, scores, scoreAt, line, note: noteKey, stuckAt = null, extra }) {
+  return {
+    id, beats,
+    draw(g, s) {
+      const { b, T, t } = s;
+      aisle(g, t);
+      float(g, rollX(b, beats - 1.6), bounceY(t), 1, { claim: T[claim], colour, t, b, top: () => top(g, s), pose: b < 1.5 ? "attack" : "win" });
+      jury(g, s, { t, cards: scores, up: b - scoreAt, poses: JUDGES.map(() => (b >= scoreAt ? "win" : "idle")), stuck: stuckAt == null ? 0 : seg(b, stuckAt, stuckAt + 1.5) });
+      say(g, s, T[line], 0.8);
+      if (noteKey) aside(g, s, T[noteKey], scoreAt + 1.2);
+      extra?.(g, s);
+    },
+  };
+}
+
+const broccoliScene = parade({
+  id: "broccoli", beats: 12, claim: "brocClaim", colour: "#3fae5b", scores: ["10", "10", "11"], scoreAt: 4.5, line: "brocSay", note: "brocAside",
+  top: (g, s) => {
+    g.at(-30, -120, {}, () => broccoli(g, 1.7 + 0.05 * Math.sin(s.t * 8)));
+    for (let i = 0; i < 5; i++) g.star(-150 + i * 75, -260 - 30 * hop(s.b, i * 0.2), 12, GOLD, { rot: s.t * 3 + i });
+  },
+  extra: (g, s) => {
+    if (s.b >= 4.5) for (let i = 0; i < 4; i++) g.burst([50, 490, 60, 480][i], [330, 340, 470, 480][i], 34, { scale: pop(s.b, 4.5 + i * 0.2, 0.4), fill: [PINK, GOLD, TEAL, "#7cd38b"][i] });
+  },
+});
+
+/** The carrot: he eats it and sees through the shelf. */
+const carrotScene = {
+  id: "carrot", beats: 10,
+  draw(g, s) {
+    const { b, T, t } = s;
+    if (!within(b, 4, 7.4)) {
+      const munch = within(b, 2.6, 4);
+      aisle(g, t);
+      float(g, rollX(b, 8.4), bounceY(t), 1, {
+        claim: T.carrotClaim, colour: "#ff8a2a", t, b, pose: munch ? "attack" : "win",
+        top: () => g.at(-30, -110, {}, () => carrot(g, 1.6, 0.2 * Math.sin(t * 3))),
+        hand: () => munch && g.at(110, -110, {}, () => carrot(g, 0.5, -1.2)),
+      });
+      jury(g, s, { t, cards: ["9", "10", "10"], up: b - 7.6, poses: JUDGES.map(() => (b >= 7.6 ? "win" : "idle")) });
+      say(g, s, T.carrotSay, 0.8);
+      return;
     }
-  },
-};
-
-const enter = {
-  id: "enter", beats: 8,
-  draw(g, s) {
-    const { b, T, t } = s;
-    const open = ease.inOut(seg(b, 0.5, 2));
-    g.fill("#fff4e0");
-    shelves(g, ["#ff9f6b", "#7cd38b", "#ffd84a", "#9fd4ff"]);
-    shoppers(g, t, ["peacock", "pyramid"]);
-    // the automatic doors sliding apart, in front of everything
-    g.rr(-20, 200, W / 2 + 20 - open * 260, 800, 0, "rgba(170,220,255,0.75)", INK, 5);
-    g.rr(W / 2 + open * 260, 200, W / 2 + 20, 800, 0, "rgba(170,220,255,0.75)", INK, 5);
-    if (b >= 2) for (let i = 0; i < 6; i++) g.star(80 + rnd(i) * 380, 380 + rnd(i + 6) * 300, 14, "#ffd23f", { rot: t * 3 + i, scale: pop(b, 2 + i * 0.15, 0.3) });
-    g.mochi(HOST, b >= 2 ? "win" : "idle", 270, 1000, 330, { ...bob(b, 0, 0.1) });
-    if (b >= 2) g.telop(T.doors, W / 2, 330, s.lang === "ja" ? 40 : 34, { fill: "#fff", scale: pop(b, 2, 0.3), max: W - 40 });
-    if (b >= 5) g.chip(T.doorsSub, W / 2, 420, { size: 28, fill: "#c9f7d8", scale: pop(b, 5, 0.35), align: "center" });
-  },
-};
-
-const broccoliScene = {
-  id: "broccoli", beats: 16,
-  draw(g, s) {
-    const { b, T, t } = s;
-    const power = seg(b, 6, 7.5);
-    shaken(g, jolt(b, 6, 18) + (b >= 7.5 ? 3 : 0), Math.floor(t * 30), () => {
-      shelves(g, ["#7cd38b", "#a9d77a", "#5fb04f", "#ffd84a"]);
-      shoppers(g, t);
-      aisleSign(g, T.aisle1, GREEN);
-      if (b >= 6) {
-        g.rays(W / 2, 620, { turn: t * 1.5, a: "rgba(120,255,150,0.35)", b: "rgba(255,255,120,0.25)" });
-        // a forest grows behind him
-        for (let i = 0; i < 7; i++) broccoli(g, 40 + i * 76, lerp(1300, 860 - (i % 2) * 60, ease.back(seg(b, 7.5 + i * 0.15, 8.3 + i * 0.15))), 1.6);
-      }
-      const lift = ease.back(seg(b, 0.5, 1.4));
-      broccoli(g, 330, lerp(1100, 610, lift) - hop(b) * 10, 1.6 + 1.2 * power, Math.sin(t * 4) * 0.08 * power);
-      g.mochi(HOST, b >= 6 ? "win" : "attack", 150, 1010, 300, { ...bob(b, 0, 0.12), rot: b >= 6 ? 0.1 * Math.sin(t * 10) : 0 });
+    // X-ray: green and see-through, and behind the shelf, Panda with an ice cream
+    g.fill("#062014");
+    for (let r = 0; r < 3; r++) {
+      const y = 140 + r * 140;
+      g.rr(-20, y + 110, W + 40, 18, 4, null, "#7cf0b0", 3);
+      for (let i = 0; i < 9; i++) g.rr(8 + i * 60, y + 36, 48, 74, 8, null, "rgba(124,240,176,0.5)", 2);
+    }
+    g.mochi("panda", "win", 270, 820, 300, { alpha: 0.85, sy: 1 + 0.03 * hop(b * 2) });
+    g.at(390, 600, { rot: 0.3 }, () => {
+      g.path([[-22, 0], [22, 0], [0, 64]]);
+      g.paint("rgba(124,240,176,0.25)", "#7cf0b0", 4);
+      g.oval(0, -12, 28, 24, "rgba(124,240,176,0.25)", "#7cf0b0", 4);
     });
-    if (within(b, 1.5, 6)) g.telop(b < 3.8 ? T.broc1 : T.broc2, W / 2, 380, 40, { fill: "#fff", scale: pop(b, b < 3.8 ? 1.5 : 3.8, 0.3), max: W - 40 });
-    if (b >= 6) g.telop(T.vit, W / 2, 380, 66, { fill: "#ffd23f", scale: slam(b, 6) * (1 + 0.06 * Math.sin(t * 16)), rot: -0.06 });
-    if (b >= 11) g.chip(T.brocAside, W / 2, 470, { size: 24, fill: "#e9e4ff", scale: pop(b, 11, 0.35), align: "center" });
+    for (let i = 0; i < 24; i++) g.line(0, (i * 47 + t * 300) % H, W, (i * 47 + t * 300) % H, "rgba(124,240,176,0.08)", 3);
+    g.telop(T.xray, W / 2, 230, 54, { fill: "#7cf0b0", edge: "#02140a", scale: slam(b, 4) });
+    if (b >= 5) g.chip(T.caught, W / 2, 905, { size: 23, fill: "#c9f7d8", scale: pop(b, 5, 0.35), align: "center" });
   },
 };
 
-const bananaScene = {
-  id: "banana", beats: 12,
+const nattoScene = parade({
+  id: "natto", beats: 10, claim: "nattoClaim", colour: "#a8742e", scores: ["10", "10", "10"], scoreAt: 5.4, line: "nattoSay", stuckAt: 3.5,
+  top: (g) => g.at(-30, -70, {}, () => natto(g, 2)),
+  extra: (g, s) => {
+    if (s.b >= 6.4) g.telop(s.T.sticky, W / 2, 400, 64, { fill: "#e8d8a8", edge: "#5a3a12", scale: pop(s.b, 6.4, 0.3), rot: -0.08 });
+  },
+});
+
+/** The candy float: a sugar cannon, judges hyper, then asleep. */
+const CRASH = 7.4;
+const candyScene = {
+  id: "candy", beats: 12,
   draw(g, s) {
     const { b, T, t } = s;
-    const steel = seg(b, 4, 5);
-    shaken(g, jolt(b, 4, 14), Math.floor(t * 30), () => {
-      shelves(g, ["#ffd84a", "#ffe98a", "#f7c948", "#7cd38b"]);
-      shoppers(g, t, ["balloon", "rocket"]);
-      if (steel > 0) {
-        g.rays(W / 2, 620, { turn: -t, a: "rgba(200,210,230,0.45)", b: "rgba(255,255,255,0.15)" });
-      }
-      banana(g, 300, 600 - hop(b) * 12, 2.2, -0.2 + Math.sin(t * 3) * 0.06);
-      // the steel: every bit of him goes grey and shiny for a moment
-      g.mochi(HOST, b >= 4 ? "win" : "attack", 160, 1010, 300, { ...bob(b, 0, 0.1) });
-      if (steel > 0) {
-        g.c.save();
-        g.c.globalAlpha = 0.45 * steel * (b < 8 ? 1 : 1 - seg(b, 8, 9));
-        g.oval(160, 860, 130, 150, "#c7d0dc", null, 0);
-        g.c.restore();
-        for (let i = 0; i < 3; i++) g.star(100 + i * 60, 760 + (i % 2) * 40, 12, "#fff", { rot: t * 4 + i, scale: steel });
-      }
+    const hyper = within(b, 3.6, CRASH);
+    const asleep = seg(b, CRASH, CRASH + 0.6);
+    shaken(g, hyper ? 6 : jolt(b, 3.4, 20), Math.floor(t * 30), () => {
+      aisle(g, t, asleep > 0 ? `rgba(30,20,60,${0.45 * asleep})` : null);
+      float(g, rollX(b, 10.4), bounceY(t), 1, {
+        claim: T.candyClaim, colour: PINK, t, b,
+        pose: hyper ? "attack" : asleep > 0 ? "hurt" : "win", hostRot: hyper ? Math.sin(t * 20) * 0.4 : asleep * 0.3,
+        top: () => {
+          g.at(-30, -170, {}, () => lollipop(g, 1.1, t));
+          g.at(-170, -60, { rot: 0.7 }, () => g.rr(-20, -70, 40, 90, 8, "#5a5a6a", INK, 4)); // the cannon
+        },
+      });
+      if (b >= 3.4 && b < CRASH + 1) confetti(g, t * 2, 70);
+      jury(g, s, {
+        t, asleep, cards: ["10", "10", "10"], up: hyper ? 1 : 0,
+        poses: JUDGES.map(() => (hyper ? "attack" : asleep > 0 ? "hurt" : "idle")),
+        tilt: JUDGES.map((_, i) => (hyper ? Math.sin(t * 25 + i) * 0.5 : 0)),
+      });
     });
-    g.telop(T.banana1, W / 2, 380, 46, { fill: "#fff", scale: slam(b, 0.3), max: W - 40 });
-    if (b >= 4) g.telop(T.banana2, W / 2, 470, s.lang === "ja" ? 40 : 34, { fill: "#c7d0dc", edge: "#2a3140", scale: pop(b, 4, 0.3), max: W - 40 });
-    if (b >= 8) g.chip(T.bananaAside, W / 2, 560, { size: 26, fill: "#e9e4ff", scale: pop(b, 8, 0.35), align: "center" });
+    say(g, s, T.candySay, 0.6);
+    if (b >= CRASH) g.telop(T.crash, W / 2, 420, 44, { fill: "#c9c3d6", edge: "#141216", scale: pop(b, CRASH, 0.3), max: W - 40 });
+    aside(g, s, T.candyAside, CRASH + 1.8);
   },
 };
 
-const tofuScene = {
-  id: "tofu", beats: 10,
-  draw(g, s) {
-    const { b, T, t } = s;
-    g.sky("#bfe6ff", "#eef8ff");
-    // clouds drift by: in his mind, tofu and clouds are the same thing
-    for (let i = 0; i < 4; i++) g.puff(frac(t * 0.08 + i * 0.27) * (W + 200) - 100, 360 + i * 90, 60, 0.85);
-    tofu(g, W / 2, 640 + Math.sin(t * 2) * 10, 1.8);
-    shoppers(g, t, ["panda", "peacock"]);
-    g.mochi(HOST, "idle", 140, 1010, 280, { rot: 0.05 * Math.sin(t * 1.5) });
-    for (let i = 0; i < 3; i++) g.heart(200 + i * 30, 780 - frac(t * 0.6 + i * 0.33) * 120, 10, PINK, 1);
-    g.telop(T.tofu1, W / 2, 380, 42, { fill: "#fff", scale: pop(b, 0.3, 0.35), max: W - 40 });
-    if (b >= 3) g.telop(T.tofu2, W / 2, 480, s.lang === "ja" ? 34 : 32, { fill: "#fff", scale: pop(b, 3, 0.35), max: W - 40 });
-    if (b >= 6.5) g.chip(T.tofuAside, W / 2, 900, { size: 24, fill: "#e9e4ff", scale: pop(b, 6.5, 0.35), align: "center" });
-  },
-};
-
-/** Aisle 3, shot as a horror film. */
-const snacks = {
-  id: "snacks", beats: 16, blink: 0.9,
-  draw(g, s) {
-    const { b, T, t } = s;
-    const flicker = frac(t * 7) < 0.15 && b < 4 ? 0.4 : 0;
-    const king = ease.back(seg(b, 8, 9));
-    shaken(g, jolt(b, 4, 20, 1) + jolt(b, 8, 24, 1.2), Math.floor(t * 30), () => {
-      shelves(g, ["#ff8a3d", "#e2183d", "#ff9fc0", "#ffd23f"], { dark: 1 });
-      aisleSign(g, T.aisle3, "#a01c2e");
-      // chip bags, front row, that open their eyes one by one
-      for (let i = 0; i < 4; i++) chips(g, 70 + i * 132, 720, 1.1, { eyes: seg(b, 1 + i * 0.5, 1.4 + i * 0.5), rot: (i - 1.5) * 0.05, fill: ["#ff8a3d", "#e2183d", "#a06bff", "#ffd23f"][i] });
-      if (king > 0) sugarKing(g, W / 2, lerp(1400, 560, king), 1.1, t);
-      // he hides behind the cart, shaking
-      cart(g, 380, 980, 1, () => {});
-      g.mochi(HOST, b >= 4 ? "hurt" : "idle", 380, 960, 220, { rot: Math.sin(t * 30) * 0.03 * (b >= 4 ? 1 : 0) });
-      sweat(g, 440, 830, b, 1.3);
-    });
-    g.c.fillStyle = `rgba(120,0,20,${0.25 + 0.1 * Math.sin(t * 5) + flicker})`;
-    g.c.fillRect(0, 0, W, H);
-    if (b < 4) g.telop(T.danger, W / 2, 380, 58, { fill: "#ff4b4b", edge: "#2a0008", scale: pop(b, 0.2, 0.3) * (1 + 0.04 * Math.sin(t * 12)) });
-    else if (b < 8) g.telop(T.snack1, W / 2, 380, 40, { fill: "#fff", edge: "#2a0008", scale: pop(b, 4, 0.3), max: W - 40 });
-    else g.telop(T.sugar, W / 2, 400, 56, { fill: "#ffd23f", edge: "#2a0008", scale: slam(b, 8), rot: -0.05, max: W - 40 });
-    if (b >= 12) g.chip(T.snackAside, W / 2, 900, { size: 24, fill: "#e9e4ff", scale: pop(b, 12, 0.35), align: "center" });
-  },
-};
-
-const water = {
+/** A tiny cup of water on an enormous float. The judges cry until the floor floods. */
+const waterScene = {
   id: "water", beats: 8,
   draw(g, s) {
     const { b, T, t } = s;
-    g.sky("#7cc4ff", "#e6f6ff");
-    for (let i = 0; i < 12; i++) {
-      const p = frac(t * 0.4 + rnd(i));
-      g.oval(rnd(i + 3) * W, H - p * H, 8 + rnd(i) * 10, 8 + rnd(i) * 10, "rgba(255,255,255,0.5)", "rgba(255,255,255,0.8)", 2);
-    }
-    shoppers(g, t, ["pinata", "balloon"]);
-    bottle(g, 330, 640 - hop(b) * 10, 2.4);
-    g.mochi(HOST, "win", 140, 1010, 280, { ...bob(b, 0, 0.1) });
-    g.telop(T.water1, W / 2, 380, 46, { fill: "#fff", edge: "#0d3a6a", scale: slam(b, 0.2), max: W - 40 });
-    if (b >= 3.5) g.telop(T.water2, W / 2, 900, s.lang === "ja" ? 28 : 26, { fill: "#fff", edge: "#0d3a6a", scale: pop(b, 3.5, 0.35), max: W - 40 });
+    aisle(g, t);
+    float(g, rollX(b, 7.2), bounceY(t), 1, { claim: T.waterClaim, colour: "#3d7fd6", t, b, top: () => g.at(-30, -40, {}, () => { cup(g, 1.5); for (let i = 0; i < 4; i++) g.star(-60 + i * 40, -70 - 14 * hop(b, i * 0.3), 9, "#fff", { rot: t * 3 + i }); }) });
+    jury(g, s, { t, crying: seg(b, 3, 4), cards: ["10", "10", "10"], up: b - 3.2, poses: JUDGES.map(() => (b >= 3 ? "hurt" : "idle")) });
+    const flood = lerp(H, 760, ease.out(seg(b, 4, 7)));
+    g.c.fillStyle = "rgba(124,196,255,0.55)";
+    g.c.fillRect(0, flood + 8 * Math.sin(t * 3), W, H - flood);
+    say(g, s, T.waterSay, 0.6);
+    aside(g, s, T.waterAside, 5);
   },
 };
 
-const checkout = {
-  id: "checkout", beats: 12,
+/** The manager's whistle, a conga line out of the shop, and the prize. */
+const PRIZE = 9;
+const finale = {
+  id: "finale", beats: 14,
   draw(g, s) {
     const { b, T, t } = s;
-    g.fill("#fff4e0");
-    shelves(g, ["#9fd4ff", "#ffd84a", "#7cd38b"]);
-    shoppers(g, t, ["pizza", "cuckoo"]);
-    aisleSign(g, T.checkout, "#3d7fd6");
-    // the till, Panda behind it
-    g.mochi("panda", b >= 6 ? "hurt" : "idle", 420, 840, 230, { flip: true });
-    g.rr(260, 760, 300, 200, 10, "#d3d9e0", INK, 5);
-    g.rr(300, 700, 150, 80, 8, "#2a2a34", INK, 4);
-    g.text(T.total, 375, 740, 22, { fill: "#7cf0b0", max: 140 });
-    // the cart: a mountain of broccoli
-    const pile = Math.floor(lerp(4, 18, ease.out(seg(b, 0, 3))));
-    cart(g, 160, 940, 1.1, () => {
-      for (let i = 0; i < pile; i++) broccoli(g, -80 + (i % 6) * 32, -80 - Math.floor(i / 6) * 40 + (i % 2) * 8, 0.55, (rnd(i) - 0.5) * 0.6);
+    if (b < 3) {
+      aisle(g, t);
+      g.mochi("pizza", "attack", 270, 1000, 360, { rot: Math.sin(t * 20) * 0.05 });
+      g.chip(T.manager, 270, 560, { size: 24, fill: "#fff", align: "center" });
+      g.telop(T.stop, W / 2, 300, 48, { fill: "#fff", edge: "#8a2a44", scale: slam(b, 0.3), max: W - 40 });
+      return;
+    }
+    if (b < PRIZE) {
+      g.sky("#2a1b4a", "#ff7a59", 820);
+      g.c.fillStyle = "#3a3048";
+      g.c.fillRect(0, 820, W, H - 820);
+      for (let i = 0; i < 6; i++) {
+        const k = frac(t * 0.3 + i * 0.17);
+        if (k > 0.5) g.burst(60 + rnd(i) * 420, 200 + rnd(i + 3) * 300, 50 * seg(k, 0.5, 0.7), { fill: [PINK, GOLD, TEAL][i % 3], scale: 1 - seg(k, 0.8, 1) });
+      }
+      [HOST, ...JUDGES, "pizza", "rocket", "balloon", "panda"].forEach((id, i) => {
+        const x = frac(t * 0.18 - i * 0.11) * (W + 300) - 150;
+        g.mochi(id, "win", x, 940 - hop(b, i * 0.25) * 30, 150, { rot: 0.15 * Math.sin(b * Math.PI + i) });
+      });
+      g.telop(T.conga, W / 2, 330, 48, { fill: GOLD, edge: "#3a1a4a", scale: slam(b, 3.2), max: W - 40 });
+      confetti(g, t, 30);
+      return;
+    }
+    // the prize, under a spotlight, to the one that never paraded
+    g.fill("#1d1630");
+    g.path([[230, 0], [310, 0], [440, 900], [100, 900]]);
+    g.paint("rgba(255,240,180,0.18)", null, 0);
+    g.rr(60, 860, 420, 30, 4, "#d8c4a8", INK, 4);
+    g.at(270, 780, {}, () => cabbage(g, 1.2));
+    g.at(270, 630, { scale: pop(b, PRIZE + 0.4, 0.4) }, () => {
+      g.path([[-40, -40], [40, -40], [30, 20], [-30, 20]]);
+      g.paint(GOLD, INK, 4);
+      g.rr(-10, 20, 20, 30, 4, GOLD, INK, 3);
+      g.rr(-34, 50, 68, 16, 4, "#b8862a", INK, 3);
     });
-    g.mochi(HOST, "win", 120, 1010, 210, { ...bob(b, 0, 0.1) });
-    if (b >= 2) g.telop(T.body, W / 2, 400, s.lang === "ja" ? 38 : 36, { fill: "#fff", scale: pop(b, 2, 0.35), max: W - 40 });
-    if (b >= 6) g.chip(T.cashier, 400, 620, { size: 22, fill: "#e9e4ff", scale: pop(b, 6, 0.35), align: "center" });
+    confetti(g, t, 24);
+    g.telop(T.prize, W / 2, 300, 44, { fill: GOLD, edge: "#3a1a4a", scale: slam(b, PRIZE), max: W - 40 });
+    if (b >= PRIZE + 1.6) g.chip(T.prizeAside, W / 2, 400, { size: 24, fill: "#e9e4ff", scale: pop(b, PRIZE + 1.6, 0.35), align: "center" });
   },
 };
 
-/** On the way home: a donut out of the bag, caught on camera. */
-const twist = {
-  id: "twist", beats: 12,
-  draw(g, s) {
-    const { b, T, t } = s;
-    const caught = b >= 2.4;
-    g.sky("#ffb88a", "#ffe0b8", 760);
-    g.c.fillStyle = "#c7b8a8";
-    g.c.fillRect(0, 760, W, H - 760);
-    for (let i = 0; i < 4; i++) g.rr(i * 150 - 20, 520, 120, 240, 6, "#e9d2b8", INK, 4);
-    // the shopping bag, broccoli sticking out
-    g.rr(360, 820, 130, 150, 10, "#fff", INK, 4);
-    broccoli(g, 395, 820, 0.5, -0.3);
-    broccoli(g, 455, 815, 0.5, 0.3);
-    const up = ease.out(seg(b, 0.6, 1.6));
-    const bite = seg(b, 8, 8.3);
-    donut(g, lerp(380, 260, up), lerp(880, 640, up), 1.4, bite);
-    g.mochi(HOST, b < 2.4 ? "attack" : b < 4 ? "hurt" : "win", 160, 1010, 290, { rot: caught && b < 4 ? 0 : 0.05 * Math.sin(t * 3) });
-    if (within(b, 2.4, 4)) {
-      // frozen, caught: the picture stops and goes blue
-      g.c.fillStyle = "rgba(60,90,160,0.25)";
-      g.c.fillRect(0, 0, W, H);
-      g.text("!", 210, 740, 80, { fill: "#e2183d" });
+function finish(g, s, scene) {
+  if (scene.id === "cta") return;
+  g.chip(s.T.warn, 24, 935, { size: 17, fill: "rgba(255,255,255,0.85)" });
+}
+
+// ------------------------------------------------------------------ the sound: a samba school
+// Written in the band's beats (0.4 s); makeShow stretches them to 100 BPM. Two beats a bar, sixteenths of 0.1.
+
+const SX = 0.1;
+const PROG = {
+  main: [["D3", "F3", "A3", "C4"], ["G2", "B3", "D4", "F4"], ["C3", "E3", "G3", "B3"], ["A2", "C#4", "E4", "G4"]], // Dm7 G7 Cmaj7 A7
+  hot: [["F2", "A3", "C4", "E4"], ["G2", "B3", "D4", "F4"], ["E2", "G#3", "B3", "D4"], ["A2", "C4", "E4", "G4"]], // Fmaj7 G7 E7 Am7
+};
+const LEAD_SCALE = ["D5", "E5", "F5", "G5", "A5", "C6", "D6", "E6", "F6", "A6"];
+const HOOK = ["5-5-4_3_", "2_0_----", "5-5-6_7_", "6_5_----"]; // the parade's tune
+
+/** The bateria and the band over `beats` beats: `full` how much of the bateria plays, `brass` the stabs. */
+function samba(beats, { full = 1, brass = true, prog = PROG.main, lead = null } = {}) {
+  const v = [];
+  const end = beats * 0.4 - 0.01;
+  for (let bar = 0; bar < Math.ceil(beats / 2); bar++) {
+    const chord = prog[bar % prog.length];
+    const n = (i) => bar * 0.8 + i * SX;
+    const keep = (x) => x.t < end && v.push(x);
+    keep({ w: "tri", f: 120, f2: 80, t: n(0), d: 0.12, v: 0.45 * full }); // surdo, the short one
+    keep({ w: "tri", f: 95, f2: 55, t: n(4), d: 0.32, v: 0.95 }); // surdo, the big one on 2
+    for (let i = 0; i < 8; i++) keep({ w: "noise", f: 3800, f2: 2600, t: n(i), d: 0.025, v: [2, 3, 6].includes(i) ? 0.2 : 0.08 }); // caixa
+    for (let i = 0; i < 8; i++) keep({ w: "noise", f: 9500, f2: 9500, t: n(i), d: 0.015, v: 0.05 * full }); // ganzá
+    if (full > 0.5) {
+      for (const i of bar % 2 ? [0, 2, 3, 5, 7] : [0, 2, 4, 5, 7]) keep({ w: "tri", f: 1700, t: n(i), d: 0.02, v: 0.32 }); // tamborim
+      for (const [i, hi] of [[0, 1], [2, 0], [3, 1], [6, 0]]) keep({ w: "p25", f: note(hi ? "E6" : "B5"), t: n(i), d: 0.06, v: 0.12 }); // agogô
+      if (bar % 2) keep({ w: "soft", f: 420, f2: 820, t: n(5), d: 0.18, v: 0.3, env: "soft" }); // cuíca
     }
-    g.chip(T.outside, W / 2, 330, { size: 24, fill: "#fff", align: "center" });
-    if (b >= 3) g.telop(T.donut1, W / 2, 420, s.lang === "ja" ? 34 : 32, { fill: "#fff", scale: pop(b, 3, 0.3), max: W - 40 });
-    if (b >= 5.5) g.telop(T.donut2, W / 2, 520, s.lang === "ja" ? 32 : 30, { fill: "#ffd23f", scale: pop(b, 5.5, 0.3), max: W - 40 });
-    if (b >= 9) g.telop(T.balance, W / 2, 230, 46, { fill: "#fff", edge: "#8a2a44", scale: slam(b, 9), rot: -0.04, max: W - 40 });
-    rec(g, s);
-  },
-};
+    const root = note(chord[0]);
+    for (const [i, mul, d] of [[0, 1, 0.15], [3, 1.5, 0.08], [4, 1, 0.15], [6, 2, 0.08]]) keep({ w: "tri", f: root * mul, t: n(i), d, v: 0.5 });
+    if (brass) for (const i of [3, 6]) for (const tn of chord.slice(1)) keep({ w: "p25", f: note(tn) * 2, t: n(i), d: 0.09, v: 0.07 });
+    if (lead) {
+      const mark = lead[bar % lead.length];
+      for (let i = 0; i < 8; i++) {
+        if (!/[0-9]/.test(mark[i] ?? "")) continue;
+        let len = 1;
+        while (mark[i + len] === "_") len++;
+        keep({ w: "p50", f: note(LEAD_SCALE[Number(mark[i])]), t: n(i), d: SX * len * 0.9, v: 0.13 });
+      }
+    }
+  }
+  return v;
+}
 
-// ------------------------------------------------------------------ the sound
+const APITO = { voices: [0, 0.18, 0.36].map((t, i) => ({ w: "soft", f: 2600, f2: i === 2 ? 3000 : 2700, t, d: i === 2 ? 0.3 : 0.12, v: 0.4 })) };
+const WHISTLE = { voices: [{ w: "soft", f: 2900, f2: 3100, t: 0, d: 0.9, v: 0.5 }] };
+const POP = { voices: [{ w: "noise", f: 2000, f2: 400, t: 0, d: 0.25, v: 0.6 }, { w: "tri", f: 300, f2: 90, t: 0, d: 0.2, v: 0.7 }] };
+const SNORE = { voices: [0, 0.9].map((t) => ({ w: "soft", f: 110, f2: 150, t, d: 0.7, v: 0.4, env: "soft" })) };
+const low = (voices) => voices.filter((x) => x.f < 200);
 
 const MUSIC = {
-  hook: (beats) => band(beats, { chords: ["C", "G", "Am", "F"], drums: "k.h.s.hk", theme: [0, 1, 2, 3] }),
-  enter: (beats) => band(beats, { chords: ["F", "G"], drums: "k.h.s.h.", bass: 0.4, arp: 0.1, riff: ["0-2-4-2-", "1-2-3-4-"], wave: "p25", lead: 0.2 }),
-  broccoli: (beats) => [...band(6, { chords: ["C", "Am"], drums: "k.h.s.h.", bass: 0.4, arp: 0.1 }), ...shifted(band(beats - 6, { chords: ["C", "F", "G", "C"], drums: "kkhskkhs", bass: 0.5, arp: 0.12, theme: [0, 2, 3, 0] }), 6)],
-  banana: (beats) => band(beats, { chords: ["F", "C", "G", "C"], drums: "k.h.s.hk", bass: 0.45, arp: 0.1, riff: ["0-0-2-4-", "4-2-0---"], wave: "p50", lead: 0.2 }),
-  tofu: (beats) => band(beats, { chords: ["Fmaj7", "Em7"], drums: "........", bass: 0.3, bassStyle: "root", arp: 0.07, arpStyle: "pad", riff: ["4___2___", "1_______"], wave: "soft", lead: 0.25 }),
-  snacks: (beats) => band(beats, { chords: ["Am", "Am", "Bdim", "E"], drums: "k......k", bass: 0.4, bassStyle: "root", arp: 0.06, arpStyle: "pad", riff: ["0_______", "1_______", "0_______", "2_______"], wave: "p12", lead: 0.14, octave: 0 }),
-  water: (beats) => band(beats, { chords: ["C", "G"], drums: "k.h.s.h.", bass: 0.4, arp: 0.1, riff: ["4-2-4-2-", "0_______"], wave: "tri", lead: 0.3 }),
-  checkout: (beats) => band(beats, { chords: ["C", "Am", "F", "G"], drums: "k.h.s.hk", bass: 0.45, arp: 0.1, riff: ["0-2-4---", "0-2-3---", "1-2-4---", "4_______"], wave: "p25", lead: 0.2 }),
-  twist: (beats) => [...band(2.4, { chords: ["C"], drums: "k.h.....", bass: 0.4, arp: 0.08 }), ...shifted(band(beats - 4, { chords: ["F", "G", "C", "C"], drums: "k.h.s.hk", theme: [2, 3, 0] }), 4)],
+  open: () => [...samba(2, { full: 0.3, brass: false }), ...shifted(samba(6, { lead: HOOK }), 2)],
+  judges: () => samba(6),
+  broccoli: () => samba(12, { lead: HOOK }),
+  carrot: () => [...samba(4), ...shifted(low(samba(4, { full: 0, brass: false })), 4), ...shifted(samba(2), 8)],
+  natto: () => samba(10, { prog: PROG.hot }),
+  // the candy float speeds up and goes up a step, then everything stops at the crash and the big surdo snores on
+  candy: () => [...samba(4, { prog: PROG.hot }), ...shifted(samba(4, { prog: PROG.hot, lead: ["7_7_7_7_", "9_9_9_9_"] }).map((x) => ({ ...x, f: x.f * 1.06 })), 4), ...shifted(low(samba(4, { full: 0, brass: false })), 8)],
+  water: () => samba(8, { brass: false }),
+  finale: () => [...low(samba(2, { full: 0, brass: false })), ...shifted(samba(12, { prog: PROG.hot, lead: HOOK }), 2)],
 };
 
-const HORROR = { voices: [{ w: "tri", f: note("A2"), t: 0, d: 1.2, v: 0.9, env: "hold" }, { w: "p12", f: note("A#2"), t: 0, d: 1.2, v: 0.25, env: "hold" }, { w: "noise", f: 1500, f2: 200, t: 0, d: 1, v: 0.35 }] };
-
 const CUES = {
-  hook: (T) => [[0.3, "hello", 0.6], [0.8, { say: T.hi, who: "host" }, 0.7], [4, "bighit", 0.8], [6, "bighit", 0.8], [6.1, "star", 0.6]],
-  enter: (T) => [[0.5, { voices: tone("noise", 900, 600, 0.5, 0.2) }, 0.7], [2, "star", 0.6], [2.1, { say: T.doors, who: "host" }, 0.5], [5, "good", 0.5]],
-  broccoli: (T) => [[0.5, "pon", 0.5], [1.5, { say: T.broc1, who: "host" }, 0.6], [3.8, { say: T.broc2, who: "host" }, 0.6], [6, "evolved", 0.7], [6, "bighit", 0.8], ...[0, 1, 2, 3, 4, 5, 6].map((i) => [7.5 + i * 0.15, "pon", 0.3]), [11, "huh", 0.35]],
-  banana: (T) => [[0.3, "bighit", 0.6], [0.4, { say: T.banana1, who: "host" }, 0.6], [4, "block", 0.7], [4, "charge", 0.5], [8, "bad", 0.4]],
-  tofu: (T) => [[0.3, "shh", 0.3], [0.4, { say: T.tofu1, who: "host", slow: true }, 0.5], [3, "candy", 0.4], [6.5, "huh", 0.35]],
-  snacks: (T) => [[0, HORROR, 0.9], ...[0, 1, 2, 3].map((i) => [1 + i * 0.5, "select", 0.25]), [4, HORROR, 1], [4.2, { say: T.snack1, who: "host", slow: true }, 0.4], [4, "bad", 0.6], [8, "ko", 0.7], [8, HORROR, 1], [12, "pon", 0.35]],
-  water: (T) => [[0.2, "good", 0.5], [0.3, { say: T.water1, who: "host" }, 0.6], [2, "cloud", 0.4], [3.5, "star", 0.4]],
-  checkout: (T) => [[0.2, "select", 0.4], ...[0, 1, 2, 3, 4, 5].map((i) => [0.4 + i * 0.4, "pon", 0.3]), [2, { say: T.body, who: "host" }, 0.5], [6, "huh", 0.4]],
-  twist: (T) => [[0.6, "swish", 0.4], [2.4, "bad", 0.7], [2.4, "block", 0.6], [3, { say: T.donut1, who: "host" }, 0.5], [5.5, "candy", 0.4], [8, "munch", 0.8], [8.3, "yum", 0.5], [9, "win", 0.6], [9, "bighit", 0.6]],
+  open: (T) => [[0, APITO, 0.7], [2, POP, 0.8], [2, "bighit", 0.7], [2.1, { say: T.open1, who: "host" }, 0.5], [4.5, "star", 0.5]],
+  judges: () => [0, 1, 2].map((i) => [1 + i * 0.8, "pon", 0.5]),
+  broccoli: (T) => [[0.8, { say: T.brocSay, who: "host" }, 0.45], [4.5, APITO, 0.5], ...[0, 1, 2].map((i) => [4.5 + i * 0.15, "select", 0.4]), ...[0, 1, 2, 3].map((i) => [4.5 + i * 0.2, POP, 0.5]), [5.7, "huh", 0.35]],
+  carrot: (T) => [[0.8, { say: T.carrotSay, who: "host" }, 0.45], [2.6, "munch", 0.7], [4, "evolved", 0.6], [5, "huh", 0.4], [7.6, "select", 0.4]],
+  natto: (T) => [[0.8, { say: T.nattoSay, who: "host" }, 0.45], [3.5, "shake", 0.5], [5.4, "select", 0.4], [6.4, "block", 0.5]],
+  candy: (T) => [[0.6, { say: T.candySay, who: "host" }, 0.45], [3.4, POP, 1], [3.4, "bighit", 0.8], [3.6, "turbo", 0.5], [CRASH, "ko", 0.6], [CRASH + 0.5, SNORE, 0.8], [CRASH + 2, SNORE, 0.8]],
+  water: (T) => [[0.6, { say: T.waterSay, who: "host" }, 0.45], [3, "huh", 0.4], [3.2, "select", 0.3], [4, "cloud", 0.6], [5, "shh", 0.3]],
+  finale: () => [[0.2, WHISTLE, 0.9], [3, APITO, 0.7], [3.2, "bighit", 0.6], [PRIZE, POP, 0.8], [PRIZE, "win", 0.6], [PRIZE + 1.6, "huh", 0.4]],
   cta: () => [[0.1, "evolved", 0.5], [0.1, "bighit", 0.6], [1.3, "pon", 0.6], [2.4, "hello", 0.5]],
 };
 
@@ -452,13 +505,13 @@ export const show = makeShow({
   id: "carnival-supermarket",
   host: HOST,
   text: TEXT,
-  cast: ["panda", "rocket", "pyramid", "peacock", "balloon", "pizza", "cuckoo", "pinata"],
-  scenes: [hook, enter, broccoliScene, bananaScene, tofuScene, snacks, water, checkout, twist, ctaScene(8)],
+  cast: ["panda", "pizza", "rocket", "balloon", ...JUDGES],
+  scenes: [open, judgesScene, broccoliScene, carrotScene, nattoScene, candyScene, waterScene, finale, ctaScene(8)],
   music: MUSIC,
   cues: CUES,
   voices: { host: note("A4") },
   blink: 0.4,
   finish,
-  bar: GREEN,
-  bpm: 150,
+  bar: PINK,
+  bpm: BPM,
 });
