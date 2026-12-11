@@ -347,6 +347,61 @@ export const TOPICS = Object.freeze([
       ),
     ],
   },
+  {
+    id: "matcha-history",
+    title: N("抹茶（まっちゃ）の はじまりと れきし", "The Origin and History of Matcha"),
+    summary: N("中国から 日本へ、1000ねんの おちゃの たび。そして いま せかいで 大人気！", "From China to Japan: tea's 1,000-year trip. And now the whole world wants it!"),
+    subject: N("日本の ぶんか", "Japanese culture"),
+    released: "2026-12-09",
+    teacher: "panda",
+    lesson: "matcha-history",
+    about: "the origin and history of matcha: whole green-tea leaves ground to powder and whisked with a bamboo whisk (chasen), so you drink the whole leaf; in Song dynasty China (around 1000-1100) people whisked powdered tea in bowls, and Emperor Huizong wrote a book on tea (about 1107); in 1191 the monk Eisai brought tea seeds and the powdered-tea way from China back to Japan, and in 1211 wrote a book on tea and health (Kissa Yojoki); monks drank it to stay awake for meditation; the monk Myoe planted tea, and Uji near Kyoto became famous for it; from about the 1500s Uji shaded its tea fields before picking, so the leaves grew sweeter and greener (tencha), which a slowly turning stone mill grinds into matcha; Sen no Rikyu (1500s) shaped the tea ceremony around wabi, a small, quiet tea room with a tiny door where every guest is equal; today matcha lattes, ice cream and sweets are loved all over the world; latest news (2026): matcha is so popular worldwide that there is not enough of it: the 2026 first harvest was good but demand was even bigger, the best Uji tencha sold at record prices at the Kyoto tea markets, and much matcha sells out within weeks",
+    passAt: 4,
+    reactions: [
+      R(1.2, "excited", "おちゃの じゅぎょうだ！", "A tea class!"),
+      R(9, "surprised", "はっぱ ごと のむの！？", "You drink the whole leaf!?"),
+      R(14, "curious", "中国から はじまったんだ", "It started in China!"),
+      R(23, "surprised", "ねむく ならない おちゃ！", "Tea that keeps you awake!"),
+      R(28.5, "happy", "宇治… おいしそう！", "Uji... sounds yummy!"),
+      R(34, "surprised", "日かげで あまく なるの！？", "Shade makes it sweeter!?"),
+      R(44, "happy", "みんな おなじって いいね", "Everyone equal, how nice"),
+      R(49, "excited", "抹茶アイス たべたい〜", "I want matcha ice cream~"),
+      R(56, "worried", "たりなく なっちゃったの！？", "It's running short!?"),
+      R(61.5, "proud", "ぜんぶ おぼえた…かも！", "I remember it all... maybe!"),
+    ],
+    exam: [
+      Q(
+        N("抹茶（まっちゃ）って どんな おちゃ？", "What is matcha?"),
+        [N("みどりの やさいの ジュース", "Green vegetable juice"), N("おちゃの はっぱを まるごと こなに した もの", "Whole tea leaves ground to powder"), N("はっぱを にて、こした おちゃ", "Tea leaves boiled and strained out")],
+        1,
+        N("抹茶は はっぱを まるごと こなに して、茶せんで まぜる。だから はっぱを まるごと のむんだ。", "Matcha is whole tea leaves ground to powder and whisked with a chasen, so you drink the whole leaf."),
+      ),
+      Q(
+        N("1191ねん、中国から おちゃの たねと のみかたを 日本へ もちかえった おぼうさんは？", "In 1191, which monk brought tea seeds and the powdered-tea way from China to Japan?"),
+        [N("栄西（えいさい）", "Eisai"), N("千利休（せんの りきゅう）", "Sen no Rikyu"), N("徳川 家康（とくがわ いえやす）", "Tokugawa Ieyasu")],
+        0,
+        N("栄西は 1211ねんに おちゃと けんこうの 本も かいたよ。おぼうさんは ざぜんで ねむく ならないように のんだ。", "Eisai later wrote a book on tea and health (1211). Monks drank tea to stay awake for meditation."),
+      ),
+      Q(
+        N("宇治（うじ）で つみとる まえに 茶ばたけに おおいを かけるのは なぜ？", "Why do Uji farmers cover the tea plants before picking?"),
+        [N("とりに たべられない ように", "To hide the leaves from birds"), N("はっぱが のびない ように", "To stop the leaves from growing"), N("はっぱが あまく、みどりに なる ように", "To make the leaves sweeter and greener")],
+        2,
+        N("日かげで そだった はっぱは あまく、こい みどりに なる。それが てん茶で、石うすで ひくと 抹茶に なるよ。", "Leaves grown in the shade turn sweeter and greener. That is tencha, and a stone mill grinds it into matcha."),
+      ),
+      Q(
+        N("千利休（せんの りきゅう）が たいせつに した「わび」の おちゃの へやは？", "What was Sen no Rikyu's \"wabi\" tea room like?"),
+        [N("金ぴかで にぎやかな 大ひろま", "A big, shiny, noisy hall"), N("小さく しずかで、おきゃくが みんな おなじ", "Small and quiet, with every guest equal"), N("おかねもちほど いい せきに すわる へや", "A room where the richest guest sits best")],
+        1,
+        N("小さな 入り口から かがんで 入るので、だれでも おじぎを する。へやの 中では みんな おなじ なんだ。", "Everyone bows to crawl through the tiny door, and inside, every guest is equal."),
+      ),
+      Q(
+        N("2026ねん、抹茶が たりなく なったのは なぜ？", "In 2026, why was there not enough matcha?"),
+        [N("茶の木が みんな かれた から", "All the tea plants died"), N("日本が 抹茶を つくるのを やめた から", "Japan stopped making matcha"), N("せかいじゅうで ほしい 人が とても ふえた から", "So many people around the world want it")],
+        2,
+        N("2026ねんの 一番茶は よく できた。でも ほしい 人が もっと おおくて、宇治の てん茶は 京都の 市場で 最高の ねだんに なったよ。", "The 2026 first harvest was good, but demand was even bigger, and the best Uji tencha sold at record prices in Kyoto."),
+      ),
+    ],
+  },
 ]);
 
 export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));

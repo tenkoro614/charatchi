@@ -47,6 +47,7 @@ let currentGame = null;
 let journalTab = "diary";
 let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos", "games" or "videos"
 let wantedShow = new URLSearchParams(location.search).get("show"); // a shared link to an episode of Mochi TV
+let wantedTest = new URLSearchParams(location.search).get("test"); // a shared link straight to a Study exam
 let journalData = null;
 
 const petView = new CharacterView($("character-view"));
@@ -501,6 +502,7 @@ function apply(data) {
   lastPetId = data.pet.id;
   lastAsleep = data.pet.asleep;
   queueMicrotask(followShowLink);
+  queueMicrotask(followTestLink);
   storyStep = null;
   // News first: an evolution that is about to be shown keeps the old form on screen until then.
   handleEvents(data.events ?? []);
@@ -1240,6 +1242,16 @@ function followShowLink() {
   wantedShow = null;
   history.replaceState(null, "", location.pathname);
   openTv(id, { autoplay: false }); // the browser plays no sound before the first tap
+}
+
+/** A shared link (/?test=matcha-history) opens the Study sheet on that topic's exam, once the pet is there and awake. */
+function followTestLink() {
+  if (!wantedTest || !state?.pet || state.pet.asleep || busy || coach.running()) return;
+  const id = wantedTest;
+  wantedTest = null;
+  history.replaceState(null, "", location.pathname);
+  lastInteraction = Date.now();
+  openStudy({ test: id });
 }
 
 // ------------------------------------------------------------------ play

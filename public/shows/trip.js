@@ -252,6 +252,8 @@ const DRUM = {
   k: (t) => ({ w: "noise", f: 500, f2: 110, t, d: 0.055, v: 0.34 }),
   s: (t) => ({ w: "noise", f: 2600, f2: 1300, t, d: 0.07, v: 0.22 }),
   h: (t) => ({ w: "noise", f: 9000, f2: 9000, t, d: 0.02, v: 0.1 }),
+  t: (t) => ({ w: "tri", f: 160, f2: 70, t, d: 0.12, v: 0.4 }), // a low tom, or a taiko
+  c: (t) => ({ w: "noise", f: 5200, f2: 3000, t, d: 0.03, v: 0.16 }), // a clap of wood
 };
 // The channel's tune: one bar over each of C, Am, F, G.
 const THEME = [
@@ -266,19 +268,45 @@ const THEME = [
  * marks, one an eighth: k a kick, s a snare, h a hat. `riff` is one string per bar: eight marks, one an eighth — a
  * digit picks a note of the bar's chord (0 its root, up to 4), "-" rests, "_" holds the note before. `theme` plays
  * bars of THEME instead. `wave` is the lead's sound: "p50", "p25", "p12" (square waves), "tri" or "soft".
+ * `drums` may also be sixteen marks, one an eighth over two bars (t a low tom, c a wooden clap). How the bass and the
+ * chord under the tune move: `bassStyle` "pulse" (the bounce every eighth), "root" (one long note a bar), "walk"
+ * (root, third, fifth, third on the beats) or "octave" (low and high in turn); `arpStyle` "updown" (the quick
+ * broken chord), "pluck" (one plucked note a beat, climbing like a koto), "pad" (the chord held soft all bar) or
+ * "strum" (the chord on beats 1 and 3) or "waltz" (the chord on the second and third beats of a bar of three).
+ * For a tune of its own, in its own key: `scale` is the notes it may use, low to high, and `melody` one string per
+ * bar where a digit (or a letter, a = 10) picks a note of the scale, "-" rests and "_" holds. `meter` is eighths a
+ * bar (8, or 6 for a waltz), and `swing` (0 to 0.5) pushes every second eighth late, for a shuffle.
  */
-export function band(beats, { chords, drums = "k.h.s.h.", bass = 0.5, arp = 0.1, riff = null, theme = null, wave = "p50", lead = 0.28, octave = 1 }) {
+export function band(beats, { chords, drums = "k.h.s.h.", bass = 0.5, arp = 0.1, riff = null, theme = null, wave = "p50", lead = 0.28, octave = 1, bassStyle = "pulse", arpStyle = "updown", scale = null, melody = null, meter = 8, swing = 0 }) {
   const voices = [];
   const eighths = Math.round(beats * 2);
   for (let n = 0; n < eighths; n++) {
-    const bar = Math.floor(n / 8);
+    const bar = Math.floor(n / meter);
     const chord = chords[bar % chords.length];
     const tones = Array.isArray(chord) ? chord : CHORD[chord]; // a name from CHORD, or three notes from low to high
-    const t = n * STEP;
-    const hit = drums[n % 8];
+    const t = n * STEP + (n % 2 ? swing * STEP : 0);
+    if (melody) {
+      const line = melody[bar % melody.length].replace(/\s/g, "");
+      const mark = line[n % meter];
+      if (/[0-9a-z]/.test(mark ?? "")) {
+        let length = 1;
+        while (line[(n % meter) + length] === "_") length++;
+        voices.push({ w: wave, f: note(scale[parseInt(mark, 36)]), t, d: STEP * length * 0.9, v: lead, ...(wave === "soft" ? { env: "soft" } : {}) });
+      }
+    }
+    const hit = drums[n % drums.length];
     if (DRUM[hit]) voices.push(DRUM[hit](t));
-    if (bass) voices.push({ w: "tri", f: note(raise(tones[n % 8 === 2 || n % 8 === 6 ? 2 : 0], -1)), t, d: STEP * 0.8, v: bass });
-    if (arp) for (let k = 0; k < 2; k++) voices.push({ w: "p25", f: note(tones[[0, 1, 2, 1][(n * 2 + k) % 4]]), t: t + (k * STEP) / 2, d: (STEP / 2) * 0.7, v: arp });
+    const e = n % meter; // the eighth within the bar
+    const low = (i) => note(raise(tones[i], -1));
+    if (bass && bassStyle === "pulse") voices.push({ w: "tri", f: low(e === 2 || e === 6 ? 2 : 0), t, d: STEP * 0.8, v: bass });
+    if (bass && bassStyle === "root" && e === 0) voices.push({ w: "tri", f: low(0), t, d: STEP * (meter - 0.4), v: bass, env: "soft" });
+    if (bass && bassStyle === "walk" && e % 2 === 0) voices.push({ w: "tri", f: low([0, 1, 2, 1][e / 2]), t, d: STEP * 1.7, v: bass });
+    if (bass && bassStyle === "octave") voices.push({ w: "tri", f: note(raise(tones[0], e % 2 ? 0 : -1)), t, d: STEP * 0.7, v: bass });
+    if (arp && arpStyle === "updown") for (let k = 0; k < 2; k++) voices.push({ w: "p25", f: note(tones[[0, 1, 2, 1][(n * 2 + k) % 4]]), t: t + (k * STEP) / 2, d: (STEP / 2) * 0.7, v: arp });
+    if (arp && arpStyle === "pluck" && e % 2 === 0) voices.push({ w: "tri", f: note(raise([tones[0], tones[1], tones[2], tones[0]][e / 2], e === 6 ? 1 : 0)), t, d: STEP * 1.8, v: arp * 2.2 });
+    if (arp && arpStyle === "pad" && e === 0) for (const tone of tones) voices.push({ w: "soft", f: note(tone), t, d: STEP * (meter - 0.2), v: arp * 1.2, env: "soft" });
+    if (arp && arpStyle === "waltz" && (e === 2 || e === 4)) tones.forEach((tone) => voices.push({ w: "p25", f: note(tone), t, d: STEP * 1.2, v: arp }));
+    if (arp && arpStyle === "strum" && e % 4 === 0) tones.forEach((tone, k) => voices.push({ w: "p25", f: note(tone), t: t + k * 0.018, d: STEP * 1.5, v: arp }));
     if (riff) {
       const mark = riff[bar % riff.length].replace(/\s/g, "")[n % 8];
       if (/\d/.test(mark)) {
@@ -328,7 +356,7 @@ const VOICES = { host: note("F5"), staff: note("A4"), boss: note("D4"), local: n
  * it, and the band, written at 150, is played at that tempo (its notes are moved and stretched, not re-pitched). The
  * length of an episode is the sum of its scenes' beats at that tempo.
  */
-export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], voices = {}, host = HOST, blink = 0.6, finish = null, bar = "#ff4b4b", bpm = 150 }) {
+export function makeShow({ id, text, scenes, music = {}, score = null, cues = {}, cast = [], voices = {}, host = HOST, blink = 0.6, finish = null, bar = "#ff4b4b", bpm = 150 }) {
   const tidy = (seconds) => Math.round(seconds * 1000) / 1000; // 150 beats of 0.4 s is not quite 60 in floating point
   const TEXT = Object.fromEntries(Object.keys(SERIES).map((lang) => [lang, { ...SERIES[lang], ...text[lang] }]));
   const beat = 60 / bpm;
@@ -384,15 +412,17 @@ export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], v
   }
 
   /** The whole soundtrack as mono samples in [-1, 1]. */
-  function soundtrack(lang = "ja", rate = 44100) {
+  function soundtrack(lang = "ja", rate = 44100, { music = true } = {}) {
     const T = TEXT[lang] ?? TEXT.ja;
     const out = new Float32Array(Math.round(tidy(line.duration) * rate));
     const mix = (samples, at, gain) => {
       const start = Math.round(at * rate);
       for (let i = 0; i < samples.length && start + i < out.length; i++) out[start + i] += samples[i] * gain;
     };
+    // `score` is one song under the whole show, from the first beat to the last, instead of a part per scene.
+    if (score && music) mix(synth(atTempo(score(line.duration / beat)), rate), 0, 0.85);
     for (const scene of line.scenes) {
-      const part = MUSIC[scene.id]?.(scene.beats) ?? [];
+      const part = score ? [] : MUSIC[scene.id]?.(scene.beats) ?? [];
       if (part.length) mix(synth(atTempo(part), rate), scene.from, 0.85);
       for (const [when, what, volume] of CUES[scene.id]?.(T) ?? []) {
         const at = scene.from + when * beat;
@@ -424,5 +454,7 @@ export function makeShow({ id, text, scenes, music = {}, cues = {}, cast = [], v
     text: TEXT,
     draw,
     soundtrack,
+    /** The voices of the show's one song over `beats` beats (at its tempo), when it has one rather than a part per scene. */
+    score: score && ((beats) => atTempo(score(beats))),
   };
 }

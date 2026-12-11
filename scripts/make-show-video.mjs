@@ -6,7 +6,7 @@
 // time, and the sound is rendered here by the same module, so a run always gives the same movie.
 // The movie is framed for the phone apps: the whole stage sits in the part of the picture every phone shows (a
 // centered column 800 px wide, above y = 1500) over a blurred copy of itself. FRAME=full fills the picture instead.
-// Needs ffmpeg and Chrome (CHROME_PATH to point at another one). No AI, no network. Other scripts call renderShow() (make-study-promo.mjs).
+// Needs ffmpeg and Chrome (CHROME_PATH to point at another one). No AI, no network. Other scripts call renderShow() (make-study-promo.mjs, make-study-video.mjs).
 import path from "node:path";
 import os from "node:os";
 import fs from "node:fs/promises";
@@ -110,10 +110,13 @@ function wav(samples) {
 /**
  * Renders show `id` (public/shows/<id>.js) in `lang`: the movie to `out` (by default
  * marketing/assets/show-<id>-<lang>.mp4), or with `mode` "still" (rest: seconds, file) or "sheet" (rest: file, times).
+ * With `lesson` (an id of public/study/), it renders that lesson as a video of its own (public/shows/study-video.js).
  */
-export async function renderShow({ id, lang = "ja", mode, rest = [], out = path.join(root, "marketing", "assets", `show-${id}-${lang}.mp4`) }) {
-  if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`no show "${id}"`);
-  const { show } = await import(path.join(root, "public", "shows", `${id}.js`));
+export async function renderShow({ id, lesson = null, lang = "ja", mode, rest = [], out = path.join(root, "marketing", "assets", `show-${id}-${lang}.mp4`) }) {
+  if (!/^[a-z0-9-]+$/.test(lesson ?? id)) throw new Error(`no show "${lesson ?? id}"`);
+  const show = lesson
+    ? (await import(path.join(root, "public", "shows", "study-video.js"))).lessonVideo((await import(path.join(root, "public", "study", `${lesson}.js`))).show)
+    : (await import(path.join(root, "public", "shows", `${id}.js`))).show;
   if (!show.langs.includes(lang)) throw new Error(`${id} has no "${lang}" version (${show.langs.join(", ")})`);
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "charatchi-show-"));
   const children = [];
@@ -125,7 +128,7 @@ export async function renderShow({ id, lang = "ja", mode, rest = [], out = path.
     await page.send("Page.enable");
     await page.send("Runtime.enable");
     await page.send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
-    await page.send("Page.navigate", { url: `${origin}/shows/preview.html?show=${id}&lang=${lang}&render&scale=2${process.env.FRAME === "full" ? "" : "&frame=social"}` });
+    await page.send("Page.navigate", { url: `${origin}/shows/preview.html?${lesson ? `lesson=${lesson}` : `show=${id}`}&lang=${lang}&render&scale=2${process.env.FRAME === "full" ? "" : "&frame=social"}` });
     for (let i = 0; i < 100 && !(await page.evaluate("window.ready === true")); i++) await sleep(100);
     if (!(await page.evaluate("window.ready === true"))) throw new Error("the show did not load in the page");
 
