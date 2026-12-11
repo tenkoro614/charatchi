@@ -18,12 +18,16 @@ const N = (ja, en) => ({ ja, en });
 export const CHANNEL = Object.freeze({ handle: "@pizzamochi", name: N("ピザもちの せかい旅", "Pizza Mochi's World Trip"), by: "pizza" });
 const TRIP = "an episode of \"Pizza Mochi's World Trip\", a travel show where Pizza Mochi (a mochi from Italy) spends one day in a country and meets its habits, played for laughs";
 
-/** The mochi who comment, named as in public/games/fight.js. */
+/** The mochi who comment: the ten fighters, named as in public/games/fight.js, and the newer cast. */
 export const MOCHI = Object.freeze({
   mochi: N("しろもち", "Plain Mochi"), rocket: N("ロケットもち", "Rocket Mochi"), peacock: N("くじゃくもち", "Peacock Mochi"),
   pizza: N("ピザもち", "Pizza Mochi"), carnival: N("カーニバルもち", "Carnival Mochi"), panda: N("パンダもち", "Panda Mochi"),
   cuckoo: N("はとどけいもち", "Cuckoo Mochi"), pinata: N("ピニャータもち", "Piñata Mochi"), pyramid: N("ピラミッドもち", "Pyramid Mochi"),
   balloon: N("ききゅうもち", "Balloon Mochi"),
+  // The newer cast (scripts/cast.mjs): not fighters, but they have channels, comment, and can teach.
+  sushi: N("トロもち", "Toro Mochi"), croissant: N("クロワッサンもち", "Croissant Mochi"), donut: N("ドーナツもち", "Donut Mochi"),
+  flamingo: N("フラミンゴもち", "Flamingo Mochi"), cactus: N("サボテンもち", "Cactus Mochi"), astronaut: N("つきあかりもち", "Moonlight Mochi"),
+  chef: N("コックもち", "Chef Mochi"), dj: N("ディスコもち", "Disco Mochi"),
 });
 
 const R = (at, face, ja, en) => ({ at, face, ja, en });
@@ -1255,6 +1259,57 @@ export const FEED = Object.freeze([
       N("ささ おおもりで、が すき。", "I like the 'extra large bamboo' part."),
       N("こぶし、ぼくも やって みたい。", "I want to try that vibrato."),
       N("あめの おとまで うたみたい。", "Even the rain sounds like the song."),
+    ],
+  },
+  {
+    id: "donut-kinkyu",
+    channel: { handle: "@donut.kinkyu", name: N("ドーナツもちの きんきゅう どうが", "Donut Mochi's Emergency Video"), by: "donut" },
+    about: "an \"I am urgently rolling the camera\" emergency video from Donut Mochi, who has just noticed a hole in his belly that you can see right through; his friends test it, the chef tries to mend it, and it turns out a donut is supposed to have a hole",
+    title: N("【きんきゅう】おなかに あなが あいて います", "[EMERGENCY] There is a HOLE in my belly"),
+    caption: N("おちついて みて ください。むこうが みえます。", "Please stay calm. You can see through it."),
+    released: "2026-12-12",
+    likes: 1420,
+    facts: [
+      "Donut Mochi starts an emergency video with a siren and a red EMERGENCY strip, his face far too close to the camera, saying he is rolling the camera because it is an emergency.",
+      "The camera tilts down to his belly: there is a hole in it, and you can see the wallpaper through it. Toro Mochi comes round the back, looks through the hole and says hiya.",
+      "To test it, a ball, a paper plane and a whole Cactus Mochi fly through the hole towards the camera, and a tally counts them. The wind goes through too, and he admits it is a bit breezy.",
+      "Chef Mochi tries to mend it three ways: tape pops off, a dumpling sits for a moment and falls out the back, and whipped cream with a cherry finally fills it.",
+      "He cheers that he is fixed, but now nobody recognises him: his name is crossed out and replaced with Just A Round Bun.",
+      "Moonlight Mochi floats down glowing and holds up a card that says DONUT: a sweet with a hole in it. After a long pause he says oh.",
+      "The cream pops out, the hole is back, and he shouts that he was born with it.",
+      "He bows and apologises, and then Toro Mochi shoves into the picture with an emergency of his own, that there is a fish on his head, and everyone shouts that he was born with that too.",
+    ],
+    reactions: [
+      R(0.8, "surprised", "きんきゅう！？", "An emergency?!"),
+      R(3.6, "surprised", "おなかに あな！", "A hole in his belly!"),
+      R(6.2, "happy", "むこう みえてる", "I can see through"),
+      R(9.4, "excited", "サボテン とおった", "A cactus went through"),
+      R(12.0, "happy", "すずしいんだ", "It's breezy, huh"),
+      R(15.6, "worried", "だんご おちた", "The dumpling fell"),
+      R(18.4, "excited", "なおった！", "It's fixed!"),
+      R(20.4, "surprised", "だれ…？", "Who is that...?"),
+      R(23.0, "happy", "ドーナツ だもんね", "Well, he IS a donut"),
+      R(25.4, "happy", "さかな のってる", "A fish on his head"),
+    ],
+    comments: [
+      C("donut", 610, "ついき：あなは げんき です。ごしんぱい おかけ しました。", "Update: the hole is doing well. Sorry to have worried you."),
+      C("sushi", 402, "ぼくの あたまの さかなも うまれつき でした。みなさん ありがとう。", "The fish on my head was also there from birth. Thank you, everyone."),
+      C("chef", 288, "クリームは おいしく いただきました。", "The cream did not go to waste. I ate it."),
+      C("astronaut", 301, "ドーナツには あなが ある。つきには クレーターが ある。", "A donut has a hole. The moon has craters."),
+      C("cactus", 267, "とおりぬけるの たのしかった。もう いっかい いい？", "Going through was fun. Can I go again?"),
+      C("carnival", 214, "きんきゅう って いうから はしって きたのに！！", "You said EMERGENCY so I RAN here!!"),
+      C("pizza", 190, "ぼくも まんなかに あなが あったら ドーナツ だったのかな。", "If I had a hole in the middle, would I have been a donut?"),
+      C("dj", 143, "サイレンの おと、サンプリング しても いい？", "Can I sample that siren?"),
+    ],
+    notes: [
+      N("おなかに あなが あって、ぼく ほんとうに びっくり した。", "A hole in his belly! I was really shocked."),
+      N("サボテンもちが あなを とおった とき、ぼく おおわらい した。", "When Cactus Mochi flew through the hole, I laughed so hard."),
+      N("うまれつき って わかって、ぼくも ほっと した。", "When it turned out he was born with it, I felt relieved too."),
+    ],
+    remarks: [
+      N("あな、ちょっと すずしい らしい。", "Apparently the hole is a bit breezy."),
+      N("ただの まるい パン、で わらった。", "Just A Round Bun. I laughed."),
+      N("ぼくにも うまれつきの なにか あるかな。", "I wonder what I was born with."),
     ],
   },
 ]);

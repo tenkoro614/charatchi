@@ -8,6 +8,7 @@ import { seq, note, speech, synth, renderSfx } from "../sound.js";
 export const BEAT = 0.4; // seconds: 150 beats a minute
 export const HOST = "pizza";
 const POSES = ["idle", "attack", "hurt", "win", "down", "back-idle", "back-attack", "back-hurt", "back-win"];
+const RIDERS = new Set(["mochi", "rocket", "peacock", "pizza", "carnival", "panda", "cuckoo", "pinata", "pyramid", "balloon"]);
 const FRIENDS = [["rocket", 62], ["panda", 166], ["cuckoo", 374], ["peacock", 478]];
 
 /** The words every episode uses; an episode's own words are laid over these. */
@@ -367,7 +368,8 @@ export function makeShow({ id, text, scenes, music = {}, score = null, cues = {}
   const CUES = { ...SERIES_CUES, ...cues };
   const VOICE = { ...VOICES, ...voices };
   const IMAGES = { "pet/happy": "assets/happy.png" };
-  for (const who of new Set([host, ...cast])) for (const pose of POSES) IMAGES[`${who}/${pose}`] = `fighters/${who}/${pose}.webp`;
+  // Only the ten fighters have back views (they race); the newer cast is seen from the front.
+  for (const who of new Set([host, ...cast])) for (const pose of POSES) if (!pose.startsWith("back") || RIDERS.has(who)) IMAGES[`${who}/${pose}`] = `fighters/${who}/${pose}.webp`;
   for (const [who] of FRIENDS) IMAGES[`${who}/win`] = `fighters/${who}/win.webp`;
 
   /** The channel's name in the corner, where and when we are, and how far through the video. */
@@ -450,7 +452,7 @@ export function makeShow({ id, text, scenes, music = {}, score = null, cues = {}
     scenes: line.scenes.map(({ id: scene, from, to }) => ({ id: scene, from: tidy(from), to: tidy(to) })),
     /** Every picture the show needs: name → path from the top of the repository. */
     images: IMAGES,
-    sprites: "fighters/fighters.json",
+    sprites: "fighters/sprites.json",
     text: TEXT,
     draw,
     soundtrack,
