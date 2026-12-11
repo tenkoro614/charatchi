@@ -1,11 +1,13 @@
-// "Mochi Truth Files", File #048: a second CONSPIRACY video, and a more cynical one. Plain Mochi, in his headlamp,
-// asks whether the elevator's "close" button does anything at all. He presses it 47 times: the door shuts after
-// 4 seconds. He presses it 0 times: the door shuts after 4 seconds. THEY gave us a button so we would FEEL in
-// charge. The crosswalk button, the office thermostat, the remote with no batteries: all on the board. An anonymous
-// source with a beak says the door always had a timer and the button is there to keep you busy. Mochi slumps:
-// nothing we press matters. Then, brightly: but YOUR button does, press LIKE! He presses the like button in the
-// video. The count does not move.
-// Tempo: 90 BPM, the first file's dark room and its "dun dun DUN", 62 beats (41 s), then the card for the game.
+// "Mochi Truth Files", File #048: the second CONSPIRACY video, and it goes much too far. Plain Mochi, in his
+// headlamp, asks whether the elevator's "close" button does anything. 47 presses: the door shuts after 4 seconds.
+// 0 presses: 4 seconds. SAME. Then a montage gone mad: the crosswalk button 200 times, the thermostat 999 times, a
+// remote with no batteries 10,000 times, all SAME. THEY gave us buttons so we would FEEL in charge. Red string takes
+// over the whole room: it is ALL buttons, the moon is a button (it is round), the sun is a timer (it comes back
+// every morning). The anonymous source, a shadow with a beak, says "I AM the timer", and the screen falls: CUCKOO!
+// Mochi builds the button that does everything, DO NOT PRESS. He presses it. Nothing... then every light goes out:
+// IT WORKS!!! The lights come back: Panda at the breaker, with a snack. Nothing we press matters. But YOUR button
+// does: press LIKE! He does. The count goes DOWN by one.
+// Tempo: 90 BPM, the first file's dark room and its "dun dun DUN", 94 beats (63 s), then the card for the game.
 //   node scripts/make-show-video.mjs mochi-buttons ja
 import { W, H, INK, lerp, seg, rnd, ease, pop } from "./stage.js";
 import { frac, hop, within, shaken, jolt, sweat, ctaScene, shifted, tone, makeShow } from "./trip.js";
@@ -28,12 +30,16 @@ const TEXT = {
     closed: "ドアが しまった：4.0びょう", paw: "（て が いたい）", folded: "（なにも しない）",
     barA: "47かい", barB: "0かい", same: "おなじ。",
     they: "ボタンは\nきもちの ため", whoThey: "（かれら ＝ ビル）",
-    labels: ["おうだんほどう", "かいしゃの エアコン", "リモコン"], stamp: "かざり？", noBattery: "（でんち なし）",
-    everywhere: "ボタンは どこにでも ある", surrounded: "（かこまれて いる）",
     anon: "とくめいの じょうほうげん", disguised: "※こえは かえて います", sub1: "ドアには タイマーが ある。", ask: "ボタンは？",
     sub2: "さいしょから タイマー だった。", sub3: "ボタンは ひまつぶし だよ。", beak: "（くちばし みえてる）",
     nothing: "なにを おしても\nいみは ない", snooze: "（スヌーズも）",
     but: "でも きみの ボタンは\nいみが ある！", like: "いいね", count: "1,120", probably: "（これは きく。たぶん。）",
+    expC: "じっけん C：おうだんほどう 200かい", expD: "じっけん D：エアコン 999かい", expE: "じっけん E：でんちなし リモコン 1まんかい",
+    steam: "（て から けむり）", allButtons: "ぜんぶ ボタン だった", moon: "つきも…ボタン？", round: "（まるい から）",
+    sun: "たいよう ＝ タイマー", morning: "（まいあさ もどってくる。あやしい）",
+    sub4: "タイマーは… わたし だ。", cuckoo: "クックー！", clockSrc: "（じょうほうげん ＝ とけい）",
+    big: "なんでも うごかす ボタン", dont: "おさないで", dots: "……", works: "きいたーー！！",
+    pandaDid: "（パンダが ブレーカーを おとした。おやつの ため）", down: "1,119", unliked: "（だれかが いいねを けした）",
     ctaLine: "ボタンは かざり。あそぶのは むりょう", next: "つぎ：いいねボタン、ほんとうに きいてる？",
   },
   en: {
@@ -43,12 +49,16 @@ const TEXT = {
     closed: "Door closed: 4.0 seconds", paw: "(my paw hurts)", folded: "(doing nothing)",
     barA: "47 presses", barB: "0 presses", same: "SAME.",
     they: "The button is there\nso you FEEL in charge.", whoThey: "(they = the building)",
-    labels: ["CROSSWALK", "OFFICE THERMOSTAT", "REMOTE"], stamp: "DECOR?", noBattery: "(no batteries)",
-    everywhere: "Buttons are EVERYWHERE.", surrounded: "(we are surrounded)",
     anon: "ANONYMOUS SOURCE", disguised: "*voice disguised", sub1: "The door has a timer.", ask: "And the button?",
     sub2: "It ALWAYS had a timer.", sub3: "The button keeps you busy.", beak: "(beak visible)",
     nothing: "Nothing we press\nmatters.", snooze: "(not even snooze)",
     but: "But YOUR button\nDOES matter!", like: "LIKE", count: "1,120", probably: "(this one works. probably.)",
+    expC: "EXPERIMENT C: crosswalk x200", expD: "EXPERIMENT D: thermostat x999", expE: "EXPERIMENT E: dead remote x10,000",
+    steam: "(paw is smoking)", allButtons: "IT'S ALL BUTTONS.", moon: "The MOON?! A button?!", round: "(it is round)",
+    sun: "The SUN = a TIMER", morning: "(comes back every morning. suspicious.)",
+    sub4: "I... AM the timer.", cuckoo: "CUCKOO!", clockSrc: "(the source = the clock)",
+    big: "THE BUTTON THAT DOES EVERYTHING", dont: "DO NOT PRESS", dots: "......", works: "IT WORKS!!!",
+    pandaDid: "(Panda flipped the breaker. For a snack.)", down: "1,119", unliked: "(someone UNliked)",
     ctaLine: "Buttons are decor. The game is FREE.", next: "Next: does the LIKE button work?",
   },
 };
@@ -269,52 +279,39 @@ function remote(g) {
   // the open lid of the battery box, nothing inside
   g.rr(14, 10, 46, 40, 4, "#2a2a34", INK, 3);
 }
-const SUSPECTS = [[140, 160, -0.07, crosswalk], [380, 170, 0.06, thermostat], [262, 400, 0.03, remote]];
 
-/** The board: the other buttons that may be only for show, stamped one by one. */
-const buttons = {
-  id: "buttons", beats: 9,
-  draw(g, s) {
-    const { b, T, t } = s;
-    zoomed(g, 1.02 + 0.05 * seg(b, 0, 9), W / 2, 560, () => {
-      darkRoom(g, t);
-      g.at(40, 330, {}, () => {
-        g.rr(-14, -14, 468, 518, 10, "#6b4a33", INK, 5);
-        g.rr(0, 0, 440, 490, 4, CORK, null, 0);
-        for (let i = 0; i < 60; i++) g.oval(rnd(i) * 440, rnd(i + 60) * 490, 2.5, 2.5, "rgba(90,58,44,0.25)", null, 0);
-        string(g, [[140, 82], [380, 92], [262, 322], [140, 82], [392, 406]], t);
-        suspect(g, 392, 436);
-        SUSPECTS.forEach(([x, y, r, draw], i) => {
-          g.at(x, y, { rot: r }, () => {
-            g.rr(-80, -86, 160, 184, 4, PAPER, INK, 4);
-            g.rr(-68, -74, 136, 124, 2, "#a7b5bd", null, 0);
-            g.at(0, -12, {}, () => draw(g));
-            g.text(T.labels[i], 0, 72, 18, { fill: "#2f3a6a", max: 148, weight: 800 });
-            g.oval(0, -82, 10, 10, RED, INK, 3);
-            const at = 1 + i * 1.8;
-            if (b >= at) {
-              g.at(20, -10, { rot: -0.3, scale: lerp(1.7, 1, ease.out(seg(b, at, at + 0.2))) }, () => {
-                g.rr(-70, -24, 140, 48, 6, "rgba(255,255,255,0.4)", RED, 5);
-                g.text(T.stamp, 0, 1, 26, { fill: RED, max: 126 });
-              });
-            }
-            if (i === 2 && b >= 5) g.text(T.noBattery, 0, 112, 18, { fill: "#fff", max: 180, weight: 800 });
-          });
-        });
-      });
-      g.mochi(HOST, within(b, 1, 6) && frac(b / 1.8) < 0.3 ? "attack" : "idle", 450, 990, 170, { wear: LAMP, flip: true });
-    });
-    if (b >= 6.4) caption(g, T.everywhere, 220, 40, pop(b, 6.4, 0.3), "#fff");
-    if (b >= 7.6) aside(g, T.surrounded, W / 2, 290, pop(b, 7.6, 0.35));
-  },
-};
+/** The screen falls flat, and behind it is a cuckoo clock, and out of it comes the source: CUCKOO! */
+const REVEAL = 9.8;
+function reveal(g, s) {
+  const { b, T, t } = s;
+  const k = b - REVEAL;
+  zoomed(g, dun(k, 0.1, 0.1), W / 2, 560, () => {
+    g.fill("#2a1f18");
+    glow(g, W / 2, 560, 300, 0.12, "255,220,150");
+    // the clock: a little wooden house with a door that has swung open
+    g.path([[90, 420], [270, 280], [450, 420]]);
+    g.paint("#7a4a2a", INK, 5);
+    g.rr(120, 410, 300, 420, 10, "#9a6238", INK, 5);
+    g.oval(270, 700, 80, 80, "#fbf6ea", INK, 5);
+    g.line(270, 700, 270, 640, INK, 5);
+    g.line(270, 700, 316, 716, INK, 5);
+    g.rr(210, 440, 120, 120, 6, "#2a1a12", INK, 4);
+    const out = ease.back(seg(k, 0, 0.5));
+    g.mochi("cuckoo", "win", 270, lerp(560, 640, out), 240 * out + 1, { sy: 1 + 0.04 * hop(b * 2) });
+  });
+  // the screen, falling over at the start
+  if (k < 0.5) g.at(W / 2, 770, { sy: 1 - ease.in(seg(k, 0, 0.5)) }, () => g.rr(-206, -440, 412, 440, 8, "#ffdca0", INK, 5));
+  g.telop(T.cuckoo, W / 2, 230, 72, { fill: "#ffd23f", edge: "#3a2a00", scale: pop(k, 0.1, 0.25), rot: -0.06 });
+  if (k >= 1) aside(g, T.clockSrc, W / 2, 340, pop(k, 1, 0.3));
+}
 
 /** The source behind the lit screen: a round shadow, with a beak. */
 const source = {
-  id: "source", beats: 9,
+  id: "source", beats: 12,
   draw(g, s) {
     const { b, T, t } = s;
-    const talking = within(b, 0.8, 2.8) || within(b, 4, 6) || within(b, 6.4, 8.4);
+    const talking = within(b, 0.8, 2.8) || within(b, 4, 6) || within(b, 6.4, 8.4) || within(b, 8.6, 9.6);
+    if (b >= REVEAL) return reveal(g, s);
     zoomed(g, 1 + 0.06 * seg(b, 0, 9), W / 2, 560, () => {
       g.fill("#120f17");
       g.rr(64, 330, 412, 440, 8, "#ffdca0", INK, 5);
@@ -352,8 +349,9 @@ const source = {
     if (within(b, 0.8, 2.8)) subtitle(g, T.sub1, 250, pop(b, 0.8, 0.25));
     if (within(b, 2.8, 4)) subtitle(g, T.ask, 250, pop(b, 2.8, 0.25), "#ffd23f");
     if (within(b, 4, 6.4)) subtitle(g, T.sub2, 250, pop(b, 4, 0.25));
-    if (b >= 6.4) subtitle(g, T.sub3, 250, pop(b, 6.4, 0.25));
-    if (b >= 7.4) {
+    if (within(b, 6.4, 8.6)) subtitle(g, T.sub3, 250, pop(b, 6.4, 0.25));
+    if (b >= 8.6) subtitle(g, T.sub4, 250, pop(b, 8.6, 0.25), "#ffd23f");
+    if (within(b, 7.4, 8.6)) {
       aside(g, T.beak, 400, 320, pop(b, 7.4, 0.35));
       g.line(420, 340, 440, 400, "#e9e4ff", 4);
     }
@@ -362,10 +360,10 @@ const source = {
 
 /** He slumps at his desk. The headlamp flickers and gives up. */
 const nothing = {
-  id: "nothing", beats: 6,
+  id: "nothing", beats: 5,
   draw(g, s) {
     const { b, T, t } = s;
-    const lampOn = b < 2.5 || (b < 3.4 && frac(b * 3) < 0.5);
+    const lampOn = b < 2 || (b < 2.9 && frac(b * 3) < 0.5);
     zoomed(g, 1.05 + 0.04 * seg(b, 0, 6), W / 2, 700, () => {
       darkRoom(g, t);
       g.rr(80, 380, 380, 300, 6, CORK, INK, 5);
@@ -380,13 +378,14 @@ const nothing = {
       g.c.fillRect(0, 0, W, H);
     }
     g.telop(T.nothing, W / 2, 240, 48, { fill: "#c9c3d6", edge: "#141216", scale: pop(b, 0.3, 0.4), max: W - 60 });
-    if (b >= 3.6) aside(g, T.snooze, W / 2, 360, pop(b, 3.6, 0.35));
+    if (b >= 3) aside(g, T.snooze, W / 2, 360, pop(b, 3, 0.35));
   },
 };
 
+const DROP = 7; // the beat the count goes DOWN
 /** The bright turn: the like button. He presses it. The count stays where it is. */
 const like = {
-  id: "like", beats: 8,
+  id: "like", beats: 10,
   draw(g, s) {
     const { b, T, t } = s;
     const taps = [2, 2.8, 3.4, 3.9, 4.3, 4.7];
@@ -399,14 +398,165 @@ const like = {
       g.text(T.like, 40, 2, 44, { fill: "#fff", max: 150 });
     });
     // the count, which does not move however hard he presses
-    g.rr(W / 2 - 110, 700, 160, 54, 27, "#fff", INK, 4);
-    g.text(T.count, W / 2 - 30, 728, 30, { fill: INK });
+    const dropped = b >= DROP;
+    g.at(W / 2 - 30, 727, { scale: dropped ? lerp(1.5, 1, ease.out(seg(b, DROP, DROP + 0.3))) : 1 }, () => {
+      g.rr(-80, -27, 160, 54, 27, dropped ? "#ffe0e0" : "#fff", dropped ? RED : INK, 4);
+      g.text(dropped ? T.down : T.count, 0, 1, 30, { fill: dropped ? RED : INK });
+    });
     const pose = down ? "attack" : b >= 5.4 ? "hurt" : "win";
-    g.mochi(HOST, pose, 430, 1000, 210, { wear: LAMP, flip: true, sy: 1 + 0.03 * hop(b * 2) });
-    if (b >= 5.4) {
+    g.mochi(HOST, pose, 430, 1000, 210, { wear: LAMP, flip: true, sy: 1 + 0.03 * hop(b * 2), rot: dropped ? lerp(0, 1.45, ease.in(seg(b, DROP + 0.8, DROP + 1.3))) : 0 });
+    if (b >= 5.4 && !dropped) {
       sweat(g, 470, 830, b, 1.2);
       aside(g, T.probably, W / 2, 400, pop(b, 5.4, 0.35));
     }
+    if (dropped) aside(g, T.unliked, W / 2, 400, pop(b, DROP + 0.2, 0.3));
+  },
+};
+
+/** Experiments C, D and E, faster and madder: a counter racing to 200, 999 and 10,000. Every one: SAME. */
+const RUNS = [
+  { key: "expC", draw: crosswalk, n: 200, sky: ["#4a5a7a", "#7d8fb0"] },
+  { key: "expD", draw: thermostat, n: 999, sky: ["#5a4a6a", "#9a7fb0"] },
+  { key: "expE", draw: remote, n: 10000, sky: ["#6a3a3a", "#b06a5a"] },
+];
+const montage = {
+  id: "montage", beats: 14,
+  draw(g, s) {
+    const { b, T, t } = s;
+    const len = 14 / 3;
+    const i = Math.min(2, Math.floor(b / len));
+    const r = RUNS[i];
+    const k = b - i * len; // beats into this run
+    const racing = k < 3.2;
+    const n = Math.floor(r.n * ease.in(seg(k, 0.3, 3.2)));
+    const fury = 1 + i; // every run is worse than the last
+    shaken(g, racing ? 3 * fury : jolt(k, 3.3, 14, 0.5), Math.floor(t * 30), () => {
+      g.sky(...r.sky);
+      g.rays(W / 2, 600, { turn: t * (0.5 + i), a: "rgba(255,255,255,0.06)", b: "rgba(255,255,255,0)" });
+      g.at(W / 2 - 40, 600, { scale: 2.6 + 0.12 * Math.sin(t * 20) * (racing ? 1 : 0) }, () => r.draw(g));
+      // a blur of paws
+      if (racing) for (let j = 0; j < fury + 1; j++) g.mochi(HOST, "attack", 400 + j * 18, 1010 - j * 10, 220, { wear: LAMP, flip: true, alpha: j ? 0.3 : 1 });
+      else g.mochi(HOST, "hurt", 410, 1010, 220, { wear: LAMP, flip: true });
+      if (!racing && i === 2) for (let j = 0; j < 3; j++) g.puff(330 + j * 24, 880 - frac(t + j * 0.3) * 120, 18, 0.6 * (1 - frac(t + j * 0.3)));
+    });
+    caption(g, T[r.key], 200, 30, pop(k, 0.05, 0.25), "#ffd23f");
+    g.rr(W / 2 - 130, 260, 260, 70, 10, "rgba(10,8,14,0.82)", RED, 3);
+    g.text(T.pressed, W / 2, 280, 18, { fill: "#c9c3d6", max: 230, weight: 800 });
+    g.text(n.toLocaleString("en-US"), W / 2, 312, 32, { fill: "#fff" });
+    if (k >= 3.3) {
+      g.at(W / 2, 560, { rot: -0.18, scale: lerp(2.2, 1, ease.out(seg(k, 3.3, 3.5))) }, () => {
+        g.rr(-150, -60, 300, 120, 10, "rgba(255,255,255,0.5)", RED, 8);
+        g.text(T.same, 0, 2, 64, { fill: RED, max: 270 });
+      });
+    }
+    if (i === 2 && k >= 3.9) aside(g, T.steam, W / 2, 400, pop(k, 3.9, 0.3));
+  },
+};
+
+/** Red string takes the whole room: photos everywhere, the moon, the sun, and him in the middle of it. */
+const SPOTS = Array.from({ length: 22 }, (_, i) => [40 + rnd(i * 3) * 460, 300 + rnd(i * 3 + 1) * 700, (rnd(i * 3 + 2) - 0.5) * 0.5]);
+function moon(g) {
+  g.oval(0, 0, 50, 50, "#f3f0dc", INK, 4);
+  for (const [x, y, r] of [[-14, -10, 10], [16, 8, 8], [-4, 22, 6]]) g.oval(x, y, r, r, "#d8d3b8", INK, 2.5);
+}
+function sun(g, t) {
+  for (let i = 0; i < 10; i++) g.at(0, 0, { rot: (i / 10) * Math.PI * 2 + t }, () => g.line(0, 58, 0, 76, "#ffb347", 7));
+  g.oval(0, 0, 50, 50, "#ffd23f", INK, 4);
+  g.line(0, 0, 0, -30, INK, 4); // a clock's hands: it is a timer
+  g.line(0, 0, 20, 8, INK, 4);
+}
+const spiral = {
+  id: "spiral", beats: 14,
+  draw(g, s) {
+    const { b, T, t } = s;
+    const z = lerp(1.5, 0.9, ease.inOut(seg(b, 0, 4))) * (b >= 4.5 && b < 8.5 ? dun(b, 4.5, 0.1) : 1) * (b >= 8.5 ? dun(b, 8.5, 0.08) : 1);
+    const focus = b < 4.5 ? [W / 2, 640] : b < 8.5 ? [130, 420] : [420, 430];
+    zoomed(g, z, ...focus, () => {
+      darkRoom(g, t);
+      g.rr(-20, 260, W + 40, 820, 0, CORK, INK, 5);
+      const shown = Math.floor(lerp(4, SPOTS.length, ease.in(seg(b, 0, 6))));
+      const kinds = [crosswalk, thermostat, remote, (g) => closeButton(g, 0, 0, 0, 1.2)];
+      SPOTS.slice(0, shown).forEach(([x, y, r], i) => {
+        g.at(x, y, { rot: r, scale: 0.55 }, () => {
+          g.rr(-74, -82, 148, 176, 4, PAPER, INK, 5);
+          g.at(0, -10, {}, () => kinds[i % 4](g));
+          g.oval(0, -78, 10, 10, RED, INK, 3);
+        });
+      });
+      // string, more and more of it, from every photo to every other
+      const links = Math.floor(lerp(3, 46, ease.in(seg(b, 0, 7))));
+      for (let i = 0; i < links; i++) {
+        const p = SPOTS[Math.floor(rnd(i + 50) * shown)];
+        const q = SPOTS[Math.floor(rnd(i + 90) * shown)];
+        string(g, [[p[0], p[1] - 44], [q[0], q[1] - 44]], t + i);
+      }
+      // the moon and the sun, pinned up with the rest
+      g.at(130, 420, { scale: 1.1, rot: -0.1 }, () => moon(g));
+      g.at(420, 430, { scale: 1 }, () => sun(g, t * 0.3));
+      string(g, [[130, 420], [270, 760], [420, 430]], t);
+      // him, in the middle of it, wound up in string and turning
+      const turn = Math.sin(t * 3) * 0.3 * seg(b, 2, 4);
+      g.mochi(HOST, b >= 11 ? "win" : "hurt", 270, 940, 230, { wear: LAMP, rot: turn });
+      for (let i = 0; i < 4; i++) g.line(170, 820 + i * 28, 370, 800 + i * 30 + Math.sin(t * 3 + i) * 6, RED, 4);
+    });
+    if (b < 4.5) caption(g, T.allButtons, 200, 44, pop(b, 0.6, 0.3), "#fff");
+    else if (b < 8.5) {
+      caption(g, T.moon, 200, 42, pop(b, 4.5, 0.25), "#ffd23f");
+      if (b >= 6) aside(g, T.round, W / 2, 272, pop(b, 6, 0.3));
+    } else {
+      caption(g, T.sun, 200, 42, pop(b, 8.5, 0.25), "#ffd23f");
+      if (b >= 10.2) aside(g, T.morning, W / 2, 272, pop(b, 10.2, 0.3));
+    }
+  },
+};
+
+/** He builds the button that does everything. DO NOT PRESS. He presses it. Nothing... then the dark. */
+const BREAKER = 10.2; // the beat the lights come back: Panda at the breaker box
+const bigButton = {
+  id: "big", beats: 14,
+  draw(g, s) {
+    const { b, T, t } = s;
+    const dark = b >= 6.4 && b < BREAKER;
+    if (dark) {
+      g.fill("#000");
+      // only his eyes, and a little shaking
+      const jx = Math.sin(t * 40) * 3;
+      for (const x of [-30, 30]) g.oval(W / 2 + x + jx, 760, 9, 13, "#fff", null, 0);
+      g.telop(T.works, W / 2, 420, 64, { fill: "#ffd23f", edge: "#3a2a00", scale: pop(b, 7, 0.25) * (1 + 0.05 * Math.sin(t * 20)), rot: -0.06 });
+      return;
+    }
+    if (b >= BREAKER) {
+      // the lights are back: Panda, at the breaker box, having a snack
+      g.sky("#2c2743", "#3b3048");
+      g.rr(250, 330, 200, 280, 10, "#8e98a6", INK, 5);
+      for (let i = 0; i < 4; i++) g.rr(280, 360 + i * 56, 140, 40, 6, "#d3d9e0", INK, 3);
+      g.rr(380, 368 + 56, 24, 24, 4, b < BREAKER + 0.4 ? "#3a3a46" : "#7cf0b0", INK, 3);
+      g.mochi("panda", b < BREAKER + 0.6 ? "attack" : "win", 180, 1000, 330, { sy: 1 + 0.03 * hop(b * 2) });
+      g.at(300, 760, { scale: 0.9 }, () => {
+        g.path([[-46, 24], [46, 24], [0, -40]]);
+        g.paint("#f1d29a", INK, 4);
+        g.path([[-48, 14], [-14, 16], [20, 16], [48, 14], [44, 22], [-44, 22]]);
+        g.paint("#8fd06a", INK, 3);
+      });
+      aside(g, T.pandaDid, W / 2, 230, pop(b, BREAKER + 0.6, 0.3));
+      return;
+    }
+    const roll = ease.out(seg(b, 0, 2.2));
+    const pressed = b >= 4 && b < 4.4;
+    shaken(g, jolt(b, 4, 14, 0.5), Math.floor(t * 30), () => {
+      darkRoom(g, t);
+      g.at(lerp(W + 200, 300, roll), 820, {}, () => {
+        g.rr(-120, -20, 240, 200, 10, "#3a3a46", INK, 5);
+        g.oval(0, -20, 120, 46, "#5a1a20", INK, 5);
+        g.oval(0, pressed ? -36 : -56, 110, 50, RED, INK, 5);
+        g.oval(-36, pressed ? -48 : -70, 26, 10, "rgba(255,255,255,0.45)", null, 0);
+        g.rr(-110, 60, 220, 56, 6, "#ffd23f", INK, 4);
+        g.text(T.dont, 0, 88, 30, { fill: INK, max: 200 });
+      });
+      g.mochi(HOST, within(b, 3.4, 4.6) ? "attack" : b >= 4.6 ? "idle" : "win", 110, 980, 220, { wear: LAMP, sy: 1 + 0.02 * hop(b) });
+    });
+    caption(g, T.big, 200, 34, pop(b, 0.3, 0.3), "#ffd23f");
+    if (b >= 4.8) g.bubble(T.dots, 140, 700, { size: 34, scale: pop(b, 4.8, 0.3), max: 160 });
   },
 };
 
@@ -435,22 +585,32 @@ const tap = { voices: [{ w: "noise", f: 3000, f2: 1500, t: 0, d: 0.03, v: 0.45 }
 const PRESSES = Array.from({ length: 47 }, (_, i) => 1 + 6 * Math.sqrt(i / 47));
 const ELEVATOR_HUM = (beats) => held("soft", note("A1"), beats, 0.12);
 const doors = { voices: tone("noise", 500, 300, 1.6, 0.18) };
+/** A cuckoo clock's two notes. */
+const CUCKOO = { voices: [{ w: "soft", f: note("E5"), t: 0, d: 0.22, v: 0.7, env: "soft" }, { w: "soft", f: note("C5"), t: 0.26, d: 0.34, v: 0.7, env: "soft" }] };
 
 const MUSIC = {
   cold: () => [...drone(7, "A2", 0.12), ...shifted(pulse(5, ["Am", "F"]), 2)],
   press: () => [...ELEVATOR_HUM(10), ...pulse(10, ["Am", "F", "Dm", "E"], { drums: "kk..h.h.", riff: ["0_______", "1_______"], wave: "soft", lead: 0.1, octave: 0 })],
   control: () => [...ELEVATOR_HUM(4.4), ...shifted(drone(3.6, "A2", 0.16), 4.4)],
+  // the montage speeds up run by run, the last one nearly a buzz
+  montage: () => [
+    ...pulse(14 / 3, ["Am", "E"], { drums: "khkhkhkh", bass: 0.35, arp: 0.08 }),
+    ...shifted(pulse(14 / 3, ["Dm", "E"], { drums: "kkkhkkkh", bass: 0.4, arp: 0.1 }), 14 / 3),
+    ...shifted(pulse(14 / 3, ["E", "F"], { drums: "kkkkkkkk", bass: 0.45, arp: 0.12, riff: ["0-0-0-0-", "1-1-1-1-"], wave: "p12", lead: 0.14 }), 28 / 3),
+  ],
   they: () => [...drone(5, "D#2", 0.2), ...held("noise", 400, 5, 0.04)],
-  buttons: () => [...drone(9, "A2", 0.14), ...pulse(9, ["Dm", "Am", "E"], { drums: "kk..h.h." })],
-  source: () => [...drone(9, "F2", 0.16), ...held("noise", 900, 9, 0.03)],
-  nothing: () => [...drone(6, "D2", 0.12)],
+  spiral: () => [...drone(14, "A2", 0.16), ...pulse(14, ["Am", "Dm", "E", "F"], { drums: "kk.hkkhh", bass: 0.34, arp: 0.1, riff: ["0_2_4_2_", "1_3_4___"], wave: "soft", lead: 0.12, octave: 0 })],
+  source: () => [...drone(9.8, "F2", 0.16), ...held("noise", 900, 9.8, 0.03), ...shifted(pulse(2.2, ["C", "G"], { drums: "k.h.s.hk", theme: [0] }), 9.8)],
+  // the hum of the room, then nothing at all in the dark, then a little tune for Panda
+  big: () => [...drone(6.4, "A2", 0.16), ...shifted(pulse(3.8, ["C", "F"], { drums: "k.k.k.k.", bass: 0.4, arp: 0.1 }), 6.4), ...shifted(pulse(3.8, ["F", "C"], { drums: "k.h.s.h.", bass: 0.3, arp: 0.08 }), BREAKER)],
+  nothing: () => [...drone(5, "D2", 0.12)],
   like: () => band8(),
 };
 /** The like scene: suddenly a happy little jingle, which runs out of steam. */
 function band8() {
   return [
-    ...pulse(5, ["C", "G", "Am", "F"], { drums: "k.h.s.hk", bass: 0.4, arp: 0.08, theme: [0, 1, 2] }),
-    ...shifted(drone(3, "C2", 0.1), 5),
+    ...pulse(DROP, ["C", "G", "Am", "F"], { drums: "k.h.s.hk", bass: 0.4, arp: 0.08, theme: [0, 1, 2, 3] }),
+    ...shifted(drone(10 - DROP, "C2", 0.1), DROP),
   ];
 }
 
@@ -458,11 +618,17 @@ const CUES = {
   cold: (T) => [[0, DUN, 0.9], [0.05, "shake", 0.3], [2, { say: T.hi, who: "host" }, 0.5], [4.6, "select", 0.35]],
   press: (T) => [[0, DING, 0.6], [0.1, { say: T.expA, who: "host" }, 0.35], ...PRESSES.map((at) => [at, tap, 0.6]), [4, doors, 0.8], [7, "block", 0.5], [7.2, DING, 0.5], [8.4, "bad", 0.4]],
   control: (T) => [[0.1, { say: T.expB, who: "host" }, 0.35], [0.6, doors, 0.8], [3.6, "block", 0.5], [3.8, DING, 0.5], [4.5, TYPE, 0.5], [5.2, DUN, 1], [5.6, "huh", 0.5]],
+  montage: () => [0, 1, 2].flatMap((i) => {
+    const at = (i * 14) / 3;
+    const taps = Array.from({ length: 16 + i * 10 }, (_, j) => [at + 0.3 + (2.9 * j) / (16 + i * 10), tap, 0.5]);
+    return [[at, "swish", 0.4], ...taps, [at + 3.3, "bighit", 0.8], [at + 3.3, "block", 0.6], ...(i === 2 ? [[at + 3.9, "cloud", 0.5]] : [])];
+  }),
   they: (T) => [[0.2, DUN, 0.9], [0.2, { say: T.they, who: "host", slow: true }, 0.4], [2.8, "select", 0.35]],
-  buttons: () => [...[0, 1, 2].map((i) => [1 + i * 1.8, "bighit", 0.5]), ...[0, 1, 2].map((i) => [1 + i * 1.8, "pat", 0.4]), [6.4, "swish", 0.4], [7.6, "huh", 0.35]],
-  source: () => [[0.8, wobble(12), 0.8], [2.8, { say: "?", who: "host" }, 0.3], [2.8, "select", 0.3], [4, wobble(12), 0.8], [6.4, wobble(12), 0.8], [7.4, "pon", 0.4]],
-  nothing: () => [[0.3, "bad", 0.45], [2.5, click, 0.8], [2.9, click, 0.6], [3.3, click, 0.8], [3.6, "shh", 0.3]],
-  like: (T) => [[0, "evolved", 0.4], [0.1, { say: T.but, who: "host" }, 0.45], ...[2, 2.8, 3.4, 3.9, 4.3, 4.7].map((at) => [at, tap, 0.7]), [5.4, "huh", 0.5]],
+  spiral: (T) => [...[0, 1, 2, 3, 4, 5].map((i) => [0.3 + i * 0.8, "pat", 0.35]), [0.6, { say: T.allButtons, who: "host" }, 0.4], [4.5, DUN, 0.9], [6, "huh", 0.4], [8.5, DUN, 0.9], [10.2, "select", 0.35], [11, "turbo", 0.4]],
+  source: () => [[0.8, wobble(12), 0.8], [2.8, { say: "?", who: "host" }, 0.3], [2.8, "select", 0.3], [4, wobble(12), 0.8], [6.4, wobble(12), 0.8], [7.4, "pon", 0.4], [8.6, wobble(8), 0.9], [REVEAL, "block", 0.6], [REVEAL + 0.1, DUN, 1], [REVEAL + 0.3, CUCKOO, 0.8], [REVEAL + 0.9, CUCKOO, 0.8]],
+  big: (T) => [[0, { voices: tone("noise", 300, 180, 1.4, 0.2) }, 0.8], [0.3, { say: T.big, who: "host" }, 0.35], [4, "bighit", 0.9], [4, click, 1], [4.8, "huh", 0.4], [6.4, { voices: tone("tri", 300, 40, 0.6, 0.6) }, 0.9], [7, "evolved", 0.6], [7, "win", 0.5], [BREAKER, click, 1], [BREAKER, "open", 0.5], [BREAKER + 0.6, "munch", 0.8], [BREAKER + 1, "munch", 0.8], [BREAKER + 1.4, "yum", 0.5]],
+  nothing: () => [[0.3, "bad", 0.45], [2, click, 0.8], [2.4, click, 0.6], [2.8, click, 0.8], [3, "shh", 0.3]],
+  like: (T) => [[0, "evolved", 0.4], [0.1, { say: T.but, who: "host" }, 0.45], ...[2, 2.8, 3.4, 3.9, 4.3, 4.7].map((at) => [at, tap, 0.7]), [5.4, "huh", 0.5], [DROP, { voices: tone("p25", 600, 150, 0.6, 0.5) }, 0.8], [DROP + 0.2, "bad", 0.6], [DROP + 1.1, "ko", 0.5]],
   cta: () => [[0.1, "evolved", 0.5], [0.1, "bighit", 0.6], [1.3, "pon", 0.6], [2.4, "hello", 0.5]],
 };
 
@@ -470,8 +636,8 @@ export const show = makeShow({
   id: "mochi-buttons",
   host: HOST,
   text: TEXT,
-  cast: ["cuckoo"],
-  scenes: [cold, press, control, they, buttons, source, nothing, like, ctaScene(8)],
+  cast: ["cuckoo", "panda"],
+  scenes: [cold, press, control, montage, they, spiral, source, bigButton, nothing, like, ctaScene(8)],
   music: MUSIC,
   cues: CUES,
   voices: { host: note("D4") },
