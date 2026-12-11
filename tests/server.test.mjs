@@ -565,9 +565,23 @@ test("turbo still stops when the waiting page goes away", async () => {
     open();
     const state = (await ctx.get("/api/state")).body;
     assert.equal(state.clock.speed, 1);
-    assert.equal(state.pet.asleep, true); // 22:48 + 8 game hours, then ×1
+    // 22:48 + 8 game hours, then ×1, and the game skips on to the real hour in Tokyo (about 12:02): awake again
+    assert.equal(state.pet.asleep, false);
+    assert.equal(new Date(state.gameNow).getUTCHours(), new Date(ctx.clock.t).getUTCHours());
   });
 });
+
+test("back to normal speed after turbo put the pet to bed, it keeps the player's own day and wakes", () =>
+  withApp({ now: Date.UTC(2026, 10, 28, 3, 0) }, async (ctx) => {
+    await turboNight(ctx); // 12:00 in Tokyo for real, 22:48 in the game: asleep
+    const before = (await ctx.get("/api/state")).body;
+    const res = await ctx.post("/api/clock", { speed: 1 });
+    assert.equal(res.body.clock.speed, 1);
+    assert.equal(res.body.pet.asleep, false);
+    assert.equal(res.body.pet.fullness, before.pet.fullness); // skipped like a turbo jump: nothing went hungry
+    const lead = res.body.gameNow - ctx.clock.t;
+    assert.ok(lead >= 0 && lead % 86_400_000 < 1000, "the game clock reads the real hour"); // whole days ahead
+  }));
 
 test("/api/wait answers at 07:00 even if the diary is still being written", async () => {
   const { llm, open } = slowLlm();

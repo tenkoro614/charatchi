@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { RULES, DAY, stageForAge } from "./rules.mjs";
-import { gameTime, setSpeed, settleTurbo, nextChange, cleanTz } from "./clock.mjs";
+import { gameTime, setSpeed, settleTurbo, catchUpTarget, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
   createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
@@ -197,13 +197,23 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     const realNow = now();
     // A page holding /api/wait open is still here, however long its answer takes: turbo keeps running for it.
     if (player.waiting > 0) state.clock.seen = realNow;
-    settleTurbo(state.clock, realNow);
+    const settled = settleTurbo(state.clock, realNow);
     if (visit) state.clock.seen = realNow;
     const target = gameTime(state.clock, realNow);
     advance(state, target);
+    if (settled) catchUp(state, realNow); // turbo stopped by itself: back to the real time of day
     if (player.jobs.hasQueued()) player.jobs.kick();
     announce(player);
     player.store.save(state);
+  }
+
+  /** Skips the game ahead (meters frozen, as a turbo jump does) until its clock reads the real hour again. */
+  function catchUp(state, realNow) {
+    const target = catchUpTarget(state.clock, realNow);
+    if (target == null) return;
+    advance(state, target, { frozen: true });
+    state.clock.anchorGame = target;
+    state.clock.anchorReal = realNow;
   }
 
   // ------------------------------------------------------------ notifications
@@ -620,6 +630,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
           const speed = Number(body.speed);
           if (!RULES.speeds.includes(speed)) throw new AppError("speed");
           setSpeed(state.clock, speed, realNow);
+          if (speed === 1) catchUp(state, realNow); // normal speed again: the pet keeps the player's own day and night
         }
         state.clock.seen = realNow;
         if (player.jobs.hasQueued()) player.jobs.kick();
