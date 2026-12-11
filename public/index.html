@@ -46,7 +46,7 @@
       </div>
     </header>
 
-    <main class="home" id="home" hidden>
+    <main class="home" id="home" data-screen="phone" hidden>
       <section class="info-row">
         <div class="pet-id">
           <strong id="pet-name"></strong>
@@ -80,6 +80,7 @@
         <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>
       </div>
 
+      <div class="pet-app" id="pet-app">
       <section class="meters">
         <div class="meter" id="meter-fullness">
           <span class="meter-label"><span aria-hidden="true">🍙</span><span data-i18n="stat.fullness">おなか</span></span>
@@ -100,13 +101,29 @@
         <button type="submit" class="pill-btn" id="chat-send" data-i18n="chat.send">送る</button>
       </form>
 
-      <nav class="actions">
-        <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span></button>
-        <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">あそぶ</span><span class="new-tag" id="play-new" hidden>NEW</span></button>
-        <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">みる</span><span class="new-tag" id="tv-new" hidden>NEW</span></button>
-        <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="new-tag" id="study-new" hidden>NEW</span></button>
-        <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">にっき</span><span class="dot" id="diary-dot" hidden></span></button>
+      <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span></button>
+      </div>
+
+      <button type="button" class="notice" id="notice" hidden>
+        <img src="/assets/icon-32.png" alt="" width="34" height="34">
+        <span class="notice-body"><strong id="notice-name"></strong><span id="notice-text"></span></span>
+      </button>
+
+      <nav class="actions apps" id="apps" data-i18n-attr="aria-label:phone.apps">
+        <button type="button" class="action app" id="diary-btn"><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g83197" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c9ff"/><stop offset="1" stop-color="#a98bf0"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g83197)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><rect x="17" y="12" width="32" height="40" rx="5" fill="#fffdf8" stroke="#5a3a2c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 12v40" stroke="#5a3a2c" stroke-width="2.2"/><path d="M37 12h7v14l-3.5-3-3.5 3z" fill="#ff7fa3" stroke="#5a3a2c" stroke-width="1.8" stroke-linejoin="round"/><path d="M29 34h14M29 41h10" stroke="#a98bf0" stroke-width="2.4" stroke-linecap="round"/></svg></span><span data-i18n="action.diary">にっき</span><span class="badge" id="diary-dot" hidden>1</span></button>
+        <button type="button" class="action app" id="study-btn"><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g43367" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#ff9d5c"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g43367)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><path d="M12 20c7-3 14-3 20 1 6-4 13-4 20-1v26c-7-3-14-3-20 1-6-4-13-4-20-1z" fill="#fffdf8" stroke="#5a3a2c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 21v26" stroke="#5a3a2c" stroke-width="2.2"/><path d="M17 27c4-1 7-1 10 .5M17 34c4-1 7-1 10 .5" stroke="#ff9d5c" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="42.5" cy="33" r="6" fill="none" stroke="#e0606e" stroke-width="2.4"/><path d="M42.5 33c2 1 3.5-1.5 1.5-3" fill="none" stroke="#e0606e" stroke-width="2" stroke-linecap="round"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="badge" id="study-new" hidden></span></button>
+        <button type="button" class="action app" id="help-app-btn"><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gHelp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe3f7"/><stop offset="1" stop-color="#6fb6e6"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#gHelp)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><circle cx="32" cy="32" r="17" fill="#fffdf8" stroke="#5a3a2c" stroke-width="2.2"/><path d="M26 27a6.2 6.2 0 1 1 9.6 5.2c-2.4 1.6-3.6 2.800-3.6 5.300" fill="none" stroke="#6fb6e6" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="43.5" r="2.6" fill="#6fb6e6"/></svg></span><span data-i18n="help.title">あそびかた</span></button>
+        <button type="button" class="action app" id="settings-app-btn"><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g70309" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#9aa6b8"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g70309)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><g stroke="#5a3a2c" stroke-width="9" stroke-linecap="round"><path d="M32 13v6M32 45v6M13 32h6M45 32h6M18.6 18.6l4.2 4.2M41.2 41.2l4.2 4.2M18.6 45.4l4.2-4.2M41.2 22.8l4.2-4.2"/></g><g stroke="#fffdf8" stroke-width="5" stroke-linecap="round"><path d="M32 13v6M32 45v6M13 32h6M45 32h6M18.6 18.6l4.2 4.2M41.2 41.2l4.2 4.2M18.6 45.4l4.2-4.2M41.2 22.8l4.2-4.2"/></g><circle cx="32" cy="32" r="13" fill="#fffdf8" stroke="#5a3a2c" stroke-width="2.2"/><circle cx="32" cy="32" r="5" fill="#9aa6b8" stroke="#5a3a2c" stroke-width="2"/></svg></span><span data-i18n="settings.title">せってい</span></button>
+        <button type="button" class="action app" id="turbo-app-btn" hidden><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gTurbo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#ffc64a"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#gTurbo)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><path d="M36 10L17 36h13l-3 18 21-27H35z" fill="#fffdf8" stroke="#5a3a2c" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span data-i18n="app.turbo">ターボ</span><span class="badge" id="turbo-badge" hidden></span></button>
       </nav>
+
+      <nav class="actions apps dock" id="dock" data-i18n-attr="aria-label:phone.dock">
+        <button type="button" class="action app" id="pet-app-btn"><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g96004" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c7"/><stop offset="1" stop-color="#ff7fa3"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g96004)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><path d="M14 22a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H32l-9 8v-8h-1a8 8 0 0 1-8-8z" fill="#fffdf8" stroke="#5a3a2c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 23.5c-2.2-3.4-7.4-1.6-7.4 2.4 0 3.6 4.6 6.4 7.4 9 2.8-2.6 7.4-5.4 7.4-9 0-4-5.2-5.8-7.4-2.4z" fill="#ff7fa3" stroke="#5a3a2c" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="app-name" id="pet-app-name" data-i18n="app.talk">トーク</span><span class="badge" id="pet-badge" hidden></span></button>
+        <button type="button" class="action app" id="play-btn"><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g60136" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9ecc8"/><stop offset="1" stop-color="#4fc38d"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g60136)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><path d="M20 22h24a10 10 0 0 1 10 10v6a8 8 0 0 1-14.4 4.8L38 40H26l-1.6 2.8A8 8 0 0 1 10 38v-6a10 10 0 0 1 10-10z" fill="#fffdf8" stroke="#5a3a2c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 28v8M17 32h8" stroke="#5a3a2c" stroke-width="2.6" stroke-linecap="round"/><circle cx="41" cy="29.5" r="2.6" fill="#ff7fa3" stroke="#5a3a2c" stroke-width="1.5"/><circle cx="46" cy="34.5" r="2.6" fill="#ffd45e" stroke="#5a3a2c" stroke-width="1.5"/></svg></span><span data-i18n="app.games">ゲーム</span><span class="badge" id="play-new" hidden></span></button>
+        <button type="button" class="action app" id="watch-btn"><span class="action-icon"><svg class="app-tile" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g18643" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3b6b"/><stop offset="1" stop-color="#221a38"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g18643)" stroke="#5a3a2c" stroke-width="2.5"/><path d="M8 20a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v4c-14-7-34-7-48 0z" fill="#fff" opacity=".22"/><path d="M25 19.5l21 12.5-21 12.5z" fill="#5fe3e0" transform="translate(-2.5 -1.5)"/><path d="M25 19.5l21 12.5-21 12.5z" fill="#ff5f8f" transform="translate(2.5 1.5)"/><path d="M25 19.5l21 12.5-21 12.5z" fill="#fffdf8" stroke="#fffdf8" stroke-width="2" stroke-linejoin="round"/></svg></span><span data-i18n="app.tv">もちTV</span><span class="badge" id="tv-new" hidden></span></button>
+      </nav>
+
+      <button type="button" class="home-bar" id="home-bar" data-i18n-attr="aria-label:phone.home"><span aria-hidden="true"></span></button>
     </main>
 
     <section class="welcome" id="welcome" hidden>
@@ -316,6 +333,10 @@
       <h2 id="settings-title" data-i18n="settings.title">せってい</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
+    <div class="lang-switch wide" role="group" aria-label="Language / 言語">
+      <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
     <button type="button" class="ghost-btn wide" id="sound-btn" aria-pressed="true" data-i18n="settings.soundOn">こうかおん：オン</button>
     <button type="button" class="ghost-btn wide" id="notify-btn" aria-pressed="false" hidden></button>
     <p class="fineprint" id="notify-hint" hidden></p>

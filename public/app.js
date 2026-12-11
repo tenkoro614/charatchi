@@ -472,6 +472,15 @@ async function doLogout() {
 
 // ------------------------------------------------------------------ apply / render
 
+/** Which screen of the phone is up: "phone" (the home screen of apps) or "pet" (the room: talk and feed). */
+function setScreen(name) {
+  const home = $("home");
+  if (home.dataset.screen === name) return;
+  home.dataset.screen = name;
+  document.body.dataset.screen = name;
+  window.scrollTo(0, 0);
+}
+
 function setTopButtons(visible) {
   $("help-btn").hidden = !visible;
   $("settings-btn").hidden = !visible;
@@ -752,9 +761,17 @@ function render() {
   feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
   playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
-  $("play-new").hidden = pet.asleep || !state.whatsNew?.games.length;
-  $("tv-new").hidden = pet.asleep || !state.whatsNew?.shows.length;
-  $("study-new").hidden = pet.asleep || !state.whatsNew?.study?.length;
+  // Unread badges, as on a phone: how many new things each app has, and on the pet's own app, what it needs now.
+  const badge = (id, count) => {
+    $(id).hidden = !count;
+    $(id).textContent = count || "";
+  };
+  badge("play-new", pet.asleep ? 0 : state.whatsNew?.games.length);
+  badge("tv-new", pet.asleep ? 0 : state.whatsNew?.shows.length);
+  badge("study-new", pet.asleep ? 0 : state.whatsNew?.study?.length);
+  badge("pet-badge", pet.asleep ? 0 : { hungry: 1, bored: 1, both: 2 }[pet.status] ?? 0);
+  $("pet-app-name").textContent = pet.name;
+  $("notice-name").textContent = pet.name;
 
   const input = $("chat-input");
   input._i18nParams = { name: pet.name };
@@ -767,6 +784,9 @@ function render() {
   const turbo = $("turbo-btn");
   turbo.hidden = !state.providers.turbo;
   turbo.classList.toggle("on", state.clock.speed > 1);
+  $("turbo-app-btn").hidden = turbo.hidden;
+  $("turbo-badge").hidden = state.clock.speed <= 1;
+  $("turbo-badge").textContent = `×${state.clock.speed}`;
   $("turbo-tag").hidden = state.clock.speed <= 1;
   $("turbo-tag").textContent = `×${state.clock.speed}`;
 
@@ -2139,6 +2159,28 @@ function bindUi() {
     renderHelp();
     $("help-dialog").showModal();
   });
+  // The phone: the home screen of apps, and the pet's room (talk and feed) as one of them.
+  $("pet-app-btn").addEventListener("click", () => setScreen("pet"));
+  $("home-bar").addEventListener("click", () => setScreen("phone"));
+  $("settings-app-btn").addEventListener("click", () => $("settings-btn").click());
+  $("help-app-btn").addEventListener("click", () => $("help-btn").click());
+  $("turbo-app-btn").addEventListener("click", () => $("turbo-btn").click());
+  $("notice").addEventListener("click", () => setScreen("pet"));
+  // The guide points at controls on both screens: when it moves on, go to the screen its new target is on.
+  let pointedAt = null;
+  new MutationObserver(() => {
+    const target = $("home").querySelector(".coach-target");
+    if (target === pointedAt) return;
+    pointedAt = target;
+    if (target) setScreen(target.closest(".apps") ? "phone" : "pet");
+  }).observe($("home"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+  // What the pet says in its room arrives on the home screen as a notification.
+  const notify = () => {
+    const text = $("bubble-text").textContent.trim();
+    $("notice").hidden = $("bubble").hidden || !text;
+    $("notice-text").textContent = text;
+  };
+  new MutationObserver(notify).observe($("bubble"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
   $("settings-btn").addEventListener("click", () => {
     renderSettings();
     $("settings-dialog").showModal();

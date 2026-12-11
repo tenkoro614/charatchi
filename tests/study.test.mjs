@@ -112,7 +112,7 @@ test("the Study sheet has its words in both languages, and a drawn icon on its b
   assert.doesNotMatch(button, /\p{Extended_Pictographic}/u);
   const icons = readFileSync(new URL("assets/icons.svg", root), "utf8");
   for (const id of ["book", "pencil", "hanamaru"]) assert.ok(icons.includes(`<symbol id="${id}"`), id);
-  assert.ok(button.includes("/assets/icons.svg#book"));
+  assert.match(button, /<svg class="app-tile"/); // its app icon on the phone's home screen, drawn in place
 });
 
 test("a lesson and an exam lift the mood up to a cap per hour, and the best exam is kept", () =>
