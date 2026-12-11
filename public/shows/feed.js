@@ -28,6 +28,14 @@ export const MOCHI = Object.freeze({
   sushi: N("トロもち", "Toro Mochi"), croissant: N("クロワッサンもち", "Croissant Mochi"), donut: N("ドーナツもち", "Donut Mochi"),
   flamingo: N("フラミンゴもち", "Flamingo Mochi"), cactus: N("サボテンもち", "Cactus Mochi"), astronaut: N("つきあかりもち", "Moonlight Mochi"),
   chef: N("コックもち", "Chef Mochi"), dj: N("ディスコもち", "Disco Mochi"),
+  ramen: N("ラーメンもち", "Ramen Mochi"), taco: N("タコスもち", "Taco Mochi"), takoyaki: N("たこやきもち", "Takoyaki Mochi"),
+  gelato: N("ジェラートもち", "Gelato Mochi"), pretzel: N("プレッツェルもち", "Pretzel Mochi"), penguin: N("ペンギンもち", "Penguin Mochi"),
+  koala: N("コアラもち", "Koala Mochi"), owl: N("ふくろうもち", "Owl Mochi"), fox: N("キツネもち", "Fox Mochi"),
+  whale: N("クジラもち", "Whale Mochi"), sloth: N("ナマケモノもち", "Sloth Mochi"), hedgehog: N("ハリネズミもち", "Hedgehog Mochi"),
+  lighthouse: N("とうだいもち", "Lighthouse Mochi"), windmill: N("ふうしゃもち", "Windmill Mochi"), volcano: N("かざんもち", "Volcano Mochi"),
+  snowman: N("ゆきだるまもち", "Snowman Mochi"), sakura: N("さくらもち", "Sakura Mochi"), sunflower: N("ひまわりもち", "Sunflower Mochi"),
+  mushroom: N("キノコもち", "Mushroom Mochi"), painter: N("にじもち", "Rainbow Mochi"), pirate: N("たからもち", "Treasure Mochi"),
+  wizard: N("ほしもち", "Starlight Mochi"),
 });
 
 const R = (at, face, ja, en) => ({ at, face, ja, en });
