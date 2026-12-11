@@ -109,6 +109,9 @@ img { max-width: 100%; }
 .home .pet-id strong, .home .form-name { paint-order: stroke; -webkit-text-stroke: 5px var(--paper); overflow: visible; }
 .home .form-name { -webkit-text-stroke-width: 4px; }
 .home:not(.talking) .chat-bar, .home.talking .actions { display: none; }
+/* Swapping the icons for the message box slides in like the sheets do. */
+.home.talking .chat-bar { animation: slideUp 0.25s ease-out; }
+.home.swapped:not(.talking) .actions { animation: slideUp 0.25s ease-out; }
 .room-light { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: background 1.2s ease; }
 .stage[data-time="dawn"] .room-light { background: rgba(246, 170, 180, 0.16); }
 .stage[data-time="evening"] .room-light { background: rgba(247, 150, 100, 0.18); }

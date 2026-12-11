@@ -937,6 +937,7 @@ setInterval(() => {
 function setTalking(on) {
   const home = $("home");
   if (home.classList.contains("talking") === on) return;
+  home.classList.add("swapped"); // from now on the icons slide back in (not on the first paint)
   home.classList.toggle("talking", on);
   if (on) $("chat-input").focus();
 }
