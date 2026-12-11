@@ -43,6 +43,8 @@ export function createCoach(host) {
   };
 
   function mark(id) {
+    // The message box only shows once おはなし is open: until then, point at its icon.
+    if (id === "chat-form" && !document.getElementById("home").classList.contains("talking")) id = "talk-btn";
     const node = id ? document.getElementById(id) : null;
     if (node === target) return;
     target?.classList.remove("coach-target");

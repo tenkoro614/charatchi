@@ -745,10 +745,11 @@ function render() {
 
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
-  for (const btn of [feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
+  for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
     btn.classList.toggle("locked", pet.asleep);
     btn.disabled = pet.asleep;
   }
+  if (pet.asleep) setTalking(false);
   feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
   playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
@@ -931,6 +932,28 @@ setInterval(() => {
 }, 9000);
 
 // ------------------------------------------------------------------ chat
+
+/** おはなし: the app icons make way for the message box, and come back when it is closed. */
+function setTalking(on) {
+  const home = $("home");
+  if (home.classList.contains("talking") === on) return;
+  home.classList.toggle("talking", on);
+  if (on) $("chat-input").focus();
+}
+
+/** Stands the pet (and its hill) just above the app icons, however many rows of them there are. */
+function watchIconHeight() {
+  const home = $("home");
+  const icons = $("actions");
+  const measure = () => {
+    if (!icons.offsetParent) return; // hidden (talking, or another screen): keep the last height
+    // 64px more than the icons: room for the status chips and the hint, which sit right above them.
+    const feet = home.getBoundingClientRect().bottom - icons.getBoundingClientRect().top + 64;
+    home.style.setProperty("--feet", `${Math.round(feet)}px`);
+  };
+  new ResizeObserver(measure).observe(icons);
+  addEventListener("resize", measure);
+}
 
 async function onChat(event) {
   event.preventDefault();
@@ -2068,6 +2091,12 @@ function bindUi() {
 
   $("character").addEventListener("click", onTap);
   $("chat-form").addEventListener("submit", onChat);
+  $("talk-btn").addEventListener("click", () => setTalking(true));
+  $("chat-close").addEventListener("click", () => setTalking(false));
+  $("chat-input").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setTalking(false);
+  });
+  watchIconHeight();
   $("chat-log-btn").addEventListener("click", () => {
     renderChatLog();
     $("chat-dialog").showModal();

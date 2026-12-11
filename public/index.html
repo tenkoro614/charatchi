@@ -33,9 +33,6 @@
         <div class="clock">
           <span class="day-pill" id="day-label"></span>
           <span class="time-pill"><span id="clock-icon" aria-hidden="true">☀️</span><span id="clock-time">--:--</span></span>
-          <button type="button" class="icon-btn small" id="settings-btn" data-i18n-attr="aria-label:settings.title" hidden>
-            <span aria-hidden="true">⚙️</span>
-          </button>
         </div>
       </section>
 
@@ -48,12 +45,28 @@
           <div class="character-motion" id="character-motion"><div id="character-view"></div></div>
           <span class="zzz" aria-hidden="true"><span>Z</span><span>z</span><span>z</span></span>
         </button>
-        <div class="stage-footer">
-          <div class="status-chips" id="status-chips" aria-live="polite"></div>
-          <div class="hint" id="stage-hint" role="status" hidden></div>
-        </div>
         <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
       </section>
+
+      <div class="widgets">
+        <section class="meters">
+          <span class="widget-title" data-i18n="widget.mood">きょうの ようす</span>
+          <div class="meter" id="meter-fullness">
+            <span class="meter-label"><span aria-hidden="true">🍙</span><span data-i18n="stat.fullness">おなか</span></span>
+            <span class="hearts" aria-hidden="true"></span>
+            <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
+          </div>
+          <div class="meter" id="meter-happiness">
+            <span class="meter-label"><span aria-hidden="true">🎈</span><span data-i18n="stat.happiness">ごきげん</span></span>
+            <span class="hearts" aria-hidden="true"></span>
+            <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
+          </div>
+        </section>
+        <div class="note">
+          <span class="widget-title" data-i18n="widget.note">きょうの ひとこと</span>
+          <p class="status-line" id="status-line" aria-live="polite"></p>
+        </div>
+      </div>
 
       <div class="coach-bar" id="coach-bar" hidden>
         <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
@@ -61,32 +74,26 @@
         <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>
       </div>
 
-      <section class="meters">
-        <div class="meter" id="meter-fullness">
-          <span class="meter-label"><span aria-hidden="true">🍙</span><span data-i18n="stat.fullness">おなか</span></span>
-          <span class="hearts" aria-hidden="true"></span>
-          <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
-        </div>
-        <div class="meter" id="meter-happiness">
-          <span class="meter-label"><span aria-hidden="true">🎈</span><span data-i18n="stat.happiness">ごきげん</span></span>
-          <span class="hearts" aria-hidden="true"></span>
-          <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
-        </div>
-      </section>
-      <p class="status-line" id="status-line" aria-live="polite"></p>
+      <div class="stage-footer">
+        <div class="status-chips" id="status-chips" aria-live="polite"></div>
+        <div class="hint" id="stage-hint" role="status" hidden></div>
+      </div>
 
       <form class="chat-bar" id="chat-form" autocomplete="off">
         <button type="button" class="icon-btn small" id="chat-log-btn" data-i18n-attr="aria-label:chat.log"><span aria-hidden="true">💬</span></button>
         <input id="chat-input" maxlength="200" enterkeyhint="send" data-i18n-attr="placeholder:chat.placeholder;aria-label:chat.placeholder">
         <button type="submit" class="pill-btn" id="chat-send" data-i18n="chat.send">送る</button>
+        <button type="button" class="icon-btn small" id="chat-close" data-i18n-attr="aria-label:chat.close"><span aria-hidden="true">✕</span></button>
       </form>
 
-      <nav class="actions">
+      <nav class="actions" id="actions">
+        <button type="button" class="action" id="talk-btn"><span class="action-icon" aria-hidden="true">💬</span><span data-i18n="action.talk">おはなし</span></button>
         <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span></button>
         <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">あそぶ</span><span class="new-tag" id="play-new" hidden>NEW</span></button>
         <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">みる</span><span class="new-tag" id="tv-new" hidden>NEW</span></button>
         <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="new-tag" id="study-new" hidden>NEW</span></button>
         <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">にっき</span><span class="dot" id="diary-dot" hidden></span></button>
+        <button type="button" class="action" id="settings-btn" hidden><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
       </nav>
     </main>
 
