@@ -37,3 +37,12 @@ export function whatsNew({ played = {}, watched = {}, studied = {} }, now) {
     study: TOPICS.filter((topic) => isRecent(topic.released, now) && !studied[topic.id]).map((topic) => topic.id),
   };
 }
+
+/**
+ * The same items with the new ones first, newest of them on top; the rest keep their order. `isNew(item)` says
+ * whether one wears NEW for this player, `released(item)` the day it came out.
+ */
+export function newFirst(items, isNew, released) {
+  const fresh = items.filter(isNew).sort((a, b) => released(b).localeCompare(released(a)));
+  return [...fresh, ...items.filter((item) => !fresh.includes(item))];
+}

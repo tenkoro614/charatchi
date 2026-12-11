@@ -13,7 +13,7 @@ import { icon } from "./icons.js";
 import { el, reducedMotion } from "./fx.js";
 import { W, H, createPen } from "./shows/stage.js";
 import { FEED, episodeOf, playlist, compact } from "./shows/feed.js";
-import { isRecent } from "./news.js";
+import { isRecent, newFirst } from "./news.js";
 
 const $ = (id) => document.getElementById(id);
 const NEXT_AFTER = 3200; // how long the "up next" card stays before the next episode starts by itself
@@ -445,7 +445,10 @@ export function openWatch(id = null, { autoplay = true } = {}) {
   view.setMood("curious");
   $("watch-bubble").hidden = true;
   closeSheet();
-  order = playlist(seen, { first: id });
+  // New episodes not watched yet come first, newest on top (an episode asked for by a link still comes before them).
+  const fresh = (e) => !seen[e] && e !== id && isRecent(episodeOf(e).released, Date.now());
+  const shuffled = playlist(seen, { first: id });
+  order = id && shuffled[0] === id ? [id, ...newFirst(shuffled.slice(1), fresh, (e) => episodeOf(e).released)] : newFirst(shuffled, fresh, (e) => episodeOf(e).released);
   load(0, { autoplay });
   refresh();
   cancelAnimationFrame(frameId);
