@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { show, TEXT, CARDS } from "../public/shows/plans-promo.js";
 
 test("the promotion tells the calendar in the order it happens: diary, plan, notification, playing, watching", () => {
-  assert.deepEqual(show.scenes.map((s) => s.id), ["hook", "diary", "plan", "noti", "play", "watch", "end"]);
+  assert.deepEqual(show.scenes.map((s) => s.id), ["hook", "diary", "plan", "noti", "play", "watch", "loop", "end"]);
   for (const scene of show.scenes) assert.equal(typeof CARDS[scene.id], "function", scene.id);
   assert.equal(show.scenes[0].from, 0);
   show.scenes.forEach((scene, i) => i && assert.equal(scene.from, show.scenes[i - 1].to));

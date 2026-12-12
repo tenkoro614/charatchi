@@ -1,4 +1,4 @@
-// The promotion of よてい (the calendar): marketing/assets/plans-promo-<ja|en>.mp4, 29 s, 1080×1920 with sound.
+// The promotion of よてい (the calendar): marketing/assets/plans-promo-<ja|en>.mp4, 33 s, 1080×1920 with sound.
 //   node scripts/make-plans-promo.mjs [ja|en]                               the movie
 //   node scripts/make-plans-promo.mjs [ja|en] still <seconds> <file.jpg>    one frame
 //   node scripts/make-plans-promo.mjs [ja|en] sheet <file.jpg> [t,t,…]      many frames on one sheet, to look over
