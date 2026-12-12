@@ -197,7 +197,7 @@ function itemPage(item) {
   comment.append(seller, el("p", "", local(item.blurb)));
   top.append(hero, el("h3", "", local(item.name)), rating(item), comment);
   const facts = el("div", "shop-facts");
-  facts.append(price(item.price), el("span", "", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
+  facts.append(price(item.price), el("span", "shop-lift", t("shop.lifts", { n: item.mood })), el("span", "", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
   top.append(facts);
   const wish = shop.wishes.find((w) => w.item === item.id);
   if (wish) {
@@ -443,6 +443,13 @@ export async function openBox(orderId = host.state()?.shop?.boxes?.[0]?.order) {
     scene.classList.add("pop");
     sfx("star");
     host.react(result.opened.kept ? "excited" : "happy");
+    // It cheers the pet up (it does not feed it): the mood meter jumps.
+    const meter = $("meter-happiness");
+    if (meter && result.opened.delta?.happiness > 0) {
+      meter.classList.remove("bump");
+      void meter.offsetWidth;
+      meter.classList.add("bump");
+    }
     host.say(result.opened.kept ? local(result.opened.feel) : `${local(result.opened.feel)}`, 5200);
     await pause(still() ? 1600 : 2600);
     scene.hidden = true;

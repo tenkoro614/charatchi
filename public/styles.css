@@ -1396,3 +1396,7 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-tile { background: #fffdf8; }
 .shop-tile .shop-scene, .shop-card .shop-tile .shop-scene, .shop-tile.hero img.shop-scene { opacity: 0.5; }
 .shop-seller { display: flex; align-items: center; gap: 6px; }
+/* The cast's faces stand on their own: no circle around them. */
+.shop-face, .shop-card .shop-face, .shop-face.big { width: 28px; height: 28px; border: 0; border-radius: 0; background: none; object-fit: contain; object-position: 50% 100%; }
+.shop-face.big { width: 46px; height: 46px; }
+.shop-lift { color: #d0607e; font-weight: 900; }

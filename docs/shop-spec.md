@@ -86,7 +86,7 @@ A small online shop inside Charatchi where the player orders things for the pet.
   icon: "shop/star-net",                // public/assets/shop/<id>.svg
   feel: [ { ja, en }, … ],              // 2–3 stock lines: how the pet feels about it, first person
   reviews: [ { by: "rocket", stars: 1, ja, en }, … ],   // 2–3, by members of the cast, in character (public/cast.js)
-  snack: { fullness: 25 },              // only for category "snack"
+  mood: 12,                             // ごきげん +mood when its box is opened (every item; nothing feeds)
   place: "bedside",                     // where it stands in the room: bedside | shelf | wall | floor (see §8)
 }
 ```
@@ -102,7 +102,7 @@ Rules, checked by tests:
 
 | Category | ja | Kept after opening? | Version 1 size |
 |---|---|---|---|
-| snack | おやつ | No: eaten at once, おなか +`snack.fullness` | 5 |
+| snack | おやつ | No: eaten at once, ごきげん +`mood` | 5 |
 | toy | おもちゃ | Yes | 6 |
 | wear | ふく | Yes, can be put on | 4 |
 | decor | へやの かざり | Yes, can be placed | 5 |
@@ -226,7 +226,8 @@ A short scene on the home screen (about 3 seconds, skippable by tapping):
 
 Then:
 
-- **snack**: the pet eats it, おなか rises by `snack.fullness` (capped as feeding is), with the usual munch. Nothing is kept except the memory.
+- **Every item** lifts ごきげん by its `mood` when its box is opened (capped at 100). Nothing from the market feeds the pet: おなか is for ごはん.
+- **snack**: the pet eats it with the usual munch. Nothing is kept except the memory.
 - **anything else**: it is added to `state.things`, and a toast says "もちものに はいったよ". The first time, a hint points at おもいで.
 - A memory card is written (§7.3) and the delivery's plan becomes `done` with its はなまる drawn on the calendar. Opening a delivery does **not** earn a はなまる (it would be money for spending money).
 

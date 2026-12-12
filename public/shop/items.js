@@ -9,11 +9,16 @@
 //   category   snack | toy | wear | decor | book (CATEGORIES, in the order the page shows them)
 //   name       as the listing shows it: short (ja 12 characters at most), and it may carry the joke (a 14-step pudding)
 //   maker      the seller: the cast id (a key of PROFILES in public/cast.js) of who made or found it and lists it
-//   blurb      the seller's OWN words, the listing text: first person, in that character's voice from public/cast.js
-//              (speech habits, catch line where natural, obsession and undoing). Two or three short sentences
-//              (four if very short), ja 85 characters at most. It says what the thing is and why it is on sale,
-//              tells the item's joke on the seller, deadpan, and holds every concrete fact that the item's
-//              reviews and feel lines rely on. There is no other description
+//   blurb      the seller's OWN little story, the only text of the listing: first person, in that character's voice
+//              from public/cast.js (speech habits, catch line where natural, obsession and undoing). One small
+//              moment with a beginning, a turn and an ending: how the thing came to be, or the day something
+//              happened with it, ending on the ironic or the touching beat. Three to five short sentences, ja
+//              130 characters at most. EVERY ITEM USES A DIFFERENT FORM, so no two read alike (a case file, a
+//              recipe, a counter dialogue, a news bulletin, a notice, a spell that breaks off, a boast that
+//              collapses, a poem, a match report, an old memory, a call from the DJ booth, a denied rumour, a
+//              confession, a sales pitch, terms and conditions, a postcard, a repainted sign, a review that
+//              dozes off, an apology, a list of tries, a countdown, a signal to all ships): a new item takes a
+//              form nobody has used. It holds every concrete fact that the item's reviews and feel lines rely on
 //   price      in はなまる, 1…8 (a snack costs 1 or 2)
 //   days       how long the delivery takes: 1, 2 or 3 days (a snack 1, a big thing 3)
 //   released   the day it came out: it wears NEW for a few days (public/news.js)
@@ -21,14 +26,16 @@
 //   once       true: can be owned once. false only for snacks, which can be ordered again
 //   icon       the drawing: public/assets/<icon>.svg (the box it arrives in is public/assets/shop/box.svg)
 //   feel       three stock lines: how the pet feels about the thing, in the first person, like a line of its diary
-//              (a feeling, not a fact), touching what the blurb says where that comes naturally
+//              (a feeling, not a fact): the cheer it brought, never a full tummy, touching the blurb's story
+//              where that comes naturally
 //   reviews    the buyers' reviews: exactly three, by three different members of the cast, written in character.
 //              ALWAYS READ public/cast.js BEFORE WRITING ONE. The rule: a review is never by the item's seller, and
 //              it reacts to a fact of THIS product (one its blurb states) in that character's own voice —
 //              a line that would fit any other item is not a review. Prefer reviewers who have a bond with the
 //              seller (BONDS) and let it show: Rocket on what Sloth knitted, Hedgehog on Cactus's cousin.
 //              Nobody reviews more than three items in the whole catalogue
-//   snack      only for snacks: { fullness } is what it adds to おなか, once, when it is eaten
+//   mood       what it adds to ごきげん, once, when its box is opened (a snack is eaten then; anything else is kept).
+//              Things lift the mood; they do not feed: おなか is for ごはん only
 //   place      everything but a snack: where it stands in the room: bedside | shelf | wall | floor (§8)
 // Japanese is for young children: kana, with spaces between words, numbers as digits. No emoji, no real brands.
 
@@ -46,8 +53,9 @@ export const ITEMS = Object.freeze([
     category: "snack",
     name: N("ぐなし おにぎり", "No-Filling Rice Ball"),
     maker: "mochi",
-    blurb: N("アルバイトで にぎった おにぎり です。ぐは 3しゅるい あって えらべず、はいって いません。のりは ぱりっと して います。ふつうが いちばん むずかしい。", "A rice ball I pressed at my part-time job. There were three fillings and I could not choose, so there is none. The seaweed is crisp. Being normal is the hardest thing."),
+    blurb: N("しんじつ ファイル：おにぎりの ぐは なぜ ないのか。アルバイトの 日、ぐは 3しゅるい あった。あかい ひもで つないで しらべた。はんにんは、えらべなかった わたし。こたえが てんき じゃ ないのは はじめて です。", "Truth File: why is there no filling in this rice ball? On the day of my part-time job, there were three fillings. I joined them up with red string and investigated. The culprit: me, who could not choose. It is the first time the answer was not the weather."),
     price: 1,
+    mood: 12,
     days: 1,
     released: RELEASED,
     until: null,
@@ -56,22 +64,22 @@ export const ITEMS = Object.freeze([
     feel: [
       N("なかに なにも なくて びっくり。でも ほっと する あじ だった。", "Nothing inside! I was surprised. But it tasted warm and safe."),
       N("しろもちさんも まよったんだね。ぼくも よく まよう。なかま みたいで うれしい。", "So Plain Mochi couldn't decide. I often can't either. I'm glad we're alike."),
-      N("のりの ぱりっが うれしくて にこにこ しちゃった。", "The crunch of the seaweed made me grin."),
+      N("はんにんが しろもちさん だって わかって、わらっちゃった。", "When I found out the culprit was Plain Mochi itself, I burst out laughing."),
     ],
     reviews: [
       V("rocket", 3, "いちばん おそい ともだちの おにぎり。ぐを えらぶ より 3びょうで たべる ほうが はやい。うまい！", "From my slowest friend. Eating it in 3 seconds is faster than choosing a filling. It's good!"),
       V("cuckoo", 4, "ほんじつの ニュース です。おにぎりの なかでは なにも おきませんでした。あじは たしか です。", "Today's news: nothing happened inside the rice ball. The taste is confirmed."),
       V("ramen", 4, "ぐが なくても うまいのは こめが いいからだ。まよう ひまが あったら さきに くえ！", "Good with no filling means good rice. If you have time to dither, eat first!"),
     ],
-    snack: { fullness: 25 },
   },
   {
     id: "pudding",
     category: "snack",
     name: N("14こうてい プリン", "14-Step Pudding"),
     maker: "chef",
-    blurb: N("14こうていで つくった プリン です。さいごは ピンセットで さくらんぼを のせました。かんぺきな はず なのに、まだ ゆれて います。…なぜだ！", "A pudding, made in 14 steps. For the last one I placed the cherry with tweezers. It ought to be perfect, and it still wobbles. ...Why!"),
+    blurb: N("こうてい 1、プリンの たまごを わる。こうてい 2から 13は、こまかすぎて ここに かけない。こうてい 14、ピンセットで さくらんぼを のせる。かんぺきな はず なのに、おさらの うえで まだ ゆれて いる。…なぜだ！", "Step 1: crack the egg for the pudding. Steps 2 to 13 are too fine to write down here. Step 14: place the cherry with tweezers. It ought to be perfect, and on its plate it is still wobbling. ...Why!"),
     price: 2,
+    mood: 16,
     days: 1,
     released: RELEASED,
     until: null,
@@ -80,22 +88,22 @@ export const ITEMS = Object.freeze([
     feel: [
       N("ぷるぷる ゆれるのを みてたら わらっちゃった。コックさんは こまってる かな。", "I watched it wobble and got the giggles. I wonder if Chef is upset."),
       N("さくらんぼは そっと のせて あったから、ぼくも そっと たべた。", "The cherry was put on so gently that I ate it gently too."),
-      N("14も がんばって くれたんだ。あまくて むねが いっぱい。", "Fourteen steps, just for me. It was sweet and my heart felt full."),
+      N("14も がんばって くれたんだ。あまくて、うれしくて、にこにこが とまらない。", "Fourteen steps, just for me. So sweet. I can't stop smiling."),
     ],
     reviews: [
       V("panda", 5, "……（うなずく）……（メモ：「こうていは 3つで いい。2と 3の あいだに ひるね」）", "... (nods) ... (a note: 'Three steps will do. Nap between 2 and 3.')"),
       V("ramen", 3, "14こうていの あいだに めんなら 4かい ゆだる。ゆれて ないで さきに くえ！ …うまい。", "In the time 14 steps take, I boil noodles four times. Stop wobbling and eat! ...It's good."),
       V("donut", 4, "きんきゅう じたい です！ 14こうていも したのに まだ ゆれて います！ …おいしいので かいじょ します。", "This is an emergency! Fourteen steps and it is still wobbling! ...It is delicious, so the emergency is over."),
     ],
-    snack: { fullness: 20 },
   },
   {
     id: "strawberry-daifuku",
     category: "snack",
     name: N("じかの いちごだいふく", "Market-Price Daifuku"),
     maker: "sushi",
-    blurb: N("いちばん うえの たなの だいふく です。なかに いちごが まるごと 1こ。ねだんは じか です。じかは いつも はなまる 2こ。ねびきは できません。", "A daifuku from my top shelf, with one whole strawberry inside. The price is market price. The market price is always 2 hanamaru. No discounts."),
+    blurb: N("おきゃくさまに きかれました。「おいくら？」「じか です」「きのうは？」「はなまる 2こ」「あしたは？」「…2こ です」。いちばん うえの たなの だいふく、なかに いちごが まるごと 1こ。ねびきは いたしません。", "A customer asked me. 'How much?' 'Market price.' 'And yesterday?' 'Two hanamaru.' 'And tomorrow?' '...Two.' A daifuku from my top shelf, with one whole strawberry inside. I do not do discounts."),
     price: 2,
+    mood: 16,
     days: 1,
     released: RELEASED,
     until: null,
@@ -111,15 +119,15 @@ export const ITEMS = Object.freeze([
       V("whale", 5, "ぼくは プランクトン しか たべないよ。みて いる だけで しあわせ。トロもちは また しずかに なった。", "I only eat plankton. Just looking at it makes me happy. Toro Mochi went quiet again."),
       V("sakura", 4, "はるの いろ ね。まるごと 1この いちごが ひとくちで きえたの。はかない わ〜。（じかでも また たのむ）", "The colour of spring. One whole strawberry, gone in a bite. How fleeting. (Ordering again, market price or not.)"),
     ],
-    snack: { fullness: 25 },
   },
   {
     id: "cookie",
     category: "snack",
     name: N("きんきゅう クッキー", "Emergency Cookie"),
     maker: "donut",
-    blurb: N("きんきゅう じたい です！ スプリンクルが きれました！ かわりに チョコの つぶを いれて やいた クッキー です。つぶは 12こ。2かい かぞえました。", "This is an emergency! The sprinkles ran out! So this is a cookie baked with chocolate chips instead. There are 12. I counted twice."),
+    blurb: N("そくほう、きんきゅう じたい です！ けさ、スプリンクルが きれました！ かわりに チョコの つぶを いれて クッキーを やきました。つぶは 12こ、2かい かぞえました。いじょう、オーブンの まえから でした。", "Breaking news: this is an emergency! This morning the sprinkles ran out! I have baked a cookie with chocolate chips in instead. There are 12 chips; I counted twice. That was the report, live from in front of the oven."),
     price: 1,
+    mood: 12,
     days: 1,
     released: RELEASED,
     until: null,
@@ -135,15 +143,15 @@ export const ITEMS = Object.freeze([
       V("cuckoo", 3, "そくほうの でんわが 2かい ありました。ないようは「つぶは 12こ」。2かいとも おなじ でした。", "I received two breaking-news calls. Both said: 'There are 12 chips.' The two reports agreed."),
       V("carnival", 4, "じけんの におい！ つぶが 11こ しか ない！ …はんにんは わたし。1こ たべて から かぞえた。", "I smell a case! Only 11 chips! ...The culprit was me. I ate one before I counted."),
     ],
-    snack: { fullness: 15 },
   },
   {
     id: "melon-slice",
     category: "snack",
     name: N("なつやすみ メロン", "Summer-Holiday Melon"),
     maker: "snowman",
-    blurb: N("なつやすみの ために そだてた メロンを ひときれ。なつやすみは ことしも えんき したから、れいとう コーナーで ひやして あるよ。なつに あおうね！", "One slice of the melon I grew for my summer holiday. I postponed the holiday again this year, so it is keeping cold in the freezer aisle. See you in summer!"),
+    blurb: N("おしらせ：ことしの なつやすみも えんきに なりました。りゆうは、いくと とけるから です。うみで たべる つもりで そだてた メロン だけ、りっぱに できました。れいとう コーナーで ひやして あるから、ひときれ どうぞ。なつに あおうね！", "Notice: this year's summer holiday has been postponed again. Reason: I would melt if I went. Only the melon I grew to eat on the beach turned out splendidly. It is keeping cold in the freezer aisle, so do have a slice. See you in summer!"),
     price: 2,
+    mood: 16,
     days: 1,
     released: RELEASED,
     until: null,
@@ -159,7 +167,6 @@ export const ITEMS = Object.freeze([
       V("volcano", 3, "てがみで すすめられて たのんだ。とどいたら あたたかい メロンに なった。おこって ないよ。じぶんの せい。", "Ordered it because the letter said to. It arrived and turned into warm melon. I'm not angry. It was my own doing."),
       V("donut", 4, "きんきゅう じたい です！ なつやすみが また えんき！ …メロンは ぶじ です。つめたくて おちつきました。", "This is an emergency! The summer holiday is postponed again! ...The melon is safe. It was cold and I calmed down."),
     ],
-    snack: { fullness: 20 },
   },
 
   // ------------------------------------------------------------------ toy
@@ -168,8 +175,9 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("あしたの ほしの あみ", "Tomorrow's Star Net"),
     maker: "wizard",
-    blurb: N("ながれぼしを つかまえる まほうの あみ。ちゃんと とれるよ。ただ、まほうは 1日 おくれて きくから、ほしが とどくのは… えーと… あした！", "A magic net for catching shooting stars. It really does catch one. Only, my spells work a day late, so the star arrives... um... tomorrow!"),
+    blurb: N("アブラカダブラ、ながれぼしよ、この あみに… えーと… つづきを わすれた。あみは からっぽ だった。ごめんね、と いって ねた。つぎの 日の よる、ほしが 1こ はいって いたよ。まほうは 1日 おくれて きくんだった。", "Abracadabra, shooting star, into this net... um... I forgot the rest. The net stayed empty. I said sorry and went to bed. The next night, there was one star in it. I had forgotten: my spells work a day late."),
     price: 3,
+    mood: 20,
     days: 2,
     released: RELEASED,
     until: null,
@@ -192,8 +200,9 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("ほりだし ビーチボール", "Dug-Up Beach Ball"),
     maker: "pirate",
-    blurb: N("ちずを たよりに すなはまで ほりあてた 3しょくの ボールだ！ さがして いた たから では ない。でも たから より まるくて、よく はずむぞ！", "A three-coloured ball I dug up on a beach, following my map! It is not the treasure I was looking for. But it is rounder than treasure, and it bounces well!"),
+    blurb: N("きけ、ついに たからを ほりあてたぞ！ ちずの ばつじるしの ました、すなの なかから… 3しょくの ボールが でて きた。たから では なかった。でも たから より まるいし、よく はずむ。11ねん さがして、なにか でて きたのは はじめてだ。", "Hear this: I have dug up the treasure at last! Right under the X on my map, out of the sand came... a ball in three colours. It was not the treasure. But it is rounder than treasure, and it bounces well. Eleven years of looking, and it is the first thing that ever turned up."),
     price: 2,
+    mood: 16,
     days: 2,
     released: RELEASED,
     until: null,
@@ -216,8 +225,9 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("かぜまかせ たこ", "Ask-the-Wind Kite"),
     maker: "balloon",
-    blurb: N("あさやけの そらで ためした、しっぽ つきの たこ。どこへ いくかは かぜに きいて。かぜには いちど だけ きいたよ。2かいめは きいて いない。", "A kite with a tail, test-flown in a sunrise sky. Where it goes: ask the wind. I asked the wind once. I did not ask twice."),
+    blurb: N("あさやけの うた。あさやけ、しっぽの ついた たこが あがる。あさやけ、「どこへ いく？」と かぜに きいた。あさやけ、かぜは いちど だけ こたえた。……（ながい ま）……2かいめは、きいて いない。", "Sunrise song. Sunrise: a kite with a tail goes up. Sunrise: I asked the wind, 'Where to?' Sunrise: the wind answered, just once. ...(a long pause)... I did not ask twice."),
     price: 3,
+    mood: 20,
     days: 2,
     released: RELEASED,
     until: null,
@@ -240,8 +250,9 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("かたあし こま", "One-Leg Spinning Top"),
     maker: "flamingo",
-    blurb: N("ヨガの れんしゅうに つかう、いっぽん あしで まわる こま です。きろくは 9じかん。それは わたしの きろくで、こまの では ありません。", "A top that spins on its one leg; I use it in yoga practice. The record is 9 hours. That is my record, not the top's."),
+    blurb: N("しあいの けっか です。わたし たい こま、かたあしで ながく たつ しょうぶ。こまは いっぽん あしで くるくる まわって、やがて ころびました。わたしは 9じかん。…りょうあしの しょうぶ なら、わたしの まけ でした。", "The result of the match. Me against the top: who can stand longest on one leg. The top twirled on its one leg and, in time, fell over. I stood for 9 hours. ...Had it been a two-legged match, I would have lost."),
     price: 2,
+    mood: 16,
     days: 2,
     released: RELEASED,
     until: null,
@@ -264,8 +275,9 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("ピラミッド つみき", "Pyramid Blocks"),
     maker: "pyramid",
-    blurb: N("わしが わかい ころ（4500ねん まえ）に つんだ いしと おなじ、しかくと さんかくの つみき じゃ。ちいさい だけ。いちばん うえは さんかく じゃぞ。", "Square and triangle blocks, the same as the stones I stacked when I was young (4,500 years ago). Only smaller. A triangle goes on top, mind."),
+    blurb: N("わしが わかい ころの はなし じゃ。4500ねん まえ、しかくい いしを つんで おった。さいごに さんかくを のせたら、みんなが そらを みあげた。あれは よい 日 じゃった。おなじ かたちの ちいさい つみき じゃ、うえは さんかくに するのじゃぞ。", "A story from when I was young. 4,500 years ago, I was stacking square stones. When the triangle went on last, everybody looked up at the sky. That was a good day. These are small blocks of the same shapes; mind you put a triangle on top."),
     price: 4,
+    mood: 24,
     days: 2,
     released: RELEASED,
     until: null,
@@ -288,8 +300,9 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("8じの オルゴール", "Eight O'Clock Music Box"),
     maker: "dj",
-    blurb: N("ハンドルを まわすと こもりうた リミックスが ながれるよ。パーティーと おなじで、よる 8じ ぴったりに とまる。アンコールは あした。もう ねよう。", "Turn the handle and it plays my lullaby remix. Like my parties, it stops at exactly eight in the evening. Encores are tomorrow. Bedtime now."),
+    blurb: N("イェー、のってる？ …しーっ、ここからは ちいさい おとでね。さいごの きょくは こもりうた リミックス、はこの ハンドルを まわして。はい、よる 8じ、ぴったり とまったよ。アンコールは あした、おやすみ！", "Yeah, is everybody dancing? ...Shh, quietly from here on. The last song is the lullaby remix: turn the handle on the box. There: eight in the evening, and it has stopped, right on time. Encores are tomorrow. Good night!"),
     price: 5,
+    mood: 28,
     days: 2,
     released: RELEASED,
     until: null,
@@ -314,8 +327,9 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("せいそうの ぼうし", "Formal Woolly Hat"),
     maker: "penguin",
-    blurb: N("こおりの レストランの ドレスコードに ごうかく した、ぽんぽん つきの けいとの ぼうし です。あたたかく、せいしきで、よく すべります。ためした ことは ひみつ。", "A knitted hat with a pompom that has passed the dress code of my ice restaurant. Warm, formal, and it slides well. That I tested the sliding is a secret."),
+    blurb: N("うわさが あります。「ペンギンもちが ぽんぽんの ぼうしを かぶって、こおりの うえを すべって いた」。そのような じじつは ございません。こおりの レストランの ドレスコードに ごうかく した、せいしきな ぼうし です。…よく すべりますが。", "There is a rumour: 'Penguin Mochi was seen sliding across the ice in a hat with a pompom.' There is no truth in it. This is a formal hat, and it has passed the dress code of my ice restaurant. ...It does slide well, though."),
     price: 3,
+    mood: 20,
     days: 2,
     released: RELEASED,
     until: null,
@@ -324,7 +338,7 @@ export const ITEMS = Object.freeze([
     feel: [
       N("かぶると あたまが ぽかぽか。こころも ぽかぽか。", "My head feels toasty in it. So does my heart."),
       N("せいしきな ぼうし だから、ちょっと えらく なった きぶん。", "It's a formal hat, so I feel a little bit important."),
-      N("ぽんぽんが ゆれると うれしい。おなかで すべって みたく なった。", "I'm happy when the pompom wiggles. It made me want to slide on my tummy."),
+      N("ぽんぽんが ゆれると うれしい。ぼくも こおりを すべって みたく なった。", "I'm happy when the pompom wiggles. It made me want to go sliding on the ice too."),
     ],
     reviews: [
       V("flamingo", 3, "かぶっても かたあしで たてました。しせいは ごうかく。いろが ピンクで ない ところ だけ おしい です。", "I could still stand on one leg in it. The posture passes. A pity it is not pink."),
@@ -338,8 +352,9 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("ながすぎる マフラー", "The Very Long Scarf"),
     maker: "sloth",
-    blurb: N("はるに あみはじめた あかい マフラー。あきに なっても だれも「もう いいよ」と いわなかったから、きせつ 3つ ぶんの ながさに なったよ。", "A red scarf I began knitting in spring. Autumn came and still nobody said 'that will do', so it is three seasons long."),
+    blurb: N("じつは、やめどきが わからなかったんだ。はるに あかい マフラーを あみはじめた。なつが きて、あきが きても、だれも「もう いいよ」と いわなかった。きせつ 3つ ぶんの ながさ だよ。きみが かって くれたら、やっと やめられる。", "To tell the truth, I did not know when to stop. In spring I began knitting a red scarf. Summer came, autumn came, and still nobody said 'that will do'. It is three seasons long. If you buy it, I can finally stop."),
     price: 3,
+    mood: 20,
     days: 2,
     released: RELEASED,
     until: null,
@@ -362,8 +377,9 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("つうはんの リボン", "As-Seen-on-TV Ribbon"),
     maker: "peacock",
-    blurb: N("くじゃく ショッピングで しょうかい した ピンクの リボンよ。わたしも 40こ かったわ。これは その のこり。「もう ひとつ」は つかないの。", "The pink ribbon I presented on Peacock Shopping. I bought 40 myself. This is one of the others. The 'second one' is not included."),
+    blurb: N("ごらん ください、この ピンクの リボン！ いまなら もう ひとつ！ …と テレビの ばんぐみで いったら、ちゅうもんが 40こ きたの。ぜんぶ わたし だったわ、これは その のこり。「もう ひとつ」は、もう ないの。", "Behold, this pink ribbon! And if you call now, you get a second one! ...I said so on my television show, and 40 orders came in. Every one of them was me; this is one of the rest. The 'second one' is all gone."),
     price: 2,
+    mood: 16,
     days: 2,
     released: RELEASED,
     until: null,
@@ -375,7 +391,7 @@ export const ITEMS = Object.freeze([
       N("くじゃくさんは 40こ。ぼくは 1こ。でも 1こで じゅうぶん うれしい。", "Peacock has 40. I have 1. One is plenty to make me happy."),
     ],
     reviews: [
-      V("owl", 3, "「もう ひとつは つかない」まで よんだ。しょうじきで よい。モップ 14ほん とは ちがい、へんぴん しない。", "I read as far as 'the second one is not included'. Honest. Unlike the 14 mops, I shall not return it."),
+      V("owl", 3, "「もう ひとつは もう ない」まで よんだ。しょうじきで よい。モップ 14ほん とは ちがい、へんぴん しない。", "I read as far as 'the second one is all gone'. Honest. Unlike the 14 mops, I shall not return it."),
       V("flamingo", 5, "ピンク。ごうかく です。くじゃくもちと しゃしんに うつると、わたしの ほうが すこし にあいます。", "Pink. It passes. In a photo with Peacock Mochi, it looks slightly better on me."),
       V("pinata", 4, "こんしゅうの おめかしは これ。じぶんで 40こ かう しかいしゃ？ よこくへんに する。カミング・スーン！", "This week's makeover is settled. A host who buys 40 itself? That's a trailer. Coming soon!"),
     ],
@@ -386,8 +402,9 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("こまかい じの めがね", "Small-Print Glasses"),
     maker: "owl",
-    blurb: N("よるの としょかんで つかって いた まるい めがね。12ページの きやくを つけた。じは とても ちいさい。よむには この めがねが いる。", "Round glasses I used in the night library. I have attached 12 pages of terms. The print is very small. To read it, you need the glasses."),
+    blurb: N("きやく だい1じょう、これは よるの としょかんで つかった まるい めがね である。だい2じょう、きやくは 12ページ ある。だい3じょう、じは とても ちいさい。だい4じょう、よむには この めがねが いる。だい5じょう、しーっ。", "Terms, Article 1: these are the round glasses I used in the night library. Article 2: the terms are 12 pages long. Article 3: the print is very small. Article 4: to read it, you need these glasses. Article 5: shh."),
     price: 4,
+    mood: 24,
     days: 2,
     released: RELEASED,
     until: null,
@@ -412,8 +429,9 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("よびの おつきさま", "Spare Moon Lamp"),
     maker: "astronaut",
-    blurb: N("つきの かんりにん です。よびの つきを だします。ゆうがたに まくらもとで つけてね。たかい ところへ いかなくて いい。…うらやましい。", "I am the moon's caretaker, and this is my spare moon. Switch it on at dusk, at your bedside. No need to go up high. ...I envy you."),
+    blurb: N("ちきゅうの あなたへ。だせない はがきの かわりに、よびの つきを おくります。ゆうがたに なったら、まくらもとで つけて ください。こちらの つきは たかくて、まいばん こわい です。そちらは ひくくて いいな、と つきの かんりにんは おもいます。", "To you, on the Earth. In place of a postcard I cannot post, I am sending my spare moon. When dusk comes, switch it on at your bedside. The moon up here is high, and it scares me every night. Yours is nice and low, thinks the moon's caretaker."),
     price: 6,
+    mood: 30,
     days: 3,
     released: RELEASED,
     until: null,
@@ -436,8 +454,9 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("サボテンの いとこ", "Cactus's Cousin"),
     maker: "cactus",
-    blurb: N("いとこの はちうえ だよ。きみの へやに いきたい そうだ。ちくちく しないから、ぎゅっと できる。みずは 1かげつに コップ 1ぱい。…うらやましい。", "A potted plant: my cousin. It says it would like to live in your room. It does not prick, so you can hug it. One glass of water a month. ...I'm envious."),
+    blurb: N("かんばんを ぬりなおした。「フリー ハグ、きぼうしゃ 0にん」。そこへ ちくちく しない いとこが きたら、みんなが ぎゅっと した。だから かきたした。「ハグは いとこへ。みずは 1かげつに コップ 1ぱい」。…ぼくも まってるよ。（はんぶん じょうだん）", "I repainted my sign: 'Free hugs. Takers so far: 0.' Then my cousin came, the one that does not prick, and everybody hugged it. So I added a line: 'For hugs, see my cousin. One glass of water a month.' ...I am still waiting too. (Half joking.)"),
     price: 3,
+    mood: 20,
     days: 2,
     released: RELEASED,
     until: null,
@@ -460,8 +479,9 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("22じかん ラグ", "22-Hour Rug"),
     maker: "koala",
-    blurb: N("まんなかに ハートの ある ちいさな ラグ。22じかん ねて たしかめた。ほし 5つ。くわしい かんそうは… あと 5ふん…（また ねた）", "A small rug with a heart in the middle. I tested it by sleeping on it for 22 hours. Five stars. My full report... five more minutes... (Asleep again.)"),
+    blurb: N("えだの ひょうろんか です。きょうは めずらしく、ゆかの ラグを しらべます。ハートの まんなかに のった。ふかふかで、これは… （22じかんご）ほし 5つ。くわしい ことは あと 5ふん… （また ねた）", "Branch critic here. Today, unusually, I am reviewing a rug on the floor. I climbed onto the middle of the heart. It is fluffy, and this is... (22 hours later) Five stars. The details in five more minutes... (Asleep again.)"),
     price: 5,
+    mood: 28,
     days: 3,
     released: RELEASED,
     until: null,
@@ -484,8 +504,9 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("おくれない とけい", "Never-Late Clock"),
     maker: "cuckoo",
-    blurb: N("みどりの ふちの かべどけい です。わたくしが あわせました。1ぷんも おくれません。2019ねんに おくれたのは わたくしで、この とけい では ありません。", "A wall clock with a green rim. I set it in person. It is never a minute late. The one who was late in 2019 was me, not this clock."),
+    blurb: N("おわびを もうしあげます。2019ねんに 1ぷん おくれた ことを、いまも まいにち おもいだします。そこで この かべどけいを じぶんで あわせました。みどりの ふちで、1ぷんも おくれません。おくれたのは わたくしで、とけい では ありません。", "My apologies. I was one minute late in 2019, and I still think of it every day. So I set this wall clock myself. It has a green rim and is never a minute late. The one who was late was me, not the clock."),
     price: 4,
+    mood: 24,
     days: 2,
     released: RELEASED,
     until: null,
@@ -508,8 +529,9 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("きいろい ほしの え", "Yellow Star Picture"),
     maker: "painter",
-    blurb: N("あめあがりに かいた ほしの え！ 7しょく ぜんぶ まぜたら ちゃいろに なった。600かいめ。だから きいろ 1しょく。すきな いろは きかないでね。", "A picture of a star, painted just after rain! I mixed all seven colours and got brown. For the 600th time. So: yellow alone. Please don't ask my favourite colour."),
+    blurb: N("1かいめ、7しょく ぜんぶ まぜたら ちゃいろに なった。2かいめも ちゃいろ。600かいめ、やっぱり ちゃいろ！ そのとき あめが あがって、きいろい ほしが 1つ みえた。だから きいろ 1しょくで かいたよ。", "First try: I mixed all seven colours and got brown. Second try: brown. 600th try: brown again! Just then the rain stopped and I saw one yellow star. So I painted it in yellow, and only yellow."),
     price: 4,
+    mood: 24,
     days: 2,
     released: RELEASED,
     until: null,
@@ -534,8 +556,9 @@ export const ITEMS = Object.freeze([
     category: "book",
     name: N("ロケットの ほしの ほん", "Rocket's Book of Stars"),
     maker: "rocket",
-    blurb: N("これから いく よていの ほしを かいた えほん！ どの ページにも カウントダウンが ある。ぜんぶ 3で とまる。2ねん まえから。…もう まてない！", "A picture book of the stars I am going to visit! Every page has a countdown. Every one stops at 3. It has for two years. ...I can't wait any more!"),
+    blurb: N("10、9、8、ほしの えほんを かいたぞ！ 7、6、いく よていの ほしが ぜんぶ のってる。5、4、どの ページにも カウントダウンが ある。3… 3… 3。2ねん まえから ここで とまる、もう まてない！", "10, 9, 8: I have written a picture book of stars! 7, 6: every star I am going to visit is in it. 5, 4: there is a countdown on every page. 3... 3... 3. It has stopped here for two years, and I can't wait any more!"),
     price: 3,
+    mood: 20,
     days: 2,
     released: RELEASED,
     until: null,
@@ -558,8 +581,9 @@ export const ITEMS = Object.freeze([
     category: "book",
     name: N("うみの ふねの えほん", "Picture Book of Ships at Sea"),
     maker: "lighthouse",
-    blurb: N("かぞえた ふね 48211せきの えほん だよ。おなじ ことを 3かい かいたから ぶあついよ。ぶあついよ。とおくに クジラの しおふきも かいたよ。", "A picture book of the 48,211 ships I have counted. I wrote everything three times, so it is thick. It is thick. I drew a whale's spout too, far out."),
+    blurb: N("ぜんぶの ふねへ、ぜんぶの ふねへ、ぜんぶの ふねへ。かぞえた 48211せきを えほんに かいたよ。なんでも 3かい かくから ぶあついよ。とおくの クジラの しおふきも かいた。よんで くれたら、こんやは さびしく ないよ。", "To all ships, to all ships, to all ships. I have put the 48,211 of you I counted into a picture book. I write everything three times, so it is thick. I drew a whale's spout too, far out. If you read it, I shall not be lonely tonight."),
     price: 3,
+    mood: 20,
     days: 2,
     released: RELEASED,
     until: null,

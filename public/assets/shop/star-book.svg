@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><g fill="none" stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-<rect x="22" y="16" width="60" height="72" rx="5" fill="#fffdf8"/>
-<rect x="14" y="10" width="62" height="72" rx="5" fill="#d9c8f5"/>
-<path d="M25 10v72" stroke-width="3"/>
-<path d="M51.0 27.0 L55.1 36.4 L65.3 37.4 L57.6 44.1 L59.8 54.1 L51.0 48.9 L42.2 54.1 L44.4 44.1 L36.7 37.4 L46.9 36.4z" fill="#ffe08a"/>
-<path d="M38 66h26" stroke="#fffdf8" stroke-width="4"/>
-<circle cx="34" cy="22" r="1.8" fill="#5a3a2c" stroke="none"/><circle cx="68" cy="64" r="1.8" fill="#5a3a2c" stroke="none"/><circle cx="68" cy="20" r="1.5" fill="#5a3a2c" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><g fill="none" stroke="#5a3a2c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M66 87.5v4.5l3-2.2 3 2.2v-4.5" fill="#f0586a" stroke-width="2.4"/>
+<rect x="16" y="37" width="68" height="52" rx="4" fill="#7782c9"/>
+<path d="M78 37.6H80Q82 37.6 82 39.6V85.4Q82 87.4 80 87.4H18" stroke="none" fill="#fffdf8"/>
+<path d="M80.6 40V85.8H22" stroke="#e6d9c4" stroke-width="2"/>
+<rect x="12" y="34" width="68" height="52" rx="4" fill="#8f9ae0"/>
+<path d="M21 34V86" stroke-width="2.6"/>
+<g fill="#fff3a8" stroke="none"><circle cx="30" cy="42" r="1.6"/><circle cx="74" cy="40.5" r="1.4"/><circle cx="46" cy="79" r="1.4"/><circle cx="73" cy="79" r="1.6"/></g>
+<path d="M46 39.2Q46.8 42.2 49.8 43Q46.8 43.8 46 46.8Q45.2 43.8 42.2 43Q45.2 42.2 46 39.2Z" fill="#fff3a8" stroke-width="2"/>
+<g transform="translate(34 62) rotate(18)">
+<path d="M0 -15Q8 -6 6 9H-6Q-8 -6 0 -15Z" fill="#fffdf8" stroke-width="2.6"/>
+<circle cx="0" cy="-3" r="2.8" fill="#7fc4f0" stroke-width="2"/>
+<path d="M-6 3l-5 6.6 5-1.4M6 3l5 6.6-5-1.4" fill="#f0586a" stroke-width="2.2"/>
+<path d="M-3 11q3 8 6 0z" fill="#ffd34d" stroke-width="2"/>
+</g>
+<path d="M53 51.5Q55 46 61 46Q67 46 67 51.5Q67 56 61.5 56.6Q68 57.2 68 62.6Q68 69 61 69Q54.5 69 52.5 63.5" stroke-width="9"/>
+<path d="M53 51.5Q55 46 61 46Q67 46 67 51.5Q67 56 61.5 56.6Q68 57.2 68 62.6Q68 69 61 69Q54.5 69 52.5 63.5" stroke="#ffe08a" stroke-width="4"/>
+<g fill="#ffe08a" stroke-width="2"><circle cx="56" cy="78" r="2"/><circle cx="62" cy="78" r="2"/><circle cx="68" cy="78" r="2"/></g>
 </g></svg>
