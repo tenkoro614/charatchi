@@ -225,3 +225,34 @@ test("the page learns when to say a reminder itself, the switch is kept, and a t
     assert.match(sw, /openWindow\(sheet \? `\/#\$\{sheet\}` : "\/"\)/);
     for (const lang of ["ja", "en"]) for (const key of ["settings.planNotifyOn", "settings.planNotifyOff", "plans.soon.at", "plans.soon.before"]) assert.ok(dictionaries[lang][key], `${lang} ${key}`);
   }));
+
+// ---------------------------------------------------------------- chat and diary (step 3)
+
+test("the pet knows the calendar in chat: today's plans, the week ahead and the last days, and whose they are", () =>
+  withApp({}, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    await ctx.post("/api/plans", { title: "はいしゃ", dayKey: TODAY, time: "15:00", note: "ほけんしょう" });
+    await ctx.post("/api/plans", { title: "えんそく", dayKey: dayAfter(TODAY, 2) });
+    await ctx.post("/api/plans", { title: "らいげつの こと", dayKey: dayAfter(TODAY, 30) });
+    assert.equal((await ctx.post("/api/chat", { text: "きょうは なにが あるかな？" })).status, 200);
+    const chats = () => ctx.llm.calls.filter((c) => c.text.includes("The player says"));
+    const heard = chats().at(-1);
+    const data = (text) => JSON.parse(text.slice(text.indexOf("{"), text.indexOf("\nThe player says")));
+    const told = data(heard.text);
+    assert.deepEqual(told.today.plans, [{ owner: "player", title: "はいしゃ", time: "15:00", note: "ほけんしょう", outcome: "still ahead" }]);
+    assert.deepEqual(told.plansAhead, [{ owner: "player", title: "えんそく", time: "all day", inDays: 2 }]);
+    assert.equal(told.plansLately, undefined);
+    assert.match(heard.system, /plansAhead/);
+    assert.match(heard.system, /never invent a plan/);
+
+    // Two days on, the dentist is something that happened lately.
+    ctx.advance(2 * DAY);
+    await ctx.post("/api/chat", { text: "おはよう" });
+    const next = chats().at(-1);
+    const later = data(next.text);
+    assert.deepEqual(later.plansLately, [{ owner: "player", title: "はいしゃ", time: "15:00", note: "ほけんしょう", daysAgo: 2 }]);
+    assert.deepEqual(later.today.plans.map((p) => [p.title, p.outcome]), [["えんそく", "its time has come"]]);
+
+    // The calendar keeps no cards among the memories.
+    assert.deepEqual((await ctx.get("/api/journal")).body.activityKinds, ["games", "videos", "study"]);
+  }));

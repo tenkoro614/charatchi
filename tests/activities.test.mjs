@@ -31,13 +31,14 @@ function lived() {
 }
 
 test("every activity gives the same interface, and the page has its words in both languages", () => {
-  assert.deepEqual(ACTIVITIES.map((a) => a.id), ["games", "videos", "study"]);
+  assert.deepEqual(ACTIVITIES.map((a) => a.id), ["games", "videos", "study", "plans"]);
   for (const a of ACTIVITIES) {
     for (const fn of ["cards", "ofDay", "recall"]) assert.equal(typeof a[fn], "function", `${a.id}.${fn}`);
     assert.ok(a.hint.length > 20, `${a.id} has no hint for the chat prompt`);
     assert.ok(activityHints().includes(a.hint));
     for (const lang of ["ja", "en"]) {
-      for (const key of [`memories.filter.${a.id}`, `memories.none.${a.id}`]) assert.ok(dictionaries[lang][key], `${lang} ${key}`);
+      // A kind that keeps no cards among the memories (the calendar has its own sheet) needs no filter there.
+      for (const key of a.memories === false ? [] : [`memories.filter.${a.id}`, `memories.none.${a.id}`]) assert.ok(dictionaries[lang][key], `${lang} ${key}`);
     }
     // Nothing done yet: no cards, nothing recalled, and a day's keys are there but empty.
     const empty = { days: {} };
@@ -62,7 +63,7 @@ test("each kind's memory is a card of the same shape, newest first", () => {
 test("the AI hears a day and a life from every kind, under keys that never clash", () => {
   const state = lived();
   const day = activitiesOfDay(state, state.days["2026-12-01"]);
-  assert.deepEqual(Object.keys(day), ["games", "videosWatched", "studied"]);
+  assert.deepEqual(Object.keys(day), ["games", "videosWatched", "studied", "plans"]);
   assert.equal(day.games.length + day.videosWatched.length + day.studied.length, 3);
   assert.deepEqual(day.studied[0].exam, { bestScore: "3/5", passed: false, tries: 1 });
 

@@ -732,7 +732,7 @@ export function journalView(state) {
   const today = state.days[liveDayKey(state, state.sim.t)];
   // `activities`: the games, videos and study it remembers, as cards (activities.mjs); `activityKinds` names the kinds.
   return {
-    days, forms, memories, activities: activityCards(state), activityKinds: ACTIVITIES.map((a) => a.id),
+    days, forms, memories, activities: activityCards(state), activityKinds: ACTIVITIES.filter((a) => a.memories !== false).map((a) => a.id),
     todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId,
   };
 }

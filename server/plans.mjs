@@ -13,7 +13,7 @@ import { SERVER_TZ, dayKey, daysBetween, atDay, hourOf, isAsleep } from "./clock
 const P = RULES.plans;
 export const REMINDS = Object.freeze(["none", "at", "before30", "morning"]);
 
-const tzOf = (state) => state.clock.tz ?? SERVER_TZ;
+const tzOf = (state) => state.clock?.tz ?? SERVER_TZ;
 const KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME = /^([01]\d|2[0-3]):(00|30)$/;
 
@@ -227,4 +227,26 @@ export function planNotice(state, t, { send = true } = {}) {
   if (!send || off || !due.length) return null;
   due.sort((a, b) => a.at - b.at);
   return due[0].notice;
+}
+
+// ---------------------------------------------------------------- for the AI (activities.mjs)
+
+const forAi = (plan) => ({ owner: plan.owner === "pet" ? "you" : "player", title: typeof plan.title === "string" ? plan.title : plan.title.en, time: plan.time ?? "all day", ...(plan.note ? { note: plan.note } : {}) });
+
+/** The plans of the day `key`, with how each stands at `t`: "still ahead" or "its time has come". */
+export function plansOfDay(state, key, t = state.sim?.t ?? 0) {
+  return plansOf(state)
+    .filter((p) => live(p) && p.dayKey === key)
+    .sort(inOrder)
+    .map((p) => ({ ...forAi(p), outcome: planAt(state, p) <= t ? "its time has come" : "still ahead" }));
+}
+
+/** What is on the calendar around the day `key`: the next week (`ahead`) and the last three days (`lately`). */
+export function plansAround(state, key) {
+  const near = (p, from, to) => live(p) && daysBetween(key, p.dayKey) >= from && daysBetween(key, p.dayKey) <= to;
+  const all = [...plansOf(state)].sort(inOrder);
+  return {
+    ahead: all.filter((p) => near(p, 1, 7)).map((p) => ({ ...forAi(p), inDays: daysBetween(key, p.dayKey) })),
+    lately: all.filter((p) => near(p, -3, -1)).map((p) => ({ ...forAi(p), daysAgo: -daysBetween(key, p.dayKey) })),
+  };
 }
