@@ -1357,3 +1357,14 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-tile .shop-pic { z-index: 1; }
 .shop-tile.hero::after { width: 40%; }
 .shop-twinkle { z-index: 1; }
+/* The scene runs edge to edge: across the whole top of a card, and across the whole sheet on an item's page. */
+.shop-card { padding: 0 0 10px; overflow: hidden; }
+.shop-card > :not(.shop-tile):not(.shop-mark):not(.shop-wish) { margin-inline: 8px; max-width: calc(100% - 16px); }
+.shop-card .shop-tile { border: 0; border-bottom: 3px solid var(--cocoa); border-radius: 0; aspect-ratio: 3 / 2; }
+.shop-mark { top: 8px; left: 8px; z-index: 2; }
+.shop-wish { top: 8px; right: 10px; z-index: 2; }
+.shop-tile.hero { width: auto; justify-self: stretch; margin: -8px -16px 4px; aspect-ratio: 3 / 2; border: 0; border-bottom: 3px solid var(--cocoa); border-radius: 0; box-shadow: none; }
+.shop-tile.hero img.shop-pic { width: 40%; }
+.shop-tile.hero::after { width: 36%; }
+.things-grid .shop-card { padding: 10px 8px; }
+.shop-tile.hero img.shop-scene { width: 100%; animation: none; }
