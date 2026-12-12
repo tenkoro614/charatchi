@@ -986,6 +986,7 @@ dialog.watch[open] { animation: slideUp 0.25s ease-out; }
 .watch-bubble.pop { animation: watchPop 0.22s ease-out; }
 @keyframes watchPop { from { transform: scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
 .memory-card.play.watch .play-tile { background: var(--sky); }
+.memory-card.play.study .play-tile { background: #fde6ec; }
 [data-motion="reduce"] .watch-spin, [data-motion="reduce"] .watch-bubble.pop { animation: none; }
 
 /* Study (public/study.js): a list of topics, each with a lesson to watch and an exam */

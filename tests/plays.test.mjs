@@ -14,6 +14,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { startApp, settle, fakeLlm } from "./helpers.mjs";
 
+/** The journal's memories of one kind of activity (server/activities.mjs). */
+const ofKind = (journal, kind) => journal.activities.filter((a) => a.kind === kind);
+
 async function withApp(options, fn) {
   const ctx = await startApp(options);
   try {
@@ -169,7 +172,7 @@ test("the names in the summaries are the ones the games show", () => {
     for (const level of ["easy", "hard", "super"]) {
       assert.equal(playMemory({ game: "nekojarashi", level, dodged: 1, won: true }).level[lang], words[`teaser.level.${level}`]);
     }
-    for (const key of ["memories.noGames", "memories.filter.all", "memories.filter.photos", "memories.filter.games", "diary.moreGames"]) {
+    for (const key of ["memories.none.games", "memories.filter.all", "memories.filter.photos", "memories.filter.games", "diary.moreGames"]) {
       assert.ok(words[key], `${lang}: ${key}`);
     }
   }
@@ -234,11 +237,11 @@ test("games stay in the journal as memories, and the pet is told about them on l
 
     let journal = (await ctx.get("/api/journal")).body;
     assert.deepEqual(journal.todayPlays.map((p) => p.game), ["mochibaseball", "watch2048"]);
-    assert.deepEqual(journal.plays.map((p) => p.game), ["watch2048", "mochibaseball"], "newest first");
-    assert.equal(journal.plays[1].result.en, "Your team won 4–0.");
-    assert.equal(new Set(journal.plays.map((p) => p.id)).size, 2);
+    assert.deepEqual(ofKind(journal, "games").map((p) => p.game), ["watch2048", "mochibaseball"], "newest first");
+    assert.equal(ofKind(journal, "games")[1].result.en, "Your team won 4–0.");
+    assert.equal(new Set(ofKind(journal, "games").map((p) => p.id)).size, 2);
     // The pet wrote about each game a moment after it ended, from the result and how that game has gone so far.
-    assert.deepEqual(journal.plays.map((p) => [p.written, p.note.en, p.mood]), [[true, NOTE, "proud"], [true, NOTE, "proud"]]);
+    assert.deepEqual(ofKind(journal, "games").map((p) => [p.written, p.note.en, p.mood]), [[true, NOTE, "proud"], [true, NOTE, "proud"]]);
     const asked = ctx.llm.calls.filter((c) => c.text.startsWith("The game you just played"));
     assert.equal(asked.length, 2);
     assert.match(asked[0].system, /for your diary/);
@@ -252,7 +255,7 @@ test("games stay in the journal as memories, and the pet is told about them on l
     // Talking the same day: today's games are told in full, so they are not "earlier" ones.
     assert.equal((await ctx.post("/api/chat", { text: "やきゅう たのしかったね", lang: "ja" })).status, 200);
     let context = chatContext(ctx.llm.calls.at(-1));
-    assert.equal(context.today.played.length, 2);
+    assert.equal(context.today.games.length, 2);
     assert.equal(context.earlierGames, undefined);
     assert.deepEqual(context.gameRecord, [
       { game: "Mochi Baseball", played: 1, playerBeatMe: 1 },
@@ -277,12 +280,12 @@ test("games stay in the journal as memories, and the pet is told about them on l
       { dayOfLife: 1, summary: playLine({ game: "mochibaseball", ...BASEBALL }), howIFelt: NOTE },
       { dayOfLife: 1, summary: "2048 Together: We made the 128 tile together. Our score was 1200.", howIFelt: NOTE },
     ]);
-    assert.equal(context.today.played.length, 1);
+    assert.equal(context.today.games.length, 1);
     assert.deepEqual(context.gameRecord.find((r) => r.game === "Mochi Fight"), { game: "Mochi Fight", played: 1, iBeatThePlayer: 1 });
     assert.match(ctx.llm.calls.at(-1).system, /games you two played/);
 
     journal = (await ctx.get("/api/journal")).body;
-    assert.deepEqual(journal.plays.map((p) => p.game), ["mochifight", "watch2048", "mochibaseball"]);
+    assert.deepEqual(ofKind(journal, "games").map((p) => p.game), ["mochifight", "watch2048", "mochibaseball"]);
     assert.deepEqual(journal.todayPlays.map((p) => p.game), ["mochifight"]);
     assert.equal(journal.days.length, 1);
     assert.deepEqual(journal.days[0].plays.map((p) => p.game), ["mochibaseball", "watch2048"], "a day keeps its games in order");
@@ -318,7 +321,7 @@ test("without the AI, or when it fails, a play keeps its stock line; and the pet
   await withApp({ llm: noAi }, async (ctx) => {
     await ctx.post("/api/pet", { name: "モチ" });
     assert.equal((await ctx.post("/api/play", { game: "mochifight", result: FIGHT })).status, 200);
-    const [play] = (await ctx.get("/api/journal")).body.plays;
+    const [play] = ofKind((await ctx.get("/api/journal")).body, "games");
     assert.equal(play.written, false);
     assert.match(play.note.ja, /うれしい/);
   });
@@ -327,7 +330,7 @@ test("without the AI, or when it fails, a play keeps its stock line; and the pet
     await ctx.post("/api/pet", { name: "モチ" });
     assert.equal((await ctx.post("/api/play", { game: "mochifight", result: FIGHT })).status, 200, "the game still counts");
     await ctx.app.idle();
-    assert.equal((await ctx.get("/api/journal")).body.plays[0].written, false);
+    assert.equal(ofKind((await ctx.get("/api/journal")).body, "games")[0].written, false);
   });
 
   await withApp({}, async (ctx) => {
@@ -337,7 +340,7 @@ test("without the AI, or when it fails, a play keeps its stock line; and the pet
       await ctx.post("/api/play", { game: "starcatch", result: { score: 1, caught: 1, missed: 0 } });
       await ctx.app.idle();
     }
-    const { plays } = (await ctx.get("/api/journal")).body;
+    const plays = ofKind((await ctx.get("/api/journal")).body, "games");
     assert.equal(plays.length, many);
     assert.equal(plays.filter((p) => p.written).length, RULES.limits.dayPlayNotes);
     assert.equal(ctx.llm.calls.length, RULES.limits.dayPlayNotes);
@@ -366,7 +369,7 @@ test("the page's wait request stays open until the pet's note is written and sav
     assert.equal(res.status, 200);
     assert.ok(Date.now() - started >= 110, "the wait was held until the note came");
     assert.equal(playsOf(await saved())[0].note.en, NOTE, "and it is on disk when the wait is answered");
-    assert.equal((await ctx.get("/api/journal")).body.plays[0].written, true);
+    assert.equal(ofKind((await ctx.get("/api/journal")).body, "games")[0].written, true);
 
     // With nothing being written, the wait answers straight away.
     const again = Date.now();

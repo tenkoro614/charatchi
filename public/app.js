@@ -46,7 +46,7 @@ let pendingStageReaction = null;
 let gameAbort = null;
 let currentGame = null;
 let journalTab = "diary";
-let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos", "games" or "videos"
+let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos" or a kind of activity ("games", "videos", "study")
 let wantedShow = new URLSearchParams(location.search).get("show"); // a shared link to an episode of Mochi TV
 let wantedTest = new URLSearchParams(location.search).get("test"); // a shared link straight to a Study exam
 let journalData = null;
@@ -1519,34 +1519,23 @@ function photoCard(m) {
   return card;
 }
 
-/** An episode of Mochi TV the pet watched, as a card of the Memories tab: how it felt to the pet, and how often it has seen it. */
-function watchCard(w) {
-  const card = el("article", "memory-card play watch");
+/**
+ * Something the pet did with the player (a game, a video, a lesson), as a card of the Memories tab. Every kind is
+ * drawn the same way from the card the server makes (server/activities.mjs): its sign, its title, the day and a short
+ * label, how it felt to the pet, then what happened.
+ */
+function activityCard(a) {
+  const card = el("article", `memory-card play ${a.tone ?? ""}`);
+  card.dataset.kind = a.kind;
   const sign = el("span", "play-tile");
-  sign.append(icon("phone"));
+  sign.append(icon(a.icon ?? "star"));
   const body = el("div");
   body.append(
-    el("strong", "", local(w.title)),
-    el("small", "", fmtDayKey(w.dayKey)),
-    el("p", "", local(w.note)),
-    el("small", "play-facts", t("watch.memory", { n: w.count })),
+    el("strong", "", local(a.title)),
+    el("small", "", [fmtDayKey(a.dayKey), a.meta ? local(a.meta) : null].filter(Boolean).join(" · ")),
+    el("p", "", local(a.note)),
   );
-  card.append(sign, body);
-  return card;
-}
-
-/** A game the pet played, as a card of the Memories tab: how it felt to the pet, then what it was and how it went. */
-function playCard(p) {
-  const card = el("article", `memory-card play ${p.outcome}`);
-  const sign = el("span", "play-tile");
-  sign.append(gameIcon(p.game));
-  const body = el("div");
-  body.append(
-    el("strong", "", local(p.title)),
-    el("small", "", [fmtDayKey(p.dayKey), p.level ? local(p.level) : null].filter(Boolean).join(" · ")),
-    el("p", "", local(p.note)),
-    el("small", "play-facts", [local(p.result), p.detail ? local(p.detail) : null].filter(Boolean).join(" ")),
-  );
+  if (a.facts) body.append(el("small", "play-facts", local(a.facts)));
   card.append(sign, body);
   return card;
 }
@@ -1580,15 +1569,21 @@ function renderJournal() {
     if (!journalData.days.length) nodes.push(el("p", "empty", t("diary.empty", { sleep })));
     root.replaceChildren(...nodes);
   } else if (journalTab === "memories") {
-    // Photos it ate and games it played, newest first; the buttons on top choose which.
-    const photos = journalData.memories.map((m) => ({ at: m.at, card: () => photoCard(m) }));
-    const games = (journalData.plays ?? []).map((p, i) => ({ at: p.at, order: -i, card: () => playCard(p) }));
-    const videos = (journalData.watches ?? []).map((w) => ({ at: w.at, card: () => watchCard(w) }));
-    const shown = (memoryFilter === "photos" ? photos : memoryFilter === "games" ? games : memoryFilter === "videos" ? videos : [...photos, ...games, ...videos])
+    // Photos it ate and everything it did with the player (games, videos, study…), newest first; the buttons on
+    // top choose which. The server says which kinds of activity there are, so a new kind needs nothing here.
+    const kinds = journalData.activityKinds ?? [];
+    const photos = journalData.memories.map((m) => ({ kind: "photos", at: m.at, card: () => photoCard(m) }));
+    const done = (journalData.activities ?? []).map((a, i) => ({ kind: a.kind, at: a.at, order: -i, card: () => activityCard(a) }));
+    const everything = [...photos, ...done];
+    if (memoryFilter !== "all" && memoryFilter !== "photos" && !kinds.includes(memoryFilter)) memoryFilter = "all";
+    const shown = everything
+      .filter((item) => memoryFilter === "all" || item.kind === memoryFilter)
       .sort((a, b) => b.at - a.at || (b.order ?? 0) - (a.order ?? 0));
+    const countOf = (id) => (id === "all" ? everything.length : everything.filter((item) => item.kind === id).length);
     const filter = el("div", "memory-filter");
     filter.setAttribute("role", "group");
-    for (const [id, count] of [["all", photos.length + games.length + videos.length], ["photos", photos.length], ["games", games.length], ["videos", videos.length]]) {
+    for (const id of ["all", "photos", ...kinds]) {
+      const count = countOf(id);
       const button = el("button", "", `${t(`memories.filter.${id}`)} ${count}`);
       button.type = "button";
       button.setAttribute("aria-pressed", String(memoryFilter === id));
@@ -1599,8 +1594,8 @@ function renderJournal() {
       filter.append(button);
     }
     if (!shown.length) {
-      const empty = el("p", "empty", t(memoryFilter === "games" ? "memories.noGames" : memoryFilter === "videos" ? "memories.noVideos" : "memories.empty"));
-      root.replaceChildren(...(photos.length + games.length + videos.length ? [filter, empty] : [empty]));
+      const empty = el("p", "empty", t(kinds.includes(memoryFilter) ? `memories.none.${memoryFilter}` : "memories.empty"));
+      root.replaceChildren(...(everything.length ? [filter, empty] : [empty]));
       return;
     }
     const grid = el("div", "memory-grid");
