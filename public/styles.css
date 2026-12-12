@@ -1065,9 +1065,11 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
 .study-card-row {
   display: flex; align-items: center; gap: 12px; padding: 16px 14px 12px; border-radius: 17px;
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0, rgba(255, 253, 248, 0.64) 14px);
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0, rgba(255, 253, 248, 0.48) 14px);
 }
 .study-card .study-teacher { width: 56px; height: 56px; }
+/* A soft cream glow keeps the words readable now that the sheet is thin. */
+.study-card .study-card-text > :is(small, strong, span:not(.study-badges)) { text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 2px var(--paper); }
 .study-card .study-card-text small { color: var(--cocoa); }
 .study-card .study-hanamaru { top: -10px; right: -6px; }
 .study-hero.passed > div { padding-right: 40px; }
