@@ -358,16 +358,31 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .photo-drop.dragging { background: var(--pink-soft); }
 
 /* Play */
-.game-picker { display: grid; gap: 10px; }
+.game-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .game-card {
-  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 2px 12px; align-items: center; text-align: left;
-  padding: 14px; border: 3px solid var(--cocoa); border-radius: 20px; background: #e8f6ee; box-shadow: var(--shadow);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 10px 8px 12px; border: 3px solid var(--cocoa); border-radius: 22px; background: var(--paper); box-shadow: var(--shadow);
+  animation: tilePop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 }
-.game-card { position: relative; }
-.game-card .new-tag { top: -8px; right: 10px; }
-.game-plays { grid-column: 2; font-size: 0.74rem; font-weight: 700; opacity: 0.65; }
-.game-card:nth-child(2) { background: #fff2cf; }
-.game-card:nth-child(3) { background: #ece6fb; }
+.game-card:nth-child(2) { animation-delay: 0.04s; }
+.game-card:nth-child(3) { animation-delay: 0.08s; }
+.game-card:nth-child(4) { animation-delay: 0.12s; }
+.game-card:nth-child(5) { animation-delay: 0.16s; }
+.game-card:nth-child(6) { animation-delay: 0.2s; }
+.game-card:nth-child(n + 7) { animation-delay: 0.24s; }
+@keyframes tilePop { from { opacity: 0; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .game-card { animation: none; } }
+.game-card .new-tag { top: -8px; right: -4px; }
+.game-plays { font-size: 0.7rem; font-weight: 700; opacity: 0.65; }
+/* Each game keeps its own colour wherever it lands in the grid (a new game moves to the front). */
+.game-card { --tint: #e8f6ee; }
+.game-card[data-game="watch2048"] { --tint: #ffe9b8; }
+.game-card[data-game="mochifight"] { --tint: #ffd3d9; }
+.game-card[data-game="mochirace"] { --tint: #cfe8ff; }
+.game-card[data-game="mochibaseball"] { --tint: #d6f2dc; }
+.game-card[data-game="nekojarashi"] { --tint: #ece6fb; }
+.game-card[data-game="acchimuite"] { --tint: #ffe0c7; }
+.game-card[data-game="starcatch"] { --tint: #fff3a8; }
 .watch-bubble {
   margin: 0; padding: 8px 12px; border: 3px solid var(--cocoa); border-radius: 16px; background: var(--paper);
   font-weight: 800; font-size: 0.92rem; line-height: 1.4; min-height: 2.6em;
@@ -416,10 +431,14 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .watch-pad-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
 .watch-pad-btn:disabled { opacity: 0.4; box-shadow: none; }
 .game-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
-.game-emoji { grid-row: 1 / 3; font-size: 2rem; line-height: 1; }
+.game-emoji {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 15px; background: var(--tint);
+  font-size: 2.6rem; line-height: 1;
+}
 .game-emoji .ic { width: 1.5em; height: 1.5em; }
-.game-card strong { font-size: 1.1rem; }
-.game-card span[data-i18n] { font-size: 0.82rem; line-height: 1.45; }
+.game-card strong { font-size: 0.95rem; line-height: 1.25; text-wrap: balance; word-break: auto-phrase; }
+/* The tile shows the picture and the name; the longer description is still read out. */
+.game-card span[data-i18n] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .game-area { display: grid; gap: 10px; }
 .game-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; }
 .game-score { padding: 3px 12px; border-radius: 999px; border: 2px solid var(--cocoa); background: var(--cream); font-variant-numeric: tabular-nums; }
