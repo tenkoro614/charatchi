@@ -131,14 +131,8 @@ function listScreen() {
     card.type = "button";
     card.dataset.topic = item.id;
     const text = el("span", "study-card-text");
-    // The words sit on solid labels, so they read on any picture; the summary waits on the lesson's own page.
-    const label = (tag, words) => {
-      const node = el(tag, "");
-      node.append(el("span", "study-label", words));
-      return node;
-    };
-    text.append(label("small", local(item.subject)), label("strong", local(item.title)), badges(item.id));
-    // The lesson's own picture fills its card (public/assets/study/<id>.svg).
+    text.append(el("small", "", local(item.subject)), el("strong", "", local(item.title)), el("span", "", local(item.summary)), badges(item.id));
+    // The lesson's own picture runs across the top of its card (public/assets/study/<id>.svg).
     const art = el("img", "study-art");
     art.src = `/assets/study/${item.id}.svg`;
     art.alt = "";
