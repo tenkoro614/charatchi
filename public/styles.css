@@ -1061,7 +1061,14 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: var(--paper); }
 .study-art { display: block; width: 100%; aspect-ratio: 48 / 11; object-fit: cover; border-bottom: 3px solid var(--cocoa); border-radius: 17px 17px 0 0; background: #fde6ec; }
 .study-card-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px 12px; }
-.study-card .study-teacher { width: 60px; height: 60px; }
+.study-card .study-teacher { width: 48px; height: 48px; }
+/* Smaller words in the list, so a card with its picture stays compact. */
+.study-card .study-card-row { gap: 10px; padding: 7px 12px 9px; }
+.study-card .study-card-text { gap: 1px; }
+.study-card .study-card-text small { font-size: 0.66rem; }
+.study-card .study-card-text strong { font-size: 0.98rem; }
+.study-card .study-card-text > span:not(.study-badges) { font-size: 0.74rem; line-height: 1.4; }
+.study-card .badge-tag { margin-top: 3px; padding: 1px 7px; font-size: 0.64rem; }
 .study-card .study-hanamaru { top: -10px; right: -6px; }
 .study-hero.passed > div { padding-right: 40px; }
 .study-hanamaru { position: absolute; top: -12px; right: -8px; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, var(--paper) 62%, transparent 63%); transform: rotate(-12deg); pointer-events: none; }
