@@ -688,7 +688,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/shop/thing": {
         const state = requireState(player);
         assertAwake(state, state.sim.t);
-        setThing(state, body.item, { worn: body.worn, placed: body.placed });
+        setThing(state, body.item, { worn: body.worn });
         await player.store.save(state, { immediate: true });
         return send(res, 200, { shop: shopView(state, state.sim.t), state: view(player) });
       }

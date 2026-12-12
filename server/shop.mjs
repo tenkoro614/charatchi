@@ -1,7 +1,7 @@
-// おかいもの, the shop (docs/shop-spec.md): the player orders things for the pet and pays with はなまる.
+// フリマ, the shop (docs/shop-spec.md): the player orders badges of dream jobs for the pet and pays with はなまる.
 // An order is a delivery on the calendar (a plan of kind "delivery", plans.mjs); it arrives on its day as a box,
-// is opened together with the pet, and what is kept lives in state.things (the もちもの tab of おもいで).
-// At night the thing delivered last stands beside the bed.
+// is opened together with the pet, which pins the badge on at once; every badge lives in state.things (the バッジ
+// tab of おもいで) and the pet wears one at a time. At night the badge delivered last stands beside the bed.
 //
 // What the shop sells is the catalogue of public/shop/items.js, added to by releases. Nothing in here, and nothing
 // the pet does, adds an item or changes one: the pet's wish (applyWish) only points at an item that exists.
@@ -9,7 +9,7 @@
 //   state.wallet = { hanamaru, earned: { [dayKey]: { welcome, diary } } }
 //   state.orders = [ { id, item, price, at, dayKey, arriveAt, status: "ordered" | "arrived" | "opened" | "cancelled",
 //                      plan (the id of its delivery on the calendar), openedAt, said } ]
-//   state.things = [ { item, order, at, worn, placed } ]        kept items, in the order they were opened
+//   state.things = [ { item, order, at, worn } ]                the badges, in the order they were opened
 //   state.wishes = [ { item, at, line: { ja, en } } ]           newest first, three at most
 import { RULES, MINUTE } from "./rules.mjs";
 import { AppError } from "./errors.mjs";
@@ -29,7 +29,6 @@ const ordersOf = (state) => state.orders ?? [];
 const thingsOf = (state) => state.things ?? [];
 /** On the way or at the door: not opened and not cancelled. */
 const pending = (order) => order.status === "ordered" || order.status === "arrived";
-const KEPT = (item) => item.category !== "snack";
 /** Whether the shop still sells it on the day `today` (a seasonal item leaves after `until`). */
 const sold = (item, today) => !item.until || today <= item.until;
 
@@ -78,7 +77,7 @@ function arrivalOf(state, order) {
 function standing(state, id) {
   const order = ordersOf(state).find((o) => o.item === id && pending(o));
   if (order) return order.status === "arrived" ? "arrived" : "onTheWay";
-  return itemOf(id)?.once && thingsOf(state).some((thing) => thing.item === id) ? "owned" : null;
+  return thingsOf(state).some((thing) => thing.item === id) ? "owned" : null;
 }
 
 /** The player orders an item: the price is taken and a delivery is put on the calendar. Returns { order, plan }. */
@@ -139,13 +138,13 @@ export function syncOrders(state, t) {
   }
 }
 
-/** How the pet feels about a thing: one of the item's own lines, always the same one for the same order. */
+/** How the pet feels about a badge: one of the item's own lines, always the same one for the same order. */
 const feelOf = (item, order) => item.feel[hash(order) % item.feel.length];
 
 /**
- * The player opens a box that has arrived. A snack is eaten on the spot; anything else is kept.
- * Opening it lifts ごきげん by the item's `mood` (things cheer the pet up; they do not feed it).
- * Returns { item, kept, feel, delta: { happiness } }.
+ * The player opens a box that has arrived: the pet pins the badge on (taking off the one it wore) and keeps it.
+ * Opening it lifts ごきげん by the item's `mood` (badges cheer the pet up; they do not feed it).
+ * Returns { item, feel, delta: { happiness } }.
  */
 export function openOrder(state, t, id) {
   const order = findOrder(state, id);
@@ -153,29 +152,22 @@ export function openOrder(state, t, id) {
   const item = itemOf(order.item);
   if (!item) throw new AppError("shopGone");
   const before = Math.round(state.pet.happiness);
-  if (KEPT(item)) (state.things ??= []).push({ item: item.id, order: order.id, at: t, worn: false, placed: false });
+  for (const other of thingsOf(state)) other.worn = false;
+  (state.things ??= []).push({ item: item.id, order: order.id, at: t, worn: true });
   state.pet.happiness = Math.min(100, state.pet.happiness + (item.mood ?? 0));
   Object.assign(order, { status: "opened", openedAt: t });
   const plan = (state.plans ?? []).find((p) => p.id === order.plan);
   if (plan) Object.assign(plan, { status: "done", doneAt: t });
-  return { item: item.id, kept: KEPT(item), feel: feelOf(item, order.id), delta: { happiness: Math.round(state.pet.happiness) - before } };
+  return { item: item.id, feel: feelOf(item, order.id), delta: { happiness: Math.round(state.pet.happiness) - before } };
 }
 
-/** Puts a kept thing on or takes it off (`worn`, clothes only), puts it out in the room or away (`placed`). */
-export function setThing(state, itemId, { worn, placed } = {}) {
+/** Pins a badge on or takes it off (`worn`): the pet wears one at a time. */
+export function setThing(state, itemId, { worn } = {}) {
   const thing = thingsOf(state).findLast((th) => th.item === String(itemId));
-  const item = thing && itemOf(thing.item);
-  if (!item) throw new AppError("shopGone");
-  if (worn !== undefined) {
-    if (item.category !== "wear") throw new AppError("invalid");
-    if (worn === true) for (const other of thingsOf(state)) other.worn = false; // one at a time
-    thing.worn = worn === true;
-  }
-  if (placed !== undefined) {
-    if (item.category === "wear") throw new AppError("invalid");
-    if (placed === true && !thing.placed && thingsOf(state).filter((th) => th.placed).length >= S.placed) throw new AppError("shopNoRoom");
-    thing.placed = placed === true;
-  }
+  if (!thing || !itemOf(thing.item)) throw new AppError("shopGone");
+  if (typeof worn !== "boolean") throw new AppError("invalid");
+  if (worn) for (const other of thingsOf(state)) other.worn = false; // one at a time
+  thing.worn = worn;
   return thing;
 }
 
@@ -189,9 +181,8 @@ export function pruneOrders(state, t) {
 // ---------------------------------------------------------------- what the page gets
 
 /**
- * What stands beside the bed while the pet sleeps: the thing delivered last. A box that arrived and was not opened
- * wins (as a box); otherwise the kept thing opened last, whether it is worn, out or put away. A snack was eaten
- * and leaves nothing. → { box: true } | { item } | null
+ * What stands beside the bed while the pet sleeps: the badge delivered last. A box that arrived and was not opened
+ * wins (as a box); otherwise the badge opened last, worn or not. → { box: true } | { item } | null
  */
 export function bedside(state) {
   if (ordersOf(state).some((o) => o.status === "arrived")) return { box: true };
@@ -211,16 +202,15 @@ export function homeShop(state, t) {
     boxes: ordersOf(state).filter((o) => o.status === "arrived").sort((a, b) => a.arriveAt - b.arriveAt).map(orderView),
     onTheWay: ordersOf(state).filter((o) => o.status === "ordered").map((o) => ({ ...orderView(o), cancel: today < o.dayKey })),
     worn: things.find((thing) => thing.worn)?.item ?? null,
-    placed: things.filter((thing) => thing.placed).map((thing) => thing.item),
     bedside: bedside(state),
   };
 }
 
-/** The kept things, newest first, with how the pet feels about each: the もちもの tab. */
+/** The badges, newest first, with how the pet feels about each: the バッジ tab. */
 export function thingsView(state) {
   return thingsOf(state)
     .filter((thing) => itemOf(thing.item))
-    .map((thing) => ({ item: thing.item, at: thing.at, dayKey: dayKey(thing.at, tzOf(state)), worn: thing.worn, placed: thing.placed, note: thing.note ?? feelOf(itemOf(thing.item), thing.order) }))
+    .map((thing) => ({ item: thing.item, at: thing.at, dayKey: dayKey(thing.at, tzOf(state)), worn: thing.worn, note: thing.note ?? feelOf(itemOf(thing.item), thing.order) }))
     .reverse();
 }
 
@@ -233,7 +223,7 @@ export function shopView(state, t) {
     items: Object.fromEntries(ITEMS.filter((item) => sold(item, today)).map((item) => [item.id, standing(state, item.id)])),
     wishes: (state.wishes ?? []).filter((wish) => itemOf(wish.item) && sold(itemOf(wish.item), today) && !standing(state, wish.item)),
     things: thingsView(state),
-    limits: { onTheWay: S.onTheWay, placed: S.placed },
+    limits: { onTheWay: S.onTheWay },
   };
 }
 
@@ -288,19 +278,22 @@ export function shopOfDay(state, key) {
   return { ...(ordered.length ? { ordered } : {}), ...(delivered.length ? { delivered } : {}) };
 }
 
-/** What the pet knows of its things up to `t`: what it owns (the newest ten), what is on the way, what is beside its bed. */
+/** What the pet knows of its badges up to `t`: what it owns (the newest ten), which it wears, what is on the way, what is beside its bed. */
 export function shopRecall(state, { t }) {
-  const mine = thingsView(state).filter((thing) => thing.at <= t).slice(0, 10).map((thing) => ({ thing: nameOf(thing.item), howIFelt: thing.note.en }));
-  const coming = ordersOf(state).filter((o) => pending(o) && o.at <= t).map((o) => ({ thing: nameOf(o.item), arrives: o.dayKey, ...(o.status === "arrived" ? { waiting: "the box is here, not opened yet" } : {}) }));
+  const all = thingsView(state).filter((thing) => thing.at <= t);
+  const mine = all.slice(0, 10).map((thing) => ({ badge: nameOf(thing.item), howIFelt: thing.note.en }));
+  const wearing = all.find((thing) => thing.worn);
+  const coming = ordersOf(state).filter((o) => pending(o) && o.at <= t).map((o) => ({ badge: nameOf(o.item), arrives: o.dayKey, ...(o.status === "arrived" ? { waiting: "the box is here, not opened yet" } : {}) }));
   const bed = bedside(state);
   return {
-    ...(mine.length ? { myThings: mine } : {}),
+    ...(mine.length ? { myBadges: mine } : {}),
+    ...(wearing ? { wearingBadge: nameOf(wearing.item) } : {}),
     ...(coming.length ? { onTheWay: coming } : {}),
     ...(bed?.item ? { besideMyBed: nameOf(bed.item) } : {}),
   };
 }
 
-/** Every opened delivery as a memory card, newest first (a snack too: it was eaten, the memory stays). */
+/** Every opened delivery as a memory card, newest first. */
 export function shopCards(state) {
   const tz = tzOf(state);
   return ordersOf(state)
@@ -312,7 +305,7 @@ export function shopCards(state) {
       return {
         id: `t-${o.id}`, kind: "things", at: o.openedAt, dayKey: day, icon: "box", image: `/assets/${item.icon}.svg`, tone: "gift",
         title: item.name, meta: null, note: thingsOf(state).find((thing) => thing.order === o.id)?.note ?? feelOf(item, o.id),
-        facts: KEPT(item) ? N(`${m}月${d}日に とどいた`, `Delivered on ${m}/${d}`) : N(`${m}月${d}日に とどいて、すぐ たべた`, `Delivered on ${m}/${d} and eaten at once`),
+        facts: N(`${m}月${d}日に とどいた`, `Delivered on ${m}/${d}`),
         item: item.id,
       };
     })

@@ -198,11 +198,11 @@ const plans = {
 
 // ---------------------------------------------------------------- things (the shop)
 
-// おかいもの (shop.mjs): what the player ordered for the pet. A delivery that was opened is a memory; the pet knows
-// what it owns, what is on the way and what stands beside its bed.
+// フリマ (shop.mjs): the badges of dream jobs the player ordered for the pet. A delivery that was opened is a memory;
+// the pet knows which badges it owns, which one it wears, what is on the way and what stands beside its bed.
 const things = {
   id: "things",
-  hint: "your things (myThings: what the player bought you in the shop and how you felt; onTheWay: deliveries still coming, with the day; besideMyBed: what you sleep next to — you may thank the player and look forward to a delivery, but never ask for real money or real shopping)",
+  hint: "your badges from the flea market, each one a dream job you get to play at being (myBadges: the badges the player got you and how you felt; wearingBadge: the one pinned on your chest now — you may play at that job a little; onTheWay: deliveries still coming, with the day; besideMyBed: what you sleep next to — you may thank the player and look forward to a delivery, but never ask for real money or real shopping)",
   cards: (state) => shopCards(state),
   ofDay: (state, day) => (day?.key ? shopOfDay(state, day.key) : {}),
   recall: (state, at) => shopRecall(state, at),

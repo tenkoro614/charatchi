@@ -2,6 +2,8 @@
 
 > **Name and voice (2026-12-12):** the app is called **フリマ**: a flea market where the cast sell to each other (C2C). Every item has a seller (`maker`), its one text (`blurb`) is the seller's own listing in the first person, and the reviews are buyers from the cast. Where this document says おかいもの or "the shop", read フリマ.
 
+> **Badges of dream jobs (2026-12-12):** everything the フリマ sells is a **badge of a made-up dream job** a child would love to be (a star polisher, a cloud shepherd, a monster dentist, a sock detective…), listed by the member of the cast whose own settings make it a little ironic (Rocket, which has never launched, sells the shooting-star catcher's badge). There are no snacks and nothing is put out in the room: a badge is owned once, the pet pins it on its chest the moment its box is opened, wears one at a time, and keeps them all in the **バッジ** tab of おもいで (once もちもの). Where this document says "thing", "item" or もちもの, read "badge" and バッジ. The sections below are updated for it; the drawings are made by `scripts/make-shop-badges.mjs`.
+
 Status: built (server/shop.mjs, public/shop.js, public/shop/items.js; tests/shop.test.mjs), with the defaults of §15 as written. Not built yet: the pet's own AI line on opening (§9.3) — the item's stock feeling is used.
 
 Words: "player" is the person, "pet" is Mochi (whatever its current form). Japanese UI text is written as it will appear; English is the `en` string of the same key.
@@ -14,7 +16,7 @@ A small online shop inside Charatchi where the player orders things for the pet.
 
 - The player pays with **はなまる**, earned by playing the game. There is no real money.
 - An order is not instant. It becomes a **delivery on the calendar** (よてい), arrives on its day, and is opened together with the pet.
-- Opened things are kept in **おもいで**, the app that is called にっき today, in a new tab **もちもの**.
+- Opened things are kept in **おもいで**, the app that is called にっき today, in a new tab **バッジ** (once もちもの).
 - At night the pet sleeps with **the thing that was delivered last** beside its bed.
 - What the shop sells is a **catalogue defined on the server**, added to by releases like games, videos and lessons. Nothing the pet does adds, removes or changes an item.
 
@@ -23,7 +25,7 @@ A small online shop inside Charatchi where the player orders things for the pet.
 1. **Waiting is the fun.** The delivery date, the box and the unboxing matter more than the item.
 2. **One catalogue for everyone.** Every player sees the same shop on the same day. Items arrive by release, not by AI.
 3. **Kind money.** はなまる cannot be bought, lost, or go below zero. A cancelled order gives everything back.
-4. **Things are keepsakes.** An item never makes a game easier or a meter fuller for ever. A snack is the one exception, once.
+4. **Badges are keepsakes.** A badge never makes a game easier or a meter fuller for ever: it lifts ごきげん once, when its box is opened.
 5. **The pet has feelings about its things**, in the first person, like a line of its diary.
 6. **Safe for children.** No real brands, no real prices, no pressure to buy, no countdown timers that punish.
 
@@ -74,41 +76,40 @@ A small online shop inside Charatchi where the player orders things for the pet.
 
 ```js
 {
-  id: "star-net",                       // kebab-case, never reused
-  category: "toy",                      // snack | toy | wear | decor | book
-  name: { ja: "ほしの あみ", en: "Star Net" },
-  blurb: { ja: "…", en: "…" },          // one or two sentences, what it is
-  price: 3,                             // 1…8 はなまる
+  id: "star-polisher",                  // kebab-case, never reused
+  category: "sky",                      // sky | night | creature | water | fun
+  name: { ja: "ほしみがき", en: "Star Polisher" },
+  maker: "astronaut",                   // the seller, a member of the cast (public/cast.js)
+  blurb: { ja: "…", en: "…" },          // the seller's own listing, first person, in its voice
+  price: 4,                             // 1…8 はなまる
   days: 2,                              // delivery time in days: 1, 2 or 3
   released: "2026-12-20",               // the day it came out (NEW for 3 days, public/news.js rule)
-  until: null,                          // or a date: a seasonal item leaves the shop after it (owned ones stay)
-  once: true,                           // false only for snacks: can be ordered again
-  icon: "shop/star-net",                // public/assets/shop/<id>.svg
-  feel: [ { ja, en }, … ],              // 2–3 stock lines: how the pet feels about it, first person
-  reviews: [ { by: "rocket", stars: 1, ja, en }, … ],   // 2–3, by members of the cast, in character (public/cast.js)
-  mood: 12,                             // ごきげん +mood when its box is opened (every item; nothing feeds)
-  place: "bedside",                     // where it stands in the room: bedside | shelf | wall | floor (see §8)
+  until: null,                          // or a date: a seasonal badge leaves the shop after it (owned ones stay)
+  icon: "shop/star-polisher",           // the badge: public/assets/shop/<id>.svg
+  feel: [ { ja, en }, … ],              // 3 stock lines: how the pet feels being it, first person
+  reviews: [ { by: "rocket", stars: 4, ja, en }, … ],   // 3, by members of the cast, in character (public/cast.js)
+  mood: 18,                             // ごきげん +mood when its box is opened (nothing feeds)
 }
 ```
 
 Rules, checked by tests:
 
 - Ids are unique; names, blurbs and feelings exist in both languages; reviews are by members of `MOCHI` and each reviewer appears at most once per item.
-- `once: false` only when `category === "snack"`.
-- Every item has its drawing in `public/assets/shop/`.
+- Every badge is owned once (there is no `once` and no `place`); nobody reviews their own badge, nor more than three in all.
+- Every badge has its drawing in `public/assets/shop/`.
 - No Unicode emoji, no real brand names.
 
 ### 3.2 Categories
 
-| Category | ja | Kept after opening? | Version 1 size |
+| Category | ja | What is in it | Version 1 size |
 |---|---|---|---|
-| snack | おやつ | No: eaten at once, ごきげん +`mood` | 5 |
-| toy | おもちゃ | Yes | 6 |
-| wear | ふく | Yes, can be put on | 4 |
-| decor | へやの かざり | Yes, can be placed | 5 |
-| book | ほん | Yes | 2 |
+| sky | そら | star polisher, cloud shepherd, rainbow painter, shooting-star catcher, thunder tuner, sun waker | 6 |
+| night | よる | dream courier, pillow inspector, moon baker, yawn collector, ghost lullaby singer | 5 |
+| creature | いきもの | monster dentist, dinosaur sitter, cat translator, snowman stylist | 4 |
+| water | みず | bubble maker, puddle tester, undersea postman | 3 |
+| fun | わくわく | ice cream taster, candy-floss cloud maker, sock detective, treasure-map maker | 4 |
 
-About 22 items at launch. New ones are added in later releases, a few at a time.
+22 badges at launch, every one with its own shape and size (a pillow-shaped badge, a cracked egg, a sock, a grumpy thunder cloud…). New ones are added in later releases, a few at a time.
 
 ### 3.3 What is NOT in the catalogue
 
@@ -226,9 +227,8 @@ A short scene on the home screen (about 3 seconds, skippable by tapping):
 
 Then:
 
-- **Every item** lifts ごきげん by its `mood` when its box is opened (capped at 100). Nothing from the market feeds the pet: おなか is for ごはん.
-- **snack**: the pet eats it with the usual munch. Nothing is kept except the memory.
-- **anything else**: it is added to `state.things`, and a toast says "もちものに はいったよ". The first time, a hint points at おもいで.
+- **Every badge** lifts ごきげん by its `mood` when its box is opened (capped at 100). Nothing from the market feeds the pet: おなか is for ごはん.
+- The badge is added to `state.things` and the pet **pins it on at once** (the badge it wore before comes off). The first time, a hint points at おもいで.
 - A memory card is written (§7.3) and the delivery's plan becomes `done` with its はなまる drawn on the calendar. Opening a delivery does **not** earn a はなまる (it would be money for spending money).
 
 Several boxes are opened one after another, oldest first, each with its own tap.
@@ -246,8 +246,8 @@ The home-screen app にっき is renamed **おもいで** (`action.diary` → "�
 | Tab | Holds | Change |
 |---|---|---|
 | にっき | the daily diary | unchanged; it is still the first tab |
-| おもいで | photos, games, videos, study cards | unchanged, plus a new filter もちもの for delivery cards |
-| **もちもの** | everything delivered and kept | new |
+| おもいで | photos, games, videos, study cards | unchanged, plus a new filter バッジ for delivery cards |
+| **バッジ** | every badge delivered | new |
 
 (The forms tab, if shown today, keeps its place after these.)
 
@@ -257,45 +257,38 @@ Delivered things are a fifth kind in `server/activities.mjs` (`id: "things"`), s
 
 - `cards`: one per opened order — icon the item's, tone "gift", title the item's name, meta the category, note the pet's feeling, facts "○月○日に とどいた".
 - `ofDay`: `{ delivered: [names] , ordered: [names] }` for the diary and for chat.
-- `recall`: `{ myThings: [name + how I felt], onTheWay: [name + day] }`.
+- `recall`: `{ myBadges: [name + how I felt], wearingBadge: name, onTheWay: [name + day], besideMyBed: name }`.
 
-### 7.4 The もちもの tab
+### 7.4 The バッジ tab
 
-A grid of everything owned, newest first: drawing, name, the day it came. Tapping one opens a card:
+A grid of every badge owned, newest first: the badge, its name, the day it came, and つけてる on the one worn. Tapping one opens a card:
 
-- the drawing, the name, the day it came, and the pet's line about it;
-- for **wear**: **きせる** / **はずす**;
-- for **decor**, **toy**, **book**: **かざる** / **しまう** (put out in the room, or away);
+- the badge, the name, the day it came, and the pet's line about it;
+- **つける** / **はずす** (pin it on, which takes off the one worn; or take it off);
 - nothing can be sold, thrown away or given back.
-
-Snacks are not listed here (they were eaten); their cards remain under おもいで.
 
 ---
 
-## 8. Things in the room
+## 8. The badge on the pet
 
 ### 8.1 By day
 
-- One **wear** item at a time, drawn as a small prop on the pet (version 1: a fixed place above or beside the pet, the same for every form; see §8.3).
-- Up to **three** placed things (decor, toy, book) stand at fixed spots of the meadow: left, right, far right. Placing a fourth asks which to put away.
+The pet wears **one badge at a time**, pinned on its chest at a fixed spot (the same for every form: `BADGE_AT` in public/shop.js). Nothing else from the market is drawn in the room.
 
 ### 8.2 By night: beside the bed
 
-While the pet sleeps, the day's things are not shown. Instead **one thing stands beside the bed: the one that was delivered last.**
+While the pet sleeps, the badge is not drawn on it. Instead **one thing stands beside the bed: the badge that was delivered last.**
 
-- "Delivered last" = the kept item with the latest **opening** time (`state.things` newest). If several boxes were opened on the same day, it is the last one opened.
-- A box that arrived but was **not opened** before bedtime stands beside the bed **as a box**, and it wins over older things: the newest delivery is what the pet goes to sleep next to. With several unopened boxes, the one that arrived last.
-- A snack leaves nothing to put there, so it never counts; the previous thing stays.
-- It does not matter whether the thing is worn, placed or put away by day.
+- "Delivered last" = the badge with the latest **opening** time (`state.things` newest). If several boxes were opened on the same day, it is the last one opened.
+- A box that arrived but was **not opened** before bedtime stands beside the bed **as a box**, and it wins over older badges. With several unopened boxes, the one that arrived last.
+- It does not matter which badge is worn by day.
 - With nothing delivered yet, nothing stands there.
-- It is drawn at the right of the bed, small, with the night's tint. Tapping the sleeping pet keeps doing what it does today; the bedside thing is not a button.
+- It is drawn at the right of the bed, small, with the night's tint. It is not a button.
 - `publicState.shop.bedside` = `{ item: id } | { box: true } | null`, worked out by the server so that the page, a shared picture and the AI agree.
 
-The pet may mention it the next morning ("ほしの あみと いっしょに ねたよ").
+### 8.3 Evolved forms **(default)**
 
-### 8.3 Clothes and evolved forms **(default)**
-
-Every evolution redraws the pet, so clothes cannot be fitted to each body. Version 1 draws a wear item as a small accessory floating at a fixed anchor (a hat above the head line, a scarf at the neck line taken from `character-layout.json`), the same for every form. If it looks wrong on a form, the item can be taken off; nothing else depends on it.
+Every evolution redraws the pet, so the badge sits at one fixed anchor for every form. If it looks wrong on a form, it can be taken off; nothing else depends on it.
 
 ---
 
@@ -311,8 +304,7 @@ Moments with fixed lines (three variants each, both languages), so the feature w
 | the day before | あした、にもつが くるね。そわそわ… |
 | arrived | にもつが とどいたよ！ はやく あけよう！ |
 | a box has waited a day | はこ、まだ あけないの？ |
-| opened (not a snack) | the item's `feel` line |
-| snack eaten | おいしい〜！ ありがとう！ |
+| opened | the badge's `feel` line |
 | cancelled | そっか… また こんどね。 |
 | morning after a delivery | ○○と いっしょに ねたよ。 |
 
@@ -331,7 +323,7 @@ As with a game's memory: the stock `feel` line is shown at once, and an AI call 
 
 ### 9.4 Chat and diary context
 
-Through the `things` activity (§7.3) the chat and diary prompts get: what is on the way and when, what arrived today, what the pet owns (names only, newest 10), and what stands beside the bed. The prompt says the pet may thank the player and look forward to deliveries, and must not ask for real-world purchases or money.
+Through the `things` activity (§7.3) the chat and diary prompts get: what is on the way and when, what arrived today, the badges the pet owns (names only, newest 10), the one it wears (it may play at that job a little), and what stands beside the bed. The prompt says the pet may thank the player and look forward to deliveries, and must not ask for real-world purchases or money.
 
 ---
 
@@ -339,9 +331,9 @@ Through the `things` activity (§7.3) the chat and diary prompts get: what is on
 
 ```js
 state.wallet = { hanamaru: 3, earned: { "2026-12-20": { welcome: true, diary: true } } }   // per-day flags for the once-a-day stamps
-state.orders = [ { id: "o12", item: "star-net", price: 3, at, dayKey, arriveAt, status, openedAt, note: null } ]
-state.things = [ { item: "star-net", order: "o12", at, worn: false, placed: false } ]      // kept items, in the order they were opened
-state.wishes = [ { item: "moon-lamp", at, line: { ja, en } } ]
+state.orders = [ { id: "o12", item: "star-polisher", price: 4, at, dayKey, arriveAt, status, openedAt, note: null } ]
+state.things = [ { item: "star-polisher", order: "o12", at, worn: true } ]      // the badges, in the order they were opened; one worn
+state.wishes = [ { item: "moon-baker", at, line: { ja, en } } ]
 ```
 
 - `state.orders` keeps opened and cancelled orders for 60 days (as plans are kept), then drops them; `state.things` is kept for ever.
@@ -363,7 +355,7 @@ state.wishes = [ { item: "moon-lamp", at, line: { ja, en } } ]
 | `POST /api/shop/order` `{ item }` | places an order; returns the order, the plan and the state |
 | `POST /api/shop/cancel` `{ order }` | cancels it; returns the state |
 | `POST /api/shop/open` `{ order }` | opens an arrived box; returns what happened (kept or eaten, the delta) and the state |
-| `POST /api/shop/thing` `{ item, worn?, placed? }` | puts on / takes off, puts out / away |
+| `POST /api/shop/thing` `{ item, worn }` | pins a badge on (the worn one comes off) / takes it off |
 
 All of them need the pet to be awake, except `GET /api/shop` and `cancel`.
 
@@ -379,7 +371,6 @@ shop: {
   boxes: [ { order, item } ],        // arrived, unopened, oldest first
   onTheWay: [ { order, item, dayKey } ],
   worn: itemId | null,
-  placed: [ itemId, … ],             // at most 3
   bedside: { item } | { box: true } | null,
 }
 badges.shop                          // boxes.length, 0 while asleep
@@ -434,7 +425,7 @@ badges.shop                          // boxes.length, 0 while asleep
 - `placeOrder`: price taken, plan created on the right day, every refusal; `cancelOrder`: refund, plan removed, too late.
 - `syncOrders`: arrival at `arriveAt`, several at once; a delivery plan cannot be edited or deleted and does not count toward limits.
 - `openOrder`: kept or eaten, the meter's cap, the memory card, the plan done, no はなまる earned.
-- `bedside`: nothing; the last opened of several; an unopened box wins; the latest box of several; a snack does not count; worn / placed / put away does not matter.
+- `bedside`: nothing; the last opened of several; an unopened box wins; the latest box of several; which badge is worn does not matter.
 - `things` in chat and diary context; `applyWish` drops ids not offered; a wish never changes an item.
 - The badge; the notification (once per order, quiet rules).
 - i18n keys in both languages; no emoji.
@@ -453,5 +444,5 @@ badges.shop                          // boxes.length, 0 while asleep
 
 1. The wallet and the catalogue: `earn`, about 22 drawn items, the shop sheet and the item page (ordering disabled).
 2. Orders as deliveries on the calendar, cancelling, arrival, the banner, the notification, the unboxing.
-3. おもいで: the rename, the memory card, the もちもの tab, wearing and placing, the bedside thing.
+3. おもいで: the rename, the memory card, the バッジ tab, wearing a badge, the bedside badge.
 4. The wish list, the cast's reviews on the item page, chat and diary context.

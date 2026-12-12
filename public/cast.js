@@ -5,7 +5,7 @@
 // what they love, what undoes them, how they talk, and what they are to each other. If new content shows something
 // new about a character, add it here in the same change, so the next piece of content agrees with it.
 //
-// What some of them make and sell is in the shop's catalogue (public/shop/items.js: `maker`, `story`): keep the two in step.
+// The badges they list at the フリマ are in its catalogue (public/shop/items.js: `maker`, `blurb`, `reviews`): keep the two in step.
 //
 // Every character is told the same way (`profileOf(id)`):
 //   {

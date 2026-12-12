@@ -37,7 +37,7 @@ export const RULES = Object.freeze({
   // once and a day, how many things stand in the room, between which hours a box arrives.
   shop: Object.freeze({
     start: 3, cap: 99, oldSaveMax: 20, earn: Object.freeze({ plan: 1, exam: 2, diary: 1, welcome: 1 }),
-    onTheWay: 3, perDay: 3, placed: 3, keepDays: 60, fromHour: 10, toHour: 18, wishes: 3, wishLine: 60,
+    onTheWay: 3, perDay: 3, keepDays: 60, fromHour: 10, toHour: 18, wishes: 3, wishLine: 60,
   }),
   speeds: Object.freeze([1, 60, 360, 1440]),
   turboIdleMs: 20_000,

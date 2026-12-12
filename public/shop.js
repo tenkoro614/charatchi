@@ -1,8 +1,8 @@
 // おかいもの, the shop (docs/shop-spec.md; the rules are the server's, server/shop.mjs).
 // The sheet: what is sold (public/shop/items.js, the same catalogue the server reads), an item's page, the order.
-// On the home screen: the box that arrived, its banner at the top, the unboxing, the things put out in the room,
-// what the pet wears, and at night the thing delivered last beside the bed.
-// In おもいで: the もちもの tab (renderThings) and a thing's card.
+// Every item is a badge of a dream job (public/shop/items.js). On the home screen: the box that arrived, its banner
+// at the top, the unboxing, the badge the pet wears on its chest, and at night the badge delivered last beside the bed.
+// In おもいで: the バッジ tab (renderThings) and a badge's card.
 import { api } from "./api.js";
 import { t, local, pick } from "./i18n.js";
 import { el } from "./fx.js";
@@ -14,9 +14,8 @@ import { MOCHI } from "./shows/feed.js";
 const $ = (id) => document.getElementById(id);
 const NEW_DAYS = 3;
 const DAY = 24 * 60 * 60 * 1000;
-/** Where a thing that is worn sits on the pet, the same on every form: [left %, top %, width %]. */
-const WEAR_AT = { hat: [50, -7, 40], neck: [50, 56, 54], face: [50, 30, 46], side: [70, 2, 24] };
-const WEAR_OF = { "woolly-hat": "hat", "red-scarf": "neck", "round-glasses": "face", ribbon: "side" };
+/** Where the badge the pet wears is pinned, on its chest, the same on every form: [left %, top %, width %]. */
+const BADGE_AT = [64, 50, 26];
 
 let host = null; // { state(), onState(state), say(text, ms), react(mood), hop(), bare(), busy() } from app.js
 let shop = null; // GET /api/shop
@@ -84,16 +83,10 @@ function rating(item) {
   return node;
 }
 
-/** An item's drawing on a soft tile in its category's colour. */
+/** A badge on a soft cloth in its category's colour. */
 function tile(item, cls = "") {
   const node = el("span", `shop-tile ${item.category} ${cls}`);
-  // Behind it, the item's own little scene (public/assets/shop/bg/<id>.svg); without one, the category's colour.
-  const scene = el("img", "shop-scene");
-  scene.src = `/assets/shop/bg/${item.id}.svg`;
-  scene.alt = "";
-  scene.loading = "lazy";
-  scene.addEventListener("error", () => scene.remove());
-  node.append(scene, picture(item.id, "shop-pic"));
+  node.append(picture(item.id, "shop-pic"));
   return node;
 }
 
@@ -350,24 +343,14 @@ export function renderShopHome() {
   $("stage-box-count").hidden = boxes.length < 2;
   $("stage-box-count").textContent = `×${boxes.length}`;
 
-  // By day: what is put out, and what is worn. By night: the thing delivered last, beside the bed.
-  const out = $("stage-things");
-  const wanted = asleep ? "" : mine.placed.join(",");
-  if (out.dataset.items !== wanted) {
-    out.dataset.items = wanted;
-    out.replaceChildren(...(asleep ? [] : mine.placed).map((id, i) => {
-      const img = picture(id, `stage-thing spot-${i}`);
-      img.loading = "eager";
-      return img;
-    }));
-  }
+  // By day: the badge it wears. By night: the badge delivered last, beside the bed.
   const worn = $("stage-worn");
   const wornId = asleep ? null : mine.worn;
   worn.hidden = !wornId;
   if (wornId && worn.dataset.item !== wornId) {
     worn.dataset.item = wornId;
     worn.src = itemImage(wornId);
-    place(worn, WEAR_AT[WEAR_OF[wornId] ?? "hat"]);
+    place(worn, BADGE_AT);
   }
   const bed = $("stage-bedside");
   const beside = asleep ? mine.bedside : null;
@@ -418,7 +401,7 @@ function earned(n) {
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Opens a box with the pet: it hops over and shakes it, the thing pops out, and the pet says how it feels. */
+/** Opens a box with the pet: it hops over and shakes it, the badge pops out, the pet pins it on and says how it feels. */
 export async function openBox(orderId = host.state()?.shop?.boxes?.[0]?.order) {
   const state = host.state();
   if (!orderId || opening || state?.pet?.asleep || host.busy()) return;
@@ -442,7 +425,7 @@ export async function openBox(orderId = host.state()?.shop?.boxes?.[0]?.order) {
     void scene.offsetWidth;
     scene.classList.add("pop");
     sfx("star");
-    host.react(result.opened.kept ? "excited" : "happy");
+    host.react("excited");
     // It cheers the pet up (it does not feed it): the mood meter jumps.
     const meter = $("meter-happiness");
     if (meter && result.opened.delta?.happiness > 0) {
@@ -450,12 +433,12 @@ export async function openBox(orderId = host.state()?.shop?.boxes?.[0]?.order) {
       void meter.offsetWidth;
       meter.classList.add("bump");
     }
-    host.say(result.opened.kept ? local(result.opened.feel) : `${local(result.opened.feel)}`, 5200);
+    host.say(local(result.opened.feel), 5200);
     await pause(still() ? 1600 : 2600);
     scene.hidden = true;
     opening = false;
     take(result);
-    if (result.opened.kept) nudge("diary-btn");
+    nudge("diary-btn");
   } catch (problem) {
     box.classList.remove("shake");
     opening = false;
@@ -464,9 +447,9 @@ export async function openBox(orderId = host.state()?.shop?.boxes?.[0]?.order) {
   }
 }
 
-// ------------------------------------------------------------------ もちもの (a tab of おもいで)
+// ------------------------------------------------------------------ バッジ (a tab of おもいで)
 
-/** The tab's content: everything delivered and kept, newest first. Tapping one opens its card. */
+/** The tab's content: every badge delivered, newest first. Tapping one opens its card. */
 export async function renderThings(root) {
   try {
     shop = await api("/api/shop");
@@ -484,7 +467,7 @@ export async function renderThings(root) {
     const node = el("button", "shop-card");
     node.type = "button";
     node.append(picture(item.id), el("strong", "", local(item.name)), el("small", "", dayText(thing.dayKey)));
-    if (thing.worn || thing.placed) node.append(el("span", "badge-tag shop-mark", t(thing.worn ? "things.worn" : "things.placed")));
+    if (thing.worn) node.append(el("span", "badge-tag shop-mark", t("things.worn")));
     node.addEventListener("click", () => openThing(thing, root));
     list.append(node);
   }
@@ -494,15 +477,13 @@ export async function renderThings(root) {
 function openThing(thing, root) {
   shownThing = { thing, root };
   const item = itemOf(thing.item);
-  const wear = item.category === "wear";
-  const on = wear ? thing.worn : thing.placed;
   $("thing-title").textContent = local(item.name);
   $("thing-img").src = itemImage(item.id);
   $("thing-day").textContent = t("things.came", { day: dayText(thing.dayKey) });
   $("thing-note").textContent = local(thing.note);
   $("thing-error").hidden = true;
   const use = $("thing-use");
-  use.textContent = t(wear ? (on ? "things.takeOff" : "things.putOn") : on ? "things.putAway" : "things.putOut");
+  use.textContent = t(thing.worn ? "things.takeOff" : "things.putOn");
   use.disabled = Boolean(host.state()?.pet?.asleep);
   $("thing-dialog").showModal();
 }
@@ -510,10 +491,9 @@ function openThing(thing, root) {
 async function useThing() {
   if (!shownThing) return;
   const { thing, root } = shownThing;
-  const wear = itemOf(thing.item).category === "wear";
   $("thing-use").disabled = true;
   try {
-    take(await api("/api/shop/thing", { item: thing.item, ...(wear ? { worn: !thing.worn } : { placed: !thing.placed }) }));
+    take(await api("/api/shop/thing", { item: thing.item, worn: !thing.worn }));
     $("thing-dialog").close();
     renderThings(root);
   } catch (problem) {
