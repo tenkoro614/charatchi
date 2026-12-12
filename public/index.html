@@ -36,6 +36,19 @@
         </div>
       </section>
 
+      <div class="ticket" id="ticket" role="group" aria-labelledby="ticket-from ticket-title" hidden>
+        <span class="ticket-icon" id="ticket-icon" aria-hidden="true"></span>
+        <div class="ticket-text">
+          <small id="ticket-from"></small>
+          <strong id="ticket-title"></strong>
+        </div>
+        <span class="ticket-stamp" id="ticket-stamp" aria-hidden="true" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg></span>
+        <div class="ticket-buttons" id="ticket-buttons">
+          <button type="button" class="pill-btn ticket-yes" id="ticket-yes" data-i18n="invite.yes">いいよ！</button>
+          <button type="button" class="pill-btn" id="ticket-later" data-i18n="invite.later">あとでね</button>
+        </div>
+      </div>
+
       <section class="stage" id="stage" data-time="day">
         <div class="room-light" aria-hidden="true"></div>
         <div class="bubble" id="bubble" hidden aria-hidden="true"><p id="bubble-text"></p></div>
@@ -48,20 +61,6 @@
         <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
       </section>
 
-      <div class="widgets">
-        <section class="meters" data-i18n-attr="aria-label:widget.mood">
-          <div class="meter" id="meter-fullness">
-            <span class="meter-label"><span aria-hidden="true">🍙</span><span data-i18n="stat.fullness">おなか</span></span>
-            <span class="hearts" aria-hidden="true"></span>
-            <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
-          </div>
-          <div class="meter" id="meter-happiness">
-            <span class="meter-label"><span aria-hidden="true">🎈</span><span data-i18n="stat.happiness">ごきげん</span></span>
-            <span class="hearts" aria-hidden="true"></span>
-            <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
-          </div>
-        </section>
-      </div>
 
       <div class="coach-bar" id="coach-bar" hidden>
         <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
@@ -70,19 +69,21 @@
       </div>
 
       <div class="stage-footer">
-        <div class="ticket" id="ticket" role="group" aria-labelledby="ticket-from ticket-title" hidden>
-        <span class="ticket-icon" id="ticket-icon" aria-hidden="true"></span>
-        <div class="ticket-text">
-          <small id="ticket-from"></small>
-          <strong id="ticket-title"></strong>
-        </div>
-        <span class="ticket-stamp" id="ticket-stamp" aria-hidden="true" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg></span>
-        <div class="ticket-buttons" id="ticket-buttons">
-          <button type="button" class="pill-btn ticket-yes" id="ticket-yes" data-i18n="invite.yes">いいよ！</button>
-          <button type="button" class="pill-btn" id="ticket-later" data-i18n="invite.later">あとでね</button>
-        </div>
-      </div>
         <div class="hint" id="stage-hint" role="status" hidden></div>
+        <div class="widgets">
+          <section class="meters" data-i18n-attr="aria-label:widget.mood">
+            <div class="meter" id="meter-fullness">
+              <span class="meter-label"><span aria-hidden="true">🍙</span><span data-i18n="stat.fullness">おなか</span></span>
+              <span class="hearts" aria-hidden="true"></span>
+              <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
+            </div>
+            <div class="meter" id="meter-happiness">
+              <span class="meter-label"><span aria-hidden="true">🎈</span><span data-i18n="stat.happiness">ごきげん</span></span>
+              <span class="hearts" aria-hidden="true"></span>
+              <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
+            </div>
+          </section>
+        </div>
       </div>
 
       <div class="dock">

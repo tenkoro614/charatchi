@@ -187,8 +187,8 @@ img { max-width: 100%; }
 }
 
 /* Meters */
-/* How the pet is: one slim pill, its two meters side by side. */
-.widgets { display: flex; justify-content: center; }
+/* How the pet is: one slim pill just above the apps, its two meters side by side. */
+.widgets { flex: 1 0 100%; display: flex; justify-content: center; }
 .meters {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; padding: 6px 14px; border: 2.5px solid var(--cocoa); border-radius: 999px;
   background: rgba(255, 253, 248, 0.93); box-shadow: 0 3px 0 var(--cocoa);
@@ -1155,9 +1155,11 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .diary-plans { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); }
 .pet-plan-why::before { display: none; }
 
-/* ---------- The pet's invitation: a ticket on the home screen (public/invite.js) ---------- */
+/* ---------- The pet's invitation: a ticket that drops in at the top of the home screen, over what is there, as a
+   notification does on a phone (public/invite.js) ---------- */
+.home > .ticket { position: absolute; top: 0; left: 0; right: 0; z-index: 8; margin: 0 auto; }
 .ticket {
-  position: relative; z-index: 6; width: min(100%, 340px); margin: 0 auto; pointer-events: auto;
+  width: min(100%, 360px);
   display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; padding: 10px 12px 10px 22px;
   border: 3px solid var(--cocoa); border-radius: 16px; background: #fff2cf; box-shadow: 0 4px 0 var(--cocoa);
 }
@@ -1177,13 +1179,13 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .ticket-stamp[hidden] { display: none; }
 .ticket-stamp .ic { width: 100%; height: 100%; }
 .ticket.stamped { padding-right: 70px; }
-.ticket.arrive { animation: ticketUp 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.ticket.arrive { animation: ticketUp 0.4s cubic-bezier(0.2, 1.25, 0.4, 1); }
 .ticket.stamped .ticket-stamp { animation: ticketStamp 0.4s 0.3s ease-out backwards; }
 .ticket.fold { animation: ticketFold 0.25s ease-in forwards; }
 .ticket.fly { animation: ticketFly 0.55s ease-in forwards; }
-@keyframes ticketUp { from { transform: translateY(120%) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ticketUp { from { transform: translateY(-130%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ticketStamp { from { transform: translateY(-50%) rotate(-12deg) scale(2.4); opacity: 0; } to { transform: translateY(-50%) rotate(-12deg) scale(1); opacity: 1; } }
-@keyframes ticketFold { to { transform: translateY(30%) scaleY(0.1); opacity: 0; } }
+@keyframes ticketFold { to { transform: translateY(-130%); opacity: 0; } }
 @keyframes ticketFly { to { transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) scale(0.15) rotate(18deg); opacity: 0.2; } }
 /* The app the invitation is about wears a little ticket and hops now and then. */
 .ticket-badge { position: absolute; top: -8px; right: calc(50% - var(--tile) / 2 - 8px); width: 22px; height: 15px; border: 2px solid var(--cocoa); border-radius: 4px; background: #ffe08a; transform: rotate(12deg); box-shadow: 0 1.5px 0 var(--cocoa); }
