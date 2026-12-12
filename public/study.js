@@ -185,7 +185,10 @@ function topicScreen() {
     step(1, "play", t("study.lesson"), p.lessons ? t("study.lesson.again") : t("study.lesson.note"), () => go("lesson"), p.lessons > 0),
     step(2, "pencil", t("study.exam"), p.tries ? t("study.exam.best", { n: p.best, total: topic.exam.length }) : t("study.exam.note", { n: topic.exam.length, pass: topic.passAt }), startExam, p.passed),
   );
-  return [lessonArt(topic.id, "study-art study-art-hero"), head, steps];
+  // The picture and the words make one card, the same as the lesson's card in the list.
+  const card = el("div", "study-topic-card");
+  card.append(lessonArt(topic.id), head);
+  return [card, steps];
 }
 
 // ------------------------------------------------------------------ the lesson

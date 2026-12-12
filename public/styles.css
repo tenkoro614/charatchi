@@ -1011,7 +1011,9 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-passed .ic { width: 1em; height: 1em; }
 .badge-tag.new-badge { background: var(--danger); color: #fff; }
 .study-hero { display: flex; align-items: center; gap: 12px; }
-.study-art.study-art-hero { flex: none; border: 3px solid var(--cocoa); border-radius: 18px; box-shadow: var(--shadow); }
+.study-topic-card { position: relative; flex: none; border: 3px solid var(--cocoa); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+.study-topic-card .study-hero { padding: 10px 14px 12px; }
+.study-topic-card .study-hero .study-hanamaru { top: -12px; right: -8px; }
 .study-step { background: #e3f1fb; }
 .study-step[data-step="2"] { background: #fff2cf; }
 .study-step-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--cocoa); border-radius: 50%; background: var(--paper); font-style: normal; font-weight: 900; }
@@ -1058,6 +1060,7 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-char { position: relative; flex: none; width: 92px; height: 92px; }
 .study-pet .watch-bubble { margin-bottom: 24px; }
 .study-card, .study-hero { position: relative; }
+.study-topic-card .study-hero { position: static; }
 /* room on the right so a passed topic's hanamaru never sits on its title */
 .study-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: var(--paper); }
 .study-art { display: block; width: 100%; aspect-ratio: 48 / 11; object-fit: cover; border-bottom: 3px solid var(--cocoa); border-radius: 17px 17px 0 0; background: #fde6ec; }
