@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { HOUR, DAY, RULES } from "../server/rules.mjs";
 import { dayKey, atDay, SERVER_TZ } from "../server/clock.mjs";
 import { readFileSync } from "node:fs";
-import { dayAfter, planAt, addPlan, LATE_MS, applyPetPlans, petPlanBrief, syncPlans, plansAfter, STOCK_LINES, PLAN_TYPES, planView, removePlan } from "../server/plans.mjs";
+import { dayAfter, planAt, addPlan, LATE_MS, applyPetPlans, petPlanBrief, syncPlans, plansAfter, STOCK_LINES, PLAN_TYPES, planView, removePlan, homePlans, openInvitation, markLater } from "../server/plans.mjs";
 import { TOPIC_IDS } from "../public/study/topics.js";
 import { createSave } from "../server/sim.mjs";
 import { addDevice, collectNotices, wordNotice, AWAY_MS } from "../server/notify.mjs";
@@ -223,7 +223,7 @@ test("the page learns when to say a reminder itself, the switch is kept, and a t
     assert.equal((await ctx.post("/api/push/plans", { on: true })).body.state.plans.push, true);
     const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
     assert.match(sw, /postMessage\(\{ open: sheet \}\)/);
-    assert.match(sw, /openWindow\(sheet \? `\/#\$\{sheet\}` : "\/"\)/);
+    assert.match(sw, /openWindow\(sheet === "plans" \? "\/#plans" : "\/"\)/);
     for (const lang of ["ja", "en"]) for (const key of ["settings.planNotifyOn", "settings.planNotifyOff", "plans.soon.at", "plans.soon.before"]) assert.ok(dictionaries[lang][key], `${lang} ${key}`);
   }));
 
@@ -418,3 +418,49 @@ test("the pet cheers at the time of the plan it cheers for, in the device's lang
   removePlan(other.state, exam.id);
   assert.equal(other.state.plans.find((p) => p.owner === "pet").status, "cancelled");
 });
+
+// ---------------------------------------------------------------- the invitation (step 5)
+
+test("an invitation opens at the plan's time, one at a time, until bedtime, and is pushed once", () => {
+  const { state, away } = saveWithDevice();
+  state.sim.t = NIGHT;
+  applyPetPlans(state, TODAY, [ask(), ask({ type: "snack", ref: "", time: "16:30", title: B("おやつの じかん", "Snack time"), invite: B("ぐぅ〜… おやつに しよう？", "Grumble… snack time?") })], NIGHT);
+  const [game, snack] = mine(state);
+  const day1 = (h, m = 0) => at(2026, 11, 29, h, m);
+  assert.equal(homePlans(state, day1(15, 59)).invitation, null);
+  assert.deepEqual(homePlans(state, day1(16, 1)).invitation, { id: game.id, type: "game", ref: "starcatch", title: game.title, line: game.lines.invite, icon: "star", answered: false });
+  assert.equal(openInvitation(state, day1(16, 40)), game, "the snack waits its turn");
+
+  // Pushed once to a player who is away; tapping it shows the home screen, where the ticket is.
+  state.sim.t = day1(16, 1);
+  const [notice] = kinds(state, away);
+  assert.deepEqual(wordNotice(notice, state, "ja").message, { title: "モチから おさそい", body: "さいせんの じかんだよ！", tag: "plan", open: "invite" });
+  assert.deepEqual(kinds(state, away), []);
+
+  // あとでね: the ticket is answered but the invitation stays open; only the open one can be answered.
+  assert.throws(() => markLater(state, day1(16, 40), snack.id), /planLocked/);
+  markLater(state, day1(16, 40), game.id);
+  assert.equal(homePlans(state, day1(16, 41)).invitation.answered, true);
+
+  // Done: the next one opens. Bedtime: it is over.
+  plansAfter(state, day1(17), { type: "game", ref: "starcatch" });
+  assert.equal(homePlans(state, day1(17, 1)).invitation.id, snack.id);
+  state.sim.t = day1(17, 1);
+  assert.deepEqual(kinds(state, away).map((n) => n.kind), ["planInvite"]);
+  assert.equal(homePlans(state, day1(22)).invitation, null);
+  syncPlans(state, day1(22));
+  assert.equal(snack.status, "missed");
+});
+
+test("the page has the ticket: both answers, the stamp, and a still version for reduced motion", () =>
+  withApp({}, async (ctx) => {
+    const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+    for (const id of ["ticket", "ticket-icon", "ticket-title", "ticket-yes", "ticket-later", "ticket-stamp", "pet-plan-join"]) assert.match(html, new RegExp(`id="${id}"`), id);
+    assert.doesNotMatch(html.slice(html.indexOf('id="ticket"'), html.indexOf('id="stage-hint"')), /\p{Extended_Pictographic}/u);
+    const css = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
+    assert.match(css, /prefers-reduced-motion: reduce\) \{\s+\.ticket\.arrive, \.ticket\.fold, \.ticket\.fly/);
+    for (const lang of ["ja", "en"]) for (const key of ["invite.from", "invite.kept", "invite.yes", "invite.later", "invite.waiting", "plans.pet.join"]) assert.ok(dictionaries[lang][key], `${lang} ${key}`);
+    await ctx.post("/api/pet", { name: "モチ" });
+    assert.equal((await ctx.get("/api/state")).body.plans.invitation, null);
+    assert.equal(code(await ctx.post("/api/plans/later", { id: "y1" })), "planGone");
+  }));

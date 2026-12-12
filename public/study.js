@@ -492,8 +492,8 @@ function resultScreen({ result, delta }) {
 
 // ------------------------------------------------------------------ opening and closing
 
-/** Opens the Study sheet; `{ test: "<topic id>" }` goes straight to that topic's exam (a shared /?test= link). */
-export async function openStudy({ test = null } = {}) {
+/** Opens the Study sheet; `{ test: "<topic id>" }` goes straight to that topic's exam (a shared /?test= link), `{ topic }` to that topic's page. */
+export async function openStudy({ test = null, topic: asked = null } = {}) {
   if (open || !host) return;
   open = true;
   const Ctor = globalThis.AudioContext ?? globalThis.webkitAudioContext;
@@ -516,14 +516,17 @@ export async function openStudy({ test = null } = {}) {
   $("study-bubble").hidden = true;
   const wanted = test && TOPICS.find((x) => x.id === test);
   topic = wanted ?? TOPICS[0];
+  const invited = asked && TOPICS.find((x) => x.id === asked); // the pet invited the player to this topic
+  if (invited) topic = invited;
   if (wanted) startExam();
+  else if (invited) go("topic");
   else {
     go("list");
     say(pick("study.hello"), "happy");
   }
   try {
     progress = (await api("/api/study")).study ?? {};
-    if (open && screen === "list") go("list");
+    if (open && (screen === "list" || screen === "topic")) go(screen);
   } catch {
     /* the list shows without what was learned before */
   }

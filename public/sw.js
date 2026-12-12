@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
       icon: "/assets/icon-192.png",
       tag: message.tag ? String(message.tag) : undefined, // a newer notice of the same kind replaces the older one
       renotify: Boolean(message.tag),
-      data: { open: ["plans"].includes(message.open) ? message.open : null }, // the sheet a tap opens
+      data: { open: ["plans", "invite"].includes(message.open) ? message.open : null }, // the sheet a tap opens
     }),
   );
 });
@@ -30,10 +30,11 @@ self.addEventListener("notificationclick", (event) => {
       const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
       const sheet = event.notification.data?.open;
       if (open) {
-        if (sheet) open.postMessage({ open: sheet });
+        if (sheet === "plans") open.postMessage({ open: sheet });
         return open.focus();
       }
-      return self.clients.openWindow(sheet ? `/#${sheet}` : "/");
+      // "invite" needs no sheet: the ticket is waiting on the home screen.
+      return self.clients.openWindow(sheet === "plans" ? "/#plans" : "/");
     })(),
   );
 });

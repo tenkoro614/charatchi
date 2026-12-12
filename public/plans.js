@@ -20,7 +20,7 @@ const shift = (key, days) => {
   return keyOf(y, m - 1, d + days);
 };
 
-let host = null; // { form(), onChanged(state), today() } from app.js
+let host = null; // { form(), name(), today(), todayPlans(), invitation(), join(plan), onChanged(state) } from app.js
 let pet = null;
 let open = false;
 let today = null; // "YYYY-MM-DD" as the server has it
@@ -280,6 +280,7 @@ function openPetPlan(plan) {
   $("pet-plan-state").textContent = state ? t(state) : "";
   $("pet-plan-state").hidden = !state;
   $("pet-plan-stop").hidden = plan.status !== "planned" || plan.past || plan.stop;
+  $("pet-plan-join").hidden = host.invitation()?.id !== plan.id; // its time has come: the invitation is open
   $("pet-plan-stop-ask").hidden = true;
   $("pet-plan-stop-q").textContent = t("plans.pet.stopAsk", { name: host.name() });
   $("pet-plan-error").hidden = true;
@@ -355,6 +356,11 @@ export function initPlans(options) {
   $("pet-plan-stop").addEventListener("click", () => ($("pet-plan-stop-ask").hidden = false));
   $("pet-plan-stop-no").addEventListener("click", () => ($("pet-plan-stop-ask").hidden = true));
   $("pet-plan-stop-yes").addEventListener("click", stopPetPlan);
+  $("pet-plan-join").addEventListener("click", () => {
+    const plan = shown;
+    close();
+    host.join(plan);
+  });
 
   // The form
   const times = $("plan-time");

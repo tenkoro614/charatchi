@@ -94,6 +94,7 @@ const WORDS = {
     planSoon: (n, _f, p) => [`${n}より：もうすぐ よていだよ`, p.early ? `あと 30ぷんで「${p.title}」だよ。` : `「${p.title}」の じかん。いってらっしゃい！`],
     planNight: (n, _f, p) => [`${n}より：よていの おしらせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。わすれないでね。`],
     planCheer: (n, _f, p) => [`${n}が おうえんしてるよ`, p.line],
+    planInvite: (n, _f, p) => [`${n}から おさそい`, p.line],
     planMorning: (n, _f, p) => ["きょうの よてい", p.count > 1 ? `きょうは よていが ${p.count}つ あるよ。まずは「${p.title}」。` : `きょうは「${p.title}」の ひ！`],
   },
   en: {
@@ -106,6 +107,7 @@ const WORDS = {
     planSoon: (n, _f, p) => [`${n}: almost time`, p.early ? `“${p.title}” is in 30 minutes.` : `It's time for “${p.title}”. Have fun!`],
     planNight: (n, _f, p) => [`${n}: a reminder`, `“${p.title}” is at ${p.time}. Don't forget!`],
     planCheer: (n, _f, p) => [`${n} is cheering for you`, p.line],
+    planInvite: (n, _f, p) => [`${n} invites you`, p.line],
     planMorning: (n, _f, p) => ["Today's plans", p.count > 1 ? `You have ${p.count} plans today. First: “${p.title}”.` : `Today is “${p.title}” day!`],
   },
 };
@@ -122,9 +124,10 @@ const DELIVERY = {
   planNight: { ttl: 6 * 3600, topic: "plan" },
   planMorning: { ttl: 6 * 3600, topic: "plan" },
   planCheer: { ttl: 2 * 3600, topic: "plan" },
+  planInvite: { ttl: 2 * 3600, topic: "plan" },
 };
 // Where tapping a notice takes the player (public/sw.js; the page opens that sheet).
-const OPENS = { planSoon: "plans", planNight: "plans", planMorning: "plans", planCheer: "plans" };
+const OPENS = { planSoon: "plans", planNight: "plans", planMorning: "plans", planCheer: "plans", planInvite: "invite" };
 
 /** A notice in words, in the device's language: { message: { title, body, tag }, options: { ttl, topic } }. */
 export function wordNotice(notice, state, lang) {
