@@ -59,13 +59,18 @@ function price(n) {
 }
 
 /** A member of the cast's face, as a small round picture. */
+/** A member of the cast, close up: its face and shoulders cut from the standing picture, on a soft round. */
 function face(by, cls = "shop-face") {
-  const img = el("img", cls);
+  const node = el("span", cls);
+  const img = el("img");
   img.src = `/fighters/${by}/idle.webp`;
   img.alt = "";
   img.loading = "lazy";
-  return img;
+  node.append(img);
+  return node;
 }
+
+const nameOf = (by) => local(MOCHI[by] ?? { ja: by, en: by });
 
 function stars(n) {
   const node = el("span", "shop-stars");
@@ -97,11 +102,10 @@ function card(item) {
   const node = el("button", `shop-card ${how ?? ""}`);
   node.type = "button";
   node.dataset.item = item.id;
-  // One of its reviews, with the face of the mochi who wrote it: always the same one for the same item.
-  const review = item.reviews[item.id.length % item.reviews.length];
-  const quote = el("span", "shop-quote");
-  quote.append(face(review.by), el("span", "", local(review)));
-  node.append(tile(item), el("strong", "", local(item.name)), rating(item), quote, price(item.price));
+  // The badge, its name and stars, who lists it, and the price.
+  const seller = el("span", "shop-card-seller");
+  seller.append(face(item.maker), el("span", "", nameOf(item.maker)));
+  node.append(tile(item), el("strong", "", local(item.name)), rating(item), seller, price(item.price));
   if (how) node.append(el("span", "badge-tag shop-mark", t(`shop.mark.${how}`)));
   else if (isNew(item)) node.append(el("span", "badge-tag new-badge shop-mark", "NEW"));
   if (shop.wishes.some((wish) => wish.item === item.id)) {
@@ -186,7 +190,7 @@ function itemPage(item) {
   // Kept plain: the name and its stars, then the listing in the seller's own words (フリマ: the cast sell to each other).
   const comment = el("div", "shop-comment");
   const seller = el("div", "shop-seller");
-  seller.append(face(item.maker, "shop-face"), el("small", "", t("shop.comment", { name: local(MOCHI[item.maker] ?? { ja: "", en: "" }) })));
+  seller.append(face(item.maker, "shop-face big"), el("small", "", t("shop.comment", { name: nameOf(item.maker) })));
   comment.append(seller, el("p", "", local(item.blurb)));
   top.append(hero, el("h3", "", local(item.name)), rating(item), comment);
   const facts = el("div", "shop-facts");
@@ -238,7 +242,7 @@ function itemPage(item) {
     for (const review of item.reviews) {
       const row = el("div", "shop-review");
       const head = el("div", "shop-review-head");
-      head.append(el("strong", "", local(MOCHI[review.by] ?? { ja: review.by, en: review.by })), stars(review.stars));
+      head.append(el("strong", "", nameOf(review.by)), stars(review.stars));
       const words = el("div", "shop-review-body");
       words.append(head, el("p", "", local(review)));
       row.append(face(review.by, "shop-face big"), words);
