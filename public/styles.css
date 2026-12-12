@@ -1058,17 +1058,20 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-pet .watch-bubble { margin-bottom: 24px; }
 .study-card, .study-hero { position: relative; }
 /* room on the right so a passed topic's hanamaru never sits on its title */
-/* The lesson's picture fills its card; the teacher and the words sit on it, over a pale wash that keeps them readable. */
+/* The lesson's picture fills its card; the teacher and the words sit on it, each line of words on its own solid label. */
 .study-card { padding: 0; background: var(--paper); isolation: isolate; }
-.study-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
-.study-card::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 17px;
-  background: linear-gradient(90deg, rgba(255, 253, 248, 0.78) 0%, rgba(255, 253, 248, 0.62) 55%, rgba(255, 253, 248, 0.2) 100%);
-}
+.study-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
 .study-card-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; }
-.study-card .study-card-text > :is(small, strong, span:not(.study-badges)) { paint-order: stroke fill; -webkit-text-stroke: 4px rgba(255, 253, 248, 0.92); }
+.study-card .study-card-text { gap: 5px; justify-items: start; }
+.study-label {
+  padding: 2px 9px; border-radius: 9px; background: var(--paper); box-shadow: 0 0 0 2px var(--cocoa);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.75;
+}
 .study-card .study-card-text small { color: var(--cocoa); }
-.study-card.passed .study-card-row { padding-right: 40px; }
+.study-card .study-card-text strong { text-wrap: balance; word-break: auto-phrase; }
+.study-card .study-card-text small .study-label { box-shadow: none; background: rgba(255, 253, 248, 0.92); line-height: 1.5; }
+.study-card .study-badges .badge-tag { box-shadow: 0 0 0 2px var(--cocoa); }
+.study-card.passed .study-card-row { padding-right: 44px; }
 .study-card .study-hanamaru { top: -10px; right: -6px; }
 .study-hero.passed > div { padding-right: 40px; }
 .study-hanamaru { position: absolute; top: -12px; right: -8px; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, var(--paper) 62%, transparent 63%); transform: rotate(-12deg); pointer-events: none; }
