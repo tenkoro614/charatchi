@@ -7,6 +7,7 @@ import {
 } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import { ACTIVITIES, activityCards, playViews } from "./activities.mjs";
+import { syncPlans, prunePlans, homePlans } from "./plans.mjs";
 
 export { playViews, watchViews } from "./activities.mjs";
 import { episodeOf } from "../public/shows/feed.js";
@@ -175,6 +176,7 @@ export function advance(state, target, { frozen = false } = {}) {
       if (revealed != null) result.revealed = revealed;
     }
   }
+  syncPlans(state, state.sim.t); // the calendar: what the clock has passed is settled (plans.mjs)
   return result;
 }
 
@@ -194,6 +196,7 @@ export function closeDay(state, key, t) {
   if (day.closed) return false;
   day.closed = true;
   day.closedAt = t;
+  prunePlans(state, t);
   const active = day.care.pats > 0 || day.events.length > 0;
   if (!active) {
     day.diaryStatus = "none";
@@ -691,6 +694,8 @@ export function publicState(state, realNow, providers) {
       .map((j) => ({ id: j.id, kind: j.kind ?? "night", dayKey: j.dayKey, status: j.status, step: j.step, error: j.error ?? null })),
     events: state.events.slice(-20),
     chat: state.chat.slice(-40),
+    // よてい: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
+    plans: homePlans(state, now),
     rules: {
       low: RULES.low,
       high: RULES.high,

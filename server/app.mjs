@@ -15,6 +15,7 @@ import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
 import { decodeDataUrl, preparePhoto } from "./images.mjs";
 import { personaContext, describeGame } from "./context.mjs";
+import { addPlan, editPlan, removePlan, plansView, planView } from "./plans.mjs";
 import { playRecord, playNames } from "./plays.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
@@ -582,6 +583,33 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         await tally.add("shows", seen.show);
         if (first) noteWatch(player, state, seen, user);
         return send(res, 200, { delta, first, enough, state: view(player) });
+      }
+
+      // よてい: the calendar (server/plans.mjs, public/plans.js).
+      case "GET /api/plans": {
+        const state = requireState(player);
+        return send(res, 200, plansView(state, state.sim.t, url.searchParams.get("from"), url.searchParams.get("to")));
+      }
+
+      case "POST /api/plans": {
+        const state = requireState(player);
+        const plan = addPlan(state, state.sim.t, body, { guest: user.guest === true });
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/plans/edit": {
+        const state = requireState(player);
+        const plan = editPlan(state, state.sim.t, body.id, body);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/plans/delete": {
+        const state = requireState(player);
+        removePlan(state, body.id);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
       }
 
       // Study: a lesson to watch and an exam to sit, per topic (public/study/, public/study.js).

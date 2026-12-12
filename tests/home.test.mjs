@@ -10,7 +10,7 @@ test("every app has an icon on the home screen, and each is a button the guidanc
   const html = read("index.html");
   const grid = html.slice(html.indexOf('<nav class="actions"'), html.indexOf("</nav>"));
   const ids = [...grid.matchAll(/class="action" id="([a-z-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["talk-btn", "feed-btn", "play-btn", "watch-btn", "study-btn", "diary-btn", "settings-btn"]);
+  assert.deepEqual(ids, ["talk-btn", "feed-btn", "play-btn", "watch-btn", "study-btn", "diary-btn", "plans-btn", "settings-btn"]);
   assert.equal((grid.match(/class="action-icon"/g) ?? []).length, ids.length, "each app shows a drawn tile");
 });
 

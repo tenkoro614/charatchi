@@ -13,6 +13,7 @@ import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
 import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
+import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
 import { byNewest, GAME_RELEASED } from "./news.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
@@ -687,6 +688,22 @@ function renderStatusLine() {
   line.textContent = `${upLate}${t(`line.${pet.status}`)} ${tonight}`;
 }
 
+/** よてい on the home screen: today's number on the icon, a dot while a plan of today is ahead, a line in the note. */
+function renderPlans() {
+  const plans = state.plans ?? { today: [], next: null };
+  const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
+  $("plans-daynum").textContent = String(dayNum);
+  const ahead = plans.today.filter((p) => p.status === "planned");
+  $("plans-dot").hidden = !ahead.length;
+  const allDay = plans.today.find((p) => !p.time);
+  let text = "";
+  if (ahead[0]) text = t("plans.line.now", { time: timeText(ahead[0].time), title: local(ahead[0].title) });
+  else if (allDay) text = t("plans.line.allDay", { title: local(allDay.title) });
+  else if (plans.next) text = t("plans.line.ahead", { title: local(plans.next.title), n: plans.next.inDays });
+  $("plan-line").textContent = text;
+  $("plan-line").hidden = !text;
+}
+
 function renderMeter(id, value) {
   const meter = $(id);
   const hearts = meter.querySelector(".hearts");
@@ -730,6 +747,7 @@ function render() {
   setRoom(form);
   petView.setMood(pet.mood);
 
+  renderPlans();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
   for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
@@ -764,6 +782,7 @@ function render() {
     if ($("feed-dialog").open) $("feed-dialog").close();
     if ($("play-dialog").open) $("play-dialog").close();
     closeStudy();
+    closePlans();
   }
   if ($("turbo-dialog").open) renderTurbo();
   if ($("chat-dialog").open) renderChatLog();
@@ -2053,6 +2072,7 @@ function bindUi() {
   $("notify-btn").addEventListener("click", toggleNotify);
   for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
   onLangChange(() => {
+    wordPlanTimes();
     if (loginSection) applyStatic(loginSection);
     if (state?.pet && !resetMode) render();
     if (state?.pet) syncPush(); // notifications follow the language
@@ -2101,6 +2121,19 @@ function bindUi() {
     form: () => shownForm ?? state.form,
     onStudied: (result) => apply(result.state),
   });
+  $("plans-btn").addEventListener("click", () => {
+    if (!state?.pet || busy || coach.running()) return;
+    lastInteraction = Date.now();
+    openPlans();
+  });
+  initPlans({
+    form: () => shownForm ?? state.form,
+    name: () => state.pet.name,
+    today: () => new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(0, 10),
+    todayPlans: () => state.plans?.today ?? [],
+    onChanged: (next) => apply(next),
+  });
+  wordPlanTimes();
   $("diary-btn").addEventListener("click", openJournal);
 
   // Feed sheet

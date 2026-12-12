@@ -272,6 +272,13 @@ img { max-width: 100%; }
 #diary-btn .action-icon { background: #f1eafc; }
 #watch-btn .action-icon { background: #e3f1fb; }
 #study-btn .action-icon { background: #fde6ec; }
+#plans-btn .action-icon { background: #fff2cf; }
+/* よてい: a calendar page with today's number on it. */
+.cal-page { position: relative; display: grid; place-items: end center; width: 34px; height: 36px; border: 2.5px solid var(--cocoa); border-radius: 8px; background: #fff; overflow: hidden; }
+.cal-page i { position: absolute; inset: 0 0 auto 0; height: 10px; background: var(--pink); border-bottom: 2.5px solid var(--cocoa); }
+.cal-page b { font-size: 1rem; line-height: 1; padding-bottom: 3px; font-weight: 900; color: var(--cocoa); font-style: normal; }
+.plan-line { margin: 2px 0 0; font-size: 0.78rem; font-weight: 800; line-height: 1.35; color: var(--cocoa); overflow-wrap: anywhere; }
+.plan-line[hidden] { display: none; }
 .action > span[data-i18n] { font-size: 0.78rem; line-height: 1; white-space: nowrap; paint-order: stroke; -webkit-text-stroke: 4.5px var(--paper); }
 .action-icon .ic { width: 1em; height: 1em; }
 .action.attention .action-icon { animation: bounce 1.2s ease-in-out infinite; }
@@ -1094,3 +1101,51 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .form-name { white-space: normal; line-height: 1.25; }
 .clock { gap: 4px; }
 .sheet .turbo-btn { display: flex; align-items: center; }
+
+/* ---------- よてい: the calendar (public/plans.js) ---------- */
+dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidden; }
+.plans .sheet-head { position: static; flex: none; }
+.plans-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 2px 8px; }
+.plans-month-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.plans-month-bar strong { font-size: 1.05rem; }
+.plans-month-bar .icon-btn:disabled { opacity: 0.35; }
+.plans-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.plans-weekday { text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--cocoa-soft); padding-bottom: 2px; }
+.plans-cell { display: grid; justify-items: center; align-content: center; gap: 1px; height: 42px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: none; font: inherit; font-weight: 800; color: var(--cocoa); cursor: pointer; }
+.plans-cell.other { color: var(--cocoa-soft); opacity: 0.55; }
+.plans-cell.today { border-color: var(--cocoa); background: var(--paper); }
+.plans-cell.picked { background: var(--butter, #ffe9a8); border-color: var(--cocoa); box-shadow: 0 2px 0 var(--cocoa); }
+.plans-num { font-size: 0.92rem; line-height: 1; }
+.plans-marks { display: flex; gap: 3px; height: 6px; }
+.plans-marks i { width: 6px; height: 6px; border-radius: 50%; }
+.plans-marks .mine { background: var(--pink); }
+.plans-marks .pets { background: var(--mint-deep, #4cb8a0); }
+.plans-day-title { margin: 12px 0 6px; font-size: 0.95rem; }
+.plans-list { display: grid; gap: 6px; margin-bottom: 10px; }
+.plans-list .empty { padding: 12px 8px; }
+.plans-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 2.5px solid var(--cocoa); border-radius: 16px; background: var(--paper); font: inherit; color: var(--cocoa); text-align: left; cursor: pointer; }
+.plans-row.done { background: var(--cocoa-faint); }
+.plans-row.fresh { animation: planPulse 0.9s ease-out; }
+@keyframes planPulse { 0% { transform: scale(0.96); background: #fff2cf; } 60% { transform: scale(1.02); } 100% { transform: none; } }
+.plans-time { flex: none; min-width: 3.2em; font-weight: 900; font-size: 0.85rem; }
+.plans-who { flex: none; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; color: #fff; background: var(--pink); }
+.plans-who.pet { background: var(--mint-deep, #4cb8a0); }
+.plans-row-text { flex: 1; min-width: 0; display: grid; }
+.plans-row-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; }
+.plans-row-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cocoa-soft); font-size: 0.75rem; }
+.plans-done .ic { width: 24px; height: 24px; }
+.plan-form { display: grid; gap: 8px; }
+.plan-form > label:not(.plan-switch), .plan-label { font-weight: 800; font-size: 0.9rem; }
+.plan-form input:not([type="checkbox"]), .plan-form select { width: 100%; padding: 10px 12px; border: 3px solid var(--cocoa); border-radius: 14px; background: #fff; font: inherit; color: var(--cocoa); box-sizing: border-box; }
+.plan-form [hidden] { display: none; }
+.plan-switch { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; }
+.plan-switch input { width: 20px; height: 20px; accent-color: var(--pink); }
+.plan-reminds { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-reminds .pill-btn[aria-pressed="true"] { background: var(--pink); color: #fff; }
+.plan-reminds .pill-btn[aria-pressed="false"] { background: var(--paper); }
+.plan-error { margin: 0; color: #9b2335; font-weight: 800; font-size: 0.85rem; }
+.plan-buttons { display: flex; gap: 8px; margin-top: 6px; }
+.plan-buttons .primary-btn { flex: 1; }
+.plan-delete-ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; }
+.plan-delete-ask .danger-btn { width: auto; margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .plans-row.fresh { animation: none; } }

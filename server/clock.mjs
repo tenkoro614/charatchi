@@ -123,6 +123,14 @@ export function atHour(t, hour, dayOffset = 0, tz = SERVER_TZ) {
   return target - tzOffsetMs(guess, tz);
 }
 
+/** Timestamp of hour:minute on the calendar day `key` ("YYYY-MM-DD") in tz. */
+export function atDay(key, hour = 0, minute = 0, tz = SERVER_TZ) {
+  const [y, m, d] = key.split("-").map(Number);
+  const target = Date.UTC(y, m - 1, d, hour, minute);
+  const guess = target - tzOffsetMs(target, tz);
+  return target - tzOffsetMs(guess, tz);
+}
+
 /** The next 22:00 or 07:00 strictly after t. */
 export function nextBoundary(t, tz) {
   const candidates = [
