@@ -119,7 +119,7 @@ About 22 items at launch. New ones are added in later releases, a few at a time.
 
 ### 4.1 Home screen
 
-- A ninth icon, **おかいもの** (a paper bag), in the app grid. Locked while the pet sleeps, like the other apps **(default)**.
+- A new icon, **おかいもの** (a paper bag), in the app grid (its place: §12). Locked while the pet sleeps, like the other apps **(default)**.
 - Its badge (server/badges.mjs, app `shop`) is the number of **boxes waiting to be opened**. A box cannot be opened while the pet sleeps, so the badge is hidden then (`awake: true`).
 
 ### 4.2 Front page
@@ -403,7 +403,10 @@ badges.shop                          // boxes.length, 0 while asleep
 - `public/app.js`: the ninth icon and its badge, the box beside the pet, the unboxing scene, the day's things and the bedside thing, the rename to おもいで, the もちもの tab and its card.
 - `public/plans.js`: a delivery row (box icon, opens the order card).
 - `public/i18n.js`: `shop.*`, `things.*`, the renamed `action.diary`.
-- The app grid goes from 8 to 9 icons: three rows of three on a phone **(default)**; せってい moves to the last place.
+- The app grid keeps two rows of four, in this order (decided by the product owner):
+  - row 1: おはなし · ごはん · よてい · おもいで
+  - row 2: どうが · ゲーム · おかいもの · べんきょう
+- せってい leaves the grid for a **second page**: swiping the grid sideways shows it, as the pages of a phone's home screen do. Two small dots under the grid say which page is showing, and tapping a dot changes the page too (for a mouse or a keyboard).
 
 ---
 
@@ -442,7 +445,6 @@ badges.shop                          // boxes.length, 0 while asleep
 3. The arrival notification shares the calendar's switch in せってい (§6.3).
 4. Clothes as small accessories at a fixed anchor, the same on every form (§8.3).
 5. An AI line of the pet's own on opening, at most 3 a day (§9.3).
-6. Nine icons in three rows of three (§12).
 
 ## 16. Build order
 
