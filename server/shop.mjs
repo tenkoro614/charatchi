@@ -144,20 +144,21 @@ const feelOf = (item, order) => item.feel[hash(order) % item.feel.length];
 
 /**
  * The player opens a box that has arrived. A snack is eaten on the spot; anything else is kept.
- * Returns { item, kept, feel, delta: { fullness } }.
+ * Opening it lifts ごきげん by the item's `mood` (things cheer the pet up; they do not feed it).
+ * Returns { item, kept, feel, delta: { happiness } }.
  */
 export function openOrder(state, t, id) {
   const order = findOrder(state, id);
   if (order.status !== "arrived") throw new AppError(order.status === "ordered" ? "shopNotHere" : "shopGone");
   const item = itemOf(order.item);
   if (!item) throw new AppError("shopGone");
-  const before = Math.round(state.pet.fullness);
+  const before = Math.round(state.pet.happiness);
   if (KEPT(item)) (state.things ??= []).push({ item: item.id, order: order.id, at: t, worn: false, placed: false });
-  else state.pet.fullness = Math.min(100, state.pet.fullness + (item.snack?.fullness ?? 0));
+  state.pet.happiness = Math.min(100, state.pet.happiness + (item.mood ?? 0));
   Object.assign(order, { status: "opened", openedAt: t });
   const plan = (state.plans ?? []).find((p) => p.id === order.plan);
   if (plan) Object.assign(plan, { status: "done", doneAt: t });
-  return { item: item.id, kept: KEPT(item), feel: feelOf(item, order.id), delta: { fullness: Math.round(state.pet.fullness) - before } };
+  return { item: item.id, kept: KEPT(item), feel: feelOf(item, order.id), delta: { happiness: Math.round(state.pet.happiness) - before } };
 }
 
 /** Puts a kept thing on or takes it off (`worn`, clothes only), puts it out in the room or away (`placed`). */
