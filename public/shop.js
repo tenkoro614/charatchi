@@ -87,7 +87,13 @@ function rating(item) {
 /** An item's drawing on a soft tile in its category's colour. */
 function tile(item, cls = "") {
   const node = el("span", `shop-tile ${item.category} ${cls}`);
-  node.append(picture(item.id));
+  // Behind it, the item's own little scene (public/assets/shop/bg/<id>.svg); without one, the category's colour.
+  const scene = el("img", "shop-scene");
+  scene.src = `/assets/shop/bg/${item.id}.svg`;
+  scene.alt = "";
+  scene.loading = "lazy";
+  scene.addEventListener("error", () => scene.remove());
+  node.append(scene, picture(item.id, "shop-pic"));
   return node;
 }
 

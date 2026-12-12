@@ -53,6 +53,7 @@ test("the catalogue: every item is complete, drawn, and reviewed by members of t
     assert.ok(item.reviews.length >= 2 && item.reviews.every((r) => MOCHI[r.by] && r.ja && r.en && r.stars >= 1 && r.stars <= 5), item.id);
     assert.equal(new Set(item.reviews.map((r) => r.by)).size, item.reviews.length, `${item.id}: one review each`);
     assert.ok(existsSync(new URL(`../public/assets/shop/${item.id}.svg`, import.meta.url)), `${item.id} is drawn`);
+    assert.ok(existsSync(new URL(`../public/assets/shop/bg/${item.id}.svg`, import.meta.url)), `${item.id} has its scene`);
     assert.doesNotMatch(JSON.stringify(item), /\p{Extended_Pictographic}/u, `${item.id}: no emoji`);
   }
   assert.ok(existsSync(new URL("../public/assets/shop/box.svg", import.meta.url)));
