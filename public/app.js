@@ -15,6 +15,7 @@ import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
 import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
 import { initInvite, renderInvite, planKept, acceptInvite } from "./invite.js";
+import { initShop, openShop, closeShop, renderShopHome, renderThings } from "./shop.js";
 import { byNewest, GAME_RELEASED } from "./news.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
@@ -675,7 +676,7 @@ const homeIsBare = () =>
   !$("home").hidden && !busy && !cutscenePlaying && !coach.running() && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking");
 
 /** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
-const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans"];
+const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop"];
 function renderBadges() {
   for (const app of BADGE_APPS) {
     const n = state.badges?.[app] ?? 0;
@@ -683,6 +684,22 @@ function renderBadges() {
     mark.textContent = n > 99 ? "99+" : String(n);
     mark.hidden = n <= 0;
   }
+}
+
+/**
+ * The icons' pages, as on a phone's home screen: the apps on the first, せってい on the second. A swipe changes the
+ * page (the row scrolls and snaps); the dots under it say which one shows, and change it too.
+ */
+function initPages() {
+  const pages = $("actions");
+  const dots = [...document.querySelectorAll("#page-dots button")];
+  const shown = () => Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
+  const mark = () => dots.forEach((dot, i) => dot.setAttribute("aria-selected", String(i === shown())));
+  pages.addEventListener("scroll", mark, { passive: true });
+  for (const dot of dots) {
+    dot.addEventListener("click", () => pages.scrollTo({ left: Number(dot.dataset.page) * pages.clientWidth, behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth" }));
+  }
+  mark();
 }
 
 /** よてい on the home screen: the icon shows today's date. */
@@ -796,10 +813,11 @@ function render() {
   renderPlans();
   remindPlans();
   renderInvite();
+  renderShopHome();
   speakOfPlans();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
-  for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
+  for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn"), $("shop-btn")]) {
     btn.classList.toggle("locked", pet.asleep);
     btn.disabled = pet.asleep;
   }
@@ -830,6 +848,7 @@ function render() {
     if ($("play-dialog").open) $("play-dialog").close();
     closeStudy();
     closePlans();
+    closeShop();
   }
   if ($("turbo-dialog").open) renderTurbo();
   if ($("chat-dialog").open) renderChatLog();
@@ -1636,6 +1655,9 @@ function renderJournal() {
     for (const day of journalData.days) nodes.push(diaryEntry(day, formsById));
     if (!journalData.days.length) nodes.push(el("p", "empty", t("diary.empty", { sleep })));
     root.replaceChildren(...nodes);
+  } else if (journalTab === "things") {
+    // もちもの: everything the shop delivered and the pet kept (public/shop.js).
+    renderThings(root);
   } else if (journalTab === "memories") {
     // Photos it ate and everything it did with the player (games, videos, study…), newest first; the buttons on
     // top choose which. The server says which kinds of activity there are, so a new kind needs nothing here.
@@ -2204,6 +2226,21 @@ function bindUi() {
     lastInteraction = Date.now();
     openPlans();
   });
+  $("shop-btn").addEventListener("click", () => {
+    if (!state?.pet || state.pet.asleep || busy || coach.running()) return;
+    lastInteraction = Date.now();
+    openShop();
+  });
+  initShop({
+    state: () => state,
+    bare: homeIsBare,
+    busy: () => busy || coach.running(),
+    say: (text, ms) => say(text, { ms }),
+    react: (mood) => petView.react(mood, 3500),
+    hop: () => motion("hop", 600),
+    onState: (next) => apply(next),
+  });
+  initPages();
   initPlans({
     form: () => shownForm ?? state.form,
     name: () => state.pet.name,
@@ -2211,6 +2248,12 @@ function bindUi() {
     todayPlans: () => state.plans?.today ?? [],
     invitation: () => (state.pet.asleep ? null : state.plans?.invitation ?? null),
     join: (plan) => acceptInvite(plan),
+    // A delivery of the shop: its row opens the order there.
+    delivery: (plan) => {
+      closePlans();
+      const order = [...(state.shop?.onTheWay ?? []), ...(state.shop?.boxes ?? [])].find((o) => o.order === plan.order);
+      if (order && !state.pet.asleep) openShop({ item: order.item });
+    },
     onChanged: (next) => apply(next),
   });
   wordPlanTimes();

@@ -33,6 +33,12 @@ export const RULES = Object.freeze({
     dayReactions: 5, dayAsks: 2,
     line: 60, petFuture: 5, petPerDay: 2, petChanges: 2, petAhead: 7, petFrom: "07:30", petTo: "21:30",
   }),
+  // おかいもの, the shop (server/shop.mjs): はなまる to start with and at most, what earns them, how many orders at
+  // once and a day, how many things stand in the room, between which hours a box arrives.
+  shop: Object.freeze({
+    start: 3, cap: 99, oldSaveMax: 20, earn: Object.freeze({ plan: 1, exam: 2, diary: 1, welcome: 1 }),
+    onTheWay: 3, perDay: 3, placed: 3, keepDays: 60, fromHour: 10, toHour: 18, wishes: 3, wishLine: 60,
+  }),
   speeds: Object.freeze([1, 60, 360, 1440]),
   turboIdleMs: 20_000,
   limits: Object.freeze({

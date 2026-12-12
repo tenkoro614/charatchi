@@ -14,6 +14,7 @@ import { episodeOf } from "../public/shows/feed.js";
 import { whatsNew } from "../public/news.js";
 import { topicOf, mark } from "../public/study/topics.js";
 import { badgeCounts } from "./badges.mjs";
+import { syncOrders, pruneOrders, homeShop } from "./shop.mjs";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -179,6 +180,7 @@ export function advance(state, target, { frozen = false } = {}) {
     }
   }
   syncPlans(state, state.sim.t); // the calendar: what the clock has passed is settled (plans.mjs)
+  syncOrders(state, state.sim.t); // the shop: an order whose moment has come is a box at home (shop.mjs)
   return result;
 }
 
@@ -199,6 +201,7 @@ export function closeDay(state, key, t) {
   day.closed = true;
   day.closedAt = t;
   prunePlans(state, t);
+  pruneOrders(state, t);
   const active = day.care.pats > 0 || day.events.length > 0;
   if (!active) {
     day.diaryStatus = "none";
@@ -666,6 +669,7 @@ export function publicState(state, realNow, providers) {
     pet.pendingFormId != null ||
     Object.values(state.days).some((d) => d.evolution && ["queued", "drawing"].includes(d.evolution.status));
   const plans = homePlans(state, now);
+  const shop = homeShop(state, now);
   return {
     realNow,
     gameNow: now,
@@ -707,10 +711,12 @@ export function publicState(state, realNow, providers) {
     chat: state.chat.slice(-40),
     // よてい: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
     plans: { ...plans, push: state.push?.plans !== false },
+    // おかいもの: the wallet, the boxes waiting, what is on the way, what is worn, out, and beside the bed (shop.mjs).
+    shop,
     // The number each app's icon wears (badges.mjs).
     // The games this player has never played: their cards wear a red dot (public/app.js renderGameCards).
     unplayed: GAMES.filter((game) => !playedGames(state)[game]),
-    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today }, { asleep: status === "asleep" }),
+    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes }, { asleep: status === "asleep" }),
     rules: {
       low: RULES.low,
       high: RULES.high,
