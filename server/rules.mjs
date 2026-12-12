@@ -28,6 +28,9 @@ export const RULES = Object.freeze({
   plans: Object.freeze({
     title: 30, note: 60, aheadDays: 366, future: 50, perDay: 8, guestFuture: 10, keepDays: 60,
     // The pet's own plans, made when it writes its diary: how many, how far ahead, between which hours.
+    // How many of the player's new plans a day the pet answers in its own words (each is a call to the AI), and
+    // how many times a day it asks how a plan went.
+    dayReactions: 5, dayAsks: 2,
     line: 60, petFuture: 5, petPerDay: 2, petChanges: 2, petAhead: 7, petFrom: "07:30", petTo: "21:30",
   }),
   speeds: Object.freeze([1, 60, 360, 1440]),

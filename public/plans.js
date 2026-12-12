@@ -210,6 +210,9 @@ function openForm(plan = null) {
   $("plan-delete").hidden = fresh;
   $("plan-delete-ask").hidden = true;
   $("plan-error").hidden = true;
+  // What the pet said when this plan was made.
+  $("plan-reaction").textContent = plan?.reaction ? `${host.name()}：${local(plan.reaction)}` : "";
+  $("plan-reaction").hidden = !plan?.reaction;
   syncForm();
   $("plan-dialog").showModal();
   if (fresh) $("plan-title").focus();
@@ -245,9 +248,26 @@ async function save(event) {
     await load();
     $("plans-list").querySelector(`[data-plan="${result.plan.id}"]`)?.classList.add("fresh");
     say(pick(fresh ? "plans.added" : "plans.changed", { title: local(result.plan.title) }), fresh ? "excited" : "happy");
+    if (fresh) hearReaction(result.plan.id);
   } catch (error) {
     fail(error);
     $("plan-save").disabled = false;
+  }
+}
+
+/**
+ * The pet may be writing a line of its own about the new plan: the server answers /api/wait when it has, and the
+ * pet says it in place of the stock line (if the calendar is still open).
+ */
+async function hearReaction(id) {
+  try {
+    await api("/api/wait");
+    if (!open) return;
+    await load();
+    const plan = plans.find((p) => p.id === id);
+    if (open && plan?.reaction) say(local(plan.reaction), plan.reaction.mood, 6000);
+  } catch {
+    /* the stock line stands */
   }
 }
 

@@ -1203,3 +1203,6 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 @media (prefers-reduced-motion: reduce) {
   .ticket.arrive, .ticket.fold, .ticket.fly, .ticket.stamped .ticket-stamp, .action.invited .action-icon { animation: none; }
 }
+.plan-reaction { position: static; margin: 2px 0 0; max-width: none; background: #dff3ea; }
+.plan-reaction::before { display: none; }
+.plan-reaction[hidden] { display: none; }
