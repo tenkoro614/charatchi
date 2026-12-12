@@ -174,7 +174,7 @@ img { max-width: 100%; }
 .chip.warn { background: #ffe2a8; animation: wiggle 1.6s ease-in-out infinite; }
 .chip.bad { background: #ffc9cf; }
 .hint {
-  margin-left: auto; max-width: 100%; padding: 4px 10px; border-radius: 14px;
+  align-self: center; max-width: 100%; margin-top: -4px; padding: 4px 10px; border-radius: 14px;
   background: rgba(255, 253, 248, 0.94); border: 2px solid var(--cocoa); font-size: 0.75rem; font-weight: 700;
 }
 .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
