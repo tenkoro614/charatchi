@@ -700,18 +700,6 @@ function renderMeter(id, value) {
   meter.classList.toggle("low", value < state.rules.low);
 }
 
-function renderChips() {
-  const pet = state.pet;
-  const chips = [];
-  if (pet.asleep) chips.push(el("span", "chip", t("status.asleep")));
-  else {
-    if (pet.status === "hungry" || pet.status === "both") chips.push(el("span", "chip warn", t("status.hungry")));
-    if (pet.status === "bored" || pet.status === "both") chips.push(el("span", "chip warn", t("status.bored")));
-    if (pet.full) chips.push(el("span", "chip", t("status.full")));
-  }
-  $("status-chips").replaceChildren(...chips);
-}
-
 function renderHint() {
   const hint = $("stage-hint");
   const jobs = state.jobs ?? [];
@@ -736,7 +724,6 @@ function render() {
   renderClock();
   renderMeter("meter-fullness", pet.fullness);
   renderMeter("meter-happiness", pet.happiness);
-  renderChips();
   renderStatusLine();
   $("stage").classList.toggle("asleep", pet.asleep);
   petView.setForm(form);
@@ -947,8 +934,8 @@ function watchIconHeight() {
   const icons = $("actions");
   const measure = () => {
     if (!icons.offsetParent) return; // another screen is showing: keep the last height
-    // 64px more than the icons: room for the status chips and the hint, which sit right above them.
-    const feet = home.getBoundingClientRect().bottom - icons.getBoundingClientRect().top + 64;
+    // 40px more than the icons: room for the hint, which sits right above them.
+    const feet = home.getBoundingClientRect().bottom - icons.getBoundingClientRect().top + 40;
     home.style.setProperty("--feet", `${Math.round(feet)}px`);
   };
   new ResizeObserver(measure).observe(icons);
