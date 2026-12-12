@@ -476,6 +476,12 @@ export function applyPat(state, t, realNow) {
  * hour. The first time it sees an episode that becomes a memory, kept in state.watched and as an event of the day
  * (for the diary); seeing it again only counts up, so one episode is never two memories.
  */
+/** A video started playing: for the number on the どうが icon it is seen from now on (badges.mjs). */
+export function openWatch(state, show) {
+  if (!episodeOf(show)) throw new AppError("invalid");
+  (state.opened ??= {})[show] = true;
+}
+
 export function applyWatch(state, t, show) {
   assertAwake(state, t);
   if (!episodeOf(show)) throw new AppError("invalid");
@@ -702,6 +708,8 @@ export function publicState(state, realNow, providers) {
     // よてい: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
     plans: { ...plans, push: state.push?.plans !== false },
     // The number each app's icon wears (badges.mjs).
+    // The games this player has never played: their cards wear a red dot (public/app.js renderGameCards).
+    unplayed: GAMES.filter((game) => !playedGames(state)[game]),
     badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today }, { asleep: status === "asleep" }),
     rules: {
       low: RULES.low,

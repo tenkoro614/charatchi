@@ -8,7 +8,7 @@ import { RULES, DAY, stageForAge } from "./rules.mjs";
 import { gameTime, setSpeed, settleTurbo, catchUpTarget, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
-  createSave, advance, publicState, journalView, readDiary as markDiaryRead, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
+  createSave, advance, publicState, journalView, readDiary as markDiaryRead, openWatch, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
   assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf, liveDayKey, queueFirstEvolution, INTRO_STEPS,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
@@ -581,6 +581,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "GET /api/shows/comments": {
         requireState(player);
         return send(res, 200, { comments: await shows.comments(String(url.searchParams.get("show")), player.key) });
+      }
+
+      // A video started playing: the number on the どうが icon no longer counts it.
+      case "POST /api/watch/start": {
+        const state = requireState(player);
+        openWatch(state, body.show);
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
       }
 
       case "POST /api/watch": {

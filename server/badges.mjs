@@ -14,7 +14,8 @@
 // What each one counts:
 //   feed    1 while おなか is under the "low" line of the rules (the pet is hungry), else 0
 //   play    the games the player has never played
-//   watch   the videos of Mochi TV the pet has never been shown
+//   watch   the videos of Mochi TV that have never started playing (state.opened, POST /api/watch/start: a video
+//           counts as seen for the number the moment it starts, though the memory of it comes only at its half)
 //   study   the topics whose exam has not been passed yet
 //   diary   the days whose diary came out and has not been opened: one per day, not one per memory. Opening the
 //           diary reads them all (POST /api/diary/read keeps the last day read as state.diaryRead)
@@ -27,7 +28,7 @@ import { TOPIC_IDS } from "../public/study/topics.js";
 export const BADGES = Object.freeze([
   { app: "feed", awake: true, count: (state) => (state.pet.fullness < RULES.low ? 1 : 0) },
   { app: "play", awake: true, count: (state, { played }) => GAMES.filter((game) => !played[game]).length },
-  { app: "watch", awake: true, count: (state) => SHOW_IDS.filter((id) => !state.watched?.[id]).length },
+  { app: "watch", awake: true, count: (state) => SHOW_IDS.filter((id) => !state.watched?.[id] && !state.opened?.[id]).length },
   { app: "study", awake: true, count: (state) => TOPIC_IDS.filter((id) => !state.study?.[id]?.passed).length },
   { app: "diary", awake: false, count: (state, { diaryKeys }) => diaryKeys.filter((key) => key > (state.diaryRead ?? "")).length },
   { app: "plans", awake: false, count: (state, { plansToday }) => plansToday.filter((plan) => plan.status === "planned").length },

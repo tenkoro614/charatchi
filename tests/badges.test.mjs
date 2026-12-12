@@ -66,6 +66,12 @@ test("the game sends the numbers with its state, and they move as the player pla
     await ctx.post("/api/plans", { title: "えんそく", dayKey: "2026-11-28", time: "15:00" });
     state = (await ctx.get("/api/state")).body;
     assert.deepEqual([state.badges.play, state.badges.plans], [GAMES.length - 1, 1]);
+    assert.ok(!state.unplayed.includes("starcatch") && state.unplayed.length === GAMES.length - 1, "the cards of the other games keep their red dot");
+    // A video counts as seen for the number the moment it starts playing, before it is kept as a memory.
+    const started = await ctx.post("/api/watch/start", { show: SHOW_IDS[0] });
+    assert.equal(started.body.state.badges.watch, SHOW_IDS.length - 1);
+    assert.equal((await ctx.post("/api/watch/start", { show: SHOW_IDS[0] })).body.state.badges.watch, SHOW_IDS.length - 1, "once");
+    assert.equal((await ctx.post("/api/watch/start", { show: "nope" })).status, 400);
     const res = await ctx.post("/api/diary/read", {});
     assert.equal(res.status, 200);
     assert.equal(res.body.state.badges.diary, 0);

@@ -295,6 +295,9 @@ img { max-width: 100%; }
   font-size: 0.72rem; font-weight: 900; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums;
 }
 .count[hidden] { display: none; }
+/* A red dot on what is not done yet: a game never played, a topic not passed. */
+.todo-dot { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; border: 2.5px solid var(--paper); border-radius: 50%; background: var(--danger); box-sizing: border-box; }
+.todo-dot[hidden] { display: none; }
 .dot { position: absolute; top: -4px; right: calc(50% - var(--tile) / 2 - 4px); width: 12px; height: 12px; border-radius: 50%; background: var(--danger); border: 2px solid var(--paper); }
 
 /* Buttons */
@@ -383,7 +386,6 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .game-card:nth-child(n + 7) { animation-delay: 0.24s; }
 @keyframes tilePop { from { opacity: 0; transform: scale(0.8); } }
 @media (prefers-reduced-motion: reduce) { .game-card { animation: none; } }
-.game-card .new-tag { top: -8px; right: -4px; }
 .game-plays { font-size: 0.7rem; font-weight: 700; opacity: 0.65; }
 /* Each game keeps its own colour wherever it lands in the grid (a new game moves to the front). */
 .game-card { --tint: #e8f6ee; }

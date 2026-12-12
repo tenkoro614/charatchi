@@ -11,7 +11,7 @@ import { icon } from "./icons.js";
 import { el, confetti } from "./fx.js";
 import { W, H, createPen } from "./shows/stage.js";
 import { TOPICS, topicOf } from "./study/topics.js";
-import { isRecent, byNewest } from "./news.js";
+import { byNewest } from "./news.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -103,7 +103,6 @@ function badges(id) {
   }
   if (p.tries) row.append(el("span", "badge-tag", t("study.best", { n: p.best, total: topicOf(id).exam.length })));
   else if (p.lessons) row.append(el("span", "badge-tag", t("study.watched")));
-  else if (isRecent(topicOf(id).released, Date.now())) row.append(el("span", "badge-tag new-badge", t("study.new")));
   return row;
 }
 
@@ -149,6 +148,8 @@ function listScreen() {
     if (done(item.id).passed) {
       card.classList.add("passed");
       card.append(hanamaru());
+    } else {
+      card.append(el("i", "todo-dot")); // not passed yet
     }
     card.addEventListener("click", () => {
       topic = item;

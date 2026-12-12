@@ -1345,16 +1345,16 @@ function openPlay() {
 
 let gamePlays = {}; // how many times each game has been played, by everybody (GET /api/games)
 
-/** Each game's card says how often everybody has played it, and wears NEW while it is new to this player. */
+/** Each game's card says how often everybody has played it, and wears a red dot until this player has played it. */
 function renderGameCards() {
   // The newest game is first; games that came out the same day keep the page's order.
   const picker = $("game-picker");
   picker.append(...byNewest([...picker.querySelectorAll(".game-card")], (card) => GAME_RELEASED[card.dataset.game] ?? ""));
   for (const card of document.querySelectorAll("#game-picker .game-card")) {
     const id = card.dataset.game;
-    let tag = card.querySelector(".new-tag");
-    if (!tag) card.append((tag = el("b", "new-tag", "NEW")));
-    tag.hidden = !state?.whatsNew?.games.includes(id);
+    let dot = card.querySelector(".todo-dot");
+    if (!dot) card.append((dot = el("i", "todo-dot")));
+    dot.hidden = !state?.unplayed?.includes(id);
     let plays = card.querySelector(".game-plays");
     if (!plays) card.append((plays = el("small", "game-plays")));
     const n = gamePlays[id] ?? 0;
@@ -2180,6 +2180,7 @@ function bindUi() {
   initWatch({
     form: () => shownForm ?? state.form,
     guest: () => Boolean(user?.guest),
+    onStarted: (result) => apply(result.state),
     onWatched: (result) => {
       apply(result.state);
       planKept(result.planDone);
