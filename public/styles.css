@@ -1395,3 +1395,4 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 /* The whole scene is faded evenly, so the item in front of it stands out. */
 .shop-tile { background: #fffdf8; }
 .shop-tile .shop-scene, .shop-card .shop-tile .shop-scene, .shop-tile.hero img.shop-scene { opacity: 0.5; }
+.shop-seller { display: flex; align-items: center; gap: 6px; }

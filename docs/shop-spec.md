@@ -1,4 +1,6 @@
-# おかいもの (Shop) — full specification
+# フリマ (Flea market; first built as おかいもの) — full specification
+
+> **Name and voice (2026-12-12):** the app is called **フリマ**: a flea market where the cast sell to each other (C2C). Every item has a seller (`maker`), its one text (`blurb`) is the seller's own listing in the first person, and the reviews are buyers from the cast. Where this document says おかいもの or "the shop", read フリマ.
 
 Status: built (server/shop.mjs, public/shop.js, public/shop/items.js; tests/shop.test.mjs), with the defaults of §15 as written. Not built yet: the pet's own AI line on opening (§9.3) — the item's stock feeling is used.
 

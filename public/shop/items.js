@@ -1,17 +1,19 @@
-// おかいもの: what the shop sells. Words only, no drawing, so the server reads this file too (to take an order,
-// to put a delivery on the calendar and to tell the pet what arrived) and the tests check it. One catalogue for
-// everyone: an item exists only because a release put it here (docs/shop-spec.md §3). Nothing the pet does adds one.
-// Every item is made (or found, or sold) by ONE member of the cast, and everything written about it comes from
-// that character's settings in public/cast.js: no two items could swap their words.
+// フリマ (the page is still おかいもの in the code): what the cast sells to the pet, a flea market between the cast.
+// Words only, no drawing, so the server reads this file too (to take an order, to put a delivery on the calendar
+// and to tell the pet what arrived) and the tests check it. One catalogue for everyone: an item exists only because
+// a release put it here (docs/shop-spec.md §3). Nothing the pet does adds one.
+// Every item has ONE seller, a member of the cast, and everything written about it comes from that character's
+// settings in public/cast.js: no two items could swap their words.
 // Per item:
 //   id         kebab-case, never reused
-//   category   snack | toy | wear | decor | book (CATEGORIES, in the order the shop shows them)
-//   name       as the shop shows it: short (ja 12 characters at most), and it may carry the story (a 14-step pudding)
-//   maker      the cast id (a key of PROFILES in public/cast.js) of who made, found or sells it
-//   blurb      the shop's ONE comment on the item (おみせから ひとこと): two short sentences, three at most, in the
-//              shop's warm, slightly deadpan voice (ja 85 characters at most). It says what the thing is and who
-//              made or found it, carries the item's joke (built from the maker's settings), and holds every
-//              concrete fact that the item's reviews and feel lines rely on. There is no other description
+//   category   snack | toy | wear | decor | book (CATEGORIES, in the order the page shows them)
+//   name       as the listing shows it: short (ja 12 characters at most), and it may carry the joke (a 14-step pudding)
+//   maker      the seller: the cast id (a key of PROFILES in public/cast.js) of who made or found it and lists it
+//   blurb      the seller's OWN words, the listing text: first person, in that character's voice from public/cast.js
+//              (speech habits, catch line where natural, obsession and undoing). Two or three short sentences
+//              (four if very short), ja 85 characters at most. It says what the thing is and why it is on sale,
+//              tells the item's joke on the seller, deadpan, and holds every concrete fact that the item's
+//              reviews and feel lines rely on. There is no other description
 //   price      in はなまる, 1…8 (a snack costs 1 or 2)
 //   days       how long the delivery takes: 1, 2 or 3 days (a snack 1, a big thing 3)
 //   released   the day it came out: it wears NEW for a few days (public/news.js)
@@ -20,11 +22,11 @@
 //   icon       the drawing: public/assets/<icon>.svg (the box it arrives in is public/assets/shop/box.svg)
 //   feel       three stock lines: how the pet feels about the thing, in the first person, like a line of its diary
 //              (a feeling, not a fact), touching what the blurb says where that comes naturally
-//   reviews    exactly three, by three different members of the cast, written in character.
-//              ALWAYS READ public/cast.js BEFORE WRITING ONE. The rule: a review is never by the item's maker, and
+//   reviews    the buyers' reviews: exactly three, by three different members of the cast, written in character.
+//              ALWAYS READ public/cast.js BEFORE WRITING ONE. The rule: a review is never by the item's seller, and
 //              it reacts to a fact of THIS product (one its blurb states) in that character's own voice —
 //              a line that would fit any other item is not a review. Prefer reviewers who have a bond with the
-//              maker (BONDS) and let it show: Rocket on what Sloth knitted, Hedgehog on Cactus's cousin.
+//              seller (BONDS) and let it show: Rocket on what Sloth knitted, Hedgehog on Cactus's cousin.
 //              Nobody reviews more than three items in the whole catalogue
 //   snack      only for snacks: { fullness } is what it adds to おなか, once, when it is eaten
 //   place      everything but a snack: where it stands in the room: bedside | shelf | wall | floor (§8)
@@ -44,7 +46,7 @@ export const ITEMS = Object.freeze([
     category: "snack",
     name: N("ぐなし おにぎり", "No-Filling Rice Ball"),
     maker: "mochi",
-    blurb: N("しろもちが アルバイトで にぎった おにぎり。ぐは 3しゅるい あって えらべなかったので、はいって いません。のりは ぱりっと して います。", "A rice ball pressed by Plain Mochi at its part-time job. There were three fillings and it could not choose, so there is none. The seaweed is crisp."),
+    blurb: N("アルバイトで にぎった おにぎり です。ぐは 3しゅるい あって えらべず、はいって いません。のりは ぱりっと して います。ふつうが いちばん むずかしい。", "A rice ball I pressed at my part-time job. There were three fillings and I could not choose, so there is none. The seaweed is crisp. Being normal is the hardest thing."),
     price: 1,
     days: 1,
     released: RELEASED,
@@ -68,7 +70,7 @@ export const ITEMS = Object.freeze([
     category: "snack",
     name: N("14こうてい プリン", "14-Step Pudding"),
     maker: "chef",
-    blurb: N("コックもちが 14こうていで つくった プリン。さいごは ピンセットで さくらんぼを のせます。かんぺきな はず なのに、まだ ゆれて います。", "A pudding made by Chef Mochi in 14 steps. The last one is placing the cherry with tweezers. It ought to be perfect, and it still wobbles."),
+    blurb: N("14こうていで つくった プリン です。さいごは ピンセットで さくらんぼを のせました。かんぺきな はず なのに、まだ ゆれて います。…なぜだ！", "A pudding, made in 14 steps. For the last one I placed the cherry with tweezers. It ought to be perfect, and it still wobbles. ...Why!"),
     price: 2,
     days: 1,
     released: RELEASED,
@@ -92,7 +94,7 @@ export const ITEMS = Object.freeze([
     category: "snack",
     name: N("じかの いちごだいふく", "Market-Price Daifuku"),
     maker: "sushi",
-    blurb: N("トロもちの いちばん うえの たなから とどく だいふく。なかに いちごが まるごと 1こ。ねだんは「じか」で、じかは いつも はなまる 2こ です。", "A daifuku from Toro Mochi's top shelf, with one whole strawberry inside. The price is 'market price'. The market price is always 2 hanamaru."),
+    blurb: N("いちばん うえの たなの だいふく です。なかに いちごが まるごと 1こ。ねだんは じか です。じかは いつも はなまる 2こ。ねびきは できません。", "A daifuku from my top shelf, with one whole strawberry inside. The price is market price. The market price is always 2 hanamaru. No discounts."),
     price: 2,
     days: 1,
     released: RELEASED,
@@ -116,7 +118,7 @@ export const ITEMS = Object.freeze([
     category: "snack",
     name: N("きんきゅう クッキー", "Emergency Cookie"),
     maker: "donut",
-    blurb: N("スプリンクルが きれた きんきゅう じたいに、ドーナツもちが やいた クッキー。かわりの チョコの つぶは 12こ。2かい かぞえた そうです。", "A cookie baked by Donut Mochi during an emergency: the sprinkles had run out. It has 12 chocolate chips instead. We are told they were counted twice."),
+    blurb: N("きんきゅう じたい です！ スプリンクルが きれました！ かわりに チョコの つぶを いれて やいた クッキー です。つぶは 12こ。2かい かぞえました。", "This is an emergency! The sprinkles ran out! So this is a cookie baked with chocolate chips instead. There are 12. I counted twice."),
     price: 1,
     days: 1,
     released: RELEASED,
@@ -140,7 +142,7 @@ export const ITEMS = Object.freeze([
     category: "snack",
     name: N("なつやすみ メロン", "Summer-Holiday Melon"),
     maker: "snowman",
-    blurb: N("ゆきだるまもちが なつやすみの ために そだてた メロンを ひときれ。なつやすみは ことしも えんき なので、れいとう コーナーで ひえて います。", "One slice of the melon Snowman Mochi grew for its summer holiday. The holiday is postponed again this year, so the melon is waiting in the freezer aisle."),
+    blurb: N("なつやすみの ために そだてた メロンを ひときれ。なつやすみは ことしも えんき したから、れいとう コーナーで ひやして あるよ。なつに あおうね！", "One slice of the melon I grew for my summer holiday. I postponed the holiday again this year, so it is keeping cold in the freezer aisle. See you in summer!"),
     price: 2,
     days: 1,
     released: RELEASED,
@@ -166,7 +168,7 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("あしたの ほしの あみ", "Tomorrow's Star Net"),
     maker: "wizard",
-    blurb: N("ほしもちが まほうを かけた、ながれぼしを つかまえる あみ。ちゃんと とれます。ただし まほうは 1日 おくれて きくので、ほしが とどくのは あした です。", "A net for catching shooting stars, enchanted by Starlight Mochi. It really does catch one. Its spells work a day late, though, so the star arrives tomorrow."),
+    blurb: N("ながれぼしを つかまえる まほうの あみ。ちゃんと とれるよ。ただ、まほうは 1日 おくれて きくから、ほしが とどくのは… えーと… あした！", "A magic net for catching shooting stars. It really does catch one. Only, my spells work a day late, so the star arrives... um... tomorrow!"),
     price: 3,
     days: 2,
     released: RELEASED,
@@ -190,7 +192,7 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("ほりだし ビーチボール", "Dug-Up Beach Ball"),
     maker: "pirate",
-    blurb: N("たからもちが ちずを たよりに すなはまで ほりあてた 3しょくの ボール。さがして いた たから では ありません。でも たから より まるくて、よく はずみます。", "A three-coloured ball that Treasure Mochi dug up on a beach, following its map. It is not the treasure it was looking for. It is rounder, though, and it bounces well."),
+    blurb: N("ちずを たよりに すなはまで ほりあてた 3しょくの ボールだ！ さがして いた たから では ない。でも たから より まるくて、よく はずむぞ！", "A three-coloured ball I dug up on a beach, following my map! It is not the treasure I was looking for. But it is rounder than treasure, and it bounces well!"),
     price: 2,
     days: 2,
     released: RELEASED,
@@ -214,7 +216,7 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("かぜまかせ たこ", "Ask-the-Wind Kite"),
     maker: "balloon",
-    blurb: N("ききゅうもちが あさやけの そらで ためした、しっぽ つきの たこ。どこへ いくかは かぜが きめます。かぜには いちど しか きいて いません。", "A kite with a tail, test-flown by Balloon Mochi at sunrise. Where it goes is up to the wind. The wind was asked only once."),
+    blurb: N("あさやけの そらで ためした、しっぽ つきの たこ。どこへ いくかは かぜに きいて。かぜには いちど だけ きいたよ。2かいめは きいて いない。", "A kite with a tail, test-flown in a sunrise sky. Where it goes: ask the wind. I asked the wind once. I did not ask twice."),
     price: 3,
     days: 2,
     released: RELEASED,
@@ -238,7 +240,7 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("かたあし こま", "One-Leg Spinning Top"),
     maker: "flamingo",
-    blurb: N("ヨガの せんせい フラミンゴもちの、いっぽん あしで まわる こま。きろくは 9じかん。ただし それは せんせいの きろくで、こまの では ありません。", "A top that spins on its one leg, from Flamingo Mochi the yoga teacher. The record is 9 hours. That is the teacher's record, however, not the top's."),
+    blurb: N("ヨガの れんしゅうに つかう、いっぽん あしで まわる こま です。きろくは 9じかん。それは わたしの きろくで、こまの では ありません。", "A top that spins on its one leg; I use it in yoga practice. The record is 9 hours. That is my record, not the top's."),
     price: 2,
     days: 2,
     released: RELEASED,
@@ -262,7 +264,7 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("ピラミッド つみき", "Pyramid Blocks"),
     maker: "pyramid",
-    blurb: N("ピラミッドもちが「わしが わかい ころ（4500ねん まえ）の いしと おなじ」と いう、しかくと さんかくの つみき。いちばん うえは さんかく です。", "Square and triangle blocks. Pyramid Mochi says they are 'the same as the stones of my youth (4,500 years ago)'. A triangle goes on top."),
+    blurb: N("わしが わかい ころ（4500ねん まえ）に つんだ いしと おなじ、しかくと さんかくの つみき じゃ。ちいさい だけ。いちばん うえは さんかく じゃぞ。", "Square and triangle blocks, the same as the stones I stacked when I was young (4,500 years ago). Only smaller. A triangle goes on top, mind."),
     price: 4,
     days: 2,
     released: RELEASED,
@@ -286,7 +288,7 @@ export const ITEMS = Object.freeze([
     category: "toy",
     name: N("8じの オルゴール", "Eight O'Clock Music Box"),
     maker: "dj",
-    blurb: N("ハンドルを まわすと ディスコもちの こもりうた リミックスが ながれます。パーティーと おなじで、よる 8じ ぴったりに とまります。アンコールは あした。", "Turn the handle and it plays Disco Mochi's lullaby remix. Like its parties, it stops at exactly eight in the evening. Encores are tomorrow."),
+    blurb: N("ハンドルを まわすと こもりうた リミックスが ながれるよ。パーティーと おなじで、よる 8じ ぴったりに とまる。アンコールは あした。もう ねよう。", "Turn the handle and it plays my lullaby remix. Like my parties, it stops at exactly eight in the evening. Encores are tomorrow. Bedtime now."),
     price: 5,
     days: 2,
     released: RELEASED,
@@ -312,7 +314,7 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("せいそうの ぼうし", "Formal Woolly Hat"),
     maker: "penguin",
-    blurb: N("ペンギンもちの こおりの レストランの ドレスコードに ごうかく した、ぽんぽん つきの けいとの ぼうし。あたたかくて、せいしきで、よく すべります。", "A knitted hat with a pompom that has passed the dress code of Penguin Mochi's ice restaurant. Warm, formal, and it slides well."),
+    blurb: N("こおりの レストランの ドレスコードに ごうかく した、ぽんぽん つきの けいとの ぼうし です。あたたかく、せいしきで、よく すべります。ためした ことは ひみつ。", "A knitted hat with a pompom that has passed the dress code of my ice restaurant. Warm, formal, and it slides well. That I tested the sliding is a secret."),
     price: 3,
     days: 2,
     released: RELEASED,
@@ -336,7 +338,7 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("ながすぎる マフラー", "The Very Long Scarf"),
     maker: "sloth",
-    blurb: N("ナマケモノもちが あんだ あかい マフラー。はるから あきまで、だれも「もう いいよ」と いわなかったので、きせつ 3つ ぶんの ながさが あります。", "A red scarf knitted by Sloth Mochi. From spring to autumn nobody said 'that will do', so it is three seasons long."),
+    blurb: N("はるに あみはじめた あかい マフラー。あきに なっても だれも「もう いいよ」と いわなかったから、きせつ 3つ ぶんの ながさに なったよ。", "A red scarf I began knitting in spring. Autumn came and still nobody said 'that will do', so it is three seasons long."),
     price: 3,
     days: 2,
     released: RELEASED,
@@ -360,7 +362,7 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("つうはんの リボン", "As-Seen-on-TV Ribbon"),
     maker: "peacock",
-    blurb: N("くじゃく ショッピングで しょうかい された ピンクの リボン。くじゃくもちが じぶんで 40こ かいました。これは その のこり。「もう ひとつ」は つきません。", "The pink ribbon shown on Peacock Shopping. Peacock Mochi bought 40 itself. This is one of the others. The 'second one' is not included."),
+    blurb: N("くじゃく ショッピングで しょうかい した ピンクの リボンよ。わたしも 40こ かったわ。これは その のこり。「もう ひとつ」は つかないの。", "The pink ribbon I presented on Peacock Shopping. I bought 40 myself. This is one of the others. The 'second one' is not included."),
     price: 2,
     days: 2,
     released: RELEASED,
@@ -373,7 +375,7 @@ export const ITEMS = Object.freeze([
       N("くじゃくさんは 40こ。ぼくは 1こ。でも 1こで じゅうぶん うれしい。", "Peacock has 40. I have 1. One is plenty to make me happy."),
     ],
     reviews: [
-      V("owl", 3, "「もう ひとつは つきません」まで よんだ。しょうじきで よい。モップ 14ほん とは ちがい、へんぴん しない。", "I read as far as 'the second one is not included'. Honest. Unlike the 14 mops, I shall not return it."),
+      V("owl", 3, "「もう ひとつは つかない」まで よんだ。しょうじきで よい。モップ 14ほん とは ちがい、へんぴん しない。", "I read as far as 'the second one is not included'. Honest. Unlike the 14 mops, I shall not return it."),
       V("flamingo", 5, "ピンク。ごうかく です。くじゃくもちと しゃしんに うつると、わたしの ほうが すこし にあいます。", "Pink. It passes. In a photo with Peacock Mochi, it looks slightly better on me."),
       V("pinata", 4, "こんしゅうの おめかしは これ。じぶんで 40こ かう しかいしゃ？ よこくへんに する。カミング・スーン！", "This week's makeover is settled. A host who buys 40 itself? That's a trailer. Coming soon!"),
     ],
@@ -384,7 +386,7 @@ export const ITEMS = Object.freeze([
     category: "wear",
     name: N("こまかい じの めがね", "Small-Print Glasses"),
     maker: "owl",
-    blurb: N("よるの としょかんの ふくろうもちの まるい めがね。12ページの きやくが ついて います。じが とても ちいさいので、よむには この めがねが いります。", "Round glasses from Owl Mochi of the night library. They come with 12 pages of terms. The print is very small, so you need the glasses to read them."),
+    blurb: N("よるの としょかんで つかって いた まるい めがね。12ページの きやくを つけた。じは とても ちいさい。よむには この めがねが いる。", "Round glasses I used in the night library. I have attached 12 pages of terms. The print is very small. To read it, you need the glasses."),
     price: 4,
     days: 2,
     released: RELEASED,
@@ -410,7 +412,7 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("よびの おつきさま", "Spare Moon Lamp"),
     maker: "astronaut",
-    blurb: N("つきの かんりにん、つきあかりもちの よびの つき。ゆうがたに まくらもとで つけます。たかい ところが にがてな かんりにんも、これなら こわく ありません。", "A spare moon from Moonlight Mochi, the moon's caretaker. You switch it on at dusk, at your bedside. Even a caretaker who is afraid of heights is not scared of this one."),
+    blurb: N("つきの かんりにん です。よびの つきを だします。ゆうがたに まくらもとで つけてね。たかい ところへ いかなくて いい。…うらやましい。", "I am the moon's caretaker, and this is my spare moon. Switch it on at dusk, at your bedside. No need to go up high. ...I envy you."),
     price: 6,
     days: 3,
     released: RELEASED,
@@ -434,7 +436,7 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("サボテンの いとこ", "Cactus's Cousin"),
     maker: "cactus",
-    blurb: N("サボテンもちの いとこの はちうえ。ちくちく しないので、ぎゅっと できます。みずは 1かげつに コップ 1ぱい。サボテンもちは うらやましそう でした。", "A potted plant: Cactus Mochi's cousin. It does not prick, so you can hug it. One glass of water a month. Cactus Mochi looked a little envious."),
+    blurb: N("いとこの はちうえ だよ。きみの へやに いきたい そうだ。ちくちく しないから、ぎゅっと できる。みずは 1かげつに コップ 1ぱい。…うらやましい。", "A potted plant: my cousin. It says it would like to live in your room. It does not prick, so you can hug it. One glass of water a month. ...I'm envious."),
     price: 3,
     days: 2,
     released: RELEASED,
@@ -458,7 +460,7 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("22じかん ラグ", "22-Hour Rug"),
     maker: "koala",
-    blurb: N("まんなかに ハートの ある ちいさな ラグ。コアラもちが 22じかん ねて たしかめて、ほしを 5つ つけて、また ねました。", "A small rug with a heart in the middle. Koala Mochi tested it by sleeping on it for 22 hours, gave it five stars, and went back to sleep."),
+    blurb: N("まんなかに ハートの ある ちいさな ラグ。22じかん ねて たしかめた。ほし 5つ。くわしい かんそうは… あと 5ふん…（また ねた）", "A small rug with a heart in the middle. I tested it by sleeping on it for 22 hours. Five stars. My full report... five more minutes... (Asleep again.)"),
     price: 5,
     days: 3,
     released: RELEASED,
@@ -482,7 +484,7 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("おくれない とけい", "Never-Late Clock"),
     maker: "cuckoo",
-    blurb: N("はとどけいもちが じぶんで あわせた、みどりの ふちの かべどけい。1ぷんも おくれません。2019ねんに おくれたのは ほんにんで、この とけい では ありません。", "A wall clock with a green rim, set by Cuckoo Mochi in person. It is never a minute late. The one who was late in 2019 was Cuckoo Mochi, not this clock."),
+    blurb: N("みどりの ふちの かべどけい です。わたくしが あわせました。1ぷんも おくれません。2019ねんに おくれたのは わたくしで、この とけい では ありません。", "A wall clock with a green rim. I set it in person. It is never a minute late. The one who was late in 2019 was me, not this clock."),
     price: 4,
     days: 2,
     released: RELEASED,
@@ -506,7 +508,7 @@ export const ITEMS = Object.freeze([
     category: "decor",
     name: N("きいろい ほしの え", "Yellow Star Picture"),
     maker: "painter",
-    blurb: N("にじもちが あめあがりに かいた ほしの え。7しょく ぜんぶ まぜたら ちゃいろに なりました。600かいめ です。それで きいろ 1しょくに なりました。", "A picture of a star, painted by Rainbow Mochi just after rain. It mixed all seven colours and got brown, for the 600th time. So the star is yellow, and only yellow."),
+    blurb: N("あめあがりに かいた ほしの え！ 7しょく ぜんぶ まぜたら ちゃいろに なった。600かいめ。だから きいろ 1しょく。すきな いろは きかないでね。", "A picture of a star, painted just after rain! I mixed all seven colours and got brown. For the 600th time. So: yellow alone. Please don't ask my favourite colour."),
     price: 4,
     days: 2,
     released: RELEASED,
@@ -532,7 +534,7 @@ export const ITEMS = Object.freeze([
     category: "book",
     name: N("ロケットの ほしの ほん", "Rocket's Book of Stars"),
     maker: "rocket",
-    blurb: N("ロケットもちが これから いく よていの ほしを かいた えほん。どの ページにも カウントダウンが あって、どれも 3で とまります。2ねん まえから です。", "A picture book of the stars Rocket Mochi is going to visit. Every page has a countdown, and every countdown stops at 3. It has done so for two years."),
+    blurb: N("これから いく よていの ほしを かいた えほん！ どの ページにも カウントダウンが ある。ぜんぶ 3で とまる。2ねん まえから。…もう まてない！", "A picture book of the stars I am going to visit! Every page has a countdown. Every one stops at 3. It has for two years. ...I can't wait any more!"),
     price: 3,
     days: 2,
     released: RELEASED,
@@ -556,7 +558,7 @@ export const ITEMS = Object.freeze([
     category: "book",
     name: N("うみの ふねの えほん", "Picture Book of Ships at Sea"),
     maker: "lighthouse",
-    blurb: N("とうだいもちが かぞえた ふね 48211せきの えほん。なんでも 3かい かくので ぶあついです。とおくに クジラの しおふきも かいて あります。", "A picture book of the 48,211 ships Lighthouse Mochi has counted. It says everything three times, so it is thick. Far out, there is a whale's spout too."),
+    blurb: N("かぞえた ふね 48211せきの えほん だよ。おなじ ことを 3かい かいたから ぶあついよ。ぶあついよ。とおくに クジラの しおふきも かいたよ。", "A picture book of the 48,211 ships I have counted. I wrote everything three times, so it is thick. It is thick. I drew a whale's spout too, far out."),
     price: 3,
     days: 2,
     released: RELEASED,

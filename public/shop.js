@@ -190,9 +190,11 @@ function itemPage(item) {
   const top = el("div", "shop-item");
   const hero = tile(item, "hero");
   for (let i = 0; i < 3; i += 1) hero.append(el("i", `shop-twinkle n${i}`));
-  // Kept plain: the name and its stars, then the shop's one comment about it.
+  // Kept plain: the name and its stars, then the listing in the seller's own words (フリマ: the cast sell to each other).
   const comment = el("div", "shop-comment");
-  comment.append(el("small", "", t("shop.comment")), el("p", "", local(item.blurb)));
+  const seller = el("div", "shop-seller");
+  seller.append(face(item.maker, "shop-face"), el("small", "", t("shop.comment", { name: local(MOCHI[item.maker] ?? { ja: "", en: "" }) })));
+  comment.append(seller, el("p", "", local(item.blurb)));
   top.append(hero, el("h3", "", local(item.name)), rating(item), comment);
   const facts = el("div", "shop-facts");
   facts.append(price(item.price), el("span", "", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
