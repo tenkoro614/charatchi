@@ -59,6 +59,38 @@ function price(n) {
   return node;
 }
 
+/** A member of the cast's face, as a small round picture. */
+function face(by, cls = "shop-face") {
+  const img = el("img", cls);
+  img.src = `/fighters/${by}/idle.webp`;
+  img.alt = "";
+  img.loading = "lazy";
+  return img;
+}
+
+function stars(n) {
+  const node = el("span", "shop-stars");
+  node.setAttribute("role", "img");
+  node.setAttribute("aria-label", t("shop.stars", { n: Math.round(n * 10) / 10 }));
+  for (let i = 0; i < 5; i += 1) node.append(el("i", i < Math.round(n) ? "on" : ""));
+  return node;
+}
+
+const averageOf = (item) => item.reviews.reduce((sum, r) => sum + r.stars, 0) / Math.max(1, item.reviews.length);
+/** The stars of an item: the average of its reviews and how many there are. */
+function rating(item) {
+  const node = el("span", "shop-rating");
+  node.append(stars(averageOf(item)), el("small", "", `${averageOf(item).toFixed(1)} (${item.reviews.length})`));
+  return node;
+}
+
+/** An item's drawing on a soft tile in its category's colour. */
+function tile(item, cls = "") {
+  const node = el("span", `shop-tile ${item.category} ${cls}`);
+  node.append(picture(item.id));
+  return node;
+}
+
 // ------------------------------------------------------------------ the sheet
 
 function card(item) {
@@ -66,7 +98,11 @@ function card(item) {
   const node = el("button", `shop-card ${how ?? ""}`);
   node.type = "button";
   node.dataset.item = item.id;
-  node.append(picture(item.id), el("strong", "", local(item.name)), price(item.price));
+  // One of its reviews, with the face of the mochi who wrote it: always the same one for the same item.
+  const review = item.reviews[item.id.length % item.reviews.length];
+  const quote = el("span", "shop-quote");
+  quote.append(face(review.by), el("span", "", local(review)));
+  node.append(tile(item), el("strong", "", local(item.name)), rating(item), quote, price(item.price));
   if (how) node.append(el("span", "badge-tag shop-mark", t(`shop.mark.${how}`)));
   else if (isNew(item)) node.append(el("span", "badge-tag new-badge shop-mark", "NEW"));
   if (shop.wishes.some((wish) => wish.item === item.id)) {
@@ -87,6 +123,10 @@ function grid(items) {
 function front() {
   const sold = ITEMS.filter((item) => item.id in shop.items);
   const nodes = [];
+  // The shop's front: an awning, and what the shop is for.
+  const sign = el("div", "shop-sign");
+  sign.append(el("span", "shop-awning"), el("p", "", t("shop.hello", { name: host.state().pet.name })));
+  nodes.push(sign);
   // What is on the way, and what is at the door.
   if (shop.boxes.length || shop.onTheWay.length) {
     const row = el("div", "shop-orders");
@@ -138,23 +178,33 @@ function blocked(item) {
   return null;
 }
 
-function stars(n) {
-  const node = el("span", "shop-stars");
-  node.setAttribute("aria-label", t("shop.stars", { n }));
-  for (let i = 0; i < 5; i += 1) node.append(el("i", i < n ? "on" : ""));
-  return node;
-}
-
 function itemPage(item) {
   const order = shop.onTheWay.find((o) => o.item === item.id);
   const nodes = [];
   const top = el("div", "shop-item");
-  top.append(picture(item.id, "shop-item-img"), el("h3", "", local(item.name)), el("p", "", local(item.blurb)));
+  const hero = tile(item, "hero");
+  for (let i = 0; i < 3; i += 1) hero.append(el("i", `shop-twinkle n${i}`));
+  const chips = el("div", "shop-chips");
+  const chip = (id, text) => {
+    const node = el("span", "shop-chip");
+    node.append(icon(id), el("span", "", text));
+    return node;
+  };
+  chips.append(
+    el("span", `shop-chip cat ${item.category}`, t(`shop.cat.${item.category}`)),
+    chip("box", t("shop.days", { n: item.days })),
+    item.category === "snack" ? chip("memory", t("shop.fills", { n: item.snack.fullness })) : chip("star", t(item.category === "wear" ? "shop.use.wear" : "shop.use.place")),
+  );
+  top.append(hero, el("h3", "", local(item.name)), rating(item), chips, el("p", "", local(item.blurb)));
   const facts = el("div", "shop-facts");
   facts.append(price(item.price), el("span", "", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
   top.append(facts);
   const wish = shop.wishes.find((w) => w.item === item.id);
-  if (wish) top.append(el("p", "shop-wish-line", `${host.state().pet.name}：${local(wish.line)}`));
+  if (wish) {
+    const line = el("p", "shop-wish-line");
+    line.append(icon("heart"), el("span", "", `${host.state().pet.name}：${local(wish.line)}`));
+    top.append(line);
+  }
   nodes.push(top);
 
   const error = el("p", "error");
@@ -196,10 +246,12 @@ function itemPage(item) {
       const row = el("div", "shop-review");
       const head = el("div", "shop-review-head");
       head.append(el("strong", "", local(MOCHI[review.by] ?? { ja: review.by, en: review.by })), stars(review.stars));
-      row.append(head, el("p", "", local(review)));
+      const words = el("div", "shop-review-body");
+      words.append(head, el("p", "", local(review)));
+      row.append(face(review.by, "shop-face big"), words);
       list.append(row);
     }
-    nodes.push(el("h3", "shop-h", t("shop.reviews")), list);
+    nodes.push(el("h3", "shop-h", t("shop.reviews", { n: item.reviews.length })), list);
   }
   return nodes;
 }
