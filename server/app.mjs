@@ -15,11 +15,12 @@ import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
 import { decodeDataUrl, preparePhoto } from "./images.mjs";
 import { personaContext, describeGame } from "./context.mjs";
-import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter, markLater } from "./plans.mjs";
+import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter, markLater, markSeen, mayReact, whenFrom } from "./plans.mjs";
 import { playRecord, playNames } from "./plays.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
   PLAY_SCHEMA, playSystem, playUser, readPlayNote,
+  PLAN_REACT_SCHEMA, planReactSystem, planReactUser, readPlanReact,
   WATCH_SCHEMA, watchSystem, watchUser, readWatchNote, REMARK_SCHEMA, remarkSystem, remarkUser,
 } from "./prompts.mjs";
 import { playerDirName } from "./auth.mjs";
@@ -601,6 +602,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/plans": {
         const state = requireState(player);
         const plan = addPlan(state, state.sim.t, body, { guest: user.guest === true });
+        notePlan(player, state, plan);
         await player.store.save(state, { immediate: true });
         return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
       }
@@ -618,6 +620,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         const plan = askStop(state, state.sim.t, body.id);
         await player.store.save(state, { immediate: true });
         return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
+      // The page showed the day's greeting, or asked how a plan went: it is not said twice.
+      case "POST /api/plans/seen": {
+        const state = requireState(player);
+        markSeen(state, state.sim.t, { greet: body.greet === true, ask: body.ask ?? null });
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
       }
 
       // あとでね: the invitation's ticket folds away (it can still be taken up from the calendar or the app itself).
@@ -854,6 +864,41 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         player.store.save(state);
       })
       .catch((error) => log.warn("play note failed:", error?.code ?? error?.message ?? error))
+      .finally(() => {
+        player.noting -= 1;
+        notes.delete(task);
+        player.notes.delete(task);
+      });
+    notes.add(task);
+    (player.notes ??= new Set()).add(task);
+  }
+
+  // ------------------------------------------------------------ a new plan, answered
+
+  /**
+   * The pet says something of its own about a plan the player just added (plan.reaction). The page has a stock line
+   * meanwhile, and asks /api/wait to hear when this one is written. A few a day; none without the AI.
+   */
+  function notePlan(player, state, plan) {
+    if (!llm.configured || (player.noting ?? 0) >= 3 || !mayReact(state, state.sim.t)) return;
+    player.noting = (player.noting ?? 0) + 1;
+    const context = personaContext(state, state.sim.t, "en");
+    const task = llm
+      .json({
+        system: planReactSystem({ name: state.pet.name, form: currentForm(state), stage: context.stage }),
+        text: planReactUser({ plan, when: whenFrom(state, state.sim.t, plan) }),
+        schema: PLAN_REACT_SCHEMA,
+        maxTokens: 1024,
+        effort: "low",
+        timeoutMs: 30_000,
+      })
+      .then((raw) => {
+        const reaction = readPlanReact(raw);
+        if (player.state !== state || !state.plans?.includes(plan)) return; // reset, or the plan was deleted meanwhile
+        plan.reaction = reaction;
+        player.store.save(state);
+      })
+      .catch((error) => log.warn("plan reaction failed:", error?.code ?? error?.message ?? error))
       .finally(() => {
         player.noting -= 1;
         notes.delete(task);

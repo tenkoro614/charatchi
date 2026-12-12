@@ -331,7 +331,7 @@ export function planView(state, plan, t) {
   return {
     id: plan.id, owner: plan.owner, dayKey: plan.dayKey, time: plan.time, status: plan.status, title: plan.title,
     ...(plan.owner === "player"
-      ? { note: plan.note, remind: plan.remind }
+      ? { note: plan.note, remind: plan.remind, reaction: plan.reaction ?? null }
       : { type: plan.type, ref: plan.ref ?? null, icon: planIcon(plan), now: INVITING.includes(plan.type) ? null : plan.lines.invite, why: plan.lines.why, line: plan.lines[plan.status === "done" ? "done" : plan.status === "missed" ? "missed" : "invite"], stop: plan.stop === true }),
     past: planAt(state, plan) <= t,
     // When the page says it itself, if it is open: a reminder, or what the pet does by itself (`now`).
@@ -364,7 +364,15 @@ export function homePlans(state, t) {
   const all = plansOf(state).filter(live).sort(inOrder);
   const next = all.find((p) => p.owner === "player" && p.status === "planned" && p.dayKey > today && daysBetween(today, p.dayKey) <= 3);
   const invite = openInvitation(state, t);
+  const said = state.planSaid ?? {};
+  const awake = !isAsleep(t, tzOf(state));
+  const ahead = all.filter((p) => p.dayKey === today && p.status === "planned");
+  const ask = awake ? askAbout(state, t) : null;
   return {
+    // The first time the home screen shows on a day with plans still ahead, the pet says so (POST /api/plans/seen).
+    greet: awake && ahead.length && said.greeted !== today ? { count: ahead.length, title: ahead[0].title } : null,
+    // A plan of the player's that is over, which the pet would like to hear about.
+    ask: ask ? { id: ask.id, title: ask.title } : null,
     today: all.filter((p) => p.dayKey === today).map((p) => planView(state, p, t)),
     next: next ? { title: next.title, inDays: daysBetween(today, next.dayKey) } : null,
     // The pet's invitation that is open now (the ticket on the home screen); `answered`: the player said "later".
@@ -448,7 +456,7 @@ export function planNotice(state, t, { send = true } = {}) {
 
 // ---------------------------------------------------------------- for the AI (activities.mjs)
 
-const forAi = (plan) => ({ owner: plan.owner === "pet" ? "you" : "player", ...(plan.owner === "pet" ? { type: plan.type } : {}), title: typeof plan.title === "string" ? plan.title : plan.title.en, time: plan.time ?? "all day", ...(plan.note ? { note: plan.note } : {}) });
+const forAi = (plan) => ({ owner: plan.owner === "pet" ? "you" : "player", ...(plan.owner === "pet" ? { type: plan.type } : {}), title: typeof plan.title === "string" ? plan.title : plan.title.en, time: plan.time ?? "all day", ...(plan.note ? { note: plan.note } : {}), ...(plan.asked ? { youAskedHowItWent: true } : {}) });
 
 /** The plans of the day `key`, with how each stands at `t`: "still ahead" or "its time has come". */
 export function plansOfDay(state, key, t = state.sim?.t ?? 0) {
@@ -466,4 +474,54 @@ export function plansAround(state, key) {
     ahead: all.filter((p) => near(p, 1, 7)).map((p) => ({ ...forAi(p), inDays: daysBetween(key, p.dayKey) })),
     lately: all.filter((p) => near(p, -3, -1)).map((p) => ({ ...forAi(p), daysAgo: -daysBetween(key, p.dayKey) })),
   };
+}
+
+// ---------------------------------------------------------------- the pet's reactions
+
+/** How soon after a plan the pet asks how it went, and until when. */
+const ASK_AFTER = 30 * MINUTE;
+const ASK_UNTIL = 36 * HOUR;
+
+/**
+ * The plan the pet would ask about now: one of the player's that is over (half an hour ago at least, a day and a
+ * half at most; for one that lasted all day, from 18:00), not asked about yet. The latest first, twice a day at most.
+ */
+function askAbout(state, t) {
+  const today = dayKey(t, tzOf(state));
+  const asks = state.planSaid?.asks;
+  if (asks?.day === today && asks.n >= P.dayAsks) return null;
+  const over = (p) => (p.time ? planAt(state, p) : atDay(p.dayKey, 18, 0, tzOf(state)));
+  return plansOf(state)
+    .filter((p) => p.owner === "player" && p.status === "done" && !p.asked && t - over(p) >= ASK_AFTER && t - over(p) <= ASK_UNTIL)
+    .sort((a, b) => over(b) - over(a))[0] ?? null;
+}
+
+/** The page showed the day's greeting (`greet`) or asked about a plan (`ask`: its id): neither is said again. */
+export function markSeen(state, t, { greet = false, ask = null } = {}) {
+  const today = dayKey(t, tzOf(state));
+  const said = (state.planSaid ??= {});
+  if (greet) said.greeted = today;
+  if (ask != null) {
+    const plan = plansOf(state).find((p) => p.id === String(ask) && p.owner === "player");
+    if (plan && !plan.asked) {
+      plan.asked = true;
+      said.asks = { day: today, n: (said.asks?.day === today ? said.asks.n : 0) + 1 };
+    }
+  }
+}
+
+/** Whether the pet may answer one more new plan in its own words today (RULES.plans.dayReactions); counts it. */
+export function mayReact(state, t) {
+  const today = dayKey(t, tzOf(state));
+  const said = (state.planSaid ??= {});
+  const n = said.reacts?.day === today ? said.reacts.n : 0;
+  if (n >= P.dayReactions) return false;
+  said.reacts = { day: today, n: n + 1 };
+  return true;
+}
+
+/** "today", "tomorrow" or "in N days", for the AI. */
+export function whenFrom(state, t, plan) {
+  const days = daysBetween(dayKey(t, tzOf(state)), plan.dayKey);
+  return days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
 }

@@ -693,6 +693,10 @@ function renderStatusLine() {
   line.textContent = `${upLate}${t(`line.${pet.status}`)} ${tonight}`;
 }
 
+/** The home screen with nothing over it and nothing going on: the pet may speak up or show its ticket. */
+const homeIsBare = () =>
+  !$("home").hidden && !busy && !cutscenePlaying && !coach.running() && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking");
+
 /** よてい on the home screen: today's number on the icon, a dot while a plan of today is ahead, a line in the note. */
 function renderPlans() {
   const plans = state.plans ?? { today: [], next: null };
@@ -707,6 +711,29 @@ function renderPlans() {
   else if (plans.next) text = t("plans.line.ahead", { title: local(plans.next.title), n: plans.next.inDays });
   $("plan-line").textContent = text;
   $("plan-line").hidden = !text;
+}
+
+let planSpoken = 0; // when the pet last said something about the calendar by itself (real time)
+/**
+ * On the bare home screen the pet speaks of the calendar by itself: once a day what today holds, and later how a
+ * plan that is over went (the talk icon hops: the answer is an ordinary chat). The server is told, so neither repeats.
+ */
+function speakOfPlans() {
+  const plans = state.plans;
+  if (!plans || state.pet.asleep || plans.invitation || !homeIsBare() || Date.now() - planSpoken < 20_000) return;
+  if (plans.greet) {
+    planSpoken = Date.now();
+    const { count, title } = plans.greet;
+    say(t(count > 1 ? "plans.greet.many" : "plans.greet.one", { n: count, title: local(title) }), { ms: 6500 });
+    petView.react("excited", 3000);
+    api("/api/plans/seen", { greet: true }).then((result) => apply(result.state)).catch(() => {});
+  } else if (plans.ask && $("bubble").hidden) { // it does not talk over what it is already saying
+    planSpoken = Date.now();
+    say(pick("plans.ask", { title: local(plans.ask.title) }), { ms: 8000 });
+    petView.react("curious", 3000);
+    replay($("talk-btn"), "attention-once");
+    api("/api/plans/seen", { ask: plans.ask.id }).then((result) => apply(result.state)).catch(() => {});
+  }
 }
 
 let planChecked = null; // the game time up to which reminders have been looked at
@@ -770,6 +797,7 @@ function render() {
   renderPlans();
   remindPlans();
   renderInvite();
+  speakOfPlans();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
   for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
@@ -2191,7 +2219,7 @@ function bindUi() {
   wordPlanTimes();
   initInvite({
     state: () => state,
-    bare: () => !$("home").hidden && !busy && !cutscenePlaying && !coach.running() && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking"),
+    bare: homeIsBare,
     say: (text, ms) => say(text, { ms }),
     react: (mood) => petView.react(mood, 3500),
     hop: () => motion("hop", 600),
