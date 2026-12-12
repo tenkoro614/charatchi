@@ -674,12 +674,21 @@ function untilText(ms) {
 const homeIsBare = () =>
   !$("home").hidden && !busy && !cutscenePlaying && !coach.running() && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking");
 
-/** よてい on the home screen: today's number on the icon, and a dot while a plan of today is still ahead. */
+/** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
+const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans"];
+function renderBadges() {
+  for (const app of BADGE_APPS) {
+    const n = state.badges?.[app] ?? 0;
+    const mark = $(`badge-${app}`);
+    mark.textContent = n > 99 ? "99+" : String(n);
+    mark.hidden = n <= 0;
+  }
+}
+
+/** よてい on the home screen: the icon shows today's date. */
 function renderPlans() {
-  const plans = state.plans ?? { today: [] };
   const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
   $("plans-daynum").textContent = String(dayNum);
-  $("plans-dot").hidden = !plans.today.some((p) => p.status === "planned");
 }
 
 const COUNTDOWN_KEY = "charatchi.countdown";
@@ -798,9 +807,7 @@ function render() {
   feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
   playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
-  $("play-new").hidden = pet.asleep || !state.whatsNew?.games.length;
-  $("tv-new").hidden = pet.asleep || !state.whatsNew?.shows.length;
-  $("study-new").hidden = pet.asleep || !state.whatsNew?.study?.length;
+  renderBadges();
 
   const input = $("chat-input");
   input._i18nParams = { name: pet.name };
@@ -909,7 +916,6 @@ function handleEvents(events) {
     } else if (event.type === "diary") {
       toast(t("toast.diary"));
       play("diary");
-      $("diary-dot").hidden = false;
       $("diary-btn").classList.add("attention");
       setTimeout(() => $("diary-btn").classList.remove("attention"), 6000);
     }
@@ -1505,7 +1511,7 @@ function onPlayClosed() {
 // ------------------------------------------------------------------ journal
 
 async function openJournal() {
-  $("diary-dot").hidden = true;
+  if (state?.badges?.diary) api("/api/diary/read", {}).then((result) => apply(result.state)).catch(() => {});
   $("diary-btn").classList.remove("attention");
   journalData = null;
   $("journal").replaceChildren();

@@ -13,6 +13,7 @@ export { playViews, watchViews } from "./activities.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import { whatsNew } from "../public/news.js";
 import { topicOf, mark } from "../public/study/topics.js";
+import { badgeCounts } from "./badges.mjs";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -150,6 +151,7 @@ function clampMeters(pet) {
 export function advance(state, target, { frozen = false } = {}) {
   const result = { closed: [], revealed: null };
   const pet = state.pet;
+  state.diaryRead ??= diaryKeys(state).at(-1) ?? ""; // a save from before the diary counted what is unread: all read
   const tz = tzOf(state);
   while (state.sim.t < target) {
     const from = state.sim.t;
@@ -657,6 +659,7 @@ export function publicState(state, realNow, providers) {
   const evolutionWaiting =
     pet.pendingFormId != null ||
     Object.values(state.days).some((d) => d.evolution && ["queued", "drawing"].includes(d.evolution.status));
+  const plans = homePlans(state, now);
   return {
     realNow,
     gameNow: now,
@@ -697,7 +700,9 @@ export function publicState(state, realNow, providers) {
     events: state.events.slice(-20),
     chat: state.chat.slice(-40),
     // よてい: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
-    plans: { ...homePlans(state, now), push: state.push?.plans !== false },
+    plans: { ...plans, push: state.push?.plans !== false },
+    // The number each app's icon wears (badges.mjs).
+    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today }, { asleep: status === "asleep" }),
     rules: {
       low: RULES.low,
       high: RULES.high,
@@ -719,6 +724,19 @@ function diaryHeldBack(state, day) {
   if (!evo) return false;
   if (evo.status === "queued" || evo.status === "drawing") return true;
   return evo.status === "done" && evo.formId != null && evo.formId === state.pet.pendingFormId;
+}
+
+/** The days whose diary the player can read, oldest first. */
+function diaryKeys(state) {
+  return Object.values(state.days)
+    .filter((d) => d.closed && d.diaryStatus !== "none" && d.diary && !diaryHeldBack(state, d))
+    .map((d) => d.key)
+    .sort();
+}
+
+/** The player opened the diary: everything that is out has been read. */
+export function readDiary(state) {
+  state.diaryRead = diaryKeys(state).at(-1) ?? state.diaryRead ?? "";
 }
 
 export function journalView(state) {
