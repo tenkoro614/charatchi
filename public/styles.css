@@ -1162,3 +1162,44 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .pet-plan-why { position: static; margin: 0; max-width: none; }
 .diary-plans { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); }
 .pet-plan-why::before { display: none; }
+
+/* ---------- The pet's invitation: a ticket on the home screen (public/invite.js) ---------- */
+.ticket {
+  position: relative; z-index: 6; width: min(100%, 340px); margin: 0 auto; pointer-events: auto;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; padding: 10px 12px 10px 22px;
+  border: 3px solid var(--cocoa); border-radius: 16px; background: #fff2cf; box-shadow: 0 4px 0 var(--cocoa);
+}
+.ticket[hidden] { display: none; }
+/* The stub: a dashed line down the left, as on a ticket you tear. */
+.ticket::before { content: ""; position: absolute; left: 12px; top: 8px; bottom: 8px; border-left: 2.5px dashed var(--cocoa-soft); }
+.ticket-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 2.5px solid var(--cocoa); border-radius: 14px; background: #fff; font-size: 1.5rem; }
+.ticket-icon .ic { width: 1em; height: 1em; }
+.ticket-text { display: grid; min-width: 0; }
+.ticket-text small { font-size: 0.7rem; font-weight: 800; color: var(--cocoa-soft); }
+.ticket-text strong { font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+.ticket-buttons { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
+.ticket-buttons[hidden] { display: none; }
+.ticket-buttons .pill-btn { flex: 1; }
+.ticket-buttons .ticket-yes { flex: 1.4; background: var(--pink); color: #fff; }
+.ticket-stamp { position: absolute; right: 10px; top: 50%; width: 54px; height: 54px; transform: translateY(-50%) rotate(-12deg); }
+.ticket-stamp[hidden] { display: none; }
+.ticket-stamp .ic { width: 100%; height: 100%; }
+.ticket.stamped { padding-right: 70px; }
+.ticket.arrive { animation: ticketUp 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.ticket.stamped .ticket-stamp { animation: ticketStamp 0.4s 0.3s ease-out backwards; }
+.ticket.fold { animation: ticketFold 0.25s ease-in forwards; }
+.ticket.fly { animation: ticketFly 0.55s ease-in forwards; }
+@keyframes ticketUp { from { transform: translateY(120%) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ticketStamp { from { transform: translateY(-50%) rotate(-12deg) scale(2.4); opacity: 0; } to { transform: translateY(-50%) rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes ticketFold { to { transform: translateY(30%) scaleY(0.1); opacity: 0; } }
+@keyframes ticketFly { to { transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) scale(0.15) rotate(18deg); opacity: 0.2; } }
+/* The app the invitation is about wears a little ticket and hops now and then. */
+.ticket-badge { position: absolute; top: -8px; right: calc(50% - var(--tile) / 2 - 8px); width: 22px; height: 15px; border: 2px solid var(--cocoa); border-radius: 4px; background: #ffe08a; transform: rotate(12deg); box-shadow: 0 1.5px 0 var(--cocoa); }
+.ticket-badge::before { content: ""; position: absolute; left: 4px; top: 1px; bottom: 1px; border-left: 1.5px dashed var(--cocoa); }
+.ticket-badge[hidden] { display: none; }
+.action.invited .action-icon { animation: inviteHop 4s ease-in-out infinite; }
+.action.invited .dot { display: none; }
+@keyframes inviteHop { 0%, 82%, 100% { transform: none; } 87% { transform: translateY(-9px) rotate(-4deg); } 92% { transform: translateY(0); } 96% { transform: translateY(-4px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticket.arrive, .ticket.fold, .ticket.fly, .ticket.stamped .ticket-stamp, .action.invited .action-icon { animation: none; }
+}

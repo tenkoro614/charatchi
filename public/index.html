@@ -76,6 +76,18 @@
       </div>
 
       <div class="stage-footer">
+        <div class="ticket" id="ticket" role="group" aria-labelledby="ticket-from ticket-title" hidden>
+        <span class="ticket-icon" id="ticket-icon" aria-hidden="true"></span>
+        <div class="ticket-text">
+          <small id="ticket-from"></small>
+          <strong id="ticket-title"></strong>
+        </div>
+        <span class="ticket-stamp" id="ticket-stamp" aria-hidden="true" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg></span>
+        <div class="ticket-buttons" id="ticket-buttons">
+          <button type="button" class="pill-btn ticket-yes" id="ticket-yes" data-i18n="invite.yes">いいよ！</button>
+          <button type="button" class="pill-btn" id="ticket-later" data-i18n="invite.later">あとでね</button>
+        </div>
+      </div>
         <div class="hint" id="stage-hint" role="status" hidden></div>
       </div>
 
@@ -304,6 +316,7 @@
       </div>
       <p class="watch-bubble pet-plan-why" id="pet-plan-why"></p>
       <p class="fineprint" id="pet-plan-state" hidden></p>
+      <button type="button" class="primary-btn wide" id="pet-plan-join" data-i18n="plans.pet.join" hidden>いっしょに やる！</button>
       <button type="button" class="ghost-btn wide" id="pet-plan-stop" data-i18n="plans.pet.stop" hidden>やめてほしい</button>
       <div class="plan-delete-ask" id="pet-plan-stop-ask" hidden>
         <span id="pet-plan-stop-q"></span>

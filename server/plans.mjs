@@ -277,6 +277,25 @@ export function applyPetPlans(state, key, answer, t) {
   return changes;
 }
 
+/**
+ * The invitation that is open now: the pet's earliest plan to do something together whose time has come, until
+ * bedtime, while the pet is awake. One at a time; the next waits until this one is done or the day is over.
+ */
+export function openInvitation(state, t) {
+  if (isAsleep(t, tzOf(state))) return null;
+  return plansOf(state)
+    .filter((p) => p.owner === "pet" && p.status === "planned" && INVITING.includes(p.type) && planAt(state, p) <= t && t < bedtimeOf(state, p))
+    .sort(inOrder)[0] ?? null;
+}
+
+/** The player said "later" to an invitation: its ticket folds away and does not slide in again. */
+export function markLater(state, t, id) {
+  const plan = findPlan(state, id);
+  if (plan !== openInvitation(state, t)) throw new AppError("planLocked");
+  plan.invited = true;
+  return plan;
+}
+
 /** The player asks the pet to stop one of its plans: it decides tonight, in its diary (and will let it go). */
 export function askStop(state, t, id) {
   const plan = findPlan(state, id);
@@ -313,9 +332,10 @@ export function planView(state, plan, t) {
     id: plan.id, owner: plan.owner, dayKey: plan.dayKey, time: plan.time, status: plan.status, title: plan.title,
     ...(plan.owner === "player"
       ? { note: plan.note, remind: plan.remind }
-      : { type: plan.type, ref: plan.ref ?? null, icon: planIcon(plan), why: plan.lines.why, line: plan.lines[plan.status === "done" ? "done" : plan.status === "missed" ? "missed" : "invite"], stop: plan.stop === true }),
+      : { type: plan.type, ref: plan.ref ?? null, icon: planIcon(plan), now: INVITING.includes(plan.type) ? null : plan.lines.invite, why: plan.lines.why, line: plan.lines[plan.status === "done" ? "done" : plan.status === "missed" ? "missed" : "invite"], stop: plan.stop === true }),
     past: planAt(state, plan) <= t,
-    remindAt: plan.owner === "player" ? remindAt(state, plan) : null, // the page says it then, if it is open
+    // When the page says it itself, if it is open: a reminder, or what the pet does by itself (`now`).
+    remindAt: plan.owner === "player" ? remindAt(state, plan) : INVITING.includes(plan.type) ? null : planAt(state, plan),
   };
 }
 
@@ -337,15 +357,18 @@ export function plansView(state, t, from, to) {
 
 /**
  * What the home screen needs of the calendar on every poll: today's plans, and the next one of the player's that
- * is one to three days ahead (the pet counts the days to it).
+ * is one to three days ahead (the pet counts the days to it), and the pet's invitation if one is open.
  */
 export function homePlans(state, t) {
   const today = dayKey(t, tzOf(state));
   const all = plansOf(state).filter(live).sort(inOrder);
   const next = all.find((p) => p.owner === "player" && p.status === "planned" && p.dayKey > today && daysBetween(today, p.dayKey) <= 3);
+  const invite = openInvitation(state, t);
   return {
     today: all.filter((p) => p.dayKey === today).map((p) => planView(state, p, t)),
     next: next ? { title: next.title, inDays: daysBetween(today, next.dayKey) } : null,
+    // The pet's invitation that is open now (the ticket on the home screen); `answered`: the player said "later".
+    invitation: invite ? { id: invite.id, type: invite.type, ref: invite.ref ?? null, title: invite.title, line: invite.lines.invite, icon: planIcon(invite), answered: invite.invited === true } : null,
   };
 }
 
@@ -376,6 +399,8 @@ function sayAt(state, due) {
  *   { kind: "planSoon", title, time, early }   a plan's reminder (early: 30 minutes before)
  *   { kind: "planNight", title, time }          said the evening before, for a reminder that falls in the night
  *   { kind: "planMorning", title, count }       at waking, for the day's plans that asked for the morning
+ *   { kind: "planInvite", title, line }         the pet's invitation, when its time has come (first of all)
+ *   { kind: "planCheer", title, line }          the pet cheers when the player's plan begins
  * What is due is marked as said whether or not it is sent: `send` is false while the player is looking (the page
  * shows it), and a reminder more than an hour late is dropped. With several due, the earliest is the one sent.
  */
@@ -401,6 +426,12 @@ export function planNotice(state, t, { send = true } = {}) {
     calendar.morning = today;
     const plans = plansOf(state).filter((p) => live(p) && p.dayKey === today && (p.owner === "pet" || p.remind === "morning")).sort(inOrder);
     if (plans.length && t - woke <= LATE_MS) due.push({ at: woke, notice: { kind: "planMorning", title: plans[0].title, count: plans.length } });
+  }
+  // The pet invites the player when the time of something it planned to do together has come.
+  const invite = openInvitation(state, t);
+  if (invite && !invite.said?.at) {
+    (invite.said ??= {}).at = true;
+    if (t - planAt(state, invite) <= LATE_MS) due.push({ at: planAt(state, invite) - 1, notice: { kind: "planInvite", title: invite.title, line: invite.lines.invite } });
   }
   // The pet cheers the player on when the plan it cheers for begins.
   for (const plan of plansOf(state)) {

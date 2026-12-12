@@ -15,7 +15,7 @@ import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
 import { decodeDataUrl, preparePhoto } from "./images.mjs";
 import { personaContext, describeGame } from "./context.mjs";
-import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter } from "./plans.mjs";
+import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter, markLater } from "./plans.mjs";
 import { playRecord, playNames } from "./plays.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
@@ -618,6 +618,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         const plan = askStop(state, state.sim.t, body.id);
         await player.store.save(state, { immediate: true });
         return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
+      // あとでね: the invitation's ticket folds away (it can still be taken up from the calendar or the app itself).
+      case "POST /api/plans/later": {
+        const state = requireState(player);
+        markLater(state, state.sim.t, body.id);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
       }
 
       case "POST /api/plans/delete": {

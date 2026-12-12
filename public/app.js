@@ -14,6 +14,7 @@ import { startMochibaseball } from "./games/mochibaseball.js";
 import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
 import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
+import { initInvite, renderInvite, planKept, acceptInvite } from "./invite.js";
 import { byNewest, GAME_RELEASED } from "./news.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
@@ -717,7 +718,8 @@ function remindPlans() {
   if (state.pet.asleep) return;
   const due = (state.plans?.today ?? []).find((p) => p.remindAt != null && p.remindAt > since && p.remindAt <= now);
   if (!due) return;
-  say(t(due.remind === "before30" ? "plans.soon.before" : "plans.soon.at", { title: local(due.title) }), { ms: 8000 });
+  // A plan of the pet's own that it does by itself, or its cheer, is said in its own words.
+  say(due.owner === "pet" ? local(due.now) : t(due.remind === "before30" ? "plans.soon.before" : "plans.soon.at", { title: local(due.title) }), { ms: 8000 });
   petView.react("excited", 3000);
   replay($("plans-btn"), "attention-once");
 }
@@ -767,6 +769,7 @@ function render() {
 
   renderPlans();
   remindPlans();
+  renderInvite();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
   for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
@@ -998,6 +1001,7 @@ async function onChat(event) {
     const result = await api("/api/chat", { text, lang: lang() });
     busy = false;
     apply(result.state);
+    planKept(result.planDone);
     petView.react(result.mood, 5000);
     play("reply");
     say(result.reply, { ms: 6000 });
@@ -1220,6 +1224,7 @@ async function onFeedSubmit(event) {
     stopMunching();
     busy = false;
     apply(result.state);
+    planKept(result.planDone);
     petView.react(result.mood, 7000);
     motion("hop", 600);
     play("yum");
@@ -1398,6 +1403,7 @@ async function runGame(game) {
     area.append(el("p", "error", error.message));
     return;
   }
+  planKept(response.planDone);
   // The pet now writes down how the game felt. Holding this request open keeps the server at it until the note
   // is saved (a host that pauses between requests would otherwise stop halfway); nothing here waits for it.
   api("/api/wait").catch(() => {});
@@ -2152,6 +2158,7 @@ function bindUi() {
     guest: () => Boolean(user?.guest),
     onWatched: (result) => {
       apply(result.state);
+      planKept(result.planDone);
       journalData = null; // the memory of it is new
     },
   });
@@ -2162,7 +2169,10 @@ function bindUi() {
   });
   initStudy({
     form: () => shownForm ?? state.form,
-    onStudied: (result) => apply(result.state),
+    onStudied: (result) => {
+      apply(result.state);
+      planKept(result.planDone);
+    },
   });
   $("plans-btn").addEventListener("click", () => {
     if (!state?.pet || busy || coach.running()) return;
@@ -2174,9 +2184,28 @@ function bindUi() {
     name: () => state.pet.name,
     today: () => new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(0, 10),
     todayPlans: () => state.plans?.today ?? [],
+    invitation: () => (state.pet.asleep ? null : state.plans?.invitation ?? null),
+    join: (plan) => acceptInvite(plan),
     onChanged: (next) => apply(next),
   });
   wordPlanTimes();
+  initInvite({
+    state: () => state,
+    bare: () => !$("home").hidden && !busy && !cutscenePlaying && !coach.running() && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking"),
+    say: (text, ms) => say(text, { ms }),
+    react: (mood) => petView.react(mood, 3500),
+    hop: () => motion("hop", 600),
+    onState: (next) => apply(next),
+    // いいよ！: the app the plan is about opens, on the very game or lesson when it names one.
+    start(type, ref) {
+      lastInteraction = Date.now();
+      if (type === "game") {
+        openPlay();
+        document.querySelector(`#game-picker .game-card[data-game="${ref}"]`)?.click();
+      } else if (type === "study") openStudy({ topic: ref });
+      else $({ video: "watch-btn", snack: "feed-btn", talk: "talk-btn" }[type]).click();
+    },
+  });
   $("diary-btn").addEventListener("click", openJournal);
 
   // Feed sheet
