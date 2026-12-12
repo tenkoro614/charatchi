@@ -1058,7 +1058,11 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-pet .watch-bubble { margin-bottom: 24px; }
 .study-card, .study-hero { position: relative; }
 /* room on the right so a passed topic's hanamaru never sits on its title */
-.study-card.passed { padding-right: 40px; }
+.study-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: var(--paper); }
+.study-art { display: block; width: 100%; aspect-ratio: 48 / 11; object-fit: cover; border-bottom: 3px solid var(--cocoa); border-radius: 17px 17px 0 0; background: #fde6ec; }
+.study-card-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px 12px; }
+.study-card .study-teacher { width: 60px; height: 60px; }
+.study-card .study-hanamaru { top: -10px; right: -6px; }
 .study-hero.passed > div { padding-right: 40px; }
 .study-hanamaru { position: absolute; top: -12px; right: -8px; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, var(--paper) 62%, transparent 63%); transform: rotate(-12deg); pointer-events: none; }
 .study-hanamaru .ic { width: 100%; height: 100%; }

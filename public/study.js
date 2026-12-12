@@ -131,7 +131,14 @@ function listScreen() {
     card.dataset.topic = item.id;
     const text = el("span", "study-card-text");
     text.append(el("small", "", local(item.subject)), el("strong", "", local(item.title)), el("span", "", local(item.summary)), badges(item.id));
-    card.append(teacher(item.teacher), text);
+    // The lesson's own picture runs across the top of its card (public/assets/study/<id>.svg).
+    const art = el("img", "study-art");
+    art.src = `/assets/study/${item.id}.svg`;
+    art.alt = "";
+    art.addEventListener("error", () => art.remove());
+    const row = el("span", "study-card-row");
+    row.append(teacher(item.teacher), text);
+    card.append(art, row);
     if (done(item.id).passed) {
       card.classList.add("passed");
       card.append(hanamaru());
