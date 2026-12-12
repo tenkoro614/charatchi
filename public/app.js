@@ -1672,6 +1672,12 @@ function diaryEntry(day, formsById) {
   card.append(head);
   if (day.diary) {
     card.append(el("h3", "", local(day.diary.title)), el("p", "", local(day.diary.body)));
+    // What the pet changed on its own calendar that night.
+    if (day.planChanges?.length) {
+      const list = el("ul", "diary-plans");
+      for (const change of day.planChanges) list.append(el("li", "", t(`plans.diary.${change.op}`, { title: local(change.title) })));
+      card.append(list);
+    }
   } else {
     card.append(el("p", "", t(`diary.status.${day.diaryStatus}`) || ""));
   }

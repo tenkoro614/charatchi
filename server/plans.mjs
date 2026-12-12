@@ -5,8 +5,12 @@
 //
 //   Plan = { id, owner: "player" | "pet", dayKey: "YYYY-MM-DD", time: "HH:MM" | null (all day), createdAt,
 //            status: "planned" | "done" | "missed" | "cancelled", doneAt, said: {} (the notices already sent),
-//            player plans: title (text), note, remind: "none" | "at" | "before30" | "morning" }
-import { RULES, MINUTE, HOUR } from "./rules.mjs";
+//            player plans: title (text), note, remind: "none" | "at" | "before30" | "morning",
+//            pet plans: type (PLAN_TYPES), ref (a game, a topic, or the player's plan it cheers), title { ja, en },
+//                       lines { why, invite, done, missed } each { ja, en }, stop (the player asked it to stop) }
+import { RULES, MINUTE, HOUR, GAMES } from "./rules.mjs";
+import { GAME_ICONS } from "../public/icons.js";
+import { topicOf } from "../public/study/topics.js";
 import { AppError } from "./errors.mjs";
 import { SERVER_TZ, dayKey, daysBetween, atDay, hourOf, isAsleep } from "./clock.mjs";
 
@@ -102,6 +106,9 @@ export function editPlan(state, t, id, input) {
   if (fields.dayKey !== plan.dayKey) assertRoom(state, t, fields, { except: plan });
   if (fields.dayKey !== plan.dayKey || fields.time !== plan.time || fields.remind !== plan.remind) plan.said = {};
   Object.assign(plan, fields);
+  for (const cheer of plansOf(state)) {
+    if (cheer.owner === "pet" && cheer.type === "cheer" && cheer.ref === plan.id && cheer.status === "planned") Object.assign(cheer, cheerWhen(plan), { said: {} });
+  }
   syncPlans(state, t);
   return plan;
 }
@@ -111,17 +118,186 @@ export function removePlan(state, id) {
   const plan = findPlan(state, id);
   if (plan.owner !== "player") throw new AppError("planLocked");
   state.plans = plansOf(state).filter((p) => p !== plan);
+  // The pet was going to cheer for it: that plan goes too.
+  for (const cheer of state.plans) if (cheer.owner === "pet" && cheer.type === "cheer" && cheer.ref === plan.id && cheer.status === "planned") cheer.status = "cancelled";
 }
 
 /** Settles what the clock has passed: a player's plan is done once its moment has come. */
 export function syncPlans(state, t) {
   for (const plan of plansOf(state)) {
     if (plan.status !== "planned") continue;
-    if (plan.owner === "player" && planAt(state, plan) <= t) {
-      plan.status = "done";
-      plan.doneAt = planAt(state, plan);
+    const at = planAt(state, plan);
+    if (plan.owner === "player" || !INVITING.includes(plan.type)) {
+      // The player's plans, and what the pet does by itself (or cheers for), are done once their moment has come.
+      if (at <= t) Object.assign(plan, { status: "done", doneAt: at });
+    } else if (bedtimeOf(state, plan) <= t) {
+      plan.status = "missed"; // an invitation nobody took up before bedtime
     }
   }
+}
+
+// ---------------------------------------------------------------- the pet's own plans
+
+/** What the pet may plan. The first five invite the player to do something together; the last two do not. */
+export const PLAN_TYPES = Object.freeze(["game", "study", "video", "snack", "talk", "solo", "cheer"]);
+export const INVITING = Object.freeze(["game", "study", "video", "snack", "talk"]);
+const TYPE_ICONS = { study: "book", video: "phone", snack: "memory", talk: "chat", solo: "star", cheer: "heart" };
+const planIcon = (plan) => (plan.type === "game" ? GAME_ICONS[plan.ref] ?? "ball" : TYPE_ICONS[plan.type] ?? "star");
+
+const N = (ja, en) => ({ ja, en });
+/** What the pet says at each moment of a plan when its own words are missing (first person, like its diary). */
+export const STOCK_LINES = Object.freeze({
+  game: { why: N("もういっかい あそびたいな。", "I want to play again."), invite: N("いっしょに あそぼ！ まってたよ。", "Let's play! I've been waiting."), done: N("やった〜！ やくそく まもれたね。", "Yay! We kept our plan."), missed: N("きょうは あそべなかったな…", "We didn't get to play today…") },
+  study: { why: N("もっと わかるように なりたいな。", "I want to understand more."), invite: N("べんきょうの じかんだよ。いっしょに やろう！", "It's study time. Let's do it together!"), done: N("いっしょに がんばれて うれしい！", "I'm glad we worked on it together!"), missed: N("きょうは べんきょう できなかったな…", "We didn't study today…") },
+  video: { why: N("いっしょに みると たのしいから。", "It's more fun to watch together."), invite: N("どうがを みる じかん！ となりに きてね。", "Video time! Come sit with me."), done: N("いっしょに みられて たのしかった〜！", "Watching together was so fun!"), missed: N("ひとりで がまん したよ…", "I waited by myself…") },
+  snack: { why: N("おやつが たのしみ なんだ〜。", "I'm looking forward to a snack."), invite: N("ぐぅ〜… おやつの じかんだよ！", "Grumble… it's snack time!"), done: N("おいしかった〜！ しあわせ。", "That was yummy! I'm so happy."), missed: N("おやつ、たべそこねちゃった…", "I missed my snack…") },
+  talk: { why: N("きみに ききたい ことが あるんだ。", "There's something I want to ask you."), invite: N("ねえねえ、おはなし しよう？", "Hey, hey, can we talk?"), done: N("おはなし できて うれしかった！", "I'm happy we got to talk!"), missed: N("おはなし したかったな…", "I wanted to talk…") },
+  solo: { why: N("たまには のんびり したいな。", "Sometimes I like to take it easy."), invite: N("いまから じぶんの じかん だよ。", "It's my own little time now."), done: N("のんびり できたよ。", "I had a nice quiet time."), missed: N("できなかったな…", "It didn't happen…") },
+  cheer: { why: N("きみの だいじな 日だから。", "Because it's your big day."), invite: N("がんばってね！ ここで おうえん してるよ。", "Good luck! I'm cheering for you here."), done: N("おうえん、とどいたかな？", "I hope you heard me cheering."), missed: N("おうえん したかったな…", "I wanted to cheer…") },
+});
+
+/** 22:00 of a plan's day: an invitation is open until then. */
+function bedtimeOf(state, plan) {
+  return atDay(plan.dayKey, RULES.sleepHour, 0, tzOf(state));
+}
+
+/** A cheer happens with the plan it cheers for (in the morning, for one that lasts all day). */
+const cheerWhen = (theirs) => ({ dayKey: theirs.dayKey, time: theirs.time ?? P.petFrom });
+
+const URLISH = /https?:|www\.|\w\.(com|net|org|jp|io)\b/i;
+/** Words in both languages, cleaned and cut to `max`; null when either is missing. */
+function cleanBi(value, max) {
+  const ja = cleanText(value?.ja, max);
+  const en = cleanText(value?.en, max * 2);
+  return ja && en ? { ja, en } : null;
+}
+
+/** What the diary's AI is told about the calendar so that it can plan (prompts.mjs explains the rules). */
+export function petPlanBrief(state, key) {
+  const mine = plansOf(state).filter((p) => p.owner === "pet");
+  const planned = mine.filter((p) => p.status === "planned");
+  const within = (p) => daysBetween(key, p.dayKey) >= 1 && daysBetween(key, p.dayKey) <= P.petAhead;
+  return {
+    myPlans: planned.map((p) => ({ id: p.id, type: p.type, ref: p.ref ?? "", title: p.title.en, inDays: daysBetween(key, p.dayKey), time: p.time })),
+    missedToday: mine.filter((p) => p.status === "missed" && p.dayKey === key).map((p) => ({ id: p.id, type: p.type, title: p.title.en, movedBefore: p.moved === true })),
+    asksToStop: planned.filter((p) => p.stop).map((p) => p.id),
+    canAdd: Math.max(0, P.petFuture - planned.length),
+    playerPlans: plansOf(state).filter((p) => p.owner === "player" && p.status === "planned" && within(p)).map((p) => ({ id: p.id, title: p.title, inDays: daysBetween(key, p.dayKey), time: p.time ?? "all day" })),
+    games: [...GAMES],
+    lessons: Object.keys(state.study ?? {}).length ? Object.values(state.study).map((p) => ({ id: p.topic, passed: p.passed === true })) : [],
+  };
+}
+
+/**
+ * The pet changes its own calendar, as its diary's AI asked (`answer`: the `plans` of DIARY_SCHEMA), for the diary
+ * of the day `key`. Everything is checked here; an item that is not allowed is left out and the rest go on. A plan
+ * the player asked to stop is cancelled whatever the AI answered. Returns what changed: [{ op, id, title }].
+ */
+export function applyPetPlans(state, key, answer, t) {
+  const changes = [];
+  const all = () => plansOf(state);
+  const mine = (id) => all().find((p) => p.owner === "pet" && p.id === String(id ?? ""));
+  const planned = () => all().filter((p) => p.owner === "pet" && p.status === "planned");
+  const cancel = (plan) => {
+    plan.status = "cancelled";
+    changes.push({ op: "cancel", id: plan.id, title: plan.title });
+  };
+  const items = (Array.isArray(answer) ? answer : []).slice(0, P.petChanges);
+
+  /** The checked fields of a plan to add or move to, or null. */
+  const read = (item, old = null) => {
+    const type = String(item?.type ?? old?.type ?? "");
+    if (!PLAN_TYPES.includes(type)) return null;
+    let ref = String(item?.ref ?? old?.ref ?? "") || null;
+    let when;
+    if (type === "cheer") {
+      const theirs = all().find((p) => p.owner === "player" && p.id === ref && p.status === "planned");
+      if (!theirs || daysBetween(key, theirs.dayKey) < 1 || daysBetween(key, theirs.dayKey) > P.petAhead) return null;
+      when = cheerWhen(theirs);
+    } else {
+      if (type === "game" ? !GAMES.includes(ref) : type === "study" ? !topicOf(ref) : false) return null;
+      if (type !== "game" && type !== "study") ref = null;
+      const inDays = Number(item?.inDays);
+      const time = String(item?.time ?? "");
+      if (!Number.isInteger(inDays) || inDays < 1 || inDays > P.petAhead) return null;
+      if (!TIME.test(time) || time < P.petFrom || time > P.petTo) return null;
+      when = { dayKey: dayAfter(key, inDays), time };
+    }
+    const title = cleanBi(item?.title, P.title) ?? old?.title;
+    if (!title || URLISH.test(title.ja) || URLISH.test(title.en)) return null;
+    const lines = {};
+    for (const moment of ["why", "invite", "done", "missed"]) {
+      const said = cleanBi(item?.[moment], P.line);
+      lines[moment] = said && !URLISH.test(said.ja + said.en) ? said : old?.lines?.[moment] ?? STOCK_LINES[type][moment];
+    }
+    return { type, ref, ...when, title, lines };
+  };
+  /** Room for one more on that day, and nothing of the same kind there already. */
+  const fits = (fields, except = null) => {
+    const others = planned().filter((p) => p !== except);
+    if (others.length >= P.petFuture) return false;
+    const sameDay = others.filter((p) => p.dayKey === fields.dayKey);
+    return sameDay.length < P.petPerDay && !sameDay.some((p) => p.type === fields.type && (p.ref ?? null) === fields.ref);
+  };
+  const add = (fields, extra = {}) => {
+    const plan = { id: nextPlanId(state), owner: "pet", ...fields, createdAt: t, status: "planned", doneAt: null, stop: false, said: {}, ...extra };
+    (state.plans ??= []).push(plan);
+    changes.push({ op: "add", id: plan.id, title: plan.title });
+  };
+
+  for (const item of items) {
+    const op = String(item?.op ?? "");
+    if (op === "add") {
+      const fields = read(item);
+      if (fields && fits(fields)) add(fields);
+      continue;
+    }
+    const plan = mine(item?.id);
+    const missedToday = plan?.status === "missed" && plan.dayKey === key;
+    if (!plan || !(plan.status === "planned" || missedToday)) continue;
+    if (op === "cancel") {
+      if (plan.status === "planned") cancel(plan);
+    } else if (op === "change" && !plan.stop) {
+      const fields = read(item, plan);
+      if (!fields) continue;
+      if (missedToday) {
+        // What was missed stays missed on its day; it is tried again as a new plan, once.
+        if (!plan.moved && fits(fields)) {
+          plan.moved = true;
+          add(fields, { moved: true });
+        }
+      } else if (fits(fields, plan)) {
+        Object.assign(plan, fields, { said: {} });
+        changes.push({ op: "change", id: plan.id, title: plan.title });
+      }
+    }
+  }
+  // The player asked for these to stop: they stop, whatever the answer said.
+  for (const plan of planned()) if (plan.stop) cancel(plan);
+  return changes;
+}
+
+/** The player asks the pet to stop one of its plans: it decides tonight, in its diary (and will let it go). */
+export function askStop(state, t, id) {
+  const plan = findPlan(state, id);
+  if (plan.owner !== "pet" || plan.status !== "planned" || planAt(state, plan) <= t) throw new AppError("planLocked");
+  plan.stop = true;
+  return plan;
+}
+
+/**
+ * Something the pet and the player just did together (`action`: { type: one of INVITING, ref: the game or the
+ * topic }). If the pet had planned exactly that for today and its time has come, the plan is done. Returns it.
+ */
+export function plansAfter(state, t, action) {
+  const today = dayKey(t, tzOf(state));
+  const plan = plansOf(state)
+    .filter((p) => p.owner === "pet" && p.status === "planned" && p.type === action.type && p.dayKey === today && planAt(state, p) <= t)
+    .filter((p) => (p.type === "game" || p.type === "study" ? p.ref === action.ref : true))
+    .sort(inOrder)[0];
+  if (!plan) return null;
+  Object.assign(plan, { status: "done", doneAt: t });
+  return plan;
 }
 
 /** Forgets plans long past (called when a day closes). */
@@ -135,7 +311,9 @@ export function prunePlans(state, t) {
 export function planView(state, plan, t) {
   return {
     id: plan.id, owner: plan.owner, dayKey: plan.dayKey, time: plan.time, status: plan.status, title: plan.title,
-    ...(plan.owner === "player" ? { note: plan.note, remind: plan.remind } : {}),
+    ...(plan.owner === "player"
+      ? { note: plan.note, remind: plan.remind }
+      : { type: plan.type, ref: plan.ref ?? null, icon: planIcon(plan), why: plan.lines.why, line: plan.lines[plan.status === "done" ? "done" : plan.status === "missed" ? "missed" : "invite"], stop: plan.stop === true }),
     past: planAt(state, plan) <= t,
     remindAt: plan.owner === "player" ? remindAt(state, plan) : null, // the page says it then, if it is open
   };
@@ -221,8 +399,16 @@ export function planNotice(state, t, { send = true } = {}) {
   const calendar = (state.planSaid ??= {});
   if (t >= woke && !isAsleep(t, tz) && calendar.morning !== today) {
     calendar.morning = today;
-    const plans = plansOf(state).filter((p) => p.owner === "player" && live(p) && p.dayKey === today && p.remind === "morning").sort(inOrder);
+    const plans = plansOf(state).filter((p) => live(p) && p.dayKey === today && (p.owner === "pet" || p.remind === "morning")).sort(inOrder);
     if (plans.length && t - woke <= LATE_MS) due.push({ at: woke, notice: { kind: "planMorning", title: plans[0].title, count: plans.length } });
+  }
+  // The pet cheers the player on when the plan it cheers for begins.
+  for (const plan of plansOf(state)) {
+    if (plan.owner !== "pet" || plan.type !== "cheer" || plan.status === "cancelled" || plan.said?.at) continue;
+    const at = planAt(state, plan);
+    if (at > t || isAsleep(at, tz)) continue;
+    (plan.said ??= {}).at = true;
+    if (t - at <= LATE_MS) due.push({ at, notice: { kind: "planCheer", title: plan.title, line: plan.lines.invite } });
   }
   if (!send || off || !due.length) return null;
   due.sort((a, b) => a.at - b.at);
@@ -231,14 +417,14 @@ export function planNotice(state, t, { send = true } = {}) {
 
 // ---------------------------------------------------------------- for the AI (activities.mjs)
 
-const forAi = (plan) => ({ owner: plan.owner === "pet" ? "you" : "player", title: typeof plan.title === "string" ? plan.title : plan.title.en, time: plan.time ?? "all day", ...(plan.note ? { note: plan.note } : {}) });
+const forAi = (plan) => ({ owner: plan.owner === "pet" ? "you" : "player", ...(plan.owner === "pet" ? { type: plan.type } : {}), title: typeof plan.title === "string" ? plan.title : plan.title.en, time: plan.time ?? "all day", ...(plan.note ? { note: plan.note } : {}) });
 
 /** The plans of the day `key`, with how each stands at `t`: "still ahead" or "its time has come". */
 export function plansOfDay(state, key, t = state.sim?.t ?? 0) {
   return plansOf(state)
     .filter((p) => live(p) && p.dayKey === key)
     .sort(inOrder)
-    .map((p) => ({ ...forAi(p), outcome: planAt(state, p) <= t ? "its time has come" : "still ahead" }));
+    .map((p) => ({ ...forAi(p), outcome: p.owner === "pet" && p.status !== "planned" ? (p.status === "done" ? "done together" : "missed") : planAt(state, p) <= t ? "its time has come" : "still ahead" }));
 }
 
 /** What is on the calendar around the day `key`: the next week (`ahead`) and the last three days (`lately`). */

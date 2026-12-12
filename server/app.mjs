@@ -15,7 +15,7 @@ import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
 import { decodeDataUrl, preparePhoto } from "./images.mjs";
 import { personaContext, describeGame } from "./context.mjs";
-import { addPlan, editPlan, removePlan, plansView, planView } from "./plans.mjs";
+import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter } from "./plans.mjs";
 import { playRecord, playNames } from "./plays.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
@@ -326,6 +326,11 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
   }
 
   const view = (player) => publicState(player.state, now(), providers());
+  /** The pet's plan that what was just done together fulfils, if it had one for now (plans.mjs), as the page gets it. */
+  const planDone = (state, type, ref = null) => {
+    const plan = plansAfter(state, state.sim.t, { type, ref });
+    return plan ? { planDone: planView(state, plan, state.sim.t) } : {};
+  };
   /** Every episode as the phone lists it: likes and comments (shows.mjs), and how often it has been watched. */
   async function showList(player) {
     const plays = await tally.of("shows");
@@ -552,10 +557,11 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/play": {
         const state = requireState(player);
         const { delta, event } = applyPlay(state, state.sim.t, body.game, body.result);
+        const kept = planDone(state, "game", event.game);
         await player.store.save(state, { immediate: true });
         await tally.add("games", event.game);
         notePlay(player, state, event);
-        return send(res, 200, { delta, state: view(player) });
+        return send(res, 200, { delta, ...kept, state: view(player) });
       }
 
       // Mochi TV: the pet watches an episode on its phone (public/shows/, public/watch.js).
@@ -579,10 +585,11 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/watch": {
         const state = requireState(player);
         const { delta, first, enough, seen } = applyWatch(state, state.sim.t, body.show);
+        const kept = planDone(state, "video");
         await player.store.save(state, { immediate: true });
         await tally.add("shows", seen.show);
         if (first) noteWatch(player, state, seen, user);
-        return send(res, 200, { delta, first, enough, state: view(player) });
+        return send(res, 200, { delta, first, enough, ...kept, state: view(player) });
       }
 
       // よてい: the calendar (server/plans.mjs, public/plans.js).
@@ -605,6 +612,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
       }
 
+      // The player asks the pet to drop one of its own plans; it lets it go in tonight's diary.
+      case "POST /api/plans/stop": {
+        const state = requireState(player);
+        const plan = askStop(state, state.sim.t, body.id);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
       case "POST /api/plans/delete": {
         const state = requireState(player);
         removePlan(state, body.id);
@@ -621,8 +636,9 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/study": {
         const state = requireState(player);
         const { delta, result, progress, enough } = applyStudy(state, state.sim.t, String(body.topic), { lesson: body.lesson === true, answers: body.answers });
+        const kept = planDone(state, "study", String(body.topic));
         await player.store.save(state, { immediate: true });
-        return send(res, 200, { delta, result, progress, enough, study: state.study, state: view(player) });
+        return send(res, 200, { delta, result, progress, enough, ...kept, study: state.study, state: view(player) });
       }
 
       case "POST /api/shows/like": {
@@ -744,9 +760,10 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       const memoryId = nextId(state, "m");
       await player.store.writeMemory(memoryId, photo.full, photo.thumb);
       const { memory, delta } = applyFeed(state, state.sim.t, { memoryId, caption, taste });
+      const kept = planDone(state, "snack");
       if (fal.configured && queueFirstEvolution(state, state.sim.t, memoryId)) player.jobs.kick();
       await player.store.save(state, { immediate: true });
-      return { memory: memoryView(state, memory), mood: memory.mood, delta, state: view(player) };
+      return { memory: memoryView(state, memory), mood: memory.mood, delta, ...kept, state: view(player) };
     } finally {
       player.feeding = false;
     }
@@ -782,8 +799,9 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       sync(player);
       assertAwake(state, state.sim.t);
       const { delta } = applyChat(state, state.sim.t, { text, reply, mood });
+      const kept = planDone(state, "talk");
       player.store.save(state);
-      return { reply, mood, delta, state: view(player) };
+      return { reply, mood, delta, ...kept, state: view(player) };
     } finally {
       player.chats -= 1;
     }

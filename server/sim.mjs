@@ -630,6 +630,8 @@ export function dayView(state, day, { plays = false } = {}) {
       : null,
     care: careSummary(day),
     counts: dayCounts(day),
+    // What the pet changed on its own calendar that night (plans.mjs): [{ op: "add" | "change" | "cancel", title }].
+    planChanges: (day.planChanges ?? []).map((c) => ({ op: c.op, title: c.title })),
     memories: state.memories.filter((m) => ids.has(m.id)).map((m) => memoryView(state, m)),
     ...(plays ? { plays: playViews(day) } : {}),
   };
