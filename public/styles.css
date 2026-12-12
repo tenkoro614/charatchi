@@ -188,12 +188,11 @@ img { max-width: 100%; }
 
 /* Meters */
 .widgets { display: flex; align-items: flex-start; gap: 8px; }
-.meters, .note {
+.meters {
   display: flex; flex-direction: column; gap: 5px; padding: 8px 11px 9px; border: 2.5px solid var(--cocoa); border-radius: 20px;
   background: rgba(255, 253, 248, 0.93); box-shadow: 0 3px 0 var(--cocoa);
 }
 .meters { flex: 0 0 auto; }
-.note { flex: 1; min-width: 0; }
 .widget-title { font-size: 0.68rem; font-weight: 800; color: var(--cocoa-soft); }
 .meter { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .meter-label { display: flex; gap: 4px; font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
@@ -232,9 +231,6 @@ img { max-width: 100%; }
 }
 .chat-bar input:disabled { background: var(--cocoa-faint); color: var(--cocoa-soft); }
 .pill-btn:disabled { opacity: 1; background: var(--cocoa-faint); color: var(--cocoa-soft); box-shadow: none; border-color: var(--cocoa-soft); }
-.note:has(.status-line.asleep) { background: #efecfa; }
-
-.status-line { margin: 0; font-size: 0.78rem; font-weight: 700; line-height: 1.45; }
 .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rules li {
   display: grid; grid-template-columns: 1.6em 1fr; gap: 6px; align-items: start; padding: 9px 12px; border-radius: 14px;
@@ -277,8 +273,6 @@ img { max-width: 100%; }
 .cal-page { position: relative; display: grid; place-items: end center; width: 34px; height: 36px; border: 2.5px solid var(--cocoa); border-radius: 8px; background: #fff; overflow: hidden; }
 .cal-page i { position: absolute; inset: 0 0 auto 0; height: 10px; background: var(--pink); border-bottom: 2.5px solid var(--cocoa); }
 .cal-page b { font-size: 1rem; line-height: 1; padding-bottom: 3px; font-weight: 900; color: var(--cocoa); font-style: normal; }
-.plan-line { margin: 2px 0 0; font-size: 0.78rem; font-weight: 800; line-height: 1.35; color: var(--cocoa); overflow-wrap: anywhere; }
-.plan-line[hidden] { display: none; }
 .action > span[data-i18n] { font-size: 0.78rem; line-height: 1; white-space: nowrap; paint-order: stroke; -webkit-text-stroke: 4.5px var(--paper); }
 .action-icon .ic { width: 1em; height: 1em; }
 .action.attention .action-icon { animation: bounce 1.2s ease-in-out infinite; }
@@ -907,7 +901,6 @@ dialog.sheet.wide { width: min(940px, 100vw); }
 .action .coach-finger { right: auto; left: calc(50% - var(--tile) / 2 - 22px); bottom: auto; top: 14px; animation-name: coachPokeSide; }
 @keyframes coachPokeSide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
 /* While the pet is asking for something, its request takes the place of the status line. */
-.home.coaching .note { display: none; }
 .stage.asleep .coach-finger { display: none; }
 .coach-tip { margin: 0 0 4px; padding: 8px 12px; border-radius: 14px; background: var(--pink-soft); font-size: 0.88rem; font-weight: 700; line-height: 1.5; }
 @keyframes coachRing { 0% { box-shadow: var(--shadow), 0 0 0 0 rgba(245, 155, 176, 0.9); } 100% { box-shadow: var(--shadow), 0 0 0 14px rgba(245, 155, 176, 0); } }
