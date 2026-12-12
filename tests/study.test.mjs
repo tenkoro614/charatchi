@@ -188,5 +188,5 @@ test("every lesson has its own picture for the study list", () => {
     assert.ok(existsSync(file), `no picture for ${topic.id}`);
     assert.match(readFileSync(file, "utf8"), /^<svg /);
   }
-  assert.match(readFileSync(new URL("../public/study.js", import.meta.url), "utf8"), /\/assets\/study\/\$\{item\.id\}\.svg/);
+  assert.match(readFileSync(new URL("../public/study.js", import.meta.url), "utf8"), /\/assets\/study\/\$\{id\}\.svg/);
 });

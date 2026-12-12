@@ -1011,6 +1011,7 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-passed .ic { width: 1em; height: 1em; }
 .badge-tag.new-badge { background: var(--danger); color: #fff; }
 .study-hero { display: flex; align-items: center; gap: 12px; }
+.study-art.study-art-hero { flex: none; border: 3px solid var(--cocoa); border-radius: 18px; box-shadow: var(--shadow); }
 .study-step { background: #e3f1fb; }
 .study-step[data-step="2"] { background: #fff2cf; }
 .study-step-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--cocoa); border-radius: 50%; background: var(--paper); font-style: normal; font-weight: 900; }

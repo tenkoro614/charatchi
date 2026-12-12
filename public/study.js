@@ -121,6 +121,15 @@ function teacher(id, cls = "study-teacher") {
   return img;
 }
 
+/** The lesson's own picture (public/assets/study/<id>.svg); a lesson without one simply shows none. */
+function lessonArt(id, cls = "study-art") {
+  const art = el("img", cls);
+  art.src = `/assets/study/${id}.svg`;
+  art.alt = "";
+  art.addEventListener("error", () => art.remove());
+  return art;
+}
+
 function listScreen() {
   const list = el("div", "study-list");
   // What is not passed yet comes first, and within each group the newest lesson is on top.
@@ -133,10 +142,7 @@ function listScreen() {
     const text = el("span", "study-card-text");
     text.append(el("small", "", local(item.subject)), el("strong", "", local(item.title)), el("span", "", local(item.summary)), badges(item.id));
     // The lesson's own picture runs across the top of its card (public/assets/study/<id>.svg).
-    const art = el("img", "study-art");
-    art.src = `/assets/study/${item.id}.svg`;
-    art.alt = "";
-    art.addEventListener("error", () => art.remove());
+    const art = lessonArt(item.id);
     const row = el("span", "study-card-row");
     row.append(teacher(item.teacher), text);
     card.append(art, row);
@@ -179,7 +185,7 @@ function topicScreen() {
     step(1, "play", t("study.lesson"), p.lessons ? t("study.lesson.again") : t("study.lesson.note"), () => go("lesson"), p.lessons > 0),
     step(2, "pencil", t("study.exam"), p.tries ? t("study.exam.best", { n: p.best, total: topic.exam.length }) : t("study.exam.note", { n: topic.exam.length, pass: topic.passAt }), startExam, p.passed),
   );
-  return [head, steps];
+  return [lessonArt(topic.id, "study-art study-art-hero"), head, steps];
 }
 
 // ------------------------------------------------------------------ the lesson
