@@ -64,6 +64,7 @@
         </section>
         <div class="note">
           <span class="widget-title" data-i18n="widget.note">きょうの ひとこと</span>
+          <p class="plan-line" id="plan-line" hidden></p>
           <p class="status-line" id="status-line" aria-live="polite"></p>
         </div>
       </div>
@@ -93,6 +94,7 @@
           <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">どうが</span><span class="new-tag" id="tv-new" hidden>NEW</span></button>
           <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="new-tag" id="study-new" hidden>NEW</span></button>
           <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">にっき</span><span class="dot" id="diary-dot" hidden></span></button>
+          <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">よてい</span><span class="dot" id="plans-dot" hidden></span></button>
           <button type="button" class="action" id="settings-btn" hidden><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
         </nav>
       </div>
@@ -262,6 +264,64 @@
       <p class="watch-bubble" id="study-bubble" role="status" hidden></p>
     </div>
     <div class="fx-stage" id="study-fx"></div>
+  </dialog>
+
+  <dialog class="sheet tall plans" id="plans-dialog" aria-labelledby="plans-title">
+    <div class="sheet-head">
+      <h2 id="plans-title" data-i18n="plans.title">よてい</h2>
+      <button type="button" class="icon-btn small" id="plans-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="plans-body">
+      <div class="plans-month-bar">
+        <button type="button" class="icon-btn small" id="plans-prev" data-i18n-attr="aria-label:plans.prev"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+        <strong id="plans-month" aria-live="polite"></strong>
+        <button type="button" class="icon-btn small" id="plans-next" data-i18n-attr="aria-label:plans.next"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button>
+      </div>
+      <div class="plans-grid" id="plans-grid"></div>
+      <h3 class="plans-day-title" id="plans-day-title"></h3>
+      <div class="plans-list" id="plans-list"></div>
+      <button type="button" class="primary-btn wide" id="plans-add" data-i18n="plans.add">＋ よていを たす</button>
+      <p class="fineprint" id="plans-add-note" hidden></p>
+    </div>
+    <div class="study-pet">
+      <div class="study-char" id="plans-char"></div>
+      <p class="watch-bubble" id="plans-bubble" role="status" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="plan-dialog" aria-labelledby="plan-form-title">
+    <div class="sheet-head">
+      <h2 id="plan-form-title"></h2>
+      <button type="button" class="icon-btn small" id="plan-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <form id="plan-form" class="plan-form">
+      <label for="plan-title" data-i18n="plans.form.title">なにを する？</label>
+      <input id="plan-title" maxlength="30" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plans.form.titleHint">
+      <label for="plan-day" data-i18n="plans.form.day">いつ？</label>
+      <input id="plan-day" type="date" required>
+      <label class="plan-switch"><input type="checkbox" id="plan-timed"><span data-i18n="plans.form.timeOn">じかんを きめる</span></label>
+      <select id="plan-time" data-i18n-attr="aria-label:plans.form.time" hidden></select>
+      <span class="plan-label" id="plan-remind-label" data-i18n="plans.form.remind">おしらせ</span>
+      <div class="plan-reminds" id="plan-reminds" role="group" aria-labelledby="plan-remind-label">
+        <button type="button" class="pill-btn" data-remind="none" data-i18n="plans.remind.none">なし</button>
+        <button type="button" class="pill-btn" data-remind="at" data-i18n="plans.remind.at">その じかんに</button>
+        <button type="button" class="pill-btn" data-remind="before30" data-i18n="plans.remind.before30">30ぷん まえ</button>
+        <button type="button" class="pill-btn" data-remind="morning" data-i18n="plans.remind.morning">あさ</button>
+      </div>
+      <label for="plan-note" data-i18n="plans.form.note">メモ（なくてもOK）</label>
+      <input id="plan-note" maxlength="60" autocomplete="off">
+      <p class="plan-error" id="plan-error" role="alert" hidden></p>
+      <div class="plan-buttons">
+        <button type="button" class="ghost-btn" id="plan-delete" data-i18n="plans.form.delete" hidden>けす</button>
+        <button type="button" class="ghost-btn" id="plan-cancel" data-i18n="plans.form.cancel">やめる</button>
+        <button type="submit" class="primary-btn" id="plan-save" data-i18n="plans.form.save">きめる</button>
+      </div>
+      <div class="plan-delete-ask" id="plan-delete-ask" hidden>
+        <span data-i18n="plans.form.deleteAsk">ほんとうに けす？</span>
+        <button type="button" class="ghost-btn" id="plan-delete-no" data-i18n="plans.form.cancel">やめる</button>
+        <button type="button" class="danger-btn" id="plan-delete-yes" data-i18n="plans.form.delete">けす</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="sheet tall" id="diary-dialog" aria-labelledby="diary-title">
