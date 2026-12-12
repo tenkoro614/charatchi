@@ -187,14 +187,13 @@ img { max-width: 100%; }
 }
 
 /* Meters */
-.widgets { display: flex; align-items: flex-start; gap: 8px; }
+/* How the pet is: one slim pill, its two meters side by side. */
+.widgets { display: flex; justify-content: center; }
 .meters {
-  display: flex; flex-direction: column; gap: 5px; padding: 8px 11px 9px; border: 2.5px solid var(--cocoa); border-radius: 20px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; padding: 6px 14px; border: 2.5px solid var(--cocoa); border-radius: 999px;
   background: rgba(255, 253, 248, 0.93); box-shadow: 0 3px 0 var(--cocoa);
 }
-.meters { flex: 0 0 auto; }
-.widget-title { font-size: 0.68rem; font-weight: 800; color: var(--cocoa-soft); }
-.meter { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.meter { display: flex; align-items: center; gap: 6px; }
 .meter-label { display: flex; gap: 4px; font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
 .hearts { letter-spacing: 1px; font-size: 0.9rem; white-space: nowrap; }
 .hearts .off { opacity: 0.75; }
