@@ -28,7 +28,16 @@ test("the wallpaper art exists, and the new words come in both languages", () =>
     assert.match(read("styles.css"), new RegExp(`/assets/${file}`));
   }
   const words = read("i18n.js");
-  for (const key of ["action.talk", "widget.mood", "widget.note", "chat.close"]) {
+  for (const key of ["action.talk", "widget.mood", "chat.close", "hint.asleep", "hint.asleepEvolve", "hint.upLate", "hint.evolveTonight"]) {
     assert.equal((words.match(new RegExp(`"${key}":`, "g")) ?? []).length, 2, key);
   }
+});
+
+test("the home screen has one widget: how the pet is. What the note used to say is in the pill, only when it matters", () => {
+  const html = read("index.html");
+  assert.doesNotMatch(html, /status-line|plan-line|class="note"/);
+  assert.doesNotMatch(read("i18n.js"), /"widget\.note"|"line\.[a-zA-Z]+":/);
+  const app = read("app.js");
+  assert.doesNotMatch(app, /renderStatusLine/);
+  for (const key of ["hint.asleep", "hint.asleepEvolve", "hint.upLate", "hint.evolveTonight"]) assert.ok(app.includes(`"${key}"`), key);
 });

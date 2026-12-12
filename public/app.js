@@ -670,49 +670,29 @@ function untilText(ms) {
   return t("time.until", { h: Math.floor(minutes / 60), m: minutes % 60 });
 }
 
-function renderStatusLine() {
-  const line = $("status-line");
-  const pet = state.pet;
-  const rules = state.rules;
-  if (pet.asleep) {
-    let text = t("line.asleep", { wake: rules.wakeHour, until: untilText(state.clock.nextChangeAt - gameNow()) });
-    if (pet.evolutionWaiting) text += ` ${t("line.evolveMorning")}`;
-    line.textContent = text;
-    line.classList.add("asleep");
-    return;
-  }
-  line.classList.remove("asleep");
-  const counts = state.today.counts;
-  const fresh = state.today.fresh ?? counts.feeds; // photos that will count tonight (not the one it evolved from already)
-  let tonight;
-  if (fresh > 0) tonight = t("line.evolveTonight", { n: fresh, sleep: rules.sleepHour });
-  else if (counts.feeds > 0) tonight = t(state.intro?.first === "queued" ? "line.firstSoon" : "line.firstDone");
-  else if (counts.plays > 0 || counts.chats > 0 || (state.today.care?.pats ?? 0) > 0) tonight = t("line.diaryTonight", { sleep: rules.sleepHour });
-  else tonight = t("line.nothingYet");
-  const upLate = pet.upLate ? `${t("line.upLate", { until: untilText(state.clock.nextChangeAt - gameNow()) })} ` : "";
-  line.textContent = `${upLate}${t(`line.${pet.status}`)} ${tonight}`;
-}
-
 /** The home screen with nothing over it and nothing going on: the pet may speak up or show its ticket. */
 const homeIsBare = () =>
   !$("home").hidden && !busy && !cutscenePlaying && !coach.running() && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking");
 
-/** よてい on the home screen: today's number on the icon, a dot while a plan of today is ahead, a line in the note. */
-function renderPlans() {
-  const plans = state.plans ?? { today: [], next: null };
-  const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
-  $("plans-daynum").textContent = String(dayNum);
-  const ahead = plans.today.filter((p) => p.status === "planned");
-  $("plans-dot").hidden = !ahead.length;
-  const allDay = plans.today.find((p) => !p.time);
-  let text = "";
-  if (ahead[0]) text = t("plans.line.now", { time: timeText(ahead[0].time), title: local(ahead[0].title) });
-  else if (allDay) text = t("plans.line.allDay", { title: local(allDay.title) });
-  else if (plans.next) text = t("plans.line.ahead", { title: local(plans.next.title), n: plans.next.inDays });
-  $("plan-line").textContent = text;
-  $("plan-line").hidden = !text;
+/** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
+const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans"];
+function renderBadges() {
+  for (const app of BADGE_APPS) {
+    const n = state.badges?.[app] ?? 0;
+    const mark = $(`badge-${app}`);
+    mark.textContent = n > 99 ? "99+" : String(n);
+    mark.hidden = n <= 0;
+  }
 }
 
+/** よてい on the home screen: the icon shows today's date. */
+function renderPlans() {
+  const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
+  $("plans-daynum").textContent = String(dayNum);
+}
+
+const COUNTDOWN_KEY = "charatchi.countdown";
+const todayKey = () => new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(0, 10);
 let planSpoken = 0; // when the pet last said something about the calendar by itself (real time)
 /**
  * On the bare home screen the pet speaks of the calendar by itself: once a day what today holds, and later how a
@@ -727,6 +707,11 @@ function speakOfPlans() {
     say(t(count > 1 ? "plans.greet.many" : "plans.greet.one", { n: count, title: local(title) }), { ms: 6500 });
     petView.react("excited", 3000);
     api("/api/plans/seen", { greet: true }).then((result) => apply(result.state)).catch(() => {});
+  } else if (plans.next && $("bubble").hidden && localStorage.getItem(COUNTDOWN_KEY) !== todayKey()) {
+    // Something of the player's is a few days away: the pet counts the days, once a day.
+    planSpoken = Date.now();
+    localStorage.setItem(COUNTDOWN_KEY, todayKey());
+    say(t("plans.countdown", { title: local(plans.next.title), n: plans.next.inDays }), { ms: 6000 });
   } else if (plans.ask && $("bubble").hidden) { // it does not talk over what it is already saying
     planSpoken = Date.now();
     say(pick("plans.ask", { title: local(plans.ask.title) }), { ms: 8000 });
@@ -764,14 +749,29 @@ function renderMeter(id, value) {
   meter.classList.toggle("low", value < state.rules.low);
 }
 
+let evolveHintUntil = 0; // the pill says "it will evolve tonight" for a little while after a photo is eaten
+let freshSeen = null;
+
+/**
+ * The small pill above the icons says the one thing worth knowing right now, or nothing: the diary being written
+ * or the evolution being drawn, when a sleeping pet wakes, and, just after a photo, that it will evolve tonight.
+ */
 function renderHint() {
   const hint = $("stage-hint");
+  const pet = state.pet;
   const jobs = state.jobs ?? [];
   const active = jobs.find((j) => j.status === "running" || j.status === "queued");
   const failed = jobs.find((j) => j.status === "failed");
+  const fresh = state.today.fresh ?? state.today.counts.feeds; // photos that will count tonight
+  if (freshSeen != null && fresh > freshSeen) evolveHintUntil = Date.now() + 20_000;
+  freshSeen = fresh;
+  const until = () => untilText(state.clock.nextChangeAt - gameNow());
   let text = "";
   if (active) text = t(active.step === "drawing" ? "hint.drawing" : active.kind === "first" ? "hint.first" : "hint.writing");
   else if (failed) text = t("hint.failed");
+  else if (pet.asleep) text = t(pet.evolutionWaiting ? "hint.asleepEvolve" : "hint.asleep", { wake: state.rules.wakeHour, until: until() });
+  else if (pet.upLate) text = t("hint.upLate", { until: until() });
+  else if (fresh > 0 && Date.now() < evolveHintUntil) text = t("hint.evolveTonight", { n: fresh, sleep: state.rules.sleepHour });
   hint.textContent = text;
   hint.hidden = !text;
 }
@@ -788,7 +788,6 @@ function render() {
   renderClock();
   renderMeter("meter-fullness", pet.fullness);
   renderMeter("meter-happiness", pet.happiness);
-  renderStatusLine();
   $("stage").classList.toggle("asleep", pet.asleep);
   petView.setForm(form);
   setRoom(form);
@@ -808,9 +807,7 @@ function render() {
   feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
   playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
-  $("play-new").hidden = pet.asleep || !state.whatsNew?.games.length;
-  $("tv-new").hidden = pet.asleep || !state.whatsNew?.shows.length;
-  $("study-new").hidden = pet.asleep || !state.whatsNew?.study?.length;
+  renderBadges();
 
   const input = $("chat-input");
   input._i18nParams = { name: pet.name };
@@ -871,7 +868,7 @@ let changeRefreshAt = 0;
 setInterval(() => {
   if (!state?.pet || $("home").hidden) return;
   renderClock();
-  if (state.pet.asleep || state.pet.upLate) renderStatusLine();
+  if (state.pet.asleep || state.pet.upLate) renderHint(); // it counts down to waking (or to bed)
   if (gameNow() >= state.clock.nextChangeAt && changeRefreshAt !== state.clock.nextChangeAt && !busy) {
     changeRefreshAt = state.clock.nextChangeAt;
     poll(true);
@@ -919,7 +916,6 @@ function handleEvents(events) {
     } else if (event.type === "diary") {
       toast(t("toast.diary"));
       play("diary");
-      $("diary-dot").hidden = false;
       $("diary-btn").classList.add("attention");
       setTimeout(() => $("diary-btn").classList.remove("attention"), 6000);
     }
@@ -1349,16 +1345,16 @@ function openPlay() {
 
 let gamePlays = {}; // how many times each game has been played, by everybody (GET /api/games)
 
-/** Each game's card says how often everybody has played it, and wears NEW while it is new to this player. */
+/** Each game's card says how often everybody has played it, and wears a red dot until this player has played it. */
 function renderGameCards() {
   // The newest game is first; games that came out the same day keep the page's order.
   const picker = $("game-picker");
   picker.append(...byNewest([...picker.querySelectorAll(".game-card")], (card) => GAME_RELEASED[card.dataset.game] ?? ""));
   for (const card of document.querySelectorAll("#game-picker .game-card")) {
     const id = card.dataset.game;
-    let tag = card.querySelector(".new-tag");
-    if (!tag) card.append((tag = el("b", "new-tag", "NEW")));
-    tag.hidden = !state?.whatsNew?.games.includes(id);
+    let dot = card.querySelector(".todo-dot");
+    if (!dot) card.append((dot = el("i", "todo-dot")));
+    dot.hidden = !state?.unplayed?.includes(id);
     let plays = card.querySelector(".game-plays");
     if (!plays) card.append((plays = el("small", "game-plays")));
     const n = gamePlays[id] ?? 0;
@@ -1515,7 +1511,7 @@ function onPlayClosed() {
 // ------------------------------------------------------------------ journal
 
 async function openJournal() {
-  $("diary-dot").hidden = true;
+  if (state?.badges?.diary) api("/api/diary/read", {}).then((result) => apply(result.state)).catch(() => {});
   $("diary-btn").classList.remove("attention");
   journalData = null;
   $("journal").replaceChildren();
@@ -2184,6 +2180,7 @@ function bindUi() {
   initWatch({
     form: () => shownForm ?? state.form,
     guest: () => Boolean(user?.guest),
+    onStarted: (result) => apply(result.state),
     onWatched: (result) => {
       apply(result.state);
       planKept(result.planDone);

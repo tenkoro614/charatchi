@@ -119,6 +119,7 @@ function pause() {
 
 async function play() {
   if (!show || playing) return;
+  started();
   clearTimeout(nextTimer);
   if (ended || at >= length() - 0.05) {
     at = 0;
@@ -251,6 +252,15 @@ function bubble(text, ms = 2600) {
 function react(r) {
   view?.react(r.face, 2400);
   bubble(r[lang()] ?? r.ja);
+}
+
+const opened = new Set(); // the episodes this page has already told the server it started
+/** The episode starts playing: from now on the number on the どうが icon does not count it. */
+function started() {
+  const id = episode().id;
+  if (seen[id] || opened.has(id)) return;
+  opened.add(id);
+  api("/api/watch/start", { show: id }).then((result) => host.onStarted?.(result)).catch(() => opened.delete(id));
 }
 
 /** Half of the episode has played: tell the server, which lifts the pet's mood and keeps the memory. */

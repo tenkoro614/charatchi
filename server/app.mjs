@@ -8,7 +8,7 @@ import { RULES, DAY, stageForAge } from "./rules.mjs";
 import { gameTime, setSpeed, settleTurbo, catchUpTarget, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
-  createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
+  createSave, advance, publicState, journalView, readDiary as markDiaryRead, openWatch, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
   assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf, liveDayKey, queueFirstEvolution, INTRO_STEPS,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
@@ -583,6 +583,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { comments: await shows.comments(String(url.searchParams.get("show")), player.key) });
       }
 
+      // A video started playing: the number on the どうが icon no longer counts it.
+      case "POST /api/watch/start": {
+        const state = requireState(player);
+        openWatch(state, body.show);
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
+      }
+
       case "POST /api/watch": {
         const state = requireState(player);
         const { delta, first, enough, seen } = applyWatch(state, state.sim.t, body.show);
@@ -698,6 +706,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         if (player.jobs.hasQueued()) player.jobs.kick();
         await player.store.save(state, { immediate: true });
         return send(res, 200, view(player));
+      }
+
+      // The diary was opened: its badge on the home screen goes back to 0.
+      case "POST /api/diary/read": {
+        const state = requireState(player);
+        markDiaryRead(state);
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
       }
 
       case "GET /api/journal": {

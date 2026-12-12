@@ -6,7 +6,6 @@
 import { api } from "./api.js";
 import { t, local } from "./i18n.js";
 import { icon } from "./icons.js";
-import { el } from "./fx.js";
 import { play as sfx } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -25,9 +24,6 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function badge(id, on) {
   const button = $(id);
-  let mark = button.querySelector(".ticket-badge");
-  if (on && !mark) button.append((mark = el("span", "ticket-badge")));
-  if (mark) mark.hidden = !on;
   button.classList.toggle("invited", on);
 }
 
