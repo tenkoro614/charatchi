@@ -1392,3 +1392,6 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-comment p { font-size: 0.92rem; line-height: 1.6; }
 /* No white disc behind the item: it sits straight on its scene. */
 .shop-tile::after, .shop-tile.hero::after { content: none; }
+/* The whole scene is faded evenly, so the item in front of it stands out. */
+.shop-tile { background: #fffdf8; }
+.shop-tile .shop-scene, .shop-card .shop-tile .shop-scene, .shop-tile.hero img.shop-scene { opacity: 0.5; }
