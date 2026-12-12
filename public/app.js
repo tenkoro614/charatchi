@@ -275,6 +275,10 @@ async function startGame() {
   }
   schedulePoll();
   if (state?.pet) syncPush();
+  if (state?.pet && location.hash === "#plans") {
+    history.replaceState(null, "", location.pathname); // a tapped reminder brought the player here
+    openPlans();
+  }
   warmLogin();
   setTimeout(() => askSave({ gentle: true }), 6000);
   const warm = () => state?.form && CharacterView.warm(state.form, ["happy", "hungry", "sleepy", "in-bed", "excited", "surprised"]);
@@ -704,6 +708,20 @@ function renderPlans() {
   $("plan-line").hidden = !text;
 }
 
+let planChecked = null; // the game time up to which reminders have been looked at
+/** A reminder that comes due while the page is open: the pet says it here (nothing is pushed to a page on screen). */
+function remindPlans() {
+  const now = gameNow();
+  const since = planChecked ?? now;
+  planChecked = now;
+  if (state.pet.asleep) return;
+  const due = (state.plans?.today ?? []).find((p) => p.remindAt != null && p.remindAt > since && p.remindAt <= now);
+  if (!due) return;
+  say(t(due.remind === "before30" ? "plans.soon.before" : "plans.soon.at", { title: local(due.title) }), { ms: 8000 });
+  petView.react("excited", 3000);
+  replay($("plans-btn"), "attention-once");
+}
+
 function renderMeter(id, value) {
   const meter = $(id);
   const hearts = meter.querySelector(".hearts");
@@ -748,6 +766,7 @@ function render() {
   petView.setMood(pet.mood);
 
   renderPlans();
+  remindPlans();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
   for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
@@ -1764,11 +1783,17 @@ async function renderNotify(problem) {
   const hint = $("notify-hint");
   const status = state?.pet ? await pushStatus() : "off";
   button.hidden = hint.hidden = status === "off";
+  if (status === "off") $("plan-notify-btn").hidden = true;
   if (status === "off") return;
   const on = status === "on";
   button.setAttribute("aria-pressed", String(on));
   button.textContent = t(on ? "settings.notifyOn" : "settings.notifyOff");
   button.disabled = status === "unsupported";
+  const plans = $("plan-notify-btn");
+  const plansOn = state?.plans?.push !== false;
+  plans.hidden = !on;
+  plans.setAttribute("aria-pressed", String(plansOn));
+  plans.textContent = t(plansOn ? "settings.planNotifyOn" : "settings.planNotifyOff");
   if (problem) hint.textContent = t(problem);
   else if (status === "blocked") hint.textContent = t("settings.notifyBlocked");
   else if (status === "unsupported") hint.textContent = t(needsHomeScreen() ? "settings.notifyHomeScreen" : "settings.notifyUnsupported");
@@ -2070,6 +2095,18 @@ function bindUi() {
     renderSound();
   });
   $("notify-btn").addEventListener("click", toggleNotify);
+  $("plan-notify-btn").addEventListener("click", async () => {
+    try {
+      apply((await api("/api/push/plans", { on: state?.plans?.push === false })).state);
+    } catch (error) {
+      toast(error.message);
+    }
+    renderNotify();
+  });
+  // A tapped reminder opens the calendar: from the service worker when the page is open, by the address when not.
+  navigator.serviceWorker?.addEventListener("message", (event) => {
+    if (event.data?.open === "plans" && state?.pet) openPlans();
+  });
   for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
   onLangChange(() => {
     wordPlanTimes();

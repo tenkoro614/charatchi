@@ -695,7 +695,7 @@ export function publicState(state, realNow, providers) {
     events: state.events.slice(-20),
     chat: state.chat.slice(-40),
     // よてい: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
-    plans: homePlans(state, now),
+    plans: { ...homePlans(state, now), push: state.push?.plans !== false },
     rules: {
       low: RULES.low,
       high: RULES.high,

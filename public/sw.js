@@ -17,6 +17,7 @@ self.addEventListener("push", (event) => {
       icon: "/assets/icon-192.png",
       tag: message.tag ? String(message.tag) : undefined, // a newer notice of the same kind replaces the older one
       renotify: Boolean(message.tag),
+      data: { open: ["plans"].includes(message.open) ? message.open : null }, // the sheet a tap opens
     }),
   );
 });
@@ -27,8 +28,12 @@ self.addEventListener("notificationclick", (event) => {
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
-      if (open) return open.focus();
-      return self.clients.openWindow("/");
+      const sheet = event.notification.data?.open;
+      if (open) {
+        if (sheet) open.postMessage({ open: sheet });
+        return open.focus();
+      }
+      return self.clients.openWindow(sheet ? `/#${sheet}` : "/");
     })(),
   );
 });

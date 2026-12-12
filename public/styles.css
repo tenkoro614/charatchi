@@ -282,6 +282,7 @@ img { max-width: 100%; }
 .action > span[data-i18n] { font-size: 0.78rem; line-height: 1; white-space: nowrap; paint-order: stroke; -webkit-text-stroke: 4.5px var(--paper); }
 .action-icon .ic { width: 1em; height: 1em; }
 .action.attention .action-icon { animation: bounce 1.2s ease-in-out infinite; }
+.action.attention-once .action-icon { animation: bounce 1.2s ease-in-out 2; }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .new-tag {
   position: absolute; top: -9px; right: calc(50% - var(--tile) / 2 - 14px); padding: 1px 7px; border: 2px solid var(--paper); border-radius: 999px;

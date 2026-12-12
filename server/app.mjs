@@ -701,6 +701,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { ok: true, devices: state.push?.subs.length ?? 0 });
       }
 
+      // よていの おしらせ: the calendar's reminders can be switched off by themselves.
+      case "POST /api/push/plans": {
+        const state = requireState(player);
+        pushState(state).plans = body.on !== false;
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { ok: true, state: view(player) });
+      }
+
       default:
         throw new AppError("notFound");
     }

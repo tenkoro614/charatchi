@@ -6,9 +6,9 @@
 //   Plan = { id, owner: "player" | "pet", dayKey: "YYYY-MM-DD", time: "HH:MM" | null (all day), createdAt,
 //            status: "planned" | "done" | "missed" | "cancelled", doneAt, said: {} (the notices already sent),
 //            player plans: title (text), note, remind: "none" | "at" | "before30" | "morning" }
-import { RULES } from "./rules.mjs";
+import { RULES, MINUTE, HOUR } from "./rules.mjs";
 import { AppError } from "./errors.mjs";
-import { SERVER_TZ, dayKey, daysBetween, atDay } from "./clock.mjs";
+import { SERVER_TZ, dayKey, daysBetween, atDay, hourOf, isAsleep } from "./clock.mjs";
 
 const P = RULES.plans;
 export const REMINDS = Object.freeze(["none", "at", "before30", "morning"]);
@@ -137,6 +137,7 @@ export function planView(state, plan, t) {
     id: plan.id, owner: plan.owner, dayKey: plan.dayKey, time: plan.time, status: plan.status, title: plan.title,
     ...(plan.owner === "player" ? { note: plan.note, remind: plan.remind } : {}),
     past: planAt(state, plan) <= t,
+    remindAt: plan.owner === "player" ? remindAt(state, plan) : null, // the page says it then, if it is open
   };
 }
 
@@ -168,4 +169,62 @@ export function homePlans(state, t) {
     today: all.filter((p) => p.dayKey === today).map((p) => planView(state, p, t)),
     next: next ? { title: next.title, inDays: daysBetween(today, next.dayKey) } : null,
   };
+}
+
+// ---------------------------------------------------------------- reminders
+
+/** How late a reminder may still be sent; older than this (the server slept, the game jumped ahead) it is dropped. */
+export const LATE_MS = HOUR;
+
+/** When the pet reminds the player of a plan ("at" its time or 30 minutes before), or null. */
+function remindAt(state, plan) {
+  if (!plan.time || (plan.remind !== "at" && plan.remind !== "before30")) return null;
+  return planAt(state, plan) - (plan.remind === "before30" ? 30 * MINUTE : 0);
+}
+
+/**
+ * When a reminder is really said. The pet says nothing at night: a reminder that falls between bedtime and
+ * waking is said at 21:30 the evening before instead. Returns { at, night }.
+ */
+function sayAt(state, due) {
+  const tz = tzOf(state);
+  if (!isAsleep(due, tz)) return { at: due, night: false };
+  const evening = hourOf(due, tz) >= RULES.sleepHour ? dayKey(due, tz) : dayAfter(dayKey(due, tz), -1);
+  return { at: atDay(evening, RULES.sleepHour - 1, 30, tz), night: true };
+}
+
+/**
+ * The calendar's notice that is due now, if any — at most one, and each is said once:
+ *   { kind: "planSoon", title, time, early }   a plan's reminder (early: 30 minutes before)
+ *   { kind: "planNight", title, time }          said the evening before, for a reminder that falls in the night
+ *   { kind: "planMorning", title, count }       at waking, for the day's plans that asked for the morning
+ * What is due is marked as said whether or not it is sent: `send` is false while the player is looking (the page
+ * shows it), and a reminder more than an hour late is dropped. With several due, the earliest is the one sent.
+ */
+export function planNotice(state, t, { send = true } = {}) {
+  const tz = tzOf(state);
+  const off = state.push?.plans === false;
+  const due = [];
+  for (const plan of plansOf(state)) {
+    if (plan.owner !== "player" || plan.status === "cancelled" || plan.said?.at) continue;
+    const remind = remindAt(state, plan);
+    if (remind == null) continue;
+    const when = sayAt(state, remind);
+    if (when.at > t) continue;
+    (plan.said ??= {}).at = true;
+    if (t - when.at <= LATE_MS && planAt(state, plan) > t - LATE_MS) {
+      due.push({ at: when.at, notice: { kind: when.night ? "planNight" : "planSoon", title: plan.title, time: plan.time, early: plan.remind === "before30" } });
+    }
+  }
+  const today = dayKey(t, tz);
+  const woke = atDay(today, RULES.wakeHour, 0, tz);
+  const calendar = (state.planSaid ??= {});
+  if (t >= woke && !isAsleep(t, tz) && calendar.morning !== today) {
+    calendar.morning = today;
+    const plans = plansOf(state).filter((p) => p.owner === "player" && live(p) && p.dayKey === today && p.remind === "morning").sort(inOrder);
+    if (plans.length && t - woke <= LATE_MS) due.push({ at: woke, notice: { kind: "planMorning", title: plans[0].title, count: plans.length } });
+  }
+  if (!send || off || !due.length) return null;
+  due.sort((a, b) => a.at - b.at);
+  return due[0].notice;
 }

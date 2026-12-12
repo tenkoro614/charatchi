@@ -2,6 +2,7 @@
 // Pure rules over the save; app.mjs does the sending.
 import { RULES } from "./rules.mjs";
 import { isAsleep } from "./clock.mjs";
+import { planNotice } from "./plans.mjs";
 
 /** The page asks the server every 15 s while it is on screen; longer than this without a visit means "away". */
 export const AWAY_MS = 45_000;
@@ -43,7 +44,8 @@ export function removeDevice(state, endpoint) {
 }
 
 /**
- * The notices that are due now, each said once: { kind: "evolved" | "diary" | "hungry" | "bored" | "both" }.
+ * The notices that are due now, each said once: { kind: "evolved" | "diary" | "hungry" | "bored" | "both" },
+ * and one from the calendar: { kind: "planSoon" | "planNight" | "planMorning", title, … } (plans.mjs).
  * Nothing is sent while the player has the page open (they can see it), and that news is not saved up for later.
  * A hungry or bored pet waits until the player has gone before it calls.
  */
@@ -52,6 +54,10 @@ export function collectNotices(state, realNow) {
   if (!push?.subs.length) return [];
   const away = realNow - state.clock.seen > AWAY_MS;
   const notices = [];
+
+  // よてい: a reminder from the calendar (plans.mjs). Said once whether or not the player is here to be told.
+  const plan = planNotice(state, state.sim.t, { send: away });
+  if (plan) notices.push(plan);
 
   const fresh = state.events.filter((e) => eventNumber(e.id) > push.event);
   push.event = Math.max(push.event, state.seq);
@@ -85,6 +91,9 @@ const WORDS = {
     bored: (n) => [`${n}が たいくつしているよ`, "いっしょに あそんであげよう。"],
     both: (n) => [`${n}が よんでいるよ`, "おなかも すいたし、あそびたいみたい。"],
     hello: (n) => ["つうちを オンにしたよ", `${n}が しんかしたり、おなかが すいたら おしらせするね。`],
+    planSoon: (n, _f, p) => [`${n}より：もうすぐ よていだよ`, p.early ? `あと 30ぷんで「${p.title}」だよ。` : `「${p.title}」の じかん。いってらっしゃい！`],
+    planNight: (n, _f, p) => [`${n}より：よていの おしらせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。わすれないでね。`],
+    planMorning: (n, _f, p) => ["きょうの よてい", p.count > 1 ? `きょうは よていが ${p.count}つ あるよ。まずは「${p.title}」。` : `きょうは「${p.title}」の ひ！`],
   },
   en: {
     evolved: (n, form) => [`${n} evolved!`, form ? `Meet ${form}. Its diary is ready to read, too.` : "Come and see its new form."],
@@ -93,6 +102,9 @@ const WORDS = {
     bored: (n) => [`${n} is bored`, "Play a game together."],
     both: (n) => [`${n} is calling you`, "It is hungry and wants to play."],
     hello: (n) => ["Notifications are on", `${n} will tell you when it evolves, writes its diary, or needs you.`],
+    planSoon: (n, _f, p) => [`${n}: almost time`, p.early ? `“${p.title}” is in 30 minutes.` : `It's time for “${p.title}”. Have fun!`],
+    planNight: (n, _f, p) => [`${n}: a reminder`, `“${p.title}” is at ${p.time}. Don't forget!`],
+    planMorning: (n, _f, p) => ["Today's plans", p.count > 1 ? `You have ${p.count} plans today. First: “${p.title}”.` : `Today is “${p.title}” day!`],
   },
 };
 
@@ -104,13 +116,19 @@ const DELIVERY = {
   bored: { ttl: 3 * 3600, topic: "care" },
   both: { ttl: 3 * 3600, topic: "care" },
   hello: { ttl: 120 },
+  planSoon: { ttl: 2 * 3600, topic: "plan" },
+  planNight: { ttl: 6 * 3600, topic: "plan" },
+  planMorning: { ttl: 6 * 3600, topic: "plan" },
 };
+// Where tapping a notice takes the player (public/sw.js; the page opens that sheet).
+const OPENS = { planSoon: "plans", planNight: "plans", planMorning: "plans" };
 
 /** A notice in words, in the device's language: { message: { title, body, tag }, options: { ttl, topic } }. */
 export function wordNotice(notice, state, lang) {
   const words = WORDS[lang === "en" ? "en" : "ja"];
   const form = notice.formId == null ? null : state.forms.find((f) => f.id === notice.formId);
   const formName = form?.name?.[lang === "en" ? "en" : "ja"] ?? form?.name?.ja ?? null;
-  const [title, body] = words[notice.kind](state.pet.name, formName);
-  return { message: { title, body, tag: DELIVERY[notice.kind].topic ?? notice.kind }, options: DELIVERY[notice.kind] };
+  const [title, body] = words[notice.kind](state.pet.name, formName, notice);
+  const open = OPENS[notice.kind];
+  return { message: { title, body, tag: DELIVERY[notice.kind].topic ?? notice.kind, ...(open ? { open } : {}) }, options: DELIVERY[notice.kind] };
 }
