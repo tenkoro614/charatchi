@@ -18,7 +18,9 @@ const N = (ja, en) => ({ ja, en });
 export const CHANNEL = Object.freeze({ handle: "@pizzamochi", name: N("ピザもちの せかい旅", "Pizza Mochi's World Trip"), by: "pizza" });
 const TRIP = "an episode of \"Pizza Mochi's World Trip\", a travel show where Pizza Mochi (a mochi from Italy) spends one day in a country and meets its habits, played for laughs";
 
-/** The mochi who comment: the ten fighters, named as in public/games/fight.js, and the newer cast. */
+/** The mochi who comment: the ten fighters, named as in public/games/fight.js, and the newer cast.
+ * Who each of them is (job, hobby, favourites, how they talk, what they are to each other) is in public/cast.js:
+ * read it before writing anything they say or do. */
 export const MOCHI = Object.freeze({
   mochi: N("しろもち", "Plain Mochi"), rocket: N("ロケットもち", "Rocket Mochi"), peacock: N("くじゃくもち", "Peacock Mochi"),
   pizza: N("ピザもち", "Pizza Mochi"), carnival: N("カーニバルもち", "Carnival Mochi"), panda: N("パンダもち", "Panda Mochi"),
