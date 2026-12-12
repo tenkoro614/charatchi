@@ -4,7 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { HOUR, DAY, RULES } from "../server/rules.mjs";
 import { dayKey, atDay, SERVER_TZ } from "../server/clock.mjs";
-import { dayAfter, planAt } from "../server/plans.mjs";
+import { readFileSync } from "node:fs";
+import { dayAfter, planAt, addPlan, LATE_MS } from "../server/plans.mjs";
+import { createSave } from "../server/sim.mjs";
+import { addDevice, collectNotices, wordNotice, AWAY_MS } from "../server/notify.mjs";
 import { dictionaries } from "../public/i18n.js";
 import { ERRORS } from "../server/errors.mjs";
 import { startApp, settle, at } from "./helpers.mjs";
@@ -136,3 +139,89 @@ test("the page has the calendar's words in both languages", () => {
     }
   }
 });
+
+// ---------------------------------------------------------------- reminders (step 2)
+
+function saveWithDevice() {
+  const start = at(2026, 11, 28, 9);
+  const state = createSave({ name: "モチ", realNow: start });
+  addDevice(state, { endpoint: "https://fcm.googleapis.com/a", lang: "ja" });
+  return { state, start, away: start + AWAY_MS + 1 };
+}
+const kinds = (state, realNow) => collectNotices(state, realNow).filter((n) => n.kind.startsWith("plan"));
+
+test("a plan's reminder is pushed once, at its time or 30 minutes before, to a player who is away", () => {
+  const { state, start, away } = saveWithDevice();
+  addPlan(state, state.sim.t, { title: "はいしゃ", dayKey: TODAY, time: "15:00" });
+  addPlan(state, state.sim.t, { title: "ピアノ", dayKey: TODAY, time: "18:00", remind: "before30" });
+  addPlan(state, state.sim.t, { title: "ないしょ", dayKey: TODAY, time: "16:00", remind: "none" });
+  assert.deepEqual(kinds(state, away), [], "nothing is due yet");
+
+  state.sim.t = at(2026, 11, 28, 15, 1);
+  assert.deepEqual(kinds(state, away), [{ kind: "planSoon", title: "はいしゃ", time: "15:00", early: false }]);
+  assert.deepEqual(kinds(state, away), [], "said once");
+  state.sim.t = at(2026, 11, 28, 16, 1);
+  assert.deepEqual(kinds(state, away), [], "a plan with no reminder is not announced");
+  state.sim.t = at(2026, 11, 28, 17, 31);
+  assert.deepEqual(kinds(state, away), [{ kind: "planSoon", title: "ピアノ", time: "18:00", early: true }]);
+
+  // In words, per language, with the sheet a tap opens.
+  const ja = wordNotice({ kind: "planSoon", title: "ピアノ", time: "18:00", early: true }, state, "ja").message;
+  assert.deepEqual([ja.title, ja.body, ja.tag, ja.open], ["モチより：もうすぐ よていだよ", "あと 30ぷんで「ピアノ」だよ。", "plan", "plans"]);
+  assert.match(wordNotice({ kind: "planSoon", title: "Piano", time: "18:00", early: false }, state, "en").message.body, /time for “Piano”/);
+  assert.equal(wordNotice({ kind: "hungry" }, state, "ja").message.open, undefined);
+
+  // While the page is open nothing is pushed, and it is not saved up for later.
+  const here = saveWithDevice();
+  addPlan(here.state, here.state.sim.t, { title: "おつかい", dayKey: TODAY, time: "10:00" });
+  here.state.sim.t = at(2026, 11, 28, 10, 1);
+  assert.deepEqual(kinds(here.state, here.start + 1000), []);
+  assert.deepEqual(kinds(here.state, here.away), []);
+
+  // Too late is not sent at all; and the switch turns the calendar's notices off.
+  const late = saveWithDevice();
+  addPlan(late.state, late.state.sim.t, { title: "おつかい", dayKey: TODAY, time: "10:00" });
+  late.state.sim.t = at(2026, 11, 28, 10, 0) + LATE_MS + 60_000;
+  assert.deepEqual(kinds(late.state, late.away), []);
+  const off = saveWithDevice();
+  off.state.push.plans = false;
+  addPlan(off.state, off.state.sim.t, { title: "おつかい", dayKey: TODAY, time: "10:00" });
+  off.state.sim.t = at(2026, 11, 28, 10, 1);
+  assert.deepEqual(kinds(off.state, off.away), []);
+});
+
+test("nothing is said at night: an early plan is announced the evening before, and the morning tells the day", () => {
+  const { state, away } = saveWithDevice();
+  const tomorrow = dayAfter(TODAY, 1);
+  addPlan(state, state.sim.t, { title: "ラジオたいそう", dayKey: tomorrow, time: "06:30" });
+  addPlan(state, state.sim.t, { title: "えんそく", dayKey: tomorrow });
+  addPlan(state, state.sim.t, { title: "たんじょうび", dayKey: tomorrow, time: "12:00", remind: "morning" });
+  state.sim.t = at(2026, 11, 28, 21, 29);
+  assert.deepEqual(kinds(state, away), []);
+  state.sim.t = at(2026, 11, 28, 21, 31);
+  assert.deepEqual(kinds(state, away), [{ kind: "planNight", title: "ラジオたいそう", time: "06:30", early: false }]);
+  assert.match(wordNotice({ kind: "planNight", title: "ラジオたいそう", time: "06:30" }, state, "ja").message.body, /^6:30に「ラジオたいそう」/);
+  state.sim.t = at(2026, 11, 29, 6, 31);
+  assert.deepEqual(kinds(state, away), [], "not in the night, and not twice");
+  state.sim.t = at(2026, 11, 29, 7, 1);
+  assert.deepEqual(kinds(state, away), [{ kind: "planMorning", title: "えんそく", count: 2 }]);
+  assert.deepEqual(kinds(state, away), [], "once a morning");
+  assert.equal(wordNotice({ kind: "planMorning", title: "えんそく", count: 2 }, state, "ja").message.body, "きょうは よていが 2つ あるよ。まずは「えんそく」。");
+  assert.equal(wordNotice({ kind: "planMorning", title: "えんそく", count: 1 }, state, "ja").message.body, "きょうは「えんそく」の ひ！");
+  state.sim.t = at(2026, 11, 30, 7, 1);
+  assert.deepEqual(kinds(state, away), [], "a morning with nothing planned says nothing");
+});
+
+test("the page learns when to say a reminder itself, the switch is kept, and a tap opens the calendar", () =>
+  withApp({}, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    const plan = (await ctx.post("/api/plans", { title: "ピアノ", dayKey: TODAY, time: "18:00", remind: "before30" })).body;
+    assert.equal(plan.plan.remindAt, at(2026, 11, 28, 17, 30));
+    assert.equal(plan.state.plans.push, true);
+    assert.equal((await ctx.post("/api/push/plans", { on: false })).body.state.plans.push, false);
+    assert.equal((await ctx.post("/api/push/plans", { on: true })).body.state.plans.push, true);
+    const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+    assert.match(sw, /postMessage\(\{ open: sheet \}\)/);
+    assert.match(sw, /openWindow\(sheet \? `\/#\$\{sheet\}` : "\/"\)/);
+    for (const lang of ["ja", "en"]) for (const key of ["settings.planNotifyOn", "settings.planNotifyOff", "plans.soon.at", "plans.soon.before"]) assert.ok(dictionaries[lang][key], `${lang} ${key}`);
+  }));
