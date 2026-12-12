@@ -1357,3 +1357,15 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-seller { display: flex; align-items: center; gap: 8px; }
 .shop-comment small { font-size: 0.8rem; }
 .shop-lift { color: #d0607e; font-weight: 900; }
+
+/* A badge's page: the name and stars, then the seller's listing as a speech bubble under its small face,
+   then the price, the lift and the day as three small chips. */
+.shop-item .shop-comment { justify-items: stretch; gap: 6px; width: 100%; margin-top: 4px; }
+.shop-item .shop-seller { justify-content: flex-start; gap: 6px; padding-left: 4px; }
+.shop-item .shop-seller .shop-face { width: 30px; height: 30px; }
+.shop-item .shop-comment small { font-size: 0.76rem; }
+.shop-item .shop-comment p { position: relative; margin: 0; padding: 10px 14px; border-radius: 6px 18px 18px 18px; background: #fff1f4; text-align: left; font-size: 0.9rem; line-height: 1.65; }
+.shop-item .shop-comment p::before { content: ""; position: absolute; left: 14px; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: #fff1f4; }
+.shop-item .shop-facts { gap: 6px; margin-top: 2px; font-size: 0.8rem; }
+.shop-item .shop-facts > * { display: inline-flex; align-items: center; gap: 3px; padding: 3px 11px; border: 2px solid #f1e4dc; border-radius: 999px; background: #fff; }
+.shop-item .shop-facts .shop-lift { border-color: #f7cbd6; background: #fff1f4; }

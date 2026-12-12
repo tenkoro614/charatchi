@@ -58,7 +58,6 @@ function price(n) {
   return node;
 }
 
-/** A member of the cast's face, as a small round picture. */
 /** A member of the cast, close up: its face and shoulders cut from the standing picture, on a soft round. */
 function face(by, cls = "shop-face") {
   const node = el("span", cls);
@@ -190,11 +189,11 @@ function itemPage(item) {
   // Kept plain: the name and its stars, then the listing in the seller's own words (フリマ: the cast sell to each other).
   const comment = el("div", "shop-comment");
   const seller = el("div", "shop-seller");
-  seller.append(face(item.maker, "shop-face big"), el("small", "", t("shop.comment", { name: nameOf(item.maker) })));
+  seller.append(face(item.maker), el("small", "", t("shop.comment", { name: nameOf(item.maker) })));
   comment.append(seller, el("p", "", local(item.blurb)));
   top.append(hero, el("h3", "", local(item.name)), rating(item), comment);
   const facts = el("div", "shop-facts");
-  facts.append(price(item.price), el("span", "shop-lift", t("shop.lifts", { n: item.mood })), el("span", "", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
+  facts.append(price(item.price), el("span", "shop-lift", t("shop.lifts", { n: item.mood })), el("span", "shop-when", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
   top.append(facts);
   const wish = shop.wishes.find((w) => w.item === item.id);
   if (wish) {
