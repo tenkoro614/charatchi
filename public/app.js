@@ -13,7 +13,7 @@ import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
 import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
-import { newFirst, GAME_RELEASED } from "./news.js";
+import { byNewest, GAME_RELEASED } from "./news.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
@@ -1280,11 +1280,9 @@ let gamePlays = {}; // how many times each game has been played, by everybody (G
 
 /** Each game's card says how often everybody has played it, and wears NEW while it is new to this player. */
 function renderGameCards() {
-  // A game that is new for the player moves to the front, newest first; the rest keep the page's order.
+  // The newest game is first; games that came out the same day keep the page's order.
   const picker = $("game-picker");
-  const home = (picker.home ??= [...picker.querySelectorAll(".game-card")]); // the page's own order, kept so a game goes back once it is played
-  const news = state?.whatsNew?.games ?? [];
-  picker.append(...newFirst(home, (card) => news.includes(card.dataset.game), (card) => GAME_RELEASED[card.dataset.game] ?? ""));
+  picker.append(...byNewest([...picker.querySelectorAll(".game-card")], (card) => GAME_RELEASED[card.dataset.game] ?? ""));
   for (const card of document.querySelectorAll("#game-picker .game-card")) {
     const id = card.dataset.game;
     let tag = card.querySelector(".new-tag");

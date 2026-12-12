@@ -11,7 +11,7 @@ import { icon } from "./icons.js";
 import { el, confetti } from "./fx.js";
 import { W, H, createPen } from "./shows/stage.js";
 import { TOPICS, topicOf } from "./study/topics.js";
-import { isRecent, newFirst } from "./news.js";
+import { isRecent, byNewest } from "./news.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -123,9 +123,10 @@ function teacher(id, cls = "study-teacher") {
 
 function listScreen() {
   const list = el("div", "study-list");
-  // What is new for the player comes first (as its NEW badge says: out lately, and not studied yet).
-  const fresh = (item) => !done(item.id).tries && !done(item.id).lessons && isRecent(item.released, Date.now());
-  for (const item of newFirst(TOPICS, fresh, (item) => item.released)) {
+  // What is not passed yet comes first, and within each group the newest lesson is on top.
+  const newest = byNewest(TOPICS, (item) => item.released, true);
+  const ordered = [...newest.filter((item) => !done(item.id).passed), ...newest.filter((item) => done(item.id).passed)];
+  for (const item of ordered) {
     const card = el("button", "study-card");
     card.type = "button";
     card.dataset.topic = item.id;

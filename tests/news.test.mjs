@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { GAME_NAMES } from "../server/plays.mjs";
-import { GAME_RELEASED, isRecent, whatsNew, newFirst } from "../public/news.js";
+import { GAME_RELEASED, isRecent, whatsNew, newFirst, byNewest } from "../public/news.js";
 import { FEED } from "../public/shows/feed.js";
 import { createAuth } from "../server/auth.mjs";
 import { AppError } from "../server/errors.mjs";
@@ -132,4 +132,11 @@ test("new things go first, newest on top, and the rest keep their order", () => 
   const order = newFirst(items, (x) => x.d >= "2026-12-08", (x) => x.d).map((x) => x.id);
   assert.deepEqual(order, ["d", "b", "a", "c"]);
   assert.deepEqual(newFirst(items, () => false, (x) => x.d), items);
+});
+
+test("byNewest puts the newest first, and settles a shared day by the list's order", () => {
+  const items = [{ id: "a", d: "2026-12-01" }, { id: "b", d: "2026-12-05" }, { id: "c", d: "2026-12-01" }, { id: "d", d: "2026-12-05" }];
+  assert.deepEqual(byNewest(items, (x) => x.d).map((x) => x.id), ["b", "d", "a", "c"]);
+  assert.deepEqual(byNewest(items, (x) => x.d, true).map((x) => x.id), ["d", "b", "c", "a"]);
+  assert.equal(items[0].id, "a", "the list itself is left alone");
 });
