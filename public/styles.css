@@ -1058,17 +1058,10 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .study-pet .watch-bubble { margin-bottom: 24px; }
 .study-card, .study-hero { position: relative; }
 /* room on the right so a passed topic's hanamaru never sits on its title */
-/* The lesson's picture fills its whole card. The teacher and the words sit on a see-through sheet laid over it:
-   pale enough to read on, thin enough that the picture still shows through. The sheet reaches the card's own edges and
-   fades in from the top, so it has no outline of its own and the top of the picture stays clear. */
-.study-card { display: block; padding: 0; background: var(--paper); isolation: isolate; }
-.study-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
-.study-card-row {
-  display: flex; align-items: center; gap: 12px; padding: 16px 14px 12px; border-radius: 17px;
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0, rgba(255, 253, 248, 0.87) 14px);
-}
-.study-card .study-teacher { width: 56px; height: 56px; }
-.study-card .study-card-text small { color: var(--cocoa); }
+.study-card { flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: var(--paper); }
+.study-art { display: block; width: 100%; aspect-ratio: 48 / 11; object-fit: cover; border-bottom: 3px solid var(--cocoa); border-radius: 17px 17px 0 0; background: #fde6ec; }
+.study-card-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px 12px; }
+.study-card .study-teacher { width: 60px; height: 60px; }
 .study-card .study-hanamaru { top: -10px; right: -6px; }
 .study-hero.passed > div { padding-right: 40px; }
 .study-hanamaru { position: absolute; top: -12px; right: -8px; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, var(--paper) 62%, transparent 63%); transform: rotate(-12deg); pointer-events: none; }
