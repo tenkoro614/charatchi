@@ -289,6 +289,31 @@
     </div>
   </dialog>
 
+  <dialog class="sheet" id="pet-plan-dialog" aria-labelledby="pet-plan-title">
+    <div class="sheet-head">
+      <h2 id="pet-plan-owner"></h2>
+      <button type="button" class="icon-btn small" id="pet-plan-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="pet-plan">
+      <div class="pet-plan-top">
+        <span class="pet-plan-icon" id="pet-plan-icon" aria-hidden="true"></span>
+        <div>
+          <strong id="pet-plan-title"></strong>
+          <small id="pet-plan-when"></small>
+        </div>
+      </div>
+      <p class="watch-bubble pet-plan-why" id="pet-plan-why"></p>
+      <p class="fineprint" id="pet-plan-state" hidden></p>
+      <button type="button" class="ghost-btn wide" id="pet-plan-stop" data-i18n="plans.pet.stop" hidden>やめてほしい</button>
+      <div class="plan-delete-ask" id="pet-plan-stop-ask" hidden>
+        <span id="pet-plan-stop-q"></span>
+        <button type="button" class="ghost-btn" id="pet-plan-stop-no" data-i18n="plans.form.cancel">やめる</button>
+        <button type="button" class="danger-btn" id="pet-plan-stop-yes" data-i18n="plans.pet.stopYes">おねがいする</button>
+      </div>
+      <p class="plan-error" id="pet-plan-error" role="alert" hidden></p>
+    </div>
+  </dialog>
+
   <dialog class="sheet" id="plan-dialog" aria-labelledby="plan-form-title">
     <div class="sheet-head">
       <h2 id="plan-form-title"></h2>

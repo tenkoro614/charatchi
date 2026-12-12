@@ -5,12 +5,13 @@ import assert from "node:assert/strict";
 import { HOUR, DAY, RULES } from "../server/rules.mjs";
 import { dayKey, atDay, SERVER_TZ } from "../server/clock.mjs";
 import { readFileSync } from "node:fs";
-import { dayAfter, planAt, addPlan, LATE_MS } from "../server/plans.mjs";
+import { dayAfter, planAt, addPlan, LATE_MS, applyPetPlans, petPlanBrief, syncPlans, plansAfter, STOCK_LINES, PLAN_TYPES, planView, removePlan } from "../server/plans.mjs";
+import { TOPIC_IDS } from "../public/study/topics.js";
 import { createSave } from "../server/sim.mjs";
 import { addDevice, collectNotices, wordNotice, AWAY_MS } from "../server/notify.mjs";
 import { dictionaries } from "../public/i18n.js";
 import { ERRORS } from "../server/errors.mjs";
-import { startApp, settle, at } from "./helpers.mjs";
+import { startApp, settle, at, fakeLlm } from "./helpers.mjs";
 
 async function withApp(options, fn) {
   const ctx = await startApp(options);
@@ -256,3 +257,164 @@ test("the pet knows the calendar in chat: today's plans, the week ahead and the 
     // The calendar keeps no cards among the memories.
     assert.deepEqual((await ctx.get("/api/journal")).body.activityKinds, ["games", "videos", "study"]);
   }));
+
+// ---------------------------------------------------------------- the pet's own plans (step 4)
+
+const B = (ja, en = ja) => ({ ja, en });
+const NIGHT = at(2026, 11, 28, 22, 5);
+/** A plan as the diary's AI would ask for it. */
+const ask = (over = {}) => ({
+  op: "add", id: "", type: "game", ref: "starcatch", inDays: 1, time: "16:00", title: B("ほしキャッチの さいせん", "A star-catch rematch"),
+  why: B("きょう まけて くやしかったから。", "Because losing today stung."), invite: B("さいせんの じかんだよ！", "Rematch time!"),
+  done: B("やった、やくそく まもれた！", "We kept our plan!"), missed: B("またこんど だね…", "Next time, then…"), ...over,
+});
+function petSave() {
+  const state = createSave({ name: "モチ", realNow: at(2026, 11, 28, 9) });
+  state.sim.t = NIGHT;
+  return state;
+}
+const mine = (state) => state.plans.filter((p) => p.owner === "pet");
+
+test("the pet's plans come only from its diary, and every one is checked", () => {
+  const state = petSave();
+  const trip = addPlan(state, at(2026, 11, 28, 9), { title: "えんそく", dayKey: dayAfter(TODAY, 2), time: "09:00" });
+  const bad = [
+    ask({ type: "shopping" }), ask({ ref: "no-such-game" }), ask({ type: "study", ref: "no-such-topic" }), ask({ inDays: 0 }), ask({ inDays: 8 }), ask({ inDays: 1.5 }),
+    ask({ time: "22:30" }), ask({ time: "07:00" }), ask({ time: "16:15" }), ask({ title: B("", "") }), ask({ title: B("みてね https://example.com", "see example.com") }),
+    ask({ type: "cheer", ref: "y999" }), ask({ op: "erase" }), ask({ op: "cancel", id: trip.id }), ask({ op: "change", id: "y999" }),
+  ];
+  for (const item of bad) assert.deepEqual(applyPetPlans(state, TODAY, [item], NIGHT), [], JSON.stringify(item).slice(0, 80));
+  for (const junk of [null, "plans", { op: "add" }, [null, 3, "x"]]) assert.deepEqual(applyPetPlans(state, TODAY, junk, NIGHT), []);
+  assert.deepEqual(mine(state), []);
+
+  // A good one stands, with its words; a missing or bad line falls back to a stock one.
+  let changes = applyPetPlans(state, TODAY, [ask({ missed: B("", ""), done: B("https://example.com", "x") })], NIGHT);
+  assert.deepEqual(changes.map((c) => c.op), ["add"]);
+  const [plan] = mine(state);
+  assert.deepEqual([plan.type, plan.ref, plan.dayKey, plan.time, plan.status, plan.title.ja], ["game", "starcatch", dayAfter(TODAY, 1), "16:00", "planned", "ほしキャッチの さいせん"]);
+  assert.equal(plan.lines.invite.ja, "さいせんの じかんだよ！");
+  assert.deepEqual([plan.lines.missed, plan.lines.done], [STOCK_LINES.game.missed, STOCK_LINES.game.done]);
+  assert.equal(planView(state, plan, NIGHT).icon, "star");
+
+  // A cheer takes its day and time from the player's plan, and follows it.
+  applyPetPlans(state, TODAY, [ask({ type: "cheer", ref: trip.id, inDays: 5, time: "20:00", title: B("えんそくを おうえん", "Cheering the trip") })], NIGHT);
+  const cheer = mine(state)[1];
+  assert.deepEqual([cheer.dayKey, cheer.time, cheer.ref], [trip.dayKey, "09:00", trip.id]);
+
+  // Only two changes a night; the same thing is not planned twice on a day; a day and the calendar hold only so many.
+  changes = applyPetPlans(state, TODAY, [ask(), ask({ type: "snack", ref: "", title: B("おやつの じかん", "Snack time") }), ask({ type: "talk", inDays: 3 })], NIGHT);
+  assert.deepEqual(changes.map((c) => c.title.ja), ["おやつの じかん"], "the rematch is already there, and the third item is not read");
+  assert.deepEqual(applyPetPlans(state, TODAY, [ask({ type: "talk", ref: "" })], NIGHT), [], "the day is full");
+  applyPetPlans(state, TODAY, [ask({ type: "talk", ref: "", inDays: 3 }), ask({ type: "solo", ref: "", inDays: 4 })], NIGHT);
+  assert.equal(mine(state).length, RULES.plans.petFuture);
+  assert.deepEqual(applyPetPlans(state, TODAY, [ask({ type: "video", ref: "", inDays: 5 })], NIGHT), [], "the calendar is full");
+  assert.equal(petPlanBrief(state, TODAY).canAdd, 0);
+
+  // Change moves a plan; cancel lets it go.
+  changes = applyPetPlans(state, TODAY, [{ op: "change", id: plan.id, inDays: 6, time: "10:30" }, { op: "cancel", id: cheer.id }], NIGHT);
+  assert.deepEqual(changes.map((c) => c.op), ["change", "cancel"]);
+  assert.deepEqual([plan.dayKey, plan.time, plan.title.ja, cheer.status], [dayAfter(TODAY, 6), "10:30", "ほしキャッチの さいせん", "cancelled"]);
+  for (const type of PLAN_TYPES) for (const moment of ["why", "invite", "done", "missed"]) assert.ok(STOCK_LINES[type][moment].ja && STOCK_LINES[type][moment].en, `${type}.${moment}`);
+});
+
+test("what makes the pet's plan done, missed or gone", () => {
+  const state = petSave();
+  const topic = TOPIC_IDS[0];
+  applyPetPlans(state, TODAY, [ask(), ask({ type: "study", ref: topic, time: "17:00", title: B("テストに ちょうせん", "Try the exam") })], NIGHT);
+  applyPetPlans(state, TODAY, [ask({ type: "solo", ref: "", inDays: 2, time: "13:00", title: B("おひるね", "A nap") }), ask({ type: "snack", ref: "", inDays: 2, time: "15:00", title: B("おやつの じかん", "Snack time") })], NIGHT);
+  const [game, study, solo, snack] = mine(state);
+  const day1 = (h, m = 0) => at(2026, 11, 29, h, m);
+
+  // Before its time, or with another game, nothing counts.
+  assert.equal(plansAfter(state, day1(15), { type: "game", ref: "starcatch" }), null);
+  assert.equal(plansAfter(state, day1(16, 30), { type: "game", ref: "watch2048" }), null);
+  assert.equal(plansAfter(state, day1(16, 30), { type: "game", ref: "starcatch" }), game);
+  assert.deepEqual([game.status, game.doneAt], ["done", day1(16, 30)]);
+  assert.equal(plansAfter(state, day1(16, 40), { type: "game", ref: "starcatch" }), null, "one plan, done once");
+
+  // Nobody took up the study plan: missed at bedtime. The nap is done by itself when its time comes.
+  syncPlans(state, day1(21, 59));
+  assert.equal(study.status, "planned");
+  syncPlans(state, day1(22));
+  assert.equal(study.status, "missed");
+  syncPlans(state, at(2026, 11, 30, 13));
+  assert.deepEqual([solo.status, snack.status], ["done", "planned"]);
+
+  // The diary may try a missed plan again once, as a new plan; the old one stays missed on its day.
+  const brief = petPlanBrief(state, dayAfter(TODAY, 1));
+  assert.deepEqual(brief.missedToday, [{ id: study.id, type: "study", title: "Try the exam", movedBefore: false }]);
+  assert.deepEqual(applyPetPlans(state, dayAfter(TODAY, 1), [{ op: "change", id: study.id, inDays: 2, time: "17:00" }], day1(22, 5)).map((c) => c.op), ["add"]);
+  const again = mine(state).at(-1);
+  assert.deepEqual([study.status, again.status, again.dayKey, again.ref], ["missed", "planned", dayAfter(TODAY, 3), topic]);
+  assert.deepEqual(applyPetPlans(state, dayAfter(TODAY, 1), [{ op: "change", id: study.id, inDays: 3, time: "17:00" }], day1(22, 5)), [], "only once");
+});
+
+test("the diary makes the pet's plans; the player can ask it to stop one, and doing it together completes one", () => {
+  const answers = [];
+  const llm = fakeLlm({ plans: ({ text }) => answers.shift()?.(JSON.parse(text.slice(text.indexOf("{"))).calendar) ?? [] });
+  return withApp({ llm }, async (ctx) => {
+    await ctx.post("/api/pet", { name: "モチ" });
+    await ctx.post("/api/play", { game: "starcatch", result: { score: 3, caught: 3, missed: 5 } });
+    // Night 1: it plans a rematch for tomorrow afternoon and a nap the day after.
+    answers.push((calendar) => {
+      assert.deepEqual([calendar.myPlans, calendar.asksToStop, calendar.canAdd], [[], [], RULES.plans.petFuture]);
+      assert.ok(calendar.games.includes("starcatch"));
+      return [ask(), ask({ type: "solo", ref: "", inDays: 2, time: "13:00", title: B("おひるね", "A nap") })];
+    });
+    ctx.advance(13 * HOUR + 5 * 60_000);
+    await ctx.get("/api/state");
+    await settle(ctx);
+    let plans = (await ctx.get("/api/plans")).body.plans;
+    assert.deepEqual(plans.map((p) => [p.owner, p.type, p.title.ja, p.icon, p.status]), [["pet", "game", "ほしキャッチの さいせん", "star", "planned"], ["pet", "solo", "おひるね", "star", "planned"]]);
+    assert.deepEqual(plans[0].why, B("きょう まけて くやしかったから。", "Because losing today stung."));
+    const journal = (await ctx.get("/api/journal")).body;
+    assert.deepEqual(journal.days.find((d) => d.key === TODAY).planChanges.map((c) => [c.op, c.title.ja]), [["add", "ほしキャッチの さいせん"], ["add", "おひるね"]]);
+    const system = ctx.llm.calls.find((c) => c.text.includes("Today's record")).system;
+    assert.match(system, /Your calendar \(plans\)/);
+
+    // The player cannot edit or delete the pet's plan, but can ask it to stop the nap.
+    const [rematch, nap] = plans;
+    for (const path of ["/api/plans/edit", "/api/plans/delete"]) assert.equal(code(await ctx.post(path, { id: rematch.id, title: "x" })), "planLocked");
+    const asked = await ctx.post("/api/plans/stop", { id: nap.id });
+    assert.equal(asked.body.plan.stop, true);
+    assert.equal(code(await ctx.post("/api/plans/stop", { id: "y999" })), "planGone");
+
+    // Next day, 16:10: playing that game is the plan kept.
+    ctx.advance(18 * HOUR + 5 * 60_000);
+    assert.equal((await ctx.post("/api/play", { game: "watch2048", result: { score: 8, best: 8, moves: 9 } })).body.planDone, undefined);
+    const played = (await ctx.post("/api/play", { game: "starcatch", result: { score: 9, caught: 9, missed: 1 } })).body;
+    assert.deepEqual([played.planDone.id, played.planDone.status, played.planDone.line.ja], [rematch.id, "done", "やった、やくそく まもれた！"]);
+
+    // Night 2: the AI ignores the request to stop, and the nap is cancelled all the same.
+    answers.push((calendar) => {
+      assert.deepEqual(calendar.asksToStop, [nap.id]);
+      return [];
+    });
+    ctx.advance(6 * HOUR);
+    await ctx.get("/api/state");
+    await settle(ctx);
+    plans = (await ctx.get("/api/plans")).body.plans;
+    assert.deepEqual(plans.map((p) => [p.title.ja, p.status]), [["ほしキャッチの さいせん", "done"]]);
+  });
+});
+
+test("the pet cheers at the time of the plan it cheers for, in the device's language", () => {
+  const { state, away } = saveWithDevice();
+  const trip = addPlan(state, state.sim.t, { title: "えんそく", dayKey: dayAfter(TODAY, 1), time: "09:00", remind: "none" });
+  state.sim.t = NIGHT;
+  applyPetPlans(state, TODAY, [ask({ type: "cheer", ref: trip.id, title: B("えんそくを おうえん", "Cheering the trip"), invite: B("えんそく、たのしんでね！", "Enjoy the trip!") })], NIGHT);
+  state.sim.t = at(2026, 11, 29, 7, 1);
+  assert.deepEqual(kinds(state, away).map((n) => [n.kind, n.count]), [["planMorning", 1]], "the morning counts the pet's plans too");
+  state.sim.t = at(2026, 11, 29, 9, 1);
+  const [notice] = kinds(state, away);
+  assert.equal(notice.kind, "planCheer");
+  assert.deepEqual(wordNotice(notice, state, "ja").message, { title: "モチが おうえんしてるよ", body: "えんそく、たのしんでね！", tag: "plan", open: "plans" });
+  assert.equal(wordNotice(notice, state, "en").message.body, "Enjoy the trip!");
+  assert.deepEqual(kinds(state, away), []);
+  // Deleting the player's plan takes the cheer with it.
+  const other = saveWithDevice();
+  const exam = addPlan(other.state, other.state.sim.t, { title: "テスト", dayKey: dayAfter(TODAY, 1), time: "10:00" });
+  applyPetPlans(other.state, TODAY, [ask({ type: "cheer", ref: exam.id })], NIGHT);
+  removePlan(other.state, exam.id);
+  assert.equal(other.state.plans.find((p) => p.owner === "pet").status, "cancelled");
+});

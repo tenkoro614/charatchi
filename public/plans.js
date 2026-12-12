@@ -111,7 +111,8 @@ function row(plan) {
     mark.title = t("plans.state.done");
     node.append(mark);
   }
-  node.addEventListener("click", () => plan.owner === "player" && openForm(plan));
+  if (plan.status === "missed") node.append(el("span", "plans-missed", t("plans.state.missed")));
+  node.addEventListener("click", () => (plan.owner === "player" ? openForm(plan) : openPetPlan(plan)));
   return node;
 }
 
@@ -263,6 +264,42 @@ async function remove() {
   }
 }
 
+// ------------------------------------------------------------------ one of the pet's own plans
+
+let shown = null; // the pet's plan on the card
+
+/** The pet's plans are its own: the player reads why it made one, and may ask it to stop (it decides tonight). */
+function openPetPlan(plan) {
+  shown = plan;
+  $("pet-plan-owner").textContent = t("plans.pet.owner", { name: host.name() });
+  $("pet-plan-icon").replaceChildren(icon(plan.icon));
+  $("pet-plan-title").textContent = local(plan.title);
+  $("pet-plan-when").textContent = `${dayName(plan.dayKey)} ${timeText(plan.time)}`;
+  $("pet-plan-why").textContent = local(plan.status === "planned" ? plan.why : plan.line);
+  const state = plan.stop ? "plans.pet.stopping" : plan.status === "done" ? "plans.pet.done" : plan.status === "missed" ? "plans.pet.missed" : null;
+  $("pet-plan-state").textContent = state ? t(state) : "";
+  $("pet-plan-state").hidden = !state;
+  $("pet-plan-stop").hidden = plan.status !== "planned" || plan.past || plan.stop;
+  $("pet-plan-stop-ask").hidden = true;
+  $("pet-plan-stop-q").textContent = t("plans.pet.stopAsk", { name: host.name() });
+  $("pet-plan-error").hidden = true;
+  $("pet-plan-dialog").showModal();
+}
+
+async function stopPetPlan() {
+  if (!shown) return;
+  try {
+    const result = await api("/api/plans/stop", { id: shown.id });
+    host.onChanged(result.state);
+    $("pet-plan-dialog").close();
+    await load();
+    say(t("plans.pet.asked"), "worried");
+  } catch (error) {
+    $("pet-plan-error").textContent = error.message;
+    $("pet-plan-error").hidden = false;
+  }
+}
+
 // ------------------------------------------------------------------ open and close
 
 /** Opens the calendar on `day` ("YYYY-MM-DD"), or on today. */
@@ -291,6 +328,7 @@ function close() {
   open = false;
   clearTimeout(bubbleTimer);
   if ($("plan-dialog").open) $("plan-dialog").close();
+  if ($("pet-plan-dialog").open) $("pet-plan-dialog").close();
   if ($("plans-dialog").open) $("plans-dialog").close();
 }
 
@@ -312,6 +350,11 @@ export function initPlans(options) {
     pickDay(shift(from, step));
     $("plans-grid").querySelector(`[data-day="${picked}"]`)?.focus();
   });
+
+  $("pet-plan-close").addEventListener("click", () => $("pet-plan-dialog").close());
+  $("pet-plan-stop").addEventListener("click", () => ($("pet-plan-stop-ask").hidden = false));
+  $("pet-plan-stop-no").addEventListener("click", () => ($("pet-plan-stop-ask").hidden = true));
+  $("pet-plan-stop-yes").addEventListener("click", stopPetPlan);
 
   // The form
   const times = $("plan-time");

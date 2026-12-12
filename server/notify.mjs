@@ -93,6 +93,7 @@ const WORDS = {
     hello: (n) => ["つうちを オンにしたよ", `${n}が しんかしたり、おなかが すいたら おしらせするね。`],
     planSoon: (n, _f, p) => [`${n}より：もうすぐ よていだよ`, p.early ? `あと 30ぷんで「${p.title}」だよ。` : `「${p.title}」の じかん。いってらっしゃい！`],
     planNight: (n, _f, p) => [`${n}より：よていの おしらせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。わすれないでね。`],
+    planCheer: (n, _f, p) => [`${n}が おうえんしてるよ`, p.line],
     planMorning: (n, _f, p) => ["きょうの よてい", p.count > 1 ? `きょうは よていが ${p.count}つ あるよ。まずは「${p.title}」。` : `きょうは「${p.title}」の ひ！`],
   },
   en: {
@@ -104,6 +105,7 @@ const WORDS = {
     hello: (n) => ["Notifications are on", `${n} will tell you when it evolves, writes its diary, or needs you.`],
     planSoon: (n, _f, p) => [`${n}: almost time`, p.early ? `“${p.title}” is in 30 minutes.` : `It's time for “${p.title}”. Have fun!`],
     planNight: (n, _f, p) => [`${n}: a reminder`, `“${p.title}” is at ${p.time}. Don't forget!`],
+    planCheer: (n, _f, p) => [`${n} is cheering for you`, p.line],
     planMorning: (n, _f, p) => ["Today's plans", p.count > 1 ? `You have ${p.count} plans today. First: “${p.title}”.` : `Today is “${p.title}” day!`],
   },
 };
@@ -119,16 +121,19 @@ const DELIVERY = {
   planSoon: { ttl: 2 * 3600, topic: "plan" },
   planNight: { ttl: 6 * 3600, topic: "plan" },
   planMorning: { ttl: 6 * 3600, topic: "plan" },
+  planCheer: { ttl: 2 * 3600, topic: "plan" },
 };
 // Where tapping a notice takes the player (public/sw.js; the page opens that sheet).
-const OPENS = { planSoon: "plans", planNight: "plans", planMorning: "plans" };
+const OPENS = { planSoon: "plans", planNight: "plans", planMorning: "plans", planCheer: "plans" };
 
 /** A notice in words, in the device's language: { message: { title, body, tag }, options: { ttl, topic } }. */
 export function wordNotice(notice, state, lang) {
   const words = WORDS[lang === "en" ? "en" : "ja"];
   const form = notice.formId == null ? null : state.forms.find((f) => f.id === notice.formId);
   const formName = form?.name?.[lang === "en" ? "en" : "ja"] ?? form?.name?.ja ?? null;
-  const [title, body] = words[notice.kind](state.pet.name, formName, notice);
+  // A plan of the pet's own has its title and its line in both languages: the device's is used.
+  const own = (v) => (v && typeof v === "object" ? v[lang === "en" ? "en" : "ja"] ?? v.ja : v);
+  const [title, body] = words[notice.kind](state.pet.name, formName, { ...notice, title: own(notice.title), line: own(notice.line) });
   const open = OPENS[notice.kind];
   return { message: { title, body, tag: DELIVERY[notice.kind].topic ?? notice.kind, ...(open ? { open } : {}) }, options: DELIVERY[notice.kind] };
 }

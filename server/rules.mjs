@@ -25,7 +25,11 @@ export const RULES = Object.freeze({
   // Without an account: how much one guest may talk in a day (each line is a call to the AI).
   guest: Object.freeze({ chatsPerDay: 40, keepDays: 60 }),
   // よてい, the calendar (server/plans.mjs): how long a plan's words may be, how far ahead and how many.
-  plans: Object.freeze({ title: 30, note: 60, aheadDays: 366, future: 50, perDay: 8, guestFuture: 10, keepDays: 60 }),
+  plans: Object.freeze({
+    title: 30, note: 60, aheadDays: 366, future: 50, perDay: 8, guestFuture: 10, keepDays: 60,
+    // The pet's own plans, made when it writes its diary: how many, how far ahead, between which hours.
+    line: 60, petFuture: 5, petPerDay: 2, petChanges: 2, petAhead: 7, petFrom: "07:30", petTo: "21:30",
+  }),
   speeds: Object.freeze([1, 60, 360, 1440]),
   turboIdleMs: 20_000,
   limits: Object.freeze({

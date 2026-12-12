@@ -41,8 +41,8 @@ export async function tinyJpegDataUrl({ exif = false } = {}) {
   return { buffer: buf, dataUrl: `data:image/jpeg;base64,${buf.toString("base64")}` };
 }
 
-/** Fake Claude client: answers by schema (feed / chat / a game's note / diary). */
-export function fakeLlm({ fail = null } = {}) {
+/** Fake Claude client: answers by schema (feed / chat / a game's note / diary). `plans`: the diary's calendar answer, or a function of the call that gives it. */
+export function fakeLlm({ fail = null, plans = [] } = {}) {
   const calls = [];
   return {
     configured: true,
@@ -90,6 +90,7 @@ export function fakeLlm({ fail = null } = {}) {
         title: { ja: "たのしい日", en: "A fun day" },
         body: { ja: "ケーキを たべたよ。", en: "I ate cake." },
         mood: "happy",
+        plans: typeof plans === "function" ? plans({ system, text }) : plans,
         evolution: {
           ...plan,
           room: {

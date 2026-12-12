@@ -8,6 +8,7 @@ import { AppError, errorCode } from "./errors.mjs";
 import { currentForm, careSummary, addForm, pushEvent, roomOf, firstMemoryIds } from "./sim.mjs";
 import { personaContext, L } from "./context.mjs";
 import { activitiesOfDay } from "./activities.mjs";
+import { petPlanBrief, applyPetPlans } from "./plans.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import { topicOf } from "../public/study/topics.js";
 import {
@@ -220,6 +221,8 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
           pats: day.care.pats,
           care: careSummary(day),
         },
+        // The pet's own calendar and what it may plan tonight (plans.mjs).
+        calendar: petPlanBrief(state, day.key),
       };
       const raw = await llm.json({
         system: diarySystem({ name: state.pet.name, form, age: day.age, stage }),
@@ -231,9 +234,11 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
         timeoutMs: 120_000,
       });
       if (getState() !== state) return;
-      const { diary, plan } = readDiary(raw);
+      const { diary, plan, calendar } = readDiary(raw);
       day.diary = diary;
       day.plan = plan;
+      // The pet's calendar changes with the diary, once (a diary written again changes nothing more).
+      day.planChanges ??= applyPetPlans(state, day.key, calendar, gameTime(state.clock, now()));
       day.diaryStatus = "done";
       // On an evolving day the diary is announced later, together with the new form (see revealForm).
       if (!job.evolve) pushEvent(state, { type: "diary", at: gameTime(state.clock, now()), dayKey: day.key });
