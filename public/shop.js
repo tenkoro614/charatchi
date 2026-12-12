@@ -190,18 +190,10 @@ function itemPage(item) {
   const top = el("div", "shop-item");
   const hero = tile(item, "hero");
   for (let i = 0; i < 3; i += 1) hero.append(el("i", `shop-twinkle n${i}`));
-  const chips = el("div", "shop-chips");
-  const chip = (id, text) => {
-    const node = el("span", "shop-chip");
-    node.append(icon(id), el("span", "", text));
-    return node;
-  };
-  chips.append(
-    el("span", `shop-chip cat ${item.category}`, t(`shop.cat.${item.category}`)),
-    chip("box", t("shop.days", { n: item.days })),
-    item.category === "snack" ? chip("memory", t("shop.fills", { n: item.snack.fullness })) : chip("star", t(item.category === "wear" ? "shop.use.wear" : "shop.use.place")),
-  );
-  top.append(hero, el("h3", "", local(item.name)), rating(item), chips, el("p", "", local(item.blurb)));
+  // Kept plain: the name and its stars, then the shop's one comment about it.
+  const comment = el("div", "shop-comment");
+  comment.append(el("small", "", t("shop.comment")), el("p", "", local(item.blurb)));
+  top.append(hero, el("h3", "", local(item.name)), rating(item), comment);
   const facts = el("div", "shop-facts");
   facts.append(price(item.price), el("span", "", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
   top.append(facts);

@@ -1368,3 +1368,25 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-tile.hero::after { width: 36%; }
 .things-grid .shop-card { padding: 10px 8px; }
 .shop-tile.hero img.shop-scene { width: 100%; animation: none; }
+/* Who made it stands in its scene; on the item's page, its story and three facts as on a label. */
+.shop-tile .shop-maker, .shop-card .shop-tile .shop-maker { position: absolute; right: 3%; bottom: 0; z-index: 1; width: 27%; height: auto; max-height: none; filter: drop-shadow(0 2px 0 rgba(90, 58, 44, 0.18)); }
+.shop-tile.hero img.shop-maker { width: 21%; right: 5%; animation: makerBob 2.4s ease-in-out infinite; }
+@keyframes makerBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.shop-story { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 3px solid var(--cocoa); border-radius: 18px; background: #fff; box-shadow: var(--shadow); text-align: left; }
+.shop-story-by { display: grid; justify-items: center; gap: 2px; max-width: 84px; }
+.shop-story-by small { font-size: 0.66rem; font-weight: 800; color: var(--cocoa-soft); text-align: center; line-height: 1.2; }
+.shop-item .shop-story p { font-size: 0.88rem; line-height: 1.55; }
+.shop-details { display: grid; gap: 4px; width: 100%; margin: 0; padding: 8px 12px; border-radius: 14px; background: #fff7e2; list-style: none; text-align: left; }
+.shop-details li { position: relative; padding-left: 20px; font-size: 0.84rem; font-weight: 700; line-height: 1.45; }
+.shop-details li::before { content: ""; position: absolute; left: 2px; top: 0.42em; width: 9px; height: 9px; border: 2px solid var(--cocoa); border-radius: 50%; background: var(--mint); }
+@media (prefers-reduced-motion: reduce) { .shop-tile.hero img.shop-maker { animation: none; } }
+/* The item's page, kept plain: no boxes around its words. */
+.shop-item { gap: 8px; }
+.shop-item .shop-blurb { font-weight: 800; }
+.shop-item .shop-story { display: block; width: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; font-size: 0.86rem; line-height: 1.6; color: var(--cocoa-soft); }
+.shop-details { padding: 8px 0 0; border-top: 2px dashed var(--cocoa-faint); border-radius: 0; background: none; }
+.shop-details li { font-size: 0.8rem; }
+.shop-item .shop-facts { padding: 0; border: 0; background: none; }
+.shop-comment { display: grid; gap: 2px; justify-items: center; }
+.shop-comment small { font-size: 0.7rem; font-weight: 900; color: var(--cocoa-soft); }
+.shop-comment p { font-size: 0.92rem; line-height: 1.6; }

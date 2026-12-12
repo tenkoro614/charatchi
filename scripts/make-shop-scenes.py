@@ -1,55 +1,499 @@
-# Draws a small funny scene behind every shop item: public/assets/shop/bg/<id>.svg (240x160, no text).
 import math, os
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "assets", "shop", "bg")
-C = "#5a3a2c"
-def svg(body, bg): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice"><rect width="240" height="160" fill="{bg}"/><g stroke="{C}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">{body}</g></svg>\n'
-def star(x, y, r, fill="#ffe08a", sw=2):
-    pts = " ".join(f"{x + (r if i % 2 == 0 else r * 0.45) * math.sin(i * math.pi / 5):.1f},{y - (r if i % 2 == 0 else r * 0.45) * math.cos(i * math.pi / 5):.1f}" for i in range(10))
-    return f'<polygon points="{pts}" fill="{fill}" stroke-width="{sw}"/>'
-def cloud(x, y, s=1, fill="#fff"): return f'<path d="M{x} {y}a{9*s} {9*s} 0 0 1 {12*s} {-10*s}a{11*s} {11*s} 0 0 1 {21*s} {-1*s}a{8*s} {8*s} 0 0 1 {9*s} {11*s}z" fill="{fill}"/>'
-def heart(x, y, s=1, fill="#ff8fa3"): return f'<path d="M{x} {y+3*s}c{-8*s} {-6*s} {-5*s} {-13*s} 0 {-8*s}c{5*s} {-5*s} {8*s} {2*s} 0 {8*s}z" fill="{fill}" stroke-width="1.8"/>'
-def note(x, y, fill=C): return f'<path d="M{x} {y}v-14l10-3v14" /><ellipse cx="{x-3}" cy="{y}" rx="4" ry="3" fill="{fill}"/><ellipse cx="{x+7}" cy="{y-3}" rx="4" ry="3" fill="{fill}"/>'
-def face(x, y, mood="smile"):  # two eyes and a mouth
-    m = {"smile": f'<path d="M{x-3} {y+3}q3 3 6 0"/>', "o": f'<circle cx="{x}" cy="{y+4}" r="1.8"/>', "flat": f'<path d="M{x-3} {y+4}h6"/>', "sad": f'<path d="M{x-3} {y+5}q3 -3 6 0"/>'}[mood]
-    return f'<circle cx="{x-4}" cy="{y}" r="1.2" fill="{C}" stroke="none"/><circle cx="{x+4}" cy="{y}" r="1.2" fill="{C}" stroke="none"/>{m}'
-def sweat(x, y): return f'<path d="M{x} {y}q-4 6 0 8q4 -2 0 -8z" fill="#bfe3f7" stroke-width="1.6"/>'
-def dots(color, step=24, r=3, off=0): return "".join(f'<circle cx="{x + (12 if (y // step) % 2 else 0)}" cy="{y}" r="{r}" fill="{color}" stroke="none"/>' for y in range(8 + off, 160, step) for x in range(6, 250, step))
-def ant(x, y): return f'<g stroke-width="1.6"><circle cx="{x}" cy="{y}" r="2.2" fill="{C}"/><circle cx="{x+5}" cy="{y}" r="2.6" fill="{C}"/><circle cx="{x+10.5}" cy="{y-.5}" r="2.2" fill="{C}"/><path d="M{x+3} {y+2}l-2 4M{x+6} {y+2}v4M{x+9} {y+2}l2 4M{x+12} {y-2}l3 -3"/></g>'
-def snow(n=16): return "".join(f'<circle cx="{(i*53)%236+4}" cy="{(i*37)%150+6}" r="{2+(i%3)}" fill="#fff" stroke="none"/>' for i in range(n))
-def bird(x, y, surprised=False): return f'<g><path d="M{x} {y}q8 -10 20 -2q6 -2 8 2l-6 2q-4 10 -16 6z" fill="#fff"/><circle cx="{x+20}" cy="{y}" r="{2.2 if surprised else 1.2}" fill="{C if not surprised else "#fff"}" stroke-width="1.4"/><path d="M{x+28} {y+2}l5 1l-5 2" fill="#ffb347" stroke-width="1.4"/></g>'
+# Draws the shop's scenes: public/assets/shop/bg/<id>.svg, one place per item (who made it, and where).
+HERE=os.path.dirname(os.path.abspath(__file__))
+OUT=os.path.join(HERE,'..','public','assets','shop','bg')
+C='#5a3a2c'
+def _a(f,s,sw,o,x):
+    t=f' fill="{f}"'
+    if s is None: t+=' stroke="none"'
+    elif s!=C: t+=f' stroke="{s}"'
+    if sw: t+=f' stroke-width="{sw}"'
+    if o: t+=f' opacity="{o}"'
+    if x: t+=' '+x
+    return t
+def P(d,f='none',s=C,sw=None,o=None,x=''): return f'<path d="{d}"{_a(f,s,sw,o,x)}/>'
+def R(x0,y,w,h,f,rx=0,s=C,sw=None,o=None,x=''):
+    return f'<rect x="{x0}" y="{y}" width="{w}" height="{h}"'+(f' rx="{rx}"' if rx else '')+f'{_a(f,s,sw,o,x)}/>'
+def Ci(cx,cy,r,f,s=C,sw=None,o=None,x=''): return f'<circle cx="{cx}" cy="{cy}" r="{r}"{_a(f,s,sw,o,x)}/>'
+def E(cx,cy,rx,ry,f,s=C,sw=None,o=None,x=''): return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"{_a(f,s,sw,o,x)}/>'
+def L(d,col,sw=3,x=''):  # outlined coloured line
+    return P(d,s=C,sw=sw+2.6,x=x)+P(d,s=col,sw=sw,x=x)
+def cloud(x,y,sc,f='#fff',s=C,o=None):
+    return P('M-30,12 a14,14 0 0 1 4,-27 a20,20 0 0 1 37,-4 a15,15 0 0 1 17,31 z',f,s=s,sw=round(2.4/sc,2) if s else None,o=o,x=f'transform="translate({x} {y}) scale({sc})"')
+def spark(x,y,r,f='#fff3a8',o=None):
+    k=r*.2
+    return P(f'M{x},{y-r} Q{x+k},{y-k} {x+r},{y} Q{x+k},{y+k} {x},{y+r} Q{x-k},{y+k} {x-r},{y} Q{x-k},{y-k} {x},{y-r}Z',f,s=None,o=o)
+def star5(x,y,r,f='#ffd34d',s=C,sw=2,rot=-90,inner=.48):
+    pts=[]
+    for i in range(10):
+        rr=r if i%2==0 else r*inner
+        a=math.radians(rot+i*36)
+        pts.append(f'{x+rr*math.cos(a):.1f},{y+rr*math.sin(a):.1f}')
+    return P('M'+' L'.join(pts)+'Z',f,s=s,sw=sw)
+def burst(x,y,r,n,f,inner=.72,s=C,sw=2.4):
+    pts=[]
+    for i in range(2*n):
+        rr=r if i%2==0 else r*inner
+        a=math.radians(-90+i*180/n)
+        pts.append(f'{x+rr*math.cos(a):.1f},{y+rr*math.sin(a):.1f}')
+    return P('M'+' L'.join(pts)+'Z',f,s=s,sw=sw)
+def dots(pts,f='#fff',r=1.6,o=None): return ''.join(Ci(x,y,r,f,s=None,o=o) for x,y in pts)
+def heart(x,y,s_,f='#f0586a',s=C,sw=2):
+    return P(f'M{x},{y+s_} q{-s_*1.3},{-s_*.9} {-s_*1.1},{-s_*1.7} q{s_*.3},{-s_*.9} {s_*1.1},{-s_*.1} q{s_*.8},{-s_*.8} {s_*1.1},{s_*.1} q{s_*.2},{s_*.8} {-s_*1.1},{s_*1.7}z',f,s=s,sw=sw)
+S={}
+def scene(name,bg,parts):
+    S[name]=('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice">'
+      f'<rect width="240" height="160" fill="{bg}"/>\n<g stroke="{C}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">\n'
+      +'\n'.join(parts+X.get(name,[]))+'\n</g></svg>\n')
 
-S = {}
-# --- snacks
-gingham = "".join(f'<rect x="{x}" y="0" width="20" height="160" fill="#ff8fa3" opacity=".28" stroke="none"/>' for x in range(0, 240, 40)) + "".join(f'<rect x="0" y="{y}" width="240" height="20" fill="#ff8fa3" opacity=".28" stroke="none"/>' for y in range(0, 160, 40))
-S["rice-ball"] = svg(gingham + ant(14, 142) + ant(38, 146) + ant(62, 141) + f'<circle cx="206" cy="26" r="13" fill="#e0606e"/><path d="M206 13q4 -6 8 -4"/>', "#fff7ea")  # a picnic cloth; ants queue up; a pickled plum watches
-S["pudding"] = svg(dots("#ffd27a", 26, 4) + "".join(f'<path d="M{x} 58q6 8 0 16q-6 8 0 16"/>' for x in (26, 214)) + f'<path d="M40 136h160" stroke-dasharray="1 9"/>' + f'<ellipse cx="204" cy="132" rx="17" ry="12" fill="#fff"/>{face(204, 129, "o")}{sweat(224, 116)}', "#fff0c9")  # everything wobbles; a spoon-shy marshmallow panics
-S["strawberry-daifuku"] = svg("".join(f'<path d="M{x} {y}q6 -8 12 0q-6 6 -12 0z" fill="#ffc2d4" stroke-width="1.6" transform="rotate({r} {x} {y})"/>' for x, y, r in [(20, 24, 20), (64, 12, -30), (200, 30, 40), (222, 96, -15), (16, 104, 60), (48, 142, -40), (190, 140, 10), (120, 10, 0)]) + f'<g transform="translate(196 62)"><path d="M0 0q8 -12 16 0q-2 14 -8 16q-6 -2 -8 -16z" fill="#ff6f86"/><path d="M4 -4l4 4l4 -4" fill="#7cc48f"/>{face(8, 4, "o")}</g>', "#ffe9f0")  # petals; a strawberry wonders where its friend went
-S["cookie"] = svg("".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#c98f4e" stroke-width="1.4"/>' for x, y, r in [(22, 126, 4), (34, 138, 3), (50, 130, 2.4), (66, 142, 3.4), (84, 134, 2.2), (102, 144, 2.8)]) + ant(150, 146) + ant(174, 143) + ant(198, 147) + f'<g transform="translate(206 24) rotate(15)"><rect x="-14" y="-10" width="28" height="20" rx="3" fill="#fff"/><path d="M-14 -4h28M-6 -10v20" stroke-width="1.6"/></g>', "#fbe9cf")  # a trail of crumbs; the ants are carrying the evidence away
-S["melon-slice"] = svg("".join(f'<rect x="{x}" y="0" width="20" height="160" fill="#b8e6c1" stroke="none"/>' for x in range(0, 240, 40)) + f'<circle cx="208" cy="30" r="16" fill="#ffe08a"/><path d="M208 6v-4M230 30h6M224 14l4 -4M192 14l-4 -4"/>' + f'<g transform="translate(18 128)"><ellipse cx="10" cy="6" rx="12" ry="7" fill="#fff"/><path d="M-2 4q12 -16 24 0" /><path d="M10 -3v-6" />{face(10, 6, "flat")}</g>', "#e6f7e9")  # summer stripes; a melon-coloured wind chime looks unimpressed
-# --- toys
-night = "".join(star(x, y, r) for x, y, r in [(22, 24, 7), (70, 14, 5), (212, 26, 8), (226, 92, 5), (18, 96, 5)])
-S["star-net"] = svg(night + f'<g transform="translate(184 118)">{star(0, 0, 13)}{face(0, 1, "o")}<path d="M-18 6l-10 2M-18 12l-8 5M-14 -2l-10 -3" stroke-width="1.8"/></g>{sweat(206, 100)}', "#2f3a78").replace(f'stroke="{C}" stroke-width="2.4"', 'stroke="#f7f0ff" stroke-width="2.4"', 1)  # one star is running for its life
-S["beach-ball"] = svg(f'<rect x="0" y="0" width="240" height="78" fill="#bfe3f7" stroke="none"/><path d="M0 78q20 -8 40 0t40 0t40 0t40 0t40 0t40 0" fill="#bfe3f7"/><circle cx="34" cy="30" r="15" fill="#ffe08a"/>' + f'<g transform="translate(196 128)"><ellipse cx="0" cy="0" rx="15" ry="10" fill="#ff8f7a"/><path d="M-15 -4l-8 -8M15 -4l8 -8M-12 8l-6 6M12 8l6 6M-5 8l-2 7M5 8l2 7"/><circle cx="-24" cy="-14" r="4" fill="#ff8f7a"/><circle cx="24" cy="-14" r="4" fill="#ff8f7a"/>{face(0, -2, "smile")}</g>', "#ffeec2")  # a crab wants to play and has no hands for it
-S["kite"] = svg(cloud(14, 40, 1.2) + cloud(170, 34, 1) + cloud(96, 150, 1.4) + bird(182, 96, True) + f'<path d="M196 84l2 -8M204 84l5 -6" stroke-width="1.8"/>', "#cfeaff")  # a bird did not expect company up here
-S["spinning-top"] = svg("".join(f'<path d="M{cx} {cy}m-{r} 0a{r} {r} 0 1 1 {r} {r}a{r*.6:.1f} {r*.6:.1f} 0 1 1 -{r*.6:.1f} -{r*.6:.1f}" stroke="#c7b3f0" stroke-width="3"/>' for cx, cy, r in [(34, 36, 22), (206, 120, 24), (204, 34, 14), (36, 126, 14)]) + star(120, 16, 6, "#fff") + star(18, 80, 5, "#fff") + star(224, 78, 5, "#fff"), "#efe8fd")  # the whole room is dizzy
-S["blocks"] = svg(f'<path d="M0 118h240" /><rect x="0" y="118" width="240" height="42" fill="#f3d9b1" stroke="none"/><path d="M0 118h240"/>' + "".join(f'<rect x="{x}" y="{y}" width="20" height="20" rx="3" fill="{f}" transform="rotate({r} {x+10} {y+10})"/>' for x, y, f, r in [(12, 98, "#ff8fa3", 0), (30, 80, "#a9dfc4", 8), (20, 60, "#b9d7ff", -6), (198, 104, "#ffe08a", 30), (214, 126, "#d9c8f5", -20), (176, 122, "#ff8fa3", 50)]) + f'<path d="M34 50l4 -10M44 54l8 -6" stroke-width="1.8"/>', "#eaf4ff")  # one tower stands, one has just fallen
-S["music-box"] = svg(note(28, 44) + note(204, 40) + note(36, 132) + note(210, 128) + f'<path d="M0 84q30 -14 60 0t60 0t60 0t60 0" stroke="#d9c8f5" stroke-width="3"/>' + f'<g transform="translate(196 84)"><ellipse cx="0" cy="0" rx="13" ry="10" fill="#fff"/><path d="M-6 -1q2 -3 4 0M2 -1q2 -3 4 0M-2 4q2 2 4 0"/></g><path d="M214 70q4 -2 2 -6q6 0 4 -6" stroke-width="1.6"/>', "#f3ecff")  # the lullaby works on somebody at once
-# --- clothes
-S["woolly-hat"] = svg(snow(18) + f'<path d="M0 140q60 -16 120 0t120 0v20h-240z" fill="#fff"/>' + f'<g transform="translate(200 116)"><circle cx="0" cy="12" r="13" fill="#fff"/><circle cx="0" cy="-6" r="9" fill="#fff"/>{face(0, -8, "sad")}<path d="M0 -4l6 2" stroke="#ff9a4d"/></g>', "#d7ecfb")  # a snowman who would also like a hat
-S["red-scarf"] = svg(snow(14) + f'<path d="M-4 40q40 -30 80 0t80 0t90 -6" stroke="#e0606e" stroke-width="9"/><path d="M-4 40q40 -30 80 0t80 0t90 -6" stroke="#fff" stroke-width="2" stroke-dasharray="2 10"/>' + f'<path d="M0 146q60 -14 120 0t120 0v14h-240z" fill="#fff"/>', "#e3f1fb")  # the scarf is much, much longer than ordered
-S["ribbon"] = svg("".join(heart(x, y, s, f) for x, y, s, f in [(24, 30, 1.6, "#ff8fa3"), (212, 34, 1.3, "#ffc2d4"), (30, 126, 1.2, "#ffc2d4"), (208, 124, 1.7, "#ff8fa3"), (120, 16, 1, "#fff"), (64, 80, .8, "#fff"), (180, 82, .8, "#fff")]) + dots("#ffd1e0", 30, 2.5, 6), "#ffe3ec")
-S["round-glasses"] = svg(f'<rect x="150" y="18" width="74" height="124" rx="6" fill="#fff"/>' + "".join(f'<circle cx="{162 + i * (50 / max(1, n - 1)) if n > 1 else 187}" cy="{y}" r="{r}" fill="{C}" stroke="none"/>' for y, n, r in [(38, 1, 9), (62, 2, 6.5), (84, 3, 4.5), (104, 4, 3), (122, 5, 1.8)] for i in range(n)) + f'<g transform="translate(40 100)"><ellipse cx="0" cy="0" rx="16" ry="13" fill="#fff"/><path d="M-8 -2h4M4 -2h4M-3 5q3 -2 6 0"/><path d="M18 -14l6 -6M22 -4h8" stroke-width="1.6"/></g>', "#e8f3ee")  # an eye test, and somebody squinting at it
-# --- decor
-S["moon-lamp"] = svg("".join(star(x, y, r, "#fff7c2", 1.6) for x, y, r in [(26, 22, 5), (214, 18, 6), (20, 110, 4), (222, 120, 5), (70, 14, 3)]) + f'<g transform="translate(196 74)"><path d="M0 -18a18 18 0 1 0 14 30a14 14 0 1 1 -14 -30z" fill="#ffe08a"/><path d="M-6 -2q2 -3 4 0M-3 6q3 2 5 0"/></g><path d="M224 60q4 -2 2 -6" stroke-width="1.6"/>', "#3b3f86").replace(f'stroke="{C}" stroke-width="2.4"', 'stroke="#f7f0ff" stroke-width="2.4"', 1)  # the real moon naps now that it has a stand-in
-S["potted-plant"] = svg(f'<rect x="150" y="14" width="76" height="84" rx="6" fill="#cfeaff"/><path d="M188 14v84M150 56h76"/><circle cx="208" cy="34" r="9" fill="#ffe08a"/>' + f'<path d="M0 132h240" /><rect x="0" y="132" width="240" height="28" fill="#f3d9b1" stroke="none"/><path d="M0 132h240"/>' + f'<g transform="translate(30 118)"><path d="M0 0q-4 -10 4 -12q6 2 4 12z" fill="#bfe3f7"/><path d="M8 -6l10 -4"/><path d="M20 -12l2 6M24 -14l3 5" stroke="#8fc7ea" stroke-width="1.6"/></g>', "#f1f8e8")  # a watering can that has clearly overdone it
-S["small-rug"] = svg("".join(f'<path d="M0 {y}h240" stroke="#d9b98a" stroke-width="1.6"/>' for y in range(20, 160, 28)) + "".join(f'<path d="M{x} {y}v28" stroke="#d9b98a" stroke-width="1.6"/>' for y in range(-8, 160, 28) for x in range(30 + (y // 28 % 2) * 40, 240, 80)) + f'<g transform="translate(200 124)"><ellipse cx="0" cy="0" rx="18" ry="9" fill="#fff"/><path d="M-10 -6l-3 -8l8 4M10 -6l3 -8l-8 4"/><path d="M-6 0q2 -3 4 0M2 0q2 -3 4 0"/><path d="M18 0q10 -2 8 -10"/></g>', "#f6e3c3")  # a cat has already decided the rug is its
-S["wall-clock"] = svg(dots("#f3d6dc", 34, 2.5) + "".join(f'<g transform="translate({x} {y})"><circle r="{r}" fill="#fff"/><path d="M0 0l{hx} {hy}M0 0l{mx} {my}" stroke-width="2"/></g>' for x, y, r, hx, hy, mx, my in [(30, 34, 16, 6, 0, 0, -11), (208, 30, 13, -5, 3, 4, -8), (28, 124, 12, 0, 6, -8, 0), (210, 122, 17, 4, 5, 9, -6)]), "#fdeef1")  # four clocks, four opinions about the time
-S["star-picture"] = svg("".join(f'<g transform="translate({x} {y}) rotate({r})"><rect x="-17" y="-14" width="34" height="28" rx="3" fill="#fff"/>{d}</g>' for x, y, r, d in [(30, 34, -6, cloud(-12, 6, .7, "#cfeaff")), (208, 32, 14, heart(0, 0, 1.1)), (30, 124, 5, '<circle r="7" fill="#ffe08a"/>'), (208, 124, -22, '<path d="M-10 6l6 -10l5 6l4 -4l5 8z" fill="#a9dfc4"/>')]) + f'<path d="M196 150l24 -6" stroke-width="1.6" stroke-dasharray="2 5"/>', "#f4efe6")  # a gallery wall where one frame hangs very crooked
-# --- books
-shelf = lambda y, cols: f'<path d="M0 {y}h240" stroke-width="3"/>' + "".join(f'<rect x="{x}" y="{y - h}" width="{w}" height="{h}" rx="2" fill="{f}" transform="rotate({r} {x} {y})"/>' for x, w, h, f, r in cols)
-S["star-book"] = svg(shelf(60, [(8, 10, 40, "#b9d7ff", 0), (20, 8, 34, "#ffe08a", 0), (30, 12, 44, "#d9c8f5", 0), (196, 10, 38, "#ff8fa3", 0), (208, 9, 44, "#a9dfc4", 0), (219, 12, 36, "#b9d7ff", 12)]) + shelf(150, [(10, 12, 42, "#ffe08a", 0), (24, 9, 36, "#ff8fa3", 0), (200, 10, 40, "#d9c8f5", 0), (212, 12, 46, "#b9d7ff", 0)]) + star(56, 30, 7) + star(180, 124, 6) + star(120, 14, 4), "#f1ecfb")  # stars have leaked out of the book onto the shelves
-S["sea-book"] = svg(f'<path d="M0 30q20 -8 40 0t40 0t40 0t40 0t40 0t40 0" stroke="#8fc7ea"/>' + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" stroke="#8fc7ea" stroke-width="1.6"/>' for x, y, r in [(26, 110, 5), (34, 88, 3.5), (24, 70, 2.5), (214, 60, 4), (220, 44, 2.5)]) + f'<g transform="translate(198 118)"><path d="M-16 0q16 -14 30 0q-14 14 -30 0z" fill="#ffb38a"/><path d="M14 0l10 -8v16z" fill="#ffb38a"/><circle cx="-8" cy="-2" r="1.4" fill="{C}" stroke="none"/><path d="M-12 4q3 2 5 0"/></g>' + f'<path d="M0 150q20 -6 40 0t40 0t40 0t40 0t40 0t40 0v10h-240z" fill="#ffe9b8"/>', "#d6f0fb")  # a fish reading over your shoulder
+X={}
+# 1 rice-ball ---------------------------------------------------------
+p=[R(0,100,240,60,'#f6dba8',s=None),
+ R(12,14,60,50,'#bfe9ff',rx=4,s=None),
+ Ci(60,26,6,'#ffd34d',s=None),
+ P('M13,46 q30,-12 58,-3 v20 h-58z','#a9d68a',s=None),
+ P('M16,52 q28,-9 54,-2 M16,59 q28,-8 54,-2',s='#6fb26a',sw=2.4,x='stroke-dasharray="5 4"'),
+ cloud(30,28,.26),
+ R(12,14,60,50,'none',rx=4,sw=3), P('M42,14 v50 M12,39 h60'), R(8,64,68,6,'#eebf85',rx=2)]
+for i,x in enumerate((86,109,132)):
+    p.append(P(f'M{x},3 h22 v19 q-11,5 -22,0z','#5f7fc4')); p.append(Ci(x+11,13,4.5,'#fffdf8',s=None))
+p.append(R(80,0,80,4,'#c98a4b',rx=2))
+p.append(R(168,50,70,6,'#d9a066',rx=2)); p.append(P('M176,56 v7 M230,56 v7'))
+for cx,col in ((182,'#f08aa0'),(203,'#ffab7a'),(224,'#8fc65a')):
+    p+= [R(cx-9,27,18,23,'#f3fafc',rx=4), R(cx-7.2,35,14.4,13.2,col,rx=3,s=None), R(cx-7.5,22,15,6,'#f6dcae',rx=2), P(f'M{cx-5},31 v4',s='#fff',sw=2)]
+p+=[spark(170,30,4,'#fff'),spark(236,40,3.5,'#fff'),
+ R(-4,116,248,10,'#eebf85'), R(-4,126,248,40,'#d9a066'),
+ P('M96,140 h34 M150,150 h40 M40,152 h22 M196,138 h24',s='#b97f4a',sw=2),
+ P('M27,92 q-5,-6 0,-11 q5,-5 0,-10 M44,90 q-5,-6 0,-11 q5,-5 0,-10',s='#fff',sw=4),
+ P('M9,101 q3,-12 14,-10 q8,-8 18,-1 q14,-2 18,11z','#fffdf8'),
+ P('M8,100 h52 l-4,24 h-44z','#e9c48a'), P('M10,108 h48 M12,117 h44',s='#b97f4a',sw=2.4),
+ E(80,133,9,6.5,'#f6dcae'), R(87,131,22,4.5,'#f6dcae',rx=2)]
+scene('rice-ball','#fbe9c6',p)
 
-os.makedirs(OUT, exist_ok=True)
-for k, v in S.items(): open(f"{OUT}/{k}.svg", "w").write(v)
+# 2 pudding -----------------------------------------------------------
+p=[R(0,98,240,7,'#bfe6dc',s=None), R(0,126,240,34,'#fff6e8',s=None)]
+for r_,(y,h) in enumerate(((126,16),(142,18))):
+    for i in range(10):
+        if (i+r_)%2==0: p.append(R(i*24,y,24,h,'#ffc9a6',s=None))
+p.append(P('M0,126 h240'))
+p.append(R(28,36,184,5,'#e9c48a',rx=2))
+cols=['#ff9fb0','#ffe08a','#a9dfc4','#b9d7ff']
+for i in range(14):
+    x=38+i*12.6
+    p.append(P(f'M{x-5:.1f},27 h10 q0,9 -5,9 q-5,0 -5,-9z',cols[i%4],sw=2))
+p+=[P('M4,52 h66',s='#8d7b70',sw=3.5),
+ P('M22,52 v10 M54,52 v8',sw=2), R(20,58,4,8,'#8d99a8',sw=2), Ci(22,78,13,'#8d99a8'), Ci(22,78,7.5,'#b6c2cf',s=None),
+ R(52,56,4,6,'#e8966a',sw=2), Ci(54,71,10,'#e8966a'), Ci(54,71,5.5,'#f4b48a',s=None),
+ R(176,82,58,5,'#e9c48a',rx=2),
+ P('M196,50 q-5,-5 0,-9 M210,50 q-5,-5 0,-9',s='#fff',sw=3.5),
+ R(184,60,40,22,'#f0586a',rx=4), P('M181,60 h46',sw=3.5), Ci(204,56,3,'#ffd34d'), P('M184,68 h-5 M224,68 h5',sw=3),
+ E(40,122,35,29,'#fffdf8'), E(40,122,23,18,'#eef3f8',s='#c9d3de',sw=2),
+ P('M88,152 l40,-9 M88,152 l41,-2',sw=4.6), P('M88,152 l40,-9 M88,152 l41,-2',s='#c9d3de',sw=2),
+ P('M140,141 q2,-8 8,-9',sw=2), Ci(140,146,5.5,'#ff5a70')]
+scene('pudding','#dff3ee',p)
+
+# 3 strawberry-daifuku -------------------------------------------------
+p=[P('M104,0 h32 l52,124 h-136z','#fff3c4',s=None,o=.26),
+ R(0,96,240,30,'#7a4c7c',s=None)]
+d='M-2,-2 h244 v12'
+for i in range(8): d+=' q-15,13 -30,0'
+p.append(P(d+'z','#ffd34d'))
+for i in range(9): p.append(Ci(i*30,13,2.6,'#fff3a8',s=None))
+p+=[R(8,58,60,5,'#ffd34d',rx=2),
+ P('M19,58 a11,11 0 0 1 22,0z','#ffe9a0'), Ci(30,44.5,2.6,'#ffd34d',sw=2),
+ P('M46,58 v-15 l5,6 l5,-9 l5,9 l5,-6 v15z','#ffd34d'),
+ spark(12,36,4,'#fff3c4'),spark(70,40,3.5,'#fff3c4'),spark(160,30,3.5,'#fff3c4'),spark(232,34,4,'#fff3c4'),spark(74,84,3,'#fff3c4'),
+ R(174,80,60,6,'#ffd34d',rx=2),
+ Ci(198,73,6,'#ffd34d',sw=2), Ci(210,73,6,'#ffd34d',sw=2),
+ P('M182,80 v-16 a22,22 0 0 1 44,0 v16z','#eaf6fb',x='fill-opacity=".45"'), Ci(204,39,3.5,'#ffd34d'),
+ P('M190,62 q2,-10 10,-13',s='#fff',sw=2.5),
+ R(-4,124,248,40,'#f6ecf3'), R(-4,118,248,7,'#ffd34d'),
+ P('M90,138 q14,6 30,-2 M150,150 q16,-6 34,2 M196,136 q10,4 24,0',s='#dcc6de',sw=2),
+ P('M16,104 q24,30 48,0',sw=7.5), P('M16,104 q24,30 48,0',s='#e0486a',sw=4.5),
+ R(13,98,6,54,'#ffd34d',rx=2), Ci(16,94,5.5,'#ffd34d'), E(16,152,9,3.5,'#ffd34d'),
+ R(61,98,6,54,'#ffd34d',rx=2), Ci(64,94,5.5,'#ffd34d'), E(64,152,9,3.5,'#ffd34d')]
+scene('strawberry-daifuku','#8a5a8c',p)
+
+# 4 cookie -------------------------------------------------------------
+p=[P('M112,12 L0,-4 L0,34z','#ff6a5a',s=None,o=.3), P('M112,12 L240,-2 L240,40z','#ff6a5a',s=None,o=.3),
+ P('M112,12 L0,62 L0,92z','#ff6a5a',s=None,o=.16),
+ R(0,128,240,32,'#eab88a',s=None), P('M0,128 h240'), P('M60,144 h30 M170,150 h34',s='#d39a68',sw=2),
+ R(101,-3,22,8,'#8d7b70',rx=2), P('M103,5 h18 v5 a9,9 0 0 1 -18,0z','#ff5a4d'), P('M108,9 q1,5 5,6',s='#ffc4b8',sw=2),
+ P('M95,20 l-7,5 M129,20 l7,5 M112,25 v8',s='#ffd34d',sw=3.5),
+ R(172,22,58,54,'#bfe9ff',rx=3,s=None), P('M172,62 q30,-12 58,-2 v16 h-58z','#a9d68a',s=None),
+ P('M184,62 v-12 l8,-7 l8,7 v12z','#fff3d6',sw=2), cloud(214,40,.24),
+ R(172,22,58,54,'none',rx=3,sw=3), P('M201,22 v54'), R(168,76,66,5,'#eebf85',rx=2)]
+d='M166,8 h70 v12'
+for i in range(5): d+=' q-7,8 -14,0'
+p+=[P(d+'z','#ff8fa3'), P('M180,8 v14 M208,8 v14',s='#fff',sw=6,o=.8), P(d+'z','none'),
+ R(6,60,62,70,'#cfd8e2',rx=5), R(13,82,48,38,'#5a4038',rx=4), R(17,86,40,30,'#ffab4d',rx=3,s=None),
+ P('M17,103 h40',sw=2), dots([(25,99),(37,99),(49,99)],'#a9643a',3.2),
+ Ci(18,71,3.6,'#f0586a',sw=2), Ci(30,71,3.6,'#ffd34d',sw=2), Ci(42,71,3.6,'#7fc4f0',sw=2), P('M50,71 h10',sw=3),
+ cloud(34,48,.5,'#fff'), cloud(70,36,.3,'#fff'),
+ P('M84,156 q-6,-20 4,-24 h20 q10,4 4,24z','#f6ecd9'), P('M88,134 q10,5 20,0',sw=2), P('M92,144 h12',s='#d9c3a0',sw=2.5),
+ cloud(132,150,.45,'#fff'), cloud(60,148,.36,'#fff'),
+ dots([(150,134),(160,140),(146,143)],'#7a4a30',2.4)]
+scene('cookie','#ffe3c4',p)
+
+# 5 melon-slice --------------------------------------------------------
+p=[Ci(150,22,18,'#fff8c8',s=None,o=.6), Ci(150,22,11,'#fff3a8',s=None),
+ dots([(20,12),(90,30),(110,12),(200,16),(228,38),(170,50),(74,68),(232,70)],'#fff',2.2),
+ P('M0,86 q40,-22 90,-8 q50,-16 90,2 q40,-10 60,-2 v90 h-240z','#eef8ff',s=None),
+ P('M190,42 l-11,17 h6 l-10,17 h30 l-10,-17 h6z','#7cc4a0'), P('M190,42 l-7,11 q7,-4 14,0z','#fff',sw=2), R(187,76,6,8,'#a9774f',sw=2),
+ P('M218,54 l-9,14 h5 l-8,14 h24 l-8,-14 h5z','#7cc4a0'), P('M218,54 l-6,9 q6,-3 12,0z','#fff',sw=2),
+ P('M0,106 q60,-12 120,-2 t120,-4 v62 h-240z','#ffffff',s='#9cc4e0'),
+ P('M96,150 q30,-8 60,0 M176,128 q24,-6 50,0 M0,150 q14,-4 28,0',s='#cfe6f5',sw=3),
+ P('M41,24 L46,130',sw=3.2),
+ P('M4,56 Q14,26 41,22 Q68,24 78,50 Q69,45 60,51 Q50,46 41,53 Q31,48 22,55 Q13,50 4,56z','#ff8fa3'),
+ P('M41,22 Q28,34 22,55 Q31,48 41,53z','#fffdf8',sw=2), P('M41,22 Q56,32 60,51 Q69,45 78,50 Q68,24 41,22z','#fffdf8',sw=2),
+ P('M27,27 q14,-14 28,-2 q-6,4 -14,1 q-7,4 -14,1z','#fff',sw=2),
+ P('M10,100 L60,136 M66,108 L20,136',sw=3.4),
+ P('M10,98 q20,32 56,10 l-2,6 q-36,22 -57,-8z','#7fc4f0'),
+ P('M24,112 q10,-8 20,0z','#fff',sw=2),
+ P('M92,134 v-6 h14 v6',sw=2.6), R(84,134,30,21,'#f0a04d',rx=4), P('M92,134 v21 M106,134 v21',sw=2), Ci(99,145,3.4,'#7fc4f0',sw=1.6),
+ P('M82,136 q5,-9 14,-5 q9,-6 20,5z','#fff'),
+ P('M134,140 h16 l-2,14 h-12z','#f0586a'), P('M134,140 q8,-10 16,0',sw=2), P('M158,154 l6,-18',sw=2.6), E(165,134,3.6,5,'#ffd34d',sw=2)]
+scene('melon-slice','#d6eefb',p)
+
+# 6 star-net -----------------------------------------------------------
+p=[E(120,128,200,64,'#45549e',s=None,o=.7),
+ dots([(12,20),(70,14),(60,44),(150,14),(230,70),(176,76),(8,70),(236,14),(110,34),(84,60)],'#fff',1.7),
+ spark(24,44,4),spark(166,26,3.5),spark(228,50,3),spark(76,30,3),
+ P('M204,12 a19,19 0 1 0 14,30 a15,15 0 1 1 -14,-30z','#ffe9a0'),
+ P('M88,6 L126,20',s='#fff3a8',sw=3.5,o=.75), P('M100,6 L126,20',s='#fff',sw=1.6), star5(131,22,6.5,rot=-60),
+ P('M146,38 L170,48',s='#fff3a8',sw=3,o=.75), star5(174,50,5,rot=-50),
+ P('M0,132 q60,-20 130,-4 t110,-6 v40 h-240z','#35627c',s=None),
+ P('M0,120 q50,-18 108,6 q60,22 132,4 v40 h-240z','#3d8188'),
+ P('M48,116 q14,18 50,22 q30,4 44,20',s='#6fb0a6',sw=5,o=.7),
+ '<g transform="rotate(-6 44 116)">',
+ P('M28,118 L33,58 h22 L60,118z','#cdbcec'), R(39,70,9,12,'#ffe08a',rx=4.5,sw=2), R(41,92,9,12,'#ffe08a',rx=4.5,sw=2),
+ P('M27,60 Q40,34 56,12 Q54,40 62,60z','#8f6fd0'), P('M24,60 h40',sw=3.5), spark(57,10,5,'#ffe08a'),
+ '</g>',
+ P('M72,118 v-12',sw=3), P('M64,106 v-7 a8,6 0 0 1 16,0 v7z','#f0586a'), P('M80,100 h5 v-6',sw=2.4,s='#ffd34d'),
+ P('M96,150 q8,-12 16,0z M150,154 q10,-14 20,0z M10,150 q8,-10 16,0z','#2f6a72',sw=2.2)]
+scene('star-net','#2d3a7c',p)
+
+# 7 beach-ball ---------------------------------------------------------
+p=[Ci(206,24,13,'#ffd34d'), P('M184,24 h-6 M206,46 v5 M190,40 l-4,4 M222,40 l4,4',s='#ffd34d',sw=3),
+ cloud(118,20,.42), cloud(160,34,.26),
+ R(0,58,240,44,'#5fd0d4',s=None), P('M0,58 h240',s='#fff',sw=2), 
+ P('M92,70 q6,-4 12,0 t12,0 M150,78 q6,-4 12,0 M10,74 q6,-4 12,0 t12,0 M206,66 q6,-4 12,0',s='#fff',sw=2.4),
+ P('M0,98 q60,-10 120,-4 q60,6 124,-14 v84 h-248z','#ffe6a8'),
+ P('M0,104 q60,-8 110,-2',s='#fff',sw=3,o=.8),
+ R(186,48,40,15,'#c98a4b',rx=7,x='transform="rotate(-10 186 62)"'),
+ R(184,66,42,19,'#c98a4b',rx=2), R(184,62,42,6,'#5a4038'), P('M194,66 v19 M216,66 v19',s='#ffd34d',sw=3.4), Ci(205,74,3.2,'#ffd34d',sw=2),
+ P('M22,130 q-6,-50 18,-86',sw=11), P('M22,130 q-6,-50 18,-86',s='#c98a4b',sw=6.5), P('M17,112 h8 M17,96 h8 M21,80 h8 M27,64 h8',sw=1.8),
+ P('M40,42 Q10,30 -2,54 Q22,40 40,42z','#6fc46a'), P('M40,42 Q16,4 -2,14 Q24,24 40,42z','#6fc46a'),
+ P('M40,42 Q34,10 48,-4 Q52,20 40,42z','#58b05a'), P('M40,42 Q62,4 86,10 Q58,22 40,42z','#6fc46a'), P('M40,42 Q70,28 84,48 Q60,36 40,42z','#58b05a'),
+ Ci(37,46,4.6,'#a9774f',sw=2), Ci(46,47,4.6,'#a9774f',sw=2),
+ P('M61,138 L65,106',sw=6), P('M61,138 L65,106',s='#e9c48a',sw=3), P('M60,104 h11',sw=3.4),
+ E(40,144,17,6,'#d9b060'), P('M52,142 q12,-16 26,0z','#ffd98a'),
+ E(130,150,16,5.5,'#d9b060'), P('M100,150 q8,-12 18,0z','#ffd98a'),
+ E(8,156,14,5,'#d9b060'),
+ P('M70,112 l8,8 m0,-8 l-8,8 M146,130 l8,8 m0,-8 l-8,8 M92,126 l7,7 m0,-7 l-7,7',s='#f0586a',sw=3.4)]
+scene('beach-ball','#c4ecff',p)
+
+# 8 kite ----------------------------------------------------------------
+def balloon(cx,cy,r,col,col2):
+    return (P(f'M{cx-r},{cy} a{r},{r} 0 1 1 {2*r},0 q0,{r*.8:.1f} {-r*.6:.1f},{r*1.3:.1f} h{-r*.8:.1f} q{-r*.6:.1f},{-r*.5:.1f} {-r*.6:.1f},{-r*1.3:.1f}z',col,sw=2)
+      +P(f'M{cx},{cy-r} q{-r*.7:.1f},{r:.1f} {-r*.25:.1f},{r*2.3:.1f} M{cx},{cy-r} q{r*.7:.1f},{r:.1f} {r*.25:.1f},{r*2.3:.1f}',s=col2,sw=1.8)
+      +R(round(cx-r*.3,1),round(cy+r*1.65,1),round(r*.6,1),round(r*.5,1),'#a9774f',sw=1.8))
+def chimney(x,by,w,h,f='#f8e0c4',cap='#c99a84'):
+    return (P(f'M{x-w/2},{by} q{w*.12:.1f},{-h*.7:.1f} {w*.3:.1f},{-h*.8:.1f} h{w*.4:.1f} q{w*.18:.1f},{h*.1:.1f} {w*.3:.1f},{h*.8:.1f}z',f)
+      +P(f'M{x-w*.32:.1f},{by-h*.76:.1f} q{w*.32:.1f},{-h*.34:.1f} {w*.64:.1f},0z',cap))
+p=[P('M0,36 q60,-8 120,0 t120,0 v124 h-240z','#ffd2a2',s=None), P('M0,72 q60,-8 120,0 t120,0 v90 h-240z','#ffe6a6',s=None),
+ Ci(70,108,38,'#fff6c8',s=None,o=.6), Ci(70,108,26,'#fff3a8',s=None),
+ R(86,50,92,9,'#fff',rx=4.5,s=None,o=.65), R(136,10,80,8,'#fff',rx=4,s=None,o=.6), R(-10,8,60,8,'#fff',rx=4,s=None,o=.5), R(150,60,110,8,'#fff',rx=4,s=None,o=.55),
+ balloon(98,17,7,'#7fc4f0','#fff'), balloon(182,34,11,'#a98fe0','#ffe08a'), balloon(218,58,6,'#7cc48a','#fff'), balloon(146,30,5,'#ff8fa3','#fff'),
+ P('M166,110 q4,-30 9,-32 q6,2 9,32z M194,110 q3,-22 7,-24 q5,2 7,24z M220,110 q3,-28 8,-30 q6,2 8,30z','#f0c0a0',s=None),
+ P('M0,114 q60,-14 120,-2 t120,-6 v60 h-240z','#f2b98a'),
+ chimney(24,124,32,84), P('M20,84 v8 M28,100 v8',sw=3.2),
+ chimney(52,128,26,56), P('M52,98 v7',sw=3.2),
+ chimney(72,130,18,34),
+ balloon(52,26,9,'#ff8fa3','#fff'),
+ P('M0,138 q70,-12 140,0 t100,-2 v30 h-240z','#e89e7c',s=None), P('M0,138 q70,-12 140,0 t100,-2',sw=2.2),
+ P('M108,26 q4,-4 8,0 q4,-4 8,0 M196,84 q3,-3 6,0 q3,-3 6,0',sw=2)]
+scene('kite','#f9bfc4',p)
+
+# 9 spinning-top --------------------------------------------------------
+p=[P('M0,24 q60,8 120,0 t120,0 v140 h-240z','#ffb39a',s=None), P('M0,46 q60,8 120,0 t120,0 v120 h-240z','#ffd68a',s=None),
+ R(30,12,70,7,'#fff',rx=3.5,s=None,o=.5), R(130,30,90,7,'#fff',rx=3.5,s=None,o=.5),
+ Ci(190,64,30,'#fff3b0',s=None,o=.5), Ci(190,64,20,'#fff0a0'),
+ P('M0,64 q10,-12 24,-6 q8,-10 20,0 q10,-4 16,6z M96,64 q8,-8 18,-4 q10,-6 18,4z','#e0709e',s=None),
+ R(0,64,240,96,'#f99fc0',s=None), P('M0,64 h240',s='#fff',sw=2),
+ R(172,69,36,4,'#ffe9a0',rx=2,s=None), R(179,77,22,3.6,'#ffe9a0',rx=1.8,s=None), R(184,85,12,3.2,'#ffe9a0',rx=1.6,s=None),
+ P('M52,90 q10,-5 20,0 M58,99 q7,-4 14,0 M214,96 q8,-4 16,0 M150,74 q6,-3 12,0 M96,116 q10,-5 20,0',s='#fff',sw=2.6,o=.85),
+ P('M0,130 q50,-12 110,-2 q70,10 130,-6 v40 h-240z','#ffe2b0'),
+ P('M18,134 q-16,-30 -18,-56 q16,24 24,56z','#6fc48a'), P('M30,134 q10,-28 22,-38 q-4,22 -14,38z','#58b07a'),
+ P('M10,132 q2,-50 -2,-84 M24,134 q0,-40 6,-72 M40,132 q-2,-28 2,-48',s='#3f8f5a',sw=3.2),
+ E(8,44,4.2,10,'#a9774f'), E(30,58,4.2,10,'#a9774f'), E(42,80,3.6,8,'#a9774f'),
+ P('M70,154 l14,-15 h66 l-14,15z','#a98fe0'), P('M82,146 h56',s='#c9b8f0',sw=2.5), Ci(145,141,6.5,'#a98fe0'), P('M145,141 a2.5,2.5 0 1 1 3,-2',sw=1.8),
+ R(50,134,9,17,'#7fd0e0',rx=3), R(52,130,5,4,'#fff',sw=2),
+ P('M160,150 l3,-6 l3,6 M163,144 v8',sw=2,s='#e0a868')]
+scene('spinning-top','#f79ab8',p)
+
+# 10 blocks --------------------------------------------------------------
+p=[Ci(150,20,22,'#fff3b0',s=None,o=.7), Ci(150,20,13,'#ffd34d'),
+ cloud(96,16,.3), cloud(222,22,.28),
+ P('M0,86 q60,-8 120,0 t120,-2 v80 h-240z','#f9e0a0',s=None),
+ P('M166,84 L192,36 L218,84z','#f6cf7a'), P('M192,36 L218,84 L200,84z','#e2ae58',s=None), P('M166,84 L192,36 L218,84z'),
+ P('M210,84 L228,56 L246,84z','#f6cf7a'), P('M228,56 L246,84 L234,84z','#e2ae58',s=None), P('M210,84 L228,56 L246,84z'),
+ P('M-12,106 L33,36 h10 L88,106z','#f2c36a'), P('M43,36 L88,106 L54,106z','#dfa850',s=None), P('M-12,106 L33,36 h10 L88,106z'),
+ P('M22,56 h22 M8,76 h40 M-4,94 h52',s='#c98a3a',sw=2),
+ P('M30,24 L38,10 L46,24z','#ffd34d'), P('M26,29 v4 M50,29 v4 M38,28 v5',sw=2), spark(54,12,4,'#fff'),
+ P('M0,114 q50,-14 110,-2 q60,12 130,-8 v60 h-240z','#f4cf85'),
+ P('M0,142 q80,-14 160,2 q40,8 80,0 v20 h-240z','#e8bb66',s=None),
+ E(72,146,30,6.5,'#7fd0e0'), P('M58,146 q6,-3 12,0 M76,148 q5,-2 10,0',s='#fff',sw=2),
+ P('M22,146 q-2,-28 8,-48',sw=9), P('M22,146 q-2,-28 8,-48',s='#c98a4b',sw=5),
+ P('M30,98 Q8,86 -4,104 Q14,96 30,98z','#6fc46a'), P('M30,98 Q12,72 -2,76 Q16,82 30,98z','#58b05a'),
+ P('M30,98 Q30,74 42,66 Q42,84 30,98z','#6fc46a'), P('M30,98 Q48,76 66,84 Q46,86 30,98z','#58b05a'), P('M30,98 Q54,94 62,110 Q46,100 30,98z','#6fc46a'),
+ P('M120,146 q6,-10 12,0z M186,132 q5,-8 10,0z','#e0a850',sw=2)]
+scene('blocks','#c6ebe6',p)
+
+# 11 music-box ------------------------------------------------------------
+p=[Ci(28,60,22,'#8a78c8',s=None,o=.35), Ci(150,36,16,'#8a78c8',s=None,o=.3),
+ R(0,128,240,32,'#4a3f86',s=None), P('M0,128 h240'),
+ E(48,146,26,7,'#ff9fd0',s=None,o=.4), E(128,148,24,6.5,'#7fe0e0',s=None,o=.4), E(204,142,24,6.5,'#ffe08a',s=None,o=.35),
+ P('M120,0 v8'), Ci(120,20,13,'#dfe6f5'),
+ P('M107,20 h26 M109,13 h22 M109,27 h22 M120,7 v26 M114,8 q-5,12 0,24 M126,8 q5,12 0,24',sw=1.2),
+ spark(104,10,4,'#fff'),spark(138,30,3.5,'#fff'),
+ P('M176,78 v-36 a27,27 0 0 1 54,0 v36z','#33428a'), P('M212,28 a11,11 0 1 0 8,18 a9,9 0 1 1 -8,-18z','#ffe9a0',sw=2),
+ dots([(188,40),(196,62),(222,62),(190,24)],'#fff',1.6),
+ P('M203,15 v63 M176,50 h54',sw=2.2), R(172,78,62,5,'#a98fe0',rx=2),
+ Ci(38,26,14,'#fffdf8'), P('M38,15 v2 M38,35 v2 M27,26 h2 M47,26 h2',sw=2), P('M38,26 v-8 M38,26 l-6,3.6',sw=2.6), 
+ spark(76,22,3.5),spark(160,14,3.5),spark(70,66,3),
+ R(10,72,50,58,'#7a6cc0',rx=5), Ci(35,90,8.5,'#d9d0f5'), Ci(35,90,3,C,s=None), Ci(35,113,12,'#d9d0f5'), Ci(35,113,4.5,C,s=None),
+ P('M14,66 Q28,34 60,46 Q70,50 70,60 Q58,52 56,66z','#ff8fa3'), P('M26,50 q8,6 12,16 M42,44 q6,8 6,22',s='#fff',sw=3.5), 
+ R(9,63,52,9,'#fffdf8',rx=4.5), Ci(71,62,5,'#fffdf8'),
+ R(64,140,27,24,'#7a6cc0',rx=4), Ci(77.5,152,6.5,'#d9d0f5'), Ci(77.5,152,2.4,C,s=None),
+ P('M67,135 Q73,118 88,123 Q94,126 93,132 Q87,128 86,135z','#7fc4f0'), R(63,133,29,7,'#fffdf8',rx=3.5), Ci(94,133,3.6,'#fffdf8',sw=2)]
+scene('music-box','#5f4f9a',p)
+
+# 12 woolly-hat -------------------------------------------------------------
+p=[dots([(14,8),(96,40),(150,6),(226,44),(70,10),(200,8),(160,52)],'#fff',1.6),
+ P('M0,20 q40,-18 80,0 t80,0 t80,-4 v14 q-40,16 -80,2 t-80,2 t-80,2z','#7fe6b0',s=None,o=.75),
+ P('M0,38 q40,-14 80,0 t80,-2 t80,0 v10 q-40,12 -80,2 t-80,0 t-80,2z','#f7a8d8',s=None,o=.5),
+ P('M60,6 q30,-10 60,0 t60,0 v6 q-30,8 -60,0 t-60,0z','#a9f0e0',s=None,o=.45),
+ R(0,90,240,70,'#cdeef8',s=None),
+ P('M168,90 l10,-34 l14,-12 l10,14 l12,-6 l16,38z','#e6f7fd'), P('M192,44 l10,14 l-4,32 h-12z','#b9e0f0',s=None), P('M168,90 l10,-34 l14,-12 l10,14 l12,-6 l16,38'),
+ P('M0,90 h240'), P('M176,98 h40 M186,106 h22',s='#fff',sw=3),
+ P('M-6,98 v-12 a40,40 0 0 1 80,0 v12z','#f1faff'),
+ P('M-4,72 h76 M6,58 h56 M34,46 v12 M16,58 v14 M52,58 v14 M0,72 v24 M68,72 v24',s='#b9dff0',sw=2),
+ P('M-6,98 v-12 a40,40 0 0 1 80,0 v12z'),
+ P('M21,98 v-15 a13,13 0 0 1 26,0 v15z','#ffd98a'), 
+ P('M34,60 l-9,-5 v10z M34,60 l9,-5 v10z','#f0586a',sw=2), Ci(34,60,2.4,'#f0586a',sw=2),
+ P('M90,152 q30,-8 66,-2 M110,140 q20,-5 44,-2',s='#fff',sw=3),
+ P('M26,132 h22 l5,26 h-32z','#b6e2f2'), P('M32,138 l-2,14',s='#fff',sw=2.5),
+ P('M8,118 h58 l4,13 q-8.5,6 -17,0 q-8.5,6 -17,0 q-8.5,6 -17,0 q-8.5,6 -17,0z','#fffdf8'), P('M7,123 h60',s='#f0586a',sw=2.5),
+ R(34,103,6,15,'#fffdf8',sw=2), P('M37,103 q-5,-6 0,-11 q5,5 0,11z','#ffb14d',sw=2),
+ E(54,116,8,2.6,'#e6f7fd',sw=2), E(18,116,7,2.4,'#e6f7fd',sw=2)]
+scene('woolly-hat','#2b5f78',p)
+
+# 13 red-scarf ---------------------------------------------------------------
+p=[P('M0,0 h240 v20 q-20,18 -44,6 q-20,16 -44,2 q-22,14 -44,0 q-22,14 -44,2 q-24,14 -64,-6z','#a9d68a',s=None),
+ P('M0,60 q30,10 26,40 q20,10 10,40 h-36z','#a9d68a',s=None), P('M240,40 q-24,14 -14,40 q-10,6 14,10z','#a9d68a',s=None),
+ P('M0,136 q60,-8 120,0 t120,-2 v30 h-240z','#8fc66a'),
+ P('M196,24 q-6,30 4,54 M224,22 q8,34 0,62 M10,30 q-6,30 2,60',s='#4f9a5a',sw=3),
+ P('M197,44 q10,-6 14,4 q-10,4 -14,-4z M199,64 q-10,-4 -13,6 q10,2 13,-6z M226,50 q-10,-6 -14,4 q10,4 14,-4z M227,74 q10,-4 12,6 q-9,2 -12,-6z M8,50 q10,-6 14,4 q-10,4 -14,-4z M9,74 q-9,-4 -12,6 q9,2 12,-6z','#6fc46a',sw=2),
+ P('M-6,24 q70,-8 130,2 q60,8 122,-4',sw=15), P('M-6,24 q70,-8 130,2 q60,8 122,-4',s='#b98058',sw=10), P('M90,22 q14,-2 26,1 M160,27 q10,2 22,0',s='#96623e',sw=2),
+ P('M240,-4 Q200,-6 186,16 Q214,22 240,4z','#58b05a'), P('M240,-2 Q214,2 188,16',sw=2),
+ Ci(40,9,10.5,'#f0586a'), P('M31,7 q9,6 18,-2 M33,14 q8,-2 12,-14 M38,-1 q8,6 6,20',s='#b83a50',sw=1.6),
+ P('M49,12 q12,14 20,28',s='#f0586a',sw=2.2),
+ P('M71,46 C58,70 30,70 26,98 C22,122 50,130 62,142 C72,154 100,150 134,162',sw=15),
+ P('M71,46 C58,70 30,70 26,98 C22,122 50,130 62,142 C72,154 100,150 134,162',s='#f0586a',sw=10.5),
+ P('M71,46 C58,70 30,70 26,98 C22,122 50,130 62,142 C72,154 100,150 134,162',s='#ffb0bc',sw=10.5,x='stroke-dasharray="5 11" stroke-linecap="butt"'),
+ P('M56,36 l26,12 M84,34 l-26,14',sw=5.6), P('M56,36 l26,12 M84,34 l-26,14',s='#f6dcae',sw=3), Ci(56,36,3,'#ffd34d',sw=2), Ci(84,34,3,'#ffd34d',sw=2),
+ P('M-6,164 Q-8,116 20,108 Q34,134 22,164z','#4fae6a'), P('M-2,160 Q4,130 18,112',sw=2),
+ P('M146,146 q6,-10 14,-2 q-6,8 -14,2z','#ff9f4d',sw=2), Ci(108,138,4.5,'#ff9fc4',sw=2), Ci(108,138,1.6,'#ffd34d',s=None)]
+scene('red-scarf','#dff2b4',p)
+
+# 14 ribbon -------------------------------------------------------------------
+p=[P('M84,24 L66,142 h74z','#fff',s=None,o=.32), P('M156,24 L100,142 h74z','#fff',s=None,o=.32),
+ R(0,130,240,30,'#cbbaf2',s=None), P('M0,130 h240'), P('M96,144 h50 M170,150 h40',s='#fff',sw=3,o=.7),
+ burst(54,60,19,10,'#ffd34d'), burst(54,60,9,8,'#fff',s=None),
+ burst(202,62,17,9,'#ff8fa3'), burst(202,62,8,8,'#fff',s=None),
+ star5(74,92,5,'#fff',s=None), star5(176,38,5,'#fff',s=None), star5(226,88,4,'#fff',s=None),
+ P('M-4,-4 h36 q2,60 -12,112 q-8,12 -24,14z','#e0508a'), P('M10,10 q2,50 -6,92 M21,10 q2,40 -9,84',s='#b83a70',sw=2),
+ P('M244,-4 h-36 q-2,54 12,84 q6,8 24,10z','#e0508a'), P('M230,10 q-2,40 6,72 M219,10 q-2,36 8,66',s='#b83a70',sw=2)]
+d='M-2,-2 h244 v12'
+for i in range(6): d+=' q-20,14 -40,0'
+p+=[P(d+'z','#f0689a'), P('M-2,6 h244',s='#ffd34d',sw=3),
+ R(75,14,18,13,'#6a6a84',rx=3,x='transform="rotate(8 84 20)"'), E(83,28,7,3,'#fff3a8',sw=2),
+ R(147,14,18,13,'#6a6a84',rx=3,x='transform="rotate(-8 156 20)"'), E(157,28,7,3,'#fff3a8',sw=2),
+ P('M40,120 L24,156 M40,120 L56,156 M40,120 v34',sw=3.2),
+ R(24,88,14,9,'#8a94b8',rx=2), R(16,96,42,25,'#6f7aa0',rx=4), P('M58,101 h10 l10,-6 v26 l-10,-6 h-10z','#454d6e'),
+ Ci(30,108,6,'#b9c4e6',sw=2), Ci(50,102,3,'#ff5a4d',sw=1.8),
+ R(88,142,18,16,'#f6cf8a'), R(106,142,18,16,'#f6cf8a'), R(124,142,18,16,'#f6cf8a'), R(98,128,18,14,'#f6cf8a'), R(116,128,18,14,'#f6cf8a'),
+ P('M97,142 v16 M115,142 v16 M133,142 v16 M107,128 v14 M125,128 v14',s='#f0689a',sw=3)]
+scene('ribbon','#a6e6e0',p)
+
+# 15 round-glasses --------------------------------------------------------------
+p=[Ci(120,34,30,'#ffe9a0',s=None,o=.16),
+ R(0,134,240,26,'#b07a5c',s=None), P('M0,134 h240'), P('M110,148 h0',sw=0),
+ R(-4,-4,62,138,'#c98a5a')]
+bc=['#ff8fa3','#7fc4f0','#ffd34d','#7cc48a','#a98fe0','#ffab7a','#fffdf8']
+hs=[20,24,18,22,25,19,23,21]
+k=0
+for row,by in enumerate((30,64,98,130)):
+    x=1
+    while x<50:
+        w=[7,9,8,6][k%4]; h=hs[k%8]-(4 if row==0 else 0)
+        p.append(R(x,by-h,w,h,bc[(k*3+row)%7],rx=1,sw=1.8)); x+=w; k+=1
+    p.append(R(-4,by,60,4,'#a9683e',sw=2))
+p+=[P('M176,86 v-46 a27,27 0 0 1 54,0 v46z','#33428a'), Ci(212,38,10,'#ffe9a0',sw=2), dots([(188,30),(194,56),(220,66),(186,72)],'#fff',1.6),
+ P('M203,13 v73 M176,52 h54',sw=2.2), R(172,86,62,5,'#e9c48a',rx=2),
+ P('M120,0 v12'), P('M106,24 q14,-20 28,0z','#ffd34d'), Ci(120,26,3,'#fff3a8',sw=2)]
+lad='M62,136 L48,14 M82,136 L68,14'
+for y in (112,88,64,40): lad+=f' M{62-(136-y)*14/122:.1f},{y} h20'
+p+=[P(lad,sw=5.4), P(lad,s='#f0cf8a',sw=2.6),
+ P('M79,132 h22 l8,26 h-38z','#fff3a8',s=None,o=.35),
+ R(72,148,32,8,'#7fc4f0',rx=2), R(76,140,26,8,'#ff8fa3',rx=2),
+ P('M90,140 v-10',sw=3), P('M79,131 q11,-14 22,0z','#7cc48a'),
+ P('M112,142 h46 q7,0 7,6.5 t-7,6.5 h-46z','#fffdf8'), P('M118,147 h34 M118,152 h28',s='#c9b8a8',sw=1.8), Ci(160,148.5,3,'#fffdf8',sw=2)]
+scene('round-glasses','#8a5f55',p)
+
+# 16 moon-lamp ---------------------------------------------------------------------
+p=[E(150,44,100,24,'#4a3a7c',s=None,o=.5,x='transform="rotate(-10 150 44)"'),
+ dots([(8,10),(84,12),(120,28),(160,8),(232,56),(176,60),(96,50),(14,70),(70,62),(236,12),(140,50)],'#fff',1.6),
+ spark(78,34,4),spark(170,30,3.5),spark(226,84,3),spark(110,10,3),
+ Ci(40,34,19,'#7fc4f0'), P('M28,26 q8,-8 14,0 q-2,10 -12,8z M42,40 q10,-4 12,6 q-8,6 -12,-6z M27,42 q5,0 6,6 q-5,0 -6,-6z','#7cc48a',s=None), P('M28,24 q5,-6 12,-7',s='#fff',sw=2.4,o=.8),
+ E(204,28,14,4,'none',s='#ffd98a',sw=3), Ci(204,28,8,'#ffb37a',sw=2), P('M190,28 a14,4 0 0 0 28,0',s='#ffd98a',sw=3),
+ P('M0,114 q120,-24 240,0 v50 h-240z','#e2ddee'),
+ E(36,140,16,5,'#c6c0da',sw=2), E(110,150,13,4,'#c6c0da',sw=2), E(152,132,9,3,'#c6c0da',sw=2), E(208,146,14,4.5,'#c6c0da',sw=2), E(74,124,7,2.4,'#c6c0da',sw=2),
+ P('M24,110 v-44',sw=3), P('M24,66 h26 l-6,7.5 l6,7.5 h-26z','#ff8fa3'), star5(34,73.5,4,'#fff',s=None),
+ R(60,94,5,14,'#a9a4c0'), R(52,72,21,24,'#fffdf8',rx=3), R(59,77,7,14,'#ffd34d',rx=2,sw=2), P('M56,68 l-3,-4 M62.5,66 v-5 M69,68 l3,-4',s='#ffe08a',sw=2.4),
+ P('M88,134 h16 l-2,14 h-12z','#7fc4f0'), P('M88,134 q8,-11 16,0',sw=2), spark(112,128,3.5),spark(82,126,3)]
+scene('moon-lamp','#2a2346',p)
+
+# 17 potted-plant ---------------------------------------------------------------------
+p=[Ci(172,22,24,'#fff8d6',s=None,o=.7), Ci(172,22,13,'#fffbe6',s='#f0b84d'),
+ P('M-4,90 v-34 h40 l6,12 h20 l10,22z','#f0a07a'), P('M-4,68 h46 M-4,80 h64',s='#d9805a',sw=2),
+ P('M166,90 l8,-22 h28 l5,-12 h40 v34z','#e88f6a'), P('M172,78 h72 M208,66 h36',s='#cf7450',sw=2),
+ R(0,90,240,70,'#f9d294',s=None), P('M0,90 h240'),
+ P('M0,130 q70,-12 130,-2 q60,8 110,-4 v40 h-240z','#f2b878',s=None),
+ P('M34,134 V42 M30,94 H12 V68 M38,82 H58 V56',sw=0),
+ P('M30,94 H12 V68 M38,82 H58 V56',sw=14.5), P('M34,134 V44',sw=22.5),
+ P('M30,94 H12 V68 M38,82 H58 V56',s='#6fc48a',sw=9.5), P('M34,134 V44',s='#6fc48a',sw=17.5),
+ P('M30,50 v80 M38,50 v80',s='#4fa870',sw=2), P('M12,74 v14 M58,62 v14',s='#4fa870',sw=2),
+ Ci(34,30,5.5,'#ff8fa3'), Ci(34,30,2,'#ffd34d',s=None),
+ P('M22,134 h26',sw=3),
+ R(86,150,5,12,'#c98a4b'), R(70,128,36,24,'#fff6dc',rx=3), heart(88,141,5.5),
+ P('M118,140 h13 l-2,16 h-9z','#eaf8fd'), P('M119.5,146 h10 l-1.3,9 h-7.4z','#7fc4f0',s=None),
+ E(150,140,8,7,'#6fc48a',sw=2.2), Ci(150,132,2.6,'#ffd34d',sw=1.6),
+ P('M196,120 q6,-8 14,0z M140,154 q5,-6 10,0z','#d99a60',sw=2)]
+scene('potted-plant','#ffe7a6',p)
+
+# 18 small-rug ---------------------------------------------------------------------------
+def leaf(x,y,ang,ln,f='#7fb8a4'):
+    return P(f'M0,0 q{ln*.28:.1f},{ln*.5:.1f} 0,{ln} q{-ln*.28:.1f},{-ln*.5:.1f} 0,{-ln}z',f,sw=1.8,x=f'transform="translate({x} {y}) rotate({ang})"')
+p=[R(104,0,12,134,'#bcdcc2',s=None), R(150,0,9,134,'#c2e0c6',s=None), R(204,0,14,134,'#bcdcc2',s=None),
+ dots([(96,40),(140,70),(170,100),(90,104),(196,110),(130,34)],'#f8f5b8',7,o=.6), dots([(76,60),(160,48),(220,96),(110,120)],'#f8f5b8',4.5,o=.6),
+ P('M0,132 q60,-8 120,0 t120,-2 v34 h-240z','#e8d28c'),
+ P('M120,140 l3,-7 l3,7 M196,146 l3,-7 l3,7 M150,152 l3,-7 l3,7',s='#b9a85a',sw=2.2),
+ P('M186,14 q14,16 36,20',sw=11), P('M30,18 Q110,2 180,14 Q215,20 246,8',sw=20),
+ P('M-4,164 V-4 H42 Q34,40 44,74 Q52,112 60,164z','#efe4d6'),
+ P('M30,18 Q110,2 180,14 Q215,20 246,8',s='#efe4d6',sw=15), P('M186,14 q14,16 36,20',s='#efe4d6',sw=6.5),
+ P('M6,30 q10,10 4,26 q-8,-8 -4,-26z M24,90 q10,10 6,30 q-10,-10 -6,-30z M8,126 q8,6 6,18 q-8,-4 -6,-18z','#d9c6b0',s=None),
+ P('M70,12 q16,-3 30,-2 M150,12 q12,0 22,3',s='#d9c6b0',sw=2.5),
+ P('M34,60 q6,4 4,12',sw=2)]
+for x,y,ang,ln in ((66,22,20,16),(72,22,-8,17),(78,22,-30,15),(108,20,14,15),(114,20,-14,16),(136,21,10,15),(142,21,-20,14),
+                   (236,18,8,26),(228,20,30,22),(222,38,-10,24),(214,36,20,22),(206,32,40,18)):
+    p.append(leaf(x,y,ang,ln,'#7fb8a4' if (x//2)%2 else '#96c9b0'))
+p+=[P('M178,22 v20 M222,24 v18',sw=1.8), R(166,42,64,22,'#fff6dc',rx=4)]
+for i in range(5): p.append(star5(176+i*11,53,5,sw=1.6))
+p+=[P('M52,136 q15,-9 32,0 q4,8 0,15 q-17,6 -32,0 q-4,-8 0,-15z','#fffdf8'), P('M60,140 q8,-3 16,0',s='#e0d6ee',sw=2.2),
+ P('M98,138 l-3,-4 M112,138 l3,-4',sw=3), Ci(105,146,8.5,'#ff8fa3'), Ci(105,146,5.6,'#fffdf8',sw=1.6), P('M105,146 v-3.5 M105,146 h3',sw=1.8), P('M99,154 l-2,3 M111,154 l2,3',sw=2.4)]
+scene('small-rug','#d3ead2',p)
+
+# 19 wall-clock -------------------------------------------------------------------------------
+p=[P('M40,0 v122 M84,0 v122 M124,0 v122 M164,0 v122 M204,0 v122',s='#e6ba78',sw=2),
+ P('M84,0 q36,22 72,0',sw=6.5), P('M84,0 q36,22 72,0',s='#6fb26a',sw=3.6), heart(120,17,4),
+ R(-4,126,248,22,'#dba468'), R(-4,120,248,7,'#c98a4b'), R(-4,146,248,18,'#a9774f'), P('M60,126 v20 M120,126 v20 M180,126 v20',sw=2),
+ R(12,18,56,60,'#cfeefa',s=None),
+ P('M20,78 L42,36 L64,78z','#b9c8e0',s=None), P('M42,36 l-8,15 q8,-4 8,2 q4,-6 9,-1z','#fff',s=None),
+ P('M22,78 l8,-22 l8,22z M50,78 l7,-20 l7,20z','#4f9a6a',sw=2),
+ R(12,18,56,60,'none',sw=3), P('M40,18 v60',sw=2.2),
+ R(-2,18,14,60,'#7cc48a',rx=2), R(68,18,14,60,'#7cc48a',rx=2), heart(75,48,3.2,'#fff6dc',sw=1.6), heart(5,48,3.2,'#fff6dc',sw=1.6),
+ R(8,78,64,10,'#c98a4b',rx=2), Ci(20,76,5,'#f0586a',sw=2), Ci(33,74,5,'#ff8fa3',sw=2), Ci(47,75,5,'#f0586a',sw=2), Ci(60,74,5,'#ff8fa3',sw=2),
+ P('M190,50 v26 M210,50 v16',s='#8d7b70',sw=2.2,x='stroke-dasharray="2.5 3"'),
+ P('M200,50 v12',sw=2.2), Ci(200,66,5,'#ffd34d'),
+ P('M180,50 v-22 l20,-17 l20,17 v22z','#d9a066'), R(193,28,14,16,'#fff6dc',rx=7), P('M200,30 v14',sw=1.8),
+ P('M173,32 l27,-23 l27,23',sw=8), P('M173,32 l27,-23 l27,23',s='#a05a3a',sw=4.4),
+ E(190,84,5.5,8.5,'#a9774f'), P('M185.5,81 q4.5,4 9,0 M185.5,86 q4.5,4 9,0',sw=1.5),
+ E(210,74,5.5,8.5,'#a9774f'), P('M205.5,71 q4.5,4 9,0 M205.5,76 q4.5,4 9,0',sw=1.5)]
+for x,y in ((16,151),(33,151),(50,151),(24.5,137),(41.5,137)):
+    p+=[Ci(x,y,8.4,'#f0cf96'), Ci(x,y,4,'none',s='#c98a4b',sw=1.8)]
+scene('wall-clock','#f3cf94',p)
+
+# 20 star-picture --------------------------------------------------------------------------------
+def splat(x,y,r,f):
+    return Ci(x,y,r,f,s=None)+Ci(x+r*1.3,y-r*.5,r*.35,f,s=None)+Ci(x-r*1.1,y+r*.9,r*.3,f,s=None)+Ci(x+r*.4,y+r*1.4,r*.25,f,s=None)
+p=[R(0,132,240,28,'#e8c9a0',s=None), P('M0,132 h240'), P('M170,146 h40 M10,152 h20',s='#d1ad80',sw=2),
+ splat(98,18,7,'#ff8fa3'), splat(140,24,6,'#7fc4f0'), splat(120,8,4,'#ffd34d'), splat(72,58,4.5,'#a98fe0'), splat(160,10,3.5,'#7cc48a'),
+ R(172,12,58,66,'#cfeefa',rx=4,s=None), P('M172,66 q30,-10 58,0 v12 h-58z','#a9d68a',s=None)]
+for r_,col in ((25,'#f0586a'),(20.5,'#ffd34d'),(16,'#7cc48a'),(11.5,'#7fc4f0')):
+    p.append(P(f'M{201-r_},70 a{r_},{r_} 0 0 1 {2*r_},0',s=col,sw=4.6,x='stroke-linecap="butt"'))
+p+=[cloud(190,26,.26,'#eef3f8'), P('M184,36 v3 M192,37 v3',s='#7fc4f0',sw=2),
+ R(172,12,58,66,'none',rx=4,sw=3), R(168,78,66,5,'#eebf85',rx=2),
+ R(8,50,60,5,'#eebf85',rx=2),
+ P('M18,32 l-3,-14 M23,32 v-16 M28,32 l3,-13',sw=2.4), Ci(15,17,2.6,'#f0586a',sw=1.6), Ci(23,14,2.6,'#7fc4f0',sw=1.6), Ci(31,17,2.6,'#ffd34d',sw=1.6),
+ R(15,32,16,18,'#b9d7ff',rx=2), R(40,36,22,14,'#fffdf8',rx=2), P('M40,41 h22',s='#a98fe0',sw=3),
+ P('M20,158 L36,66 M62,158 L44,66 M40,70 v84',sw=6), P('M20,158 L36,66 M62,158 L44,66 M40,70 v84',s='#d9a066',sw=3),
+ R(12,78,56,44,'#fffdf8',x='transform="rotate(-3 40 100)"'),
+ splat(30,94,6,'#a9774f'), splat(50,104,7,'#8f6240'), splat(32,112,4,'#b98a5a'),
+ R(9,122,62,6,'#d9a066',rx=2)]
+rc=['#f0586a','#ff9f4d','#ffd34d','#7cc48a','#7fc4f0','#6f7fd8','#a98fe0']
+for i,col in enumerate(rc):
+    x=80+i*12.4
+    p+=[R(round(x,1),141,10,13,'#fffdf8',rx=1.5,sw=2), E(round(x+5,1),141,5,2.6,col,sw=2)]
+p+=[splat(150,128,0,'#fff')]
+scene('star-picture','#fdf1dc',p)
+
+# 21 star-book -------------------------------------------------------------------------------------
+p=[E(120,134,210,52,'#d9706a',s=None,o=.5), E(120,138,150,30,'#ffb37a',s=None,o=.6),
+ dots([(70,10),(96,40),(140,34),(156,66),(230,70),(76,64),(110,60),(224,8),(150,8)],'#fff',1.6),
+ spark(88,22,4),spark(236,90,3),spark(160,44,3),
+ Ci(124,15,6.5,'#ff8f6a',sw=2), P('M120,13 q4,-2 7,1',s='#ffc4a8',sw=1.6),
+ R(0,128,240,32,'#6f79a0',s=None), P('M0,128 h240'), P('M0,146 h240',s='#ffd34d',sw=3,x='stroke-dasharray="14 9" stroke-linecap="butt"'),
+ P('M5,128 V38 h14 V128 M5,112 l14,-14 M5,98 l14,-14 M5,84 l14,-14 M5,70 l14,-14 M5,56 l14,-14 M19,62 h14 M19,94 h12',s='#f0586a',sw=2.6),
+ P('M30,92 l-11,22 h11z M58,92 l11,22 h-11z','#f0586a'),
+ P('M44,20 q16,18 14,64 v26 h-28 v-26 q-2,-46 14,-64z','#fffdf8'), P('M44,20 q9,10 12.5,26 h-25 q3.500,-16 12.5,-26z','#f0586a'),
+ Ci(44,64,6.5,'#7fc4f0'), P('M30,88 h28',sw=2),
+ P('M36,110 h16 l3,8 h-22z','#8d99a8'),
+ P('M22,128 h46',sw=3.4), P('M30,128 l5,-10 M58,128 l-5,-10',sw=2.6),
+ cloud(20,128,.32,'#eef0fa'), cloud(72,130,.3,'#eef0fa'), cloud(46,134,.3,'#fff'),
+ P('M184,0 v14 M216,0 v14',sw=3), R(166,14,68,42,'#3a4264',rx=5)]
+for r_ in range(2):
+    for i in range(5):
+        lit = (r_==1 and i>=2)
+        x=176+i*12; y=28+r_*14
+        if lit: p.append(Ci(x,y,6.5,'#ffe08a',s=None,o=.35))
+        p.append(Ci(x,y,4.2,'#ffe08a' if lit else '#5f6a90',sw=1.6))
+scene('star-book','#27305e',p)
+
+# 22 sea-book --------------------------------------------------------------------------------------
+def lx(y): return 26+5*(96-y)/58
+def rx_(y): return 54-5*(96-y)/58
+def band(y0,y1): return P(f'M{lx(y0):.1f},{y0} H{rx_(y0):.1f} L{rx_(y1):.1f},{y1} H{lx(y1):.1f}z','#f0586a',sw=2)
+p=[P('M0,46 q60,-8 120,0 t120,0 v120 h-240z','#ffd9c4',s=None),
+ P('M48,28 L240,-8 L240,42z','#fff6b8',s=None,o=.55),
+ cloud(110,56,.3,'#fff',s=None,o=.8), cloud(206,18,.3,'#fff',s=None,o=.7),
+ P('M90,14 q4,-4 8,0 q4,-4 8,0 M132,30 q3,-3 6,0 q3,-3 6,0',sw=2),
+ P('M214,84 q8,-11 19,0z','#6f7fb0'), P('M223,69 q-5,-8 -9,-3 M223,69 q5,-8 9,-3 M223,69 v5',s='#fff',sw=2.6),
+ P('M190,76 h18 l-4,7 h-10z','#f0586a',sw=2), P('M199,74 v-16 l9,16z','#fffdf8',sw=2),
+ P('M170,78 h11 l-2,5 h-7z','#ffd34d',sw=1.8), P('M176,77 v-9 l5,9z','#fffdf8',sw=1.8),
+ R(0,84,240,76,'#5a86cc',s=None), P('M0,84 h240',s='#fff',sw=2),
+ P('M96,98 q6,-4 12,0 t12,0 M150,112 q6,-4 12,0 t12,0 M196,100 q6,-4 12,0 M100,140 q6,-4 12,0 t12,0 M176,136 q6,-4 12,0 t12,0 M130,126 q6,-4 12,0',s='#cfe2fb',sw=2.6),
+ P('M-4,164 V108 h68 q10,4 8,10 q-8,22 10,46z','#cdb4a4'), P('M20,124 v20 M48,118 q-4,16 4,30',s='#a98c7c',sw=2),
+ P('M-4,110 v-14 q36,-8 68,-2 q14,6 10,14 q-34,-8 -78,2z','#8fc67a'),
+ P(f'M26,96 L31,38 h18 L54,96z','#fffdf8'), band(50,62), band(74,86),
+ R(36,84,8,12,'#a9774f',rx=4,sw=2),
+ R(27,33,26,5.5,'#5f6a8a',rx=2), R(32,21,16,12,'#fff3a8'), P('M40,21 v12',sw=1.8), P('M29,21 l11,-12 l11,12z','#f0586a'),
+ P('M70,156 q8,-10 18,0z','#a98c7c',sw=2.2)]
+scene('sea-book','#dccdf2',p)
+
+exec(open(os.path.join(HERE,'make-shop-scenes-extras.py')).read())
+for k,v in S.items():
+    v=v.replace('\n</g></svg>','\n'+'\n'.join(X.get(k,[]))+'\n</g></svg>')
+    open(os.path.join(OUT,k+'.svg'),'w').write(v)
 print(len(S))

@@ -50,6 +50,10 @@ test("the catalogue: every item is complete, drawn, and reviewed by members of t
     assert.equal(item.once, item.category !== "snack", `${item.id}: only a snack can be ordered again`);
     assert.equal(Boolean(item.snack), item.category === "snack", item.id);
     assert.ok(item.feel.length >= 2 && item.feel.every((f) => f.ja && f.en), item.id);
+    // Its own maker; nobody reviews what they made themselves.
+    assert.ok(MOCHI[item.maker], `${item.id}.maker`);
+    assert.ok(!("story" in item) && !("details" in item), `${item.id}: one text, the shop's comment (blurb)`);
+    assert.ok(!item.reviews.some((r) => r.by === item.maker), `${item.id}: not reviewed by its maker`);
     assert.ok(item.reviews.length >= 2 && item.reviews.every((r) => MOCHI[r.by] && r.ja && r.en && r.stars >= 1 && r.stars <= 5), item.id);
     assert.equal(new Set(item.reviews.map((r) => r.by)).size, item.reviews.length, `${item.id}: one review each`);
     assert.ok(existsSync(new URL(`../public/assets/shop/${item.id}.svg`, import.meta.url)), `${item.id} is drawn`);
@@ -57,6 +61,10 @@ test("the catalogue: every item is complete, drawn, and reviewed by members of t
     assert.doesNotMatch(JSON.stringify(item), /\p{Extended_Pictographic}/u, `${item.id}: no emoji`);
   }
   assert.ok(existsSync(new URL("../public/assets/shop/box.svg", import.meta.url)));
+  assert.equal(new Set(ITEMS.map((item) => item.maker)).size, ITEMS.length, "every item has a maker of its own");
+  for (const pick of [(i) => i.blurb.ja, (i) => i.name.ja]) assert.equal(new Set(ITEMS.map(pick)).size, ITEMS.length);
+  const all = ITEMS.flatMap((item) => item.reviews.map((r) => r.ja));
+  assert.equal(new Set(all).size, all.length, "no review is used twice");
   assert.equal(itemOf("nothing"), null);
 });
 
