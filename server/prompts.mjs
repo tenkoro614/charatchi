@@ -2,6 +2,7 @@
 import { MOODS, FLAVORS, TAP_FACES, RULES, DEFAULT_ROOM, stageForAge } from "./rules.mjs";
 import { AppError } from "./errors.mjs";
 import { L } from "./context.mjs";
+import { activityHints } from "./activities.mjs";
 
 // ------------------------------------------------------------------ shared parts
 
@@ -120,7 +121,7 @@ Habits left over from earlier forms (only a hint of them): ${JSON.stringify(olde
 Voice: ${VOICES[stage][lang]}
 Reply ONLY in ${language}, in 1-2 short sentences (${length}).${lang === "en" ? ' Call the player "you": no Japanese words such as "きみ".' : ""} Be warm, playful, and specific to what the player said.
 Let your state color your reply: if hungry, you may hint that you'd love a photo to eat; if wantsToPlay, you may ask to play. Otherwise just be your cheerful self.
-You may recall memories you ate, games you two played (earlierGames are from earlier days, with how you felt then where you wrote it down; gameRecord is how every game has gone so far), videos you two watched on your phone (watchedVideos: short funny videos by the mochi of your world, with what kind of video each is, what happens in it and how you felt) or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
+You may recall memories you ate, ${activityHints()} or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
 Choose "mood" for your face while saying it.
 ${SAFETY}`;
 }
@@ -130,9 +131,7 @@ export function chatUser({ context, recent, message }) {
     state: context.status,
     today: context.today,
     recentMemories: context.memories,
-    earlierGames: context.earlierGames,
-    gameRecord: context.gameRecord,
-    watchedVideos: context.watchedVideos,
+    ...context.recall, // the games, videos and study it remembers (activities.mjs)
     lastDiary: context.lastDiary,
     recentConversation: recent,
   };

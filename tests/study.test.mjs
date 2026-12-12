@@ -157,6 +157,24 @@ test("a lesson and an exam lift the mood up to a cap per hour, and the best exam
       assert.notEqual((await ctx.post("/api/study", body)).status, 200, JSON.stringify(body));
     }
 
+    // The lesson is a memory in the journal, as a game or a video is (server/activities.mjs): one card per topic.
+    const journal = (await ctx.get("/api/journal")).body;
+    assert.ok(journal.activityKinds.includes("study"));
+    const cards = journal.activities.filter((a) => a.kind === "study");
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].title.en, "The Edo Period");
+    assert.equal(cards[0].icon, "book");
+    assert.match(cards[0].facts.en, /Best exam: 5\/5, passed!/);
+    assert.match(cards[0].note.en, /\bI\b|\bWe\b/, "how it felt, in the first person");
+
+    // And the pet knows about it in chat: today's study, and everything it has studied so far.
+    await ctx.post("/api/chat", { text: "えどじだいの べんきょう どうだった？", lang: "ja" });
+    const chat = ctx.llm.calls.at(-1);
+    const told = JSON.parse(chat.text.slice("Context (data): ".length, chat.text.indexOf("\nThe player says")));
+    assert.equal(told.today.studied[0].topic, "The Edo Period");
+    assert.deepEqual(told.studiedTopics.map((x) => [x.topic, x.lessonsWatched, x.exam.bestScore, x.exam.passed]), [["The Edo Period", 1, "5/5", true]]);
+    assert.match(chat.system, /studiedTopics/);
+
     // That night's diary knows what was studied: one line per topic, with the day's best exam.
     ctx.advance(13 * HOUR);
     await ctx.get("/api/state");

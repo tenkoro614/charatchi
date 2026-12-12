@@ -6,14 +6,15 @@ import {
   newClock, gameTime, dayKey, hourOf, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
 } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
-import { playMemory } from "./plays.mjs";
+import { ACTIVITIES, activityCards, playViews } from "./activities.mjs";
+
+export { playViews, watchViews } from "./activities.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import { whatsNew } from "../public/news.js";
 import { topicOf, mark } from "../public/study/topics.js";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
-const PLAYS_SHOWN = 120;
 
 // ---------------------------------------------------------------- creation
 
@@ -538,25 +539,6 @@ export function applyStudy(state, t, id, { lesson = false, answers = null } = {}
   return { delta: deltaOf(before, pet), result, progress, enough: gain < wanted };
 }
 
-/** The episodes the pet has watched, as memories, newest first: { id, show, at, dayKey, count, title, note, written, mood }. */
-export function watchViews(state) {
-  return Object.values(state.watched ?? {})
-    .reverse() // two seen at the same minute: the later one first
-    .map((seen) => {
-      const episode = episodeOf(seen.show);
-      if (!episode) return null;
-      const written = Boolean(seen.note?.ja && seen.note?.en);
-      return {
-        id: `w-${seen.show}`, show: seen.show, at: seen.at, dayKey: seen.dayKey, count: seen.count, title: episode.title,
-        note: written ? seen.note : episode.notes[Math.floor(seen.at / 60_000) % episode.notes.length],
-        written,
-        mood: written ? seen.mood ?? null : null,
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.at - a.at);
-}
-
 // ---------------------------------------------------------------- care summary
 
 export function careSummary(day) {
@@ -625,13 +607,6 @@ export function memoryView(state, memory) {
     image: `/media/memories/${memory.id}.jpg${v}`,
     thumb: `/media/memories/${memory.id}_t.jpg${v}`,
   };
-}
-
-/** The games of a day as memories, in the order they were played. */
-export function playViews(day) {
-  return day.events
-    .map((e, i) => (e.type === "play" ? { id: e.id ?? `p${e.at}-${i}`, at: e.at, dayKey: day.key, ...playMemory(e) } : null))
-    .filter(Boolean);
 }
 
 /** `plays`: with the day's games as memories (the journal wants them; the state sent on every poll does not). */
@@ -749,13 +724,12 @@ export function journalView(state) {
     .sort((a, b) => b.id - a.id)
     .map((f) => formView(state, f));
   const memories = [...state.memories].sort((a, b) => b.at - a.at).map((m) => memoryView(state, m));
-  // Every game played, newest first: today's and those of a day whose diary isn't out yet too.
-  const plays = Object.values(state.days)
-    .sort((a, b) => (a.key < b.key ? 1 : -1))
-    .flatMap((d) => playViews(d).reverse())
-    .slice(0, PLAYS_SHOWN);
   const today = state.days[liveDayKey(state, state.sim.t)];
-  return { days, forms, memories, plays, watches: watchViews(state), todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId };
+  // `activities`: the games, videos and study it remembers, as cards (activities.mjs); `activityKinds` names the kinds.
+  return {
+    days, forms, memories, activities: activityCards(state), activityKinds: ACTIVITIES.map((a) => a.id),
+    todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId,
+  };
 }
 
 // ---------------------------------------------------------------- migration
