@@ -66,15 +66,31 @@
         </div>
       </div>
 
+      <div class="ticket parcel" id="parcel" role="group" aria-labelledby="parcel-from parcel-title" hidden>
+        <span class="ticket-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#box"/></svg></span>
+        <div class="ticket-text">
+          <small id="parcel-from" data-i18n="shop.arrived">にもつが とどいたよ！</small>
+          <strong id="parcel-title"></strong>
+        </div>
+        <div class="ticket-buttons">
+          <button type="button" class="pill-btn ticket-yes" id="parcel-open" data-i18n="shop.open">あける</button>
+          <button type="button" class="pill-btn" id="parcel-later" data-i18n="shop.later">あとで</button>
+        </div>
+      </div>
+
       <section class="stage" id="stage" data-time="day">
         <div class="room-light" aria-hidden="true"></div>
         <div class="bubble" id="bubble" hidden aria-hidden="true"><p id="bubble-text"></p></div>
         <p class="visually-hidden" id="speech-live" aria-live="polite"></p>
         <button type="button" class="character" id="character">
           <span class="visually-hidden" id="character-label"></span>
-          <div class="character-motion" id="character-motion"><div id="character-view"></div></div>
+          <div class="character-motion" id="character-motion"><div id="character-view"></div><img class="worn" id="stage-worn" alt="" hidden></div>
           <span class="zzz" aria-hidden="true"><span>Z</span><span>z</span><span>z</span></span>
         </button>
+        <div class="stage-things" id="stage-things" aria-hidden="true"></div>
+        <img class="stage-bedside" id="stage-bedside" alt="" hidden>
+        <button type="button" class="stage-box" id="stage-box" hidden><img src="/assets/shop/box.svg" alt=""><span class="stage-box-count" id="stage-box-count" hidden></span><span class="visually-hidden" data-i18n="shop.box.open">にもつを あける</span></button>
+        <div class="unbox" id="unbox" aria-hidden="true" hidden><img id="unbox-item" alt=""><strong id="unbox-name"></strong></div>
         <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
       </section>
 
@@ -96,16 +112,26 @@
           <button type="button" class="icon-btn small" id="chat-close" data-i18n-attr="aria-label:chat.close"><span aria-hidden="true">✕</span></button>
         </form>
 
+        <!-- The apps, as on a phone's home screen: two rows of four, and せってい on a second page a swipe away. -->
         <nav class="actions" id="actions">
-          <button type="button" class="action" id="talk-btn"><span class="action-icon" aria-hidden="true">💬</span><span data-i18n="action.talk">おはなし</span></button>
-          <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span><span class="count" id="badge-feed" aria-hidden="true" hidden></span></button>
-          <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">ゲーム</span><span class="count" id="badge-play" aria-hidden="true" hidden></span></button>
-          <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">どうが</span><span class="count" id="badge-watch" aria-hidden="true" hidden></span></button>
-          <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="count" id="badge-study" aria-hidden="true" hidden></span></button>
-          <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">にっき</span><span class="count" id="badge-diary" aria-hidden="true" hidden></span></button>
-          <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">よてい</span><span class="count" id="badge-plans" aria-hidden="true" hidden></span></button>
-          <button type="button" class="action" id="settings-btn" hidden><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
+          <div class="actions-page" id="actions-page-1">
+            <button type="button" class="action" id="talk-btn"><span class="action-icon" aria-hidden="true">💬</span><span data-i18n="action.talk">おはなし</span></button>
+            <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span><span class="count" id="badge-feed" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">よてい</span><span class="count" id="badge-plans" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">おもいで</span><span class="count" id="badge-diary" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">どうが</span><span class="count" id="badge-watch" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">ゲーム</span><span class="count" id="badge-play" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="shop-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg></span><span data-i18n="action.shop">おかいもの</span><span class="count" id="badge-shop" aria-hidden="true" hidden></span><span class="earned" id="shop-earned" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="count" id="badge-study" aria-hidden="true" hidden></span></button>
+          </div>
+          <div class="actions-page" id="actions-page-2">
+            <button type="button" class="action" id="settings-btn"><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
+          </div>
         </nav>
+        <div class="page-dots" id="page-dots" role="tablist" data-i18n-attr="aria-label:pages.label">
+          <button type="button" role="tab" aria-selected="true" data-page="0" data-i18n-attr="aria-label:pages.apps"></button>
+          <button type="button" role="tab" aria-selected="false" data-page="1" data-i18n-attr="aria-label:pages.settings"></button>
+        </div>
       </div>
     </main>
 
@@ -360,14 +386,52 @@
     </form>
   </dialog>
 
+  <dialog class="sheet tall shop" id="shop-dialog" aria-labelledby="shop-title">
+    <div class="sheet-head">
+      <button type="button" class="icon-btn small" id="shop-back" data-i18n-attr="aria-label:shop.back" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+      <h2 id="shop-title" data-i18n="shop.title">おかいもの</h2>
+      <span class="wallet" id="shop-wallet"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg><b id="shop-hanamaru">0</b></span>
+      <button type="button" class="icon-btn small" id="shop-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="shop-body" id="shop-body"></div>
+  </dialog>
+
+  <dialog class="sheet" id="shop-confirm" aria-labelledby="shop-confirm-title">
+    <div class="shop-confirm">
+      <img id="shop-confirm-img" alt="">
+      <h2 id="shop-confirm-title"></h2>
+      <p id="shop-confirm-text"></p>
+      <p class="error" id="shop-confirm-error" role="alert" hidden></p>
+      <div class="shop-confirm-buttons">
+        <button type="button" class="primary-btn" id="shop-confirm-yes" data-i18n="shop.order">ちゅうもんする</button>
+        <button type="button" class="pill-btn" id="shop-confirm-no" data-i18n="shop.no">やめる</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="thing-dialog" aria-labelledby="thing-title">
+    <div class="sheet-head">
+      <h2 id="thing-title"></h2>
+      <button type="button" class="icon-btn small" id="thing-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="thing-card">
+      <img id="thing-img" alt="">
+      <small id="thing-day"></small>
+      <p id="thing-note"></p>
+      <p class="error" id="thing-error" role="alert" hidden></p>
+      <button type="button" class="primary-btn wide" id="thing-use"></button>
+    </div>
+  </dialog>
+
   <dialog class="sheet tall" id="diary-dialog" aria-labelledby="diary-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="diary-title" data-i18n="diary.title">にっき</h2>
+      <h2 id="diary-title" data-i18n="diary.title">おもいで</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="diary" aria-selected="true" data-i18n="diary.tab.diary">にっき</button>
       <button type="button" role="tab" data-tab="memories" aria-selected="false" data-i18n="diary.tab.memories">おもいで</button>
+      <button type="button" role="tab" data-tab="things" aria-selected="false" data-i18n="diary.tab.things">もちもの</button>
       <button type="button" role="tab" data-tab="forms" aria-selected="false" data-i18n="diary.tab.forms">しんか</button>
     </div>
     <div class="journal" id="journal" role="tabpanel"></div>

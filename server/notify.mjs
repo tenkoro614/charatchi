@@ -3,6 +3,7 @@
 import { RULES } from "./rules.mjs";
 import { isAsleep } from "./clock.mjs";
 import { planNotice } from "./plans.mjs";
+import { shopNotice } from "./shop.mjs";
 
 /** The page asks the server every 15 s while it is on screen; longer than this without a visit means "away". */
 export const AWAY_MS = 45_000;
@@ -58,6 +59,9 @@ export function collectNotices(state, realNow) {
   // よてい: a reminder from the calendar (plans.mjs). Said once whether or not the player is here to be told.
   const plan = planNotice(state, state.sim.t, { send: away });
   if (plan) notices.push(plan);
+  // おかいもの: a box arrived (shop.mjs). Said once.
+  const box = shopNotice(state, state.sim.t, { send: away });
+  if (box) notices.push(box);
 
   const fresh = state.events.filter((e) => eventNumber(e.id) > push.event);
   push.event = Math.max(push.event, state.seq);
@@ -95,6 +99,7 @@ const WORDS = {
     planNight: (n, _f, p) => [`${n}より：よていの おしらせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。わすれないでね。`],
     planCheer: (n, _f, p) => [`${n}が おうえんしてるよ`, p.line],
     planInvite: (n, _f, p) => [`${n}から おさそい`, p.line],
+    shopArrived: (n, _f, p) => [`${n}より：にもつが とどいたよ！`, `「${p.title}」が とどいたよ。いっしょに あけよう！`],
     planMorning: (n, _f, p) => ["きょうの よてい", p.count > 1 ? `きょうは よていが ${p.count}つ あるよ。まずは「${p.title}」。` : `きょうは「${p.title}」の ひ！`],
   },
   en: {
@@ -108,6 +113,7 @@ const WORDS = {
     planNight: (n, _f, p) => [`${n}: a reminder`, `“${p.title}” is at ${p.time}. Don't forget!`],
     planCheer: (n, _f, p) => [`${n} is cheering for you`, p.line],
     planInvite: (n, _f, p) => [`${n} invites you`, p.line],
+    shopArrived: (n, _f, p) => [`${n}: a parcel is here!`, `“${p.title}” has arrived. Let's open it together!`],
     planMorning: (n, _f, p) => ["Today's plans", p.count > 1 ? `You have ${p.count} plans today. First: “${p.title}”.` : `Today is “${p.title}” day!`],
   },
 };
@@ -124,6 +130,7 @@ const DELIVERY = {
   planNight: { ttl: 6 * 3600, topic: "plan" },
   planMorning: { ttl: 6 * 3600, topic: "plan" },
   planCheer: { ttl: 2 * 3600, topic: "plan" },
+  shopArrived: { ttl: 6 * 3600, topic: "shop" },
   planInvite: { ttl: 2 * 3600, topic: "plan" },
 };
 // Where tapping a notice takes the player (public/sw.js; the page opens that sheet).

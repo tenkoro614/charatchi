@@ -1,0 +1,303 @@
+// おかいもの (server/shop.mjs, docs/shop-spec.md): はなまる, orders as deliveries on the calendar, boxes, things, the bedside.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { RULES, HOUR, DAY } from "../server/rules.mjs";
+import { createSave, advance, publicState, closeDay } from "../server/sim.mjs";
+import { dayKey, atDay } from "../server/clock.mjs";
+import { addPlan, editPlan, removePlan, plansView } from "../server/plans.mjs";
+import { collectNotices } from "../server/notify.mjs";
+import { activityCards, activitiesOfDay, activityRecall } from "../server/activities.mjs";
+import { earn, walletOf, placeOrder, cancelOrder, syncOrders, openOrder, setThing, bedside, homeShop, shopView, shopNotice, wishable, applyWish } from "../server/shop.mjs";
+import { ITEMS, ITEM_IDS, CATEGORIES, itemOf } from "../public/shop/items.js";
+import { MOCHI } from "../public/shows/feed.js";
+import { dictionaries } from "../public/i18n.js";
+
+const TZ = "Asia/Tokyo";
+const START = atDay("2026-12-14", 9, 0, TZ);
+const S = RULES.shop;
+const codeOf = (fn) => { try { fn(); } catch (error) { return error.code; } return null; };
+const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url), "utf8");
+
+function fresh(hanamaru = 20) {
+  const state = createSave({ name: "モチ", realNow: START, tz: TZ });
+  walletOf(state).hanamaru = hanamaru;
+  return state;
+}
+const now = (state) => state.sim.t;
+/** Orders an item, waits for its box and opens it. */
+function get(state, id) {
+  const order = deliver(state, id);
+  return openOrder(state, now(state), order.id);
+}
+/** Orders an item and moves the clock to the evening of its delivery day: the box is there. */
+function deliver(state, id) {
+  const { order } = placeOrder(state, now(state), id);
+  advance(state, Math.max(now(state), atDay(order.dayKey, 18, 30, TZ)));
+  return order;
+}
+
+test("the catalogue: every item is complete, drawn, and reviewed by members of the cast", () => {
+  assert.equal(new Set(ITEM_IDS).size, ITEMS.length);
+  assert.ok(ITEMS.length >= 20);
+  for (const item of ITEMS) {
+    assert.match(item.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    assert.ok(CATEGORIES.includes(item.category), item.id);
+    for (const key of ["name", "blurb"]) assert.ok(item[key].ja && item[key].en, `${item.id}.${key}`);
+    assert.ok(Number.isInteger(item.price) && item.price >= 1 && item.price <= 8, item.id);
+    assert.ok([1, 2, 3].includes(item.days), item.id);
+    assert.match(item.released, /^\d{4}-\d\d-\d\d$/);
+    assert.equal(item.once, item.category !== "snack", `${item.id}: only a snack can be ordered again`);
+    assert.equal(Boolean(item.snack), item.category === "snack", item.id);
+    assert.ok(item.feel.length >= 2 && item.feel.every((f) => f.ja && f.en), item.id);
+    assert.ok(item.reviews.length >= 2 && item.reviews.every((r) => MOCHI[r.by] && r.ja && r.en && r.stars >= 1 && r.stars <= 5), item.id);
+    assert.equal(new Set(item.reviews.map((r) => r.by)).size, item.reviews.length, `${item.id}: one review each`);
+    assert.ok(existsSync(new URL(`../public/assets/shop/${item.id}.svg`, import.meta.url)), `${item.id} is drawn`);
+    assert.doesNotMatch(JSON.stringify(item), /\p{Extended_Pictographic}/u, `${item.id}: no emoji`);
+  }
+  assert.ok(existsSync(new URL("../public/assets/shop/box.svg", import.meta.url)));
+  assert.equal(itemOf("nothing"), null);
+});
+
+test("はなまる: a new pet starts with a few, an old save with a little for its exams, and the wallet has a cap", () => {
+  const state = createSave({ name: "モチ", realNow: START, tz: TZ });
+  assert.equal(walletOf(state).hanamaru, S.start);
+  const old = createSave({ name: "モチ", realNow: START, tz: TZ });
+  old.study = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`t${i}`, { passed: i < 11 }]));
+  assert.equal(walletOf(old).hanamaru, S.oldSaveMax);
+  assert.equal(earn(state, "plan", now(state)), 1);
+  assert.equal(earn(state, "exam", now(state)), 2);
+  assert.equal(earn(state, "nothing", now(state)), 0);
+  walletOf(state).hanamaru = S.cap - 1;
+  assert.equal(earn(state, "exam", now(state)), 1, "what is past the cap is dropped");
+  assert.equal(walletOf(state).hanamaru, S.cap);
+});
+
+test("the diary's and the welcome stamp count once a day", () => {
+  const state = fresh(0);
+  assert.equal(earn(state, "welcome", now(state)), 1);
+  assert.equal(earn(state, "welcome", now(state) + HOUR), 0);
+  assert.equal(earn(state, "diary", now(state), { key: "2026-12-14" }), 1);
+  assert.equal(earn(state, "diary", now(state), { key: "2026-12-14" }), 0);
+  assert.equal(earn(state, "welcome", now(state) + DAY), 1);
+  assert.equal(walletOf(state).hanamaru, 3);
+});
+
+test("an order takes the price and puts a delivery on the calendar, on the item's day", () => {
+  const state = fresh(10);
+  const item = itemOf("star-net");
+  const { order, plan } = placeOrder(state, now(state), "star-net");
+  assert.equal(walletOf(state).hanamaru, 10 - item.price);
+  assert.equal(order.dayKey, "2026-12-16");
+  assert.ok(order.arriveAt >= atDay(order.dayKey, S.fromHour, 0, TZ) && order.arriveAt < atDay(order.dayKey, S.toHour, 0, TZ));
+  assert.equal((order.arriveAt - atDay(order.dayKey, S.fromHour, 0, TZ)) % (15 * 60_000), 0, "on a quarter of an hour");
+  const shown = plansView(state, now(state), "2026-12-01", "2026-12-31").plans.find((p) => p.id === plan.id);
+  assert.deepEqual([shown.owner, shown.kind, shown.order, shown.icon, shown.dayKey, shown.status], ["player", "delivery", order.id, "box", "2026-12-16", "planned"]);
+  assert.match(shown.title.ja, /^おとどけ：/);
+});
+
+test("the delivery on the calendar is the shop's: it cannot be edited or deleted, and takes no room among the player's plans", () => {
+  const state = fresh();
+  const { plan } = placeOrder(state, now(state), "star-net");
+  assert.equal(codeOf(() => editPlan(state, now(state), plan.id, { title: "x" })), "planLocked");
+  assert.equal(codeOf(() => removePlan(state, plan.id)), "planLocked");
+  for (let i = 0; i < RULES.plans.perDay; i += 1) addPlan(state, now(state), { title: `p${i}`, dayKey: "2026-12-16" });
+  assert.equal(state.plans.filter((p) => p.dayKey === "2026-12-16").length, RULES.plans.perDay + 1);
+  advance(state, atDay("2026-12-16", 9, 0, TZ));
+  assert.equal(state.plans.find((p) => p.id === plan.id).status, "planned", "its time passing does not make it done");
+});
+
+test("what cannot be ordered: unknown, too dear, owned, on the way, too many at once", () => {
+  const state = fresh(2);
+  assert.equal(codeOf(() => placeOrder(state, now(state), "nothing")), "shopGone");
+  assert.equal(codeOf(() => placeOrder(state, now(state), "moon-lamp")), "shopShort");
+  assert.equal(walletOf(state).hanamaru, 2, "nothing is taken when the order is refused");
+  walletOf(state).hanamaru = 40;
+  placeOrder(state, now(state), "star-net");
+  assert.equal(codeOf(() => placeOrder(state, now(state), "star-net")), "shopOnTheWay");
+  placeOrder(state, now(state), "cookie");
+  placeOrder(state, now(state), "kite");
+  assert.equal(codeOf(() => placeOrder(state, now(state), "blocks")), "shopFull");
+  const owner = fresh(40);
+  get(owner, "star-net");
+  assert.equal(codeOf(() => placeOrder(owner, now(owner), "star-net")), "shopOwned");
+  get(owner, "cookie");
+  assert.ok(placeOrder(owner, now(owner), "cookie"), "a snack can be ordered again");
+});
+
+test("cancelling before the day gives everything back and clears the calendar; on the day it is too late", () => {
+  const state = fresh(10);
+  const { order, plan } = placeOrder(state, now(state), "star-net");
+  cancelOrder(state, now(state), order.id);
+  assert.equal(walletOf(state).hanamaru, 10);
+  assert.ok(!state.plans.some((p) => p.id === plan.id));
+  assert.equal(homeShop(state, now(state)).onTheWay.length, 0);
+  const late = placeOrder(state, now(state), "star-net").order;
+  advance(state, atDay(late.dayKey, 8, 0, TZ));
+  assert.equal(codeOf(() => cancelOrder(state, now(state), late.id)), "shopTooLate");
+});
+
+test("a box arrives at its moment, waits, and the badge counts it only while the pet is awake", () => {
+  const state = fresh();
+  const { order } = placeOrder(state, now(state), "star-net");
+  advance(state, order.arriveAt - 60_000);
+  assert.equal(order.status, "ordered");
+  assert.equal(codeOf(() => openOrder(state, now(state), order.id)), "shopNotHere");
+  advance(state, order.arriveAt);
+  assert.equal(order.status, "arrived");
+  assert.equal(publicState(state, now(state), {}).badges.shop, 1);
+  assert.deepEqual(publicState(state, now(state), {}).shop.boxes.map((b) => b.item), ["star-net"]);
+  advance(state, atDay(order.dayKey, 23, 0, TZ));
+  const asleep = publicState(state, now(state), {});
+  assert.equal(asleep.badges.shop, 0);
+  assert.deepEqual(asleep.shop.bedside, { box: true }, "the box that was not opened stands beside the bed");
+});
+
+test("opening: a thing is kept, a snack is eaten, the delivery is done, and no はなまる is earned for it", () => {
+  const state = fresh(20);
+  const order = deliver(state, "star-net");
+  const before = walletOf(state).hanamaru;
+  const opened = openOrder(state, now(state), order.id);
+  assert.deepEqual([opened.item, opened.kept], ["star-net", true]);
+  assert.ok(opened.feel.ja && opened.feel.en);
+  assert.deepEqual(state.things.map((thing) => thing.item), ["star-net"]);
+  assert.equal(state.plans.find((p) => p.id === order.plan).status, "done");
+  assert.equal(walletOf(state).hanamaru, before);
+  assert.equal(codeOf(() => openOrder(state, now(state), order.id)), "shopGone");
+  const rice = deliver(state, "rice-ball");
+  state.pet.fullness = 90;
+  const snack = openOrder(state, now(state), rice.id);
+  assert.equal(snack.kept, false);
+  assert.equal(state.pet.fullness, 100, "never past full");
+  assert.equal(state.things.length, 1, "a snack leaves nothing behind");
+});
+
+test("beside the bed stands the thing delivered last", () => {
+  const state = fresh(60);
+  assert.equal(bedside(state), null);
+  get(state, "star-net");
+  assert.deepEqual(bedside(state), { item: "star-net" });
+  // Two more on the same day: the one opened last.
+  const kite = placeOrder(state, now(state), "kite").order;
+  const top = placeOrder(state, now(state), "spinning-top").order;
+  advance(state, atDay(kite.dayKey, 18, 30, TZ));
+  openOrder(state, now(state), top.id);
+  openOrder(state, now(state), kite.id);
+  assert.deepEqual(bedside(state), { item: "kite" });
+  // A snack does not count; wearing, placing or putting away does not matter.
+  get(state, "cookie");
+  setThing(state, "star-net", { placed: true });
+  assert.deepEqual(bedside(state), { item: "kite" });
+  // A box not opened wins, as a box.
+  deliver(state, "blocks");
+  assert.deepEqual(bedside(state), { box: true });
+});
+
+test("things: one worn at a time, three out in the room, and each to its own kind", () => {
+  const state = fresh(99);
+  for (const id of ["woolly-hat", "red-scarf", "star-net", "kite", "blocks", "beach-ball"]) get(state, id);
+  setThing(state, "woolly-hat", { worn: true });
+  setThing(state, "red-scarf", { worn: true });
+  assert.equal(homeShop(state, now(state)).worn, "red-scarf");
+  setThing(state, "red-scarf", { worn: false });
+  assert.equal(homeShop(state, now(state)).worn, null);
+  for (const id of ["star-net", "kite", "blocks"]) setThing(state, id, { placed: true });
+  assert.equal(codeOf(() => setThing(state, "beach-ball", { placed: true })), "shopNoRoom");
+  setThing(state, "kite", { placed: false });
+  setThing(state, "beach-ball", { placed: true });
+  assert.deepEqual(homeShop(state, now(state)).placed, ["star-net", "blocks", "beach-ball"]);
+  assert.equal(codeOf(() => setThing(state, "star-net", { worn: true })), "invalid");
+  assert.equal(codeOf(() => setThing(state, "woolly-hat", { placed: true })), "invalid");
+  assert.equal(codeOf(() => setThing(state, "moon-lamp", { placed: true })), "shopGone");
+});
+
+test("the shop's view: how each item stands, and things with the pet's feeling", () => {
+  const state = fresh(40);
+  get(state, "star-net");
+  placeOrder(state, now(state), "kite");
+  const view = shopView(state, now(state));
+  assert.equal(view.items["star-net"], "owned");
+  assert.equal(view.items.kite, "onTheWay");
+  assert.equal(view.items.cookie, null);
+  assert.equal(Object.keys(view.items).length, ITEMS.length);
+  assert.equal(view.things[0].item, "star-net");
+  assert.ok(view.things[0].note.ja);
+  assert.equal(view.onTheWay[0].cancel, true);
+});
+
+test("the arrival is announced once, and not an hour late", () => {
+  const state = fresh();
+  const { order } = placeOrder(state, now(state), "star-net");
+  advance(state, order.arriveAt + 60_000);
+  assert.deepEqual(shopNotice(state, now(state)), { kind: "shopArrived", title: itemOf("star-net").name });
+  assert.equal(shopNotice(state, now(state)), null);
+  const late = placeOrder(state, now(state), "kite").order;
+  advance(state, late.arriveAt + 2 * HOUR);
+  assert.equal(shopNotice(state, now(state)), null);
+  // Through the notices of the game, to a player who is away.
+  const away = fresh();
+  away.push = { subs: [{ endpoint: "x" }], event: away.seq, low: { fullness: false, happiness: false } };
+  const third = placeOrder(away, now(away), "kite").order;
+  advance(away, third.arriveAt + 60_000);
+  away.clock.seen = 0;
+  assert.ok(collectNotices(away, Date.now()).some((n) => n.kind === "shopArrived"));
+});
+
+test("the pet's wish points at an item the shop sells, and changes nothing about it", () => {
+  const state = fresh(40);
+  get(state, "star-net");
+  const list = wishable(state, now(state)).map((item) => item.id);
+  assert.ok(!list.includes("star-net") && list.includes("moon-lamp"));
+  const before = JSON.stringify(ITEMS);
+  assert.equal(applyWish(state, { item: "golden-castle", line: { ja: "ほしい", en: "I want it" } }, now(state)), null);
+  assert.equal(applyWish(state, { item: "star-net", line: { ja: "ほしい", en: "I want it" } }, now(state)), null, "it has one");
+  assert.equal(applyWish(state, { item: "moon-lamp", line: { ja: "", en: "" } }, now(state)), null);
+  assert.ok(applyWish(state, { item: "moon-lamp", line: { ja: "よるも あかるいと うれしいな", en: "A light at night would be nice" } }, now(state)));
+  for (const id of ["kite", "blocks", "cookie"]) applyWish(state, { item: id, line: { ja: "ほしいな", en: "I'd like it" } }, now(state));
+  assert.deepEqual(state.wishes.map((w) => w.item), ["cookie", "blocks", "kite"], "three at most, the newest first");
+  assert.equal(JSON.stringify(ITEMS), before);
+  placeOrder(state, now(state), "kite");
+  assert.ok(!shopView(state, now(state)).wishes.some((w) => w.item === "kite"), "ordered: no longer a wish");
+});
+
+test("deliveries are memories, and the pet knows its things", () => {
+  const state = fresh(40);
+  const order = deliver(state, "star-net");
+  openOrder(state, now(state), order.id);
+  get(state, "cookie");
+  placeOrder(state, now(state), "kite");
+  const cards = activityCards(state).filter((card) => card.kind === "things");
+  assert.deepEqual(cards.map((card) => card.item), ["cookie", "star-net"]);
+  for (const card of cards) assert.ok(card.title.ja && card.note.ja && card.facts.ja && card.icon === "box" && card.image.endsWith(".svg"));
+  const day = { key: dayKey(now(state), TZ), events: [] };
+  assert.deepEqual(activitiesOfDay(state, day).delivered, ["Cookie"].map(() => itemOf("cookie").name.en));
+  const recall = activityRecall(state, { key: day.key, t: now(state) });
+  assert.deepEqual(recall.myThings.map((thing) => thing.thing), [itemOf("star-net").name.en]);
+  assert.equal(recall.onTheWay[0].thing, itemOf("kite").name.en);
+  assert.equal(recall.besideMyBed, itemOf("star-net").name.en);
+});
+
+test("old orders are forgotten when a day closes; things are kept", () => {
+  const state = fresh(40);
+  get(state, "star-net");
+  advance(state, now(state) + (S.keepDays + 3) * DAY);
+  closeDay(state, dayKey(now(state), TZ), now(state));
+  assert.equal(state.orders.length, 0);
+  assert.equal(state.things.length, 1);
+});
+
+test("the page: the icons in their order on two pages, おもいで with its もちもの tab, and every word in both languages", () => {
+  const html = read("index.html");
+  const page = (n) => [...html.split(`id="actions-page-${n}"`)[1].split("</div>")[0].matchAll(/id="([a-z]+)-btn"/g)].map((m) => m[1]);
+  assert.deepEqual(page(1), ["talk", "feed", "plans", "diary", "watch", "play", "shop", "study"]);
+  assert.deepEqual(page(2), ["settings"]);
+  assert.match(html, /id="badge-shop"/);
+  assert.match(html, /data-tab="things"/);
+  assert.equal(dictionaries.ja["action.diary"], "おもいで");
+  const used = new Set([...(read("shop.js") + html).matchAll(/"((?:shop|things|pages)\.[A-Za-z.]+)"/g)].map((m) => m[1]));
+  for (const key of [...used, "action.shop", "diary.tab.things", "memories.filter.things", "memories.none.things", ...CATEGORIES.map((c) => `shop.cat.${c}`), "shop.mark.owned", "shop.mark.onTheWay", "shop.mark.arrived"]) {
+    if (key.endsWith(".")) continue;
+    for (const lang of ["ja", "en"]) assert.ok(dictionaries[lang][key], `${lang} ${key}`);
+  }
+  assert.doesNotMatch(read("shop.js"), /\p{Extended_Pictographic}/u);
+});

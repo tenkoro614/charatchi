@@ -283,6 +283,8 @@ export const DIARY_SCHEMA = obj({
       missed: bi,
     }),
   },
+  // What the pet wishes for from the shop (shop.mjs applyWish checks it): an id of the record's "shop.canWishFor", or "".
+  wish: obj({ item: str, ja: str, en: str }),
 });
 
 export function diarySystem({ name, form, age, stage }) {
@@ -311,6 +313,7 @@ Your calendar (plans): you keep a little calendar of your own, next to the playe
 - inDays: 1-7 days from today. time: "HH:MM" on the hour or half hour, between 07:30 and 21:30.
 - title: what the plan is (Japanese ≤ 30 characters; English ≤ 60). Lines, each first person in your current voice (Japanese ≤ 60 characters; English ≤ 120): why (why you planned it), invite (what you say when its time comes), done (what you say when it happened), missed (what you say if it did not).
 - Prefer plans that grow out of today. Cancel every plan in asksToStop kindly, without blaming the player. Never plan anything that needs the player to go somewhere, buy something or do anything outside this game, and never copy names or places from the player's plans into your own, except the title of the plan you cheer for.
+Your wish (wish): the player can order things for you in a little shop inside this game, paid with flower stamps earned by playing — never real money. The record's "shop.canWishFor" lists what the shop sells that you do not have. If one of them truly fits today, set wish.item to its id and write one line in ja and en (first person, your current voice; Japanese ≤ 60 characters, English ≤ 120) saying why you would like it. Otherwise leave item, ja and en as "". Wish for at most one, only from that list, and never ask the player to buy anything for real.
 Write tap and idle in the voice the form will have tomorrow — Japanese: ${tomorrow.ja} English: ${tomorrow.en}
 Write the Japanese and English versions with the same meaning.
 ${SAFETY}`;
@@ -332,6 +335,7 @@ export function readDiary(raw) {
     },
     plan: readPlan(raw?.evolution),
     calendar: Array.isArray(raw?.plans) ? raw.plans : [], // unchecked: plans.mjs applyPetPlans decides what stands
+    wish: raw?.wish?.item ? { item: String(raw.wish.item), line: { ja: raw.wish.ja, en: raw.wish.en } } : null, // unchecked: shop.mjs applyWish
   };
 }
 

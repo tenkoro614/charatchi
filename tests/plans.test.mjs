@@ -255,7 +255,7 @@ test("the pet knows the calendar in chat: today's plans, the week ahead and the 
     assert.deepEqual(later.today.plans.map((p) => [p.title, p.outcome]), [["えんそく", "its time has come"]]);
 
     // The calendar keeps no cards among the memories.
-    assert.deepEqual((await ctx.get("/api/journal")).body.activityKinds, ["games", "videos", "study"]);
+    assert.deepEqual((await ctx.get("/api/journal")).body.activityKinds, ["games", "videos", "study", "things"]);
   }));
 
 // ---------------------------------------------------------------- the pet's own plans (step 4)

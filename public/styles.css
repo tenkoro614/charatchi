@@ -255,7 +255,19 @@ img { max-width: 100%; }
 .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cocoa); }
 
 /* Actions */
-.actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 2px; margin-top: 4px; }
+/* The icons' pages: two rows of four apps, and せってい on a second page a swipe away (the row scrolls and snaps). */
+.actions {
+  display: flex; margin: -8px -6px 0; padding: 12px 0 4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.actions::-webkit-scrollbar { display: none; }
+.actions-page { flex: 0 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 16px 2px; padding: 0 6px; scroll-snap-align: start; scroll-snap-stop: always; }
+.page-dots { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+.page-dots button { width: 9px; height: 9px; padding: 0; border: 2px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
+.page-dots button[aria-selected="true"] { background: var(--cocoa); }
+.home.talking .page-dots { visibility: hidden; }
+#shop-btn .action-icon { background: #ffe9f0; }
+#settings-btn .action-icon { background: #eef0f3; }
 .action {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0;
   border: 0; background: none; font-weight: 800; --tile: 62px;
@@ -1209,3 +1221,81 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .plan-reaction { position: static; margin: 2px 0 0; max-width: none; background: #dff3ea; }
 .plan-reaction::before { display: none; }
 .plan-reaction[hidden] { display: none; }
+
+/* ---------- おかいもの, the shop (public/shop.js) ---------- */
+.wallet { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 10px 2px 6px; border: 2.5px solid var(--cocoa); border-radius: 999px; background: #fff; font-weight: 900; }
+.wallet .ic { width: 1.4em; height: 1.4em; }
+.shop .sheet-head h2 { margin-right: 4px; }
+.shop-body { display: grid; gap: 10px; }
+.shop-h { margin: 6px 0 0; font-size: 0.9rem; }
+.shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.shop-card {
+  position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 8px; border: 3px solid var(--cocoa); border-radius: 18px;
+  background: #fff; box-shadow: var(--shadow); font: inherit; color: inherit; text-align: center;
+}
+.shop-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); }
+.shop-card img { width: 72px; height: 72px; }
+.shop-card strong { font-size: 0.88rem; line-height: 1.25; }
+.shop-card small { font-size: 0.72rem; color: var(--cocoa-soft); font-weight: 700; }
+.shop-card.owned { background: var(--cocoa-faint); }
+.shop-card.owned img { opacity: 0.6; }
+.shop-mark { position: absolute; top: 6px; left: 6px; }
+.shop-wish { position: absolute; top: 6px; right: 8px; font-size: 1.1rem; }
+.price { display: inline-flex; align-items: center; gap: 3px; font-weight: 900; }
+.price .ic { width: 1.3em; height: 1.3em; }
+.shop-orders { display: grid; gap: 6px; }
+.shop-order { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 2.5px solid var(--cocoa); border-radius: 14px; background: #fff2cf; font: inherit; font-weight: 800; font-size: 0.85rem; color: inherit; text-align: left; }
+.shop-order.here { background: var(--pink-soft); }
+.shop-order .ic { width: 1.6em; height: 1.6em; }
+.shop-tabs { margin-top: 6px; }
+.shop-item { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.shop-item-img { width: 140px; height: 140px; }
+.shop-item h3 { margin: 0; font-size: 1.15rem; }
+.shop-item p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.shop-facts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; font-weight: 800; font-size: 0.9rem; }
+.shop-wish-line { padding: 6px 12px; border-radius: 14px; background: var(--pink-soft); font-weight: 700; }
+.shop-note { margin: 0; text-align: center; font-weight: 800; }
+.pill-btn.wide { width: 100%; }
+.shop-reviews { display: grid; gap: 8px; }
+.shop-review { padding: 8px 12px; border: 2px solid var(--cocoa-faint); border-radius: 14px; background: #fff; }
+.shop-review-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
+.shop-review p { margin: 4px 0 0; font-size: 0.88rem; line-height: 1.45; }
+.shop-stars { display: inline-flex; gap: 2px; }
+.shop-stars i { width: 11px; height: 11px; background: var(--cocoa-faint); clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 61%, 80% 100%, 50% 77%, 20% 100%, 30% 61%, 0 38%, 38% 36%); }
+.shop-stars i.on { background: #f2b327; }
+.shop-confirm, .thing-card { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.shop-confirm img, .thing-card img { width: 120px; height: 120px; }
+.shop-confirm h2 { margin: 0; font-size: 1.1rem; }
+.shop-confirm p, .thing-card p { margin: 0; line-height: 1.5; }
+.shop-confirm-buttons { display: flex; gap: 8px; width: 100%; }
+.shop-confirm-buttons > * { flex: 1; }
+.thing-card small { font-weight: 800; color: var(--cocoa-soft); }
+/* はなまる earned: a "+1" hops off the shop's icon. */
+.earned { position: absolute; top: -14px; left: 50%; padding: 0 7px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fff; color: #e8545f; font-size: 0.8rem; font-weight: 900; transform: translateX(-50%); pointer-events: none; }
+.earned[hidden] { display: none; }
+.earned.pop { animation: earnedPop 1.6s ease-out forwards; }
+@keyframes earnedPop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); } 20% { opacity: 1; transform: translate(-50%, -4px) scale(1.15); } 75% { opacity: 1; transform: translate(-50%, -10px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -22px) scale(1); } }
+/* On the stage: the box beside the pet, what is put out, what is worn, and at night what stands beside the bed. */
+.stage-box { position: absolute; left: calc(50% + var(--char-size) * 0.2); bottom: calc(var(--ground) - var(--char-size) * 0.1); z-index: 3; width: calc(var(--char-size) * 0.28); padding: 0; border: 0; background: none; animation: boxWait 2.6s ease-in-out infinite; }
+.stage-box[hidden], .stage-bedside[hidden], .worn[hidden], .unbox[hidden] { display: none; }
+.stage-box img { display: block; width: 100%; }
+.stage-box-count { position: absolute; top: -8px; right: -8px; padding: 0 6px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fff; font-size: 0.75rem; font-weight: 900; }
+.stage-box-count[hidden] { display: none; }
+.stage-box.shake { animation: boxShake 0.3s ease-in-out infinite; }
+@keyframes boxWait { 0%, 84%, 100% { transform: none; } 88% { transform: rotate(-5deg); } 94% { transform: rotate(5deg); } }
+@keyframes boxShake { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg) translateY(-3px); } }
+.stage-things { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.stage-thing { position: absolute; bottom: calc(var(--ground) - 2px); width: calc(var(--char-size) * 0.26); }
+.stage-thing.spot-0 { left: 4%; }
+.stage-thing.spot-1 { right: 3%; }
+.stage-thing.spot-2 { left: 4%; bottom: calc(var(--ground) + var(--char-size) * 0.3); width: calc(var(--char-size) * 0.2); }
+.stage-bedside { position: absolute; left: calc(50% + var(--char-size) * 0.36); bottom: calc(var(--ground) - 2px); z-index: 0; width: calc(var(--char-size) * 0.3); }
+.worn { position: absolute; transform: translateX(-50%); pointer-events: none; }
+.unbox { position: absolute; left: calc(50% + var(--char-size) * 0.36); bottom: calc(var(--ground) + var(--char-size) * 0.02); z-index: 6; display: grid; justify-items: center; gap: 4px; transform: translateX(-50%); pointer-events: none; }
+.unbox img { width: calc(var(--char-size) * 0.4); filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #ffe08a); }
+.unbox strong { padding: 2px 12px; border: 2.5px solid var(--cocoa); border-radius: 999px; background: #fff; font-size: 0.9rem; white-space: nowrap; }
+.unbox.pop { animation: unboxPop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes unboxPop { from { opacity: 0; transform: translate(-50%, 60px) scale(0.3) rotate(-20deg); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+.parcel { background: #ffe9f0; }
+@media (prefers-reduced-motion: reduce) { .stage-box, .stage-box.shake, .unbox.pop, .earned.pop { animation: none; } }
+.shop-tabs { flex-wrap: wrap; }

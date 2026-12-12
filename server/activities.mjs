@@ -2,7 +2,7 @@
 // Every kind is told to the rest of the server through ONE interface, so a new kind is added here and nowhere else:
 //
 //   {
-//     id        "games" | "videos" | "study" | "plans": the filter of the Memories tab (i18n memories.filter.<id>,
+//     id        "games" | "videos" | "study" | "plans" | "things": the filter of the Memories tab (i18n memories.filter.<id>,
 //               memories.none.<id>), unless the kind says `memories: false` (it keeps no cards there)
 //     hint      one phrase for the chat prompt: what the pet may recall of this kind, naming the keys `recall` gives
 //     cards     (state) → the memories of this kind for the player, newest first, each in the shape of a card (below)
@@ -21,6 +21,7 @@ import { episodeOf } from "../public/shows/feed.js";
 import { topicOf } from "../public/study/topics.js";
 import { playMemory, playLine, playRecord, playFeeling, describeGame } from "./plays.mjs";
 import { plansOfDay, plansAround } from "./plans.mjs";
+import { shopCards, shopOfDay, shopRecall } from "./shop.mjs";
 
 const N = (ja, en) => ({ ja, en });
 const join = (...parts) => {
@@ -195,9 +196,21 @@ const plans = {
   },
 };
 
+// ---------------------------------------------------------------- things (the shop)
+
+// おかいもの (shop.mjs): what the player ordered for the pet. A delivery that was opened is a memory; the pet knows
+// what it owns, what is on the way and what stands beside its bed.
+const things = {
+  id: "things",
+  hint: "your things (myThings: what the player bought you in the shop and how you felt; onTheWay: deliveries still coming, with the day; besideMyBed: what you sleep next to — you may thank the player and look forward to a delivery, but never ask for real money or real shopping)",
+  cards: (state) => shopCards(state),
+  ofDay: (state, day) => (day?.key ? shopOfDay(state, day.key) : {}),
+  recall: (state, at) => shopRecall(state, at),
+};
+
 // ---------------------------------------------------------------- all of them
 
-export const ACTIVITIES = Object.freeze([games, videos, study, plans]);
+export const ACTIVITIES = Object.freeze([games, videos, study, plans, things]);
 
 /** Every activity's memories as cards, newest first. */
 export const activityCards = (state) => ACTIVITIES.flatMap((a) => a.cards(state)).sort((a, b) => b.at - a.at);

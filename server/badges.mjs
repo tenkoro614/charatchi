@@ -3,12 +3,12 @@
 // Every app tells its number through ONE interface, so a new one is added here and nowhere else:
 //
 //   {
-//     app       the icon it sits on: "feed" | "play" | "watch" | "study" | "diary" | "plans" (public/app.js BADGE_ICONS
+//     app       the icon it sits on: "feed" | "play" | "watch" | "study" | "diary" | "plans" | "shop" (public/app.js BADGE_ICONS
 //               says which button that is)
 //     awake     true: the number is hidden while the pet sleeps, as the app itself is locked then
 //     count     (state, facts) → a whole number, 0 or more. `facts` is what the game already worked out for this
 //               moment (server/sim.mjs badgeFacts): { played: { game: times }, diaryKeys: [the days whose diary can be
-//               read], plansToday: [today's plans, as the calendar shows them] }
+//               read], plansToday: [today's plans, as the calendar shows them], boxes: [the shop's boxes waiting] }
 //   }
 //
 // What each one counts:
@@ -21,6 +21,7 @@
 //           diary reads them all (POST /api/diary/read keeps the last day read as state.diaryRead)
 //   plans   today's plans that are still ahead, the player's and the pet's alike; it falls as each one's time passes
 //           or it is kept, and is 0 again by bedtime
+//   shop    the boxes that have arrived and are waiting to be opened (shop.mjs)
 import { RULES, GAMES } from "./rules.mjs";
 import { SHOW_IDS } from "../public/shows/feed.js";
 import { TOPIC_IDS } from "../public/study/topics.js";
@@ -32,9 +33,10 @@ export const BADGES = Object.freeze([
   { app: "study", awake: true, count: (state) => TOPIC_IDS.filter((id) => !state.study?.[id]?.passed).length },
   { app: "diary", awake: false, count: (state, { diaryKeys }) => diaryKeys.filter((key) => key > (state.diaryRead ?? "")).length },
   { app: "plans", awake: false, count: (state, { plansToday }) => plansToday.filter((plan) => plan.status === "planned").length },
+  { app: "shop", awake: true, count: (state, { boxes }) => boxes?.length ?? 0 },
 ]);
 
-/** Every app's number: { feed, play, watch, study, diary, plans }. */
+/** Every app's number: { feed, play, watch, study, diary, plans, shop }. */
 export function badgeCounts(state, facts, { asleep = false } = {}) {
   return Object.fromEntries(BADGES.map((b) => [b.app, asleep && b.awake ? 0 : Math.max(0, Math.floor(b.count(state, facts)) || 0)]));
 }

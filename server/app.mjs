@@ -17,6 +17,7 @@ import { decodeDataUrl, preparePhoto } from "./images.mjs";
 import { personaContext, describeGame } from "./context.mjs";
 import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter, markLater, markSeen, mayReact, whenFrom } from "./plans.mjs";
 import { playRecord, playNames } from "./plays.mjs";
+import { earn, shopView, placeOrder, cancelOrder, openOrder, setThing } from "./shop.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
   PLAY_SCHEMA, playSystem, playUser, readPlayNote,
@@ -203,6 +204,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     if (visit) state.clock.seen = realNow;
     const target = gameTime(state.clock, realNow);
     advance(state, target);
+    if (visit) earn(state, "welcome", state.sim.t); // opening the game earns a はなまる, once a day (shop.mjs)
     if (settled) catchUp(state, realNow); // turbo stopped by itself: back to the real time of day
     if (player.jobs.hasQueued()) player.jobs.kick();
     announce(player);
@@ -330,6 +332,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
   /** The pet's plan that what was just done together fulfils, if it had one for now (plans.mjs), as the page gets it. */
   const planDone = (state, type, ref = null) => {
     const plan = plansAfter(state, state.sim.t, { type, ref });
+    if (plan) earn(state, "plan", state.sim.t); // a plan kept together earns a はなまる for the shop (shop.mjs)
     return plan ? { planDone: planView(state, plan, state.sim.t) } : {};
   };
   /** Every episode as the phone lists it: likes and comments (shows.mjs), and how often it has been watched. */
@@ -653,6 +656,43 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { state: view(player) });
       }
 
+      // おかいもの (shop.mjs): the shop, an order, a cancellation, opening a box, wearing or placing a thing.
+      case "GET /api/shop": {
+        const state = requireState(player);
+        return send(res, 200, shopView(state, state.sim.t));
+      }
+
+      case "POST /api/shop/order": {
+        const state = requireState(player);
+        assertAwake(state, state.sim.t);
+        const { order } = placeOrder(state, state.sim.t, body.item);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { order: { order: order.id, item: order.item, dayKey: order.dayKey }, shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/shop/cancel": {
+        const state = requireState(player);
+        cancelOrder(state, state.sim.t, body.order);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/shop/open": {
+        const state = requireState(player);
+        assertAwake(state, state.sim.t);
+        const opened = openOrder(state, state.sim.t, body.order);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { opened, shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/shop/thing": {
+        const state = requireState(player);
+        assertAwake(state, state.sim.t);
+        setThing(state, body.item, { worn: body.worn, placed: body.placed });
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
       // Study: a lesson to watch and an exam to sit, per topic (public/study/, public/study.js).
       case "GET /api/study": {
         const state = requireState(player);
@@ -661,7 +701,9 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
 
       case "POST /api/study": {
         const state = requireState(player);
+        const passedBefore = state.study?.[String(body.topic)]?.passed === true;
         const { delta, result, progress, enough } = applyStudy(state, state.sim.t, String(body.topic), { lesson: body.lesson === true, answers: body.answers });
+        if (result?.passed && !passedBefore) earn(state, "exam", state.sim.t); // the first pass of a topic earns はなまる (shop.mjs)
         const kept = planDone(state, "study", String(body.topic));
         await player.store.save(state, { immediate: true });
         return send(res, 200, { delta, result, progress, enough, ...kept, study: state.study, state: view(player) });

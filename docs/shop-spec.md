@@ -1,6 +1,6 @@
 # おかいもの (Shop) — full specification
 
-Status: full spec, draft 1. Nothing is built yet. Sections marked **(default)** use my recommendation for a question the product owner has not answered; they are listed again in §15.
+Status: built (server/shop.mjs, public/shop.js, public/shop/items.js; tests/shop.test.mjs), with the defaults of §15 as written. Not built yet: the pet's own AI line on opening (§9.3) — the item's stock feeling is used.
 
 Words: "player" is the person, "pet" is Mochi (whatever its current form). Japanese UI text is written as it will appear; English is the `en` string of the same key.
 
