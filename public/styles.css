@@ -179,7 +179,7 @@ img { max-width: 100%; }
 .chip.bad { background: #ffc9cf; }
 .hint {
   align-self: center; max-width: 100%; margin-top: -2px; padding: 4px 10px; border-radius: 14px;
-  background: rgba(255, 253, 248, 0.94); border: 2px solid var(--cocoa); font-size: 0.75rem; font-weight: 700;
+  background: rgba(255, 253, 248, 0.8); font-size: 0.75rem; font-weight: 700;
 }
 .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 .fx { position: absolute; font-size: 1.5rem; animation: floatUp 1.3s ease-out forwards; }
@@ -194,8 +194,8 @@ img { max-width: 100%; }
 /* How the pet is: one slim pill under the header, its two meters side by side. */
 .widgets { display: flex; justify-content: center; }
 .meters {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; padding: 6px 14px; border: 2.5px solid var(--cocoa); border-radius: 999px;
-  background: rgba(255, 253, 248, 0.93); box-shadow: 0 3px 0 var(--cocoa);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; padding: 5px 14px; border-radius: 999px;
+  background: rgba(255, 253, 248, 0.8);
 }
 .meter { display: flex; align-items: center; gap: 6px; }
 .meter-label { display: flex; gap: 4px; font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
