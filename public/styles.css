@@ -76,6 +76,10 @@ img { max-width: 100%; }
   border: 2px solid var(--cocoa); background: var(--paper); font-weight: 700; font-size: 0.85rem; white-space: nowrap;
 }
 .time-pill { font-variant-numeric: tabular-nums; }
+/* On the home screen the day and the clock are plain words on the sky, outlined like the pet's name. */
+.home .day-pill, .home .time-pill {
+  padding: 0; border: 0; background: none; box-shadow: none; paint-order: stroke; -webkit-text-stroke: 4px var(--paper);
+}
 
 /* Stage */
 /* The home screen is laid out like a phone's: the stage is the wallpaper behind everything, edge to edge, and the
@@ -174,7 +178,7 @@ img { max-width: 100%; }
 .chip.warn { background: #ffe2a8; animation: wiggle 1.6s ease-in-out infinite; }
 .chip.bad { background: #ffc9cf; }
 .hint {
-  align-self: center; max-width: 100%; margin-top: -4px; padding: 4px 10px; border-radius: 14px;
+  align-self: center; max-width: 100%; margin-top: -2px; padding: 4px 10px; border-radius: 14px;
   background: rgba(255, 253, 248, 0.94); border: 2px solid var(--cocoa); font-size: 0.75rem; font-weight: 700;
 }
 .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
@@ -187,8 +191,8 @@ img { max-width: 100%; }
 }
 
 /* Meters */
-/* How the pet is: one slim pill just above the apps, its two meters side by side. */
-.widgets { flex: 1 0 100%; display: flex; justify-content: center; }
+/* How the pet is: one slim pill under the header, its two meters side by side. */
+.widgets { display: flex; justify-content: center; }
 .meters {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; padding: 6px 14px; border: 2.5px solid var(--cocoa); border-radius: 999px;
   background: rgba(255, 253, 248, 0.93); box-shadow: 0 3px 0 var(--cocoa);
