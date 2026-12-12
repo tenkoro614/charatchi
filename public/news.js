@@ -46,3 +46,14 @@ export function newFirst(items, isNew, released) {
   const fresh = items.filter(isNew).sort((a, b) => released(b).localeCompare(released(a)));
   return [...fresh, ...items.filter((item) => !fresh.includes(item))];
 }
+
+/**
+ * The same items, newest first by the day each came out. Of two that came out the same day the later one in
+ * `items` counts as newer when `lastIsNewer` (a list that grows at its end), otherwise they keep their order.
+ */
+export function byNewest(items, released, lastIsNewer = false) {
+  return items
+    .map((item, at) => ({ item, at }))
+    .sort((a, b) => released(b.item).localeCompare(released(a.item)) || (lastIsNewer ? b.at - a.at : a.at - b.at))
+    .map((x) => x.item);
+}

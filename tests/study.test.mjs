@@ -181,3 +181,12 @@ test("a new topic wears NEW for three days from its release, until it is studied
   const later = new Date(day(released) + 3 * 24 * HOUR).toISOString().slice(0, 10);
   assert.ok(!whatsNew({}, day(later)).study.includes(EDO));
 });
+
+test("every lesson has its own picture for the study list", () => {
+  for (const topic of TOPICS) {
+    const file = new URL(`../public/assets/study/${topic.id}.svg`, import.meta.url);
+    assert.ok(existsSync(file), `no picture for ${topic.id}`);
+    assert.match(readFileSync(file, "utf8"), /^<svg /);
+  }
+  assert.match(readFileSync(new URL("../public/study.js", import.meta.url), "utf8"), /\/assets\/study\/\$\{id\}\.svg/);
+});

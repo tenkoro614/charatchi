@@ -11,7 +11,7 @@ import { icon } from "./icons.js";
 import { el, confetti } from "./fx.js";
 import { W, H, createPen } from "./shows/stage.js";
 import { TOPICS, topicOf } from "./study/topics.js";
-import { isRecent, newFirst } from "./news.js";
+import { isRecent, byNewest } from "./news.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -121,17 +121,31 @@ function teacher(id, cls = "study-teacher") {
   return img;
 }
 
+/** The lesson's own picture (public/assets/study/<id>.svg); a lesson without one simply shows none. */
+function lessonArt(id, cls = "study-art") {
+  const art = el("img", cls);
+  art.src = `/assets/study/${id}.svg`;
+  art.alt = "";
+  art.addEventListener("error", () => art.remove());
+  return art;
+}
+
 function listScreen() {
   const list = el("div", "study-list");
-  // What is new for the player comes first (as its NEW badge says: out lately, and not studied yet).
-  const fresh = (item) => !done(item.id).tries && !done(item.id).lessons && isRecent(item.released, Date.now());
-  for (const item of newFirst(TOPICS, fresh, (item) => item.released)) {
+  // What is not passed yet comes first, and within each group the newest lesson is on top.
+  const newest = byNewest(TOPICS, (item) => item.released, true);
+  const ordered = [...newest.filter((item) => !done(item.id).passed), ...newest.filter((item) => done(item.id).passed)];
+  for (const item of ordered) {
     const card = el("button", "study-card");
     card.type = "button";
     card.dataset.topic = item.id;
     const text = el("span", "study-card-text");
     text.append(el("small", "", local(item.subject)), el("strong", "", local(item.title)), el("span", "", local(item.summary)), badges(item.id));
-    card.append(teacher(item.teacher), text);
+    // The lesson's own picture runs across the top of its card (public/assets/study/<id>.svg).
+    const art = lessonArt(item.id);
+    const row = el("span", "study-card-row");
+    row.append(teacher(item.teacher), text);
+    card.append(art, row);
     if (done(item.id).passed) {
       card.classList.add("passed");
       card.append(hanamaru());
@@ -171,7 +185,10 @@ function topicScreen() {
     step(1, "play", t("study.lesson"), p.lessons ? t("study.lesson.again") : t("study.lesson.note"), () => go("lesson"), p.lessons > 0),
     step(2, "pencil", t("study.exam"), p.tries ? t("study.exam.best", { n: p.best, total: topic.exam.length }) : t("study.exam.note", { n: topic.exam.length, pass: topic.passAt }), startExam, p.passed),
   );
-  return [head, steps];
+  // The picture and the words make one card, the same as the lesson's card in the list.
+  const card = el("div", "study-topic-card");
+  card.append(lessonArt(topic.id), head);
+  return [card, steps];
 }
 
 // ------------------------------------------------------------------ the lesson

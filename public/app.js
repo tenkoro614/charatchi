@@ -13,7 +13,7 @@ import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
 import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
-import { newFirst, GAME_RELEASED } from "./news.js";
+import { byNewest, GAME_RELEASED } from "./news.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
@@ -700,18 +700,6 @@ function renderMeter(id, value) {
   meter.classList.toggle("low", value < state.rules.low);
 }
 
-function renderChips() {
-  const pet = state.pet;
-  const chips = [];
-  if (pet.asleep) chips.push(el("span", "chip", t("status.asleep")));
-  else {
-    if (pet.status === "hungry" || pet.status === "both") chips.push(el("span", "chip warn", t("status.hungry")));
-    if (pet.status === "bored" || pet.status === "both") chips.push(el("span", "chip warn", t("status.bored")));
-    if (pet.full) chips.push(el("span", "chip", t("status.full")));
-  }
-  $("status-chips").replaceChildren(...chips);
-}
-
 function renderHint() {
   const hint = $("stage-hint");
   const jobs = state.jobs ?? [];
@@ -736,7 +724,6 @@ function render() {
   renderClock();
   renderMeter("meter-fullness", pet.fullness);
   renderMeter("meter-happiness", pet.happiness);
-  renderChips();
   renderStatusLine();
   $("stage").classList.toggle("asleep", pet.asleep);
   petView.setForm(form);
@@ -745,10 +732,11 @@ function render() {
 
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
-  for (const btn of [feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
+  for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn")]) {
     btn.classList.toggle("locked", pet.asleep);
     btn.disabled = pet.asleep;
   }
+  if (pet.asleep) setTalking(false);
   feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
   playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
@@ -931,6 +919,28 @@ setInterval(() => {
 }, 9000);
 
 // ------------------------------------------------------------------ chat
+
+/** おはなし: the app icons make way for the message box, and come back when it is closed. */
+function setTalking(on) {
+  const home = $("home");
+  if (home.classList.contains("talking") === on) return;
+  home.classList.toggle("talking", on);
+  if (on) $("chat-input").focus({ preventScroll: true });
+}
+
+/** Stands the pet (and its hill) just above the app icons, however many rows of them there are. */
+function watchIconHeight() {
+  const home = $("home");
+  const icons = $("actions");
+  const measure = () => {
+    if (!icons.offsetParent) return; // another screen is showing: keep the last height
+    // 40px more than the icons: room for the hint, which sits right above them.
+    const feet = home.getBoundingClientRect().bottom - icons.getBoundingClientRect().top + 40;
+    home.style.setProperty("--feet", `${Math.round(feet)}px`);
+  };
+  new ResizeObserver(measure).observe(icons);
+  addEventListener("resize", measure);
+}
 
 async function onChat(event) {
   event.preventDefault();
@@ -1270,11 +1280,9 @@ let gamePlays = {}; // how many times each game has been played, by everybody (G
 
 /** Each game's card says how often everybody has played it, and wears NEW while it is new to this player. */
 function renderGameCards() {
-  // A game that is new for the player moves to the front, newest first; the rest keep the page's order.
+  // The newest game is first; games that came out the same day keep the page's order.
   const picker = $("game-picker");
-  const home = (picker.home ??= [...picker.querySelectorAll(".game-card")]); // the page's own order, kept so a game goes back once it is played
-  const news = state?.whatsNew?.games ?? [];
-  picker.append(...newFirst(home, (card) => news.includes(card.dataset.game), (card) => GAME_RELEASED[card.dataset.game] ?? ""));
+  picker.append(...byNewest([...picker.querySelectorAll(".game-card")], (card) => GAME_RELEASED[card.dataset.game] ?? ""));
   for (const card of document.querySelectorAll("#game-picker .game-card")) {
     const id = card.dataset.game;
     let tag = card.querySelector(".new-tag");
@@ -2068,6 +2076,12 @@ function bindUi() {
 
   $("character").addEventListener("click", onTap);
   $("chat-form").addEventListener("submit", onChat);
+  $("talk-btn").addEventListener("click", () => setTalking(true));
+  $("chat-close").addEventListener("click", () => setTalking(false));
+  $("chat-input").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setTalking(false);
+  });
+  watchIconHeight();
   $("chat-log-btn").addEventListener("click", () => {
     renderChatLog();
     $("chat-dialog").showModal();
