@@ -12,7 +12,7 @@
 import { W, H, INK, clamp, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
 import { BEAT as BAND_BEAT, frac, hop, bob, band } from "./trip.js";
 import { synth, renderSfx, speech, note } from "../sound.js";
-import { CARDS as STUDY_CARDS, CARD_MUSIC as STUDY_MUSIC, hanamaru } from "./study-promo.js";
+import { CARDS as STUDY_CARDS, hanamaru } from "./study-promo.js";
 
 const BPM = 120;
 const BEAT = 60 / BPM;
@@ -414,15 +414,22 @@ function draw(g, t, lang = "ja") {
 
 const stretch = BEAT / BAND_BEAT; // the band is written at 150 BPM; this runs at 120
 const atTempo = (voices) => voices.map((v) => ({ ...v, t: v.t * stretch, d: v.d * stretch }));
+// Its own tune, not shared with any other video: "the Sloth shuffle", a lazy swung shopping tune in F major (the
+// other promos are in C), with a walking bass. Its four-bar motif comes back in every scene in another mood: bouncy
+// on the calendar, restless at night (the wood block ticks like the clock), bright for the parcel, a fanfare when it
+// is hired, slowed to a lullaby for the job, and once more at the end on a held F.
+const MELODY = ["F4", "G4", "A4", "A#4", "C5", "D5", "E5", "F5", "G5", "A5", "A#5", "C6"]; // 0…9, a, b
+const MOTIF = ["4-5-7_5-", "5-4-2___", "3-4-5-7-", "6_4_1___"];
+const lastChord = (beats, tones, v = 0.16) => tones.map((tone) => ({ w: "soft", f: note(tone), t: beats * BAND_BEAT, d: BAND_BEAT * 1.6, v, env: "soft" }));
 const CARD_MUSIC = {
-  hook: (beats) => band(beats, { chords: ["C", "G"], drums: "k.h.s.hk", theme: [0, 3] }),
-  buy: (beats) => band(beats, { chords: ["C", "F", "G", "C", "F", "G"], drums: "k.h.s.h.", arp: 0.1, riff: ["0-2-4-2-", "4-2-0___"], wave: "p25", lead: 0.22 }),
-  plan: (beats) => band(beats, { chords: ["F", "G", "C", "C"], drums: "k.hks.hk", bass: 0.45, arp: 0.08, riff: ["0-0-0-2-", "4-2-0___"], wave: "p25", lead: 0.2 }),
-  night: (beats) => band(beats, { chords: ["Am", "F", "Am", "G"], drums: "k...h...", bass: 0.35, arp: 0.12, riff: ["0_2_4___", "4_2_0___"], wave: "soft", lead: 0.22 }),
-  arrive: (beats) => band(beats, { chords: ["C", "Am", "F", "G", "C"], drums: "k.hks.hk", arp: 0.12, riff: ["0-2-4-2-", "1-3-4-3-"], wave: "p50", lead: 0.24 }),
-  happy: (beats) => band(beats, { chords: ["F", "G", "C", "C"], drums: "k.hks.hk", arp: 0.12, riff: ["4-2-4-2-", "0-2-4___"], wave: "p50", lead: 0.24 }),
-  sleep: (beats) => band(beats, { chords: ["F", "C", "F", "G", "Am", "F", "C"], drums: "k...h...", bass: 0.3, arp: 0.1, riff: ["4_2_0___", "0_2_4___"], wave: "soft", lead: 0.2 }),
-  end: STUDY_MUSIC.end,
+  hook: (beats) => band(beats, { chords: ["F", "Bb"], drums: "k.hck.hc", swing: 0.33, bassStyle: "walk", bass: 0.45, arp: 0.08, arpStyle: "pluck", scale: MELODY, melody: ["7-7-9_7-", "5_4_____"], wave: "p25", lead: 0.22 }),
+  buy: (beats) => band(beats, { chords: ["F", "Dm7", "Gm", "C7"], drums: "k.hck.hc", swing: 0.33, bassStyle: "walk", bass: 0.45, arp: 0.08, arpStyle: "pluck", scale: MELODY, melody: MOTIF, wave: "p25", lead: 0.22 }),
+  plan: (beats) => band(beats, { chords: ["Bb", "C7"], drums: "k.hsk.hs", bass: 0.45, arp: 0.1, arpStyle: "strum", scale: MELODY, melody: ["2-3-4-7-", "6-6-7___"], wave: "p12", lead: 0.2 }),
+  night: (beats) => band(beats, { chords: ["Dm", "Bb"], drums: "c...c...", bassStyle: "root", bass: 0.35, arp: 0.09, arpStyle: "pad", scale: MELODY, melody: ["5___4_2_", "3___2___"], wave: "soft", lead: 0.22 }),
+  arrive: (beats) => band(beats, { chords: ["F", "Bb", "C"], drums: "k.hsk.hs", bassStyle: "octave", bass: 0.4, arp: 0.1, scale: MELODY, melody: ["7-6-7-9-", "8_7_5_3_", "4-6-8___"], wave: "p50", lead: 0.22 }),
+  happy: (beats) => band(beats, { chords: ["Bb", "C", "F"], drums: "kkhskkhs", bass: 0.5, arp: 0.1, arpStyle: "strum", scale: MELODY, melody: ["3-5-7-a-", "8_9_b___", "7_______"], wave: "p50", lead: 0.24 }),
+  sleep: (beats) => band(beats, { chords: ["Fmaj7", "Dm7", "Bb", "C7"], drums: "k.......", bassStyle: "root", bass: 0.3, arp: 0.08, arpStyle: "pad", scale: MELODY, melody: ["7___5___", "4___2___", "3___1___", "0_______"], wave: "soft", lead: 0.2 }),
+  end: (beats) => [...band(beats - 1, { chords: ["Bb", "C7"], drums: "k.hck.hc", swing: 0.33, bassStyle: "walk", bass: 0.45, arp: 0.08, arpStyle: "pluck", scale: MELODY, melody: ["4-5-7_5-", "6_4_7___"], wave: "p25", lead: 0.22 }), ...lastChord(beats - 1, ["F3", "A3", "C4", "F4"])],
 };
 const said = (str, pitch = note("G4")) => ({ say: str, pitch });
 const LOW = note("C4"); // the retorts are said low and flat

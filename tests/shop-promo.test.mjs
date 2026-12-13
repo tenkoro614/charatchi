@@ -33,3 +33,9 @@ test("it has every word in Japanese and English, and a soundtrack as long as the
     assert.ok(sound.every((v) => Math.abs(v) <= 1));
   }
 });
+
+test("its music is its own: no other show's tune, theme or ending is borrowed", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../public/shows/shop-promo.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /MUSIC as|STUDY_MUSIC|theme:/);
+});
