@@ -18,7 +18,7 @@ export const ICONS = {
 /** The drawing that stands for each game: on the game list, and beside a game among the memories. */
 export const GAME_ICONS = Object.freeze({
   watch2048: "tiles", mochifight: "glove", mochirace: "flag", mochibaseball: "baseball",
-  nekojarashi: "teaser", acchimuite: "point-right", starcatch: "star",
+  nekojarashi: "teaser", acchimuite: "point-right", starcatch: "star", mochibottle: "bottle",
 });
 
 const TOKEN = new RegExp(`(${Object.keys(ICONS).join("|")})\\uFE0F?`, "gu");

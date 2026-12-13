@@ -119,6 +119,8 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           the pet's riding, with no drawing)
           games/mochibaseball.js (the baseball game: screen, mouse, keyboard, touch pad) · games/baseball.js (its rules:
           the pitches, the bat on the ball, the field, and the pet's team, with no drawing)
+          games/mochibottle.js (the bottle puzzle battle: screen, keyboard, buttons, touch) · games/bottle.js (its rules,
+          the hard mochi and the pet's play, with no drawing)
           push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
 tests/    sim, images, server (API with fake Claude/fal, login isolation), guest (guests, moving a pet to an
           account, the first evolution), plays (games as memories, and what the AI is told of them)
@@ -201,6 +203,30 @@ captain, and the other eight are dealt four to a team. The player's team bats fi
 On a computer it is played with the mouse (or ← → ↑ ↓ and Space; 1 2 3 pick a pitch); a touch screen gets a virtual
 stick and one button, or a finger on the picture. The rules are in `public/games/baseball.js`, with no drawing, so
 the tests play whole games. The teams, the rules, the pictures and the music are this game's own.
+
+## Mochi Bottle
+
+Mochi Bottle (もちもちボトル) is a falling-puzzle battle: the player has one glass bottle and the pet another, and
+whoever's bottle fills up first loses. The player picks how strong the pet is (easy, normal, hard).
+
+- Little mochi of four flavours (sakura, matcha, kinako, grape; each has its own mark as well as its colour) drop
+  in pairs through the bottle's narrow neck into its wide body. Slide a pair left and right, turn it, hurry it
+  or drop it: arrow keys, Z to turn the other way and Space to drop; the four buttons under the bottle; or a
+  finger on the bottle itself (slide, pull down, flick down, tap to turn). In the neck a pair cannot slide.
+- Mochi are soft: when a pair lands, each half falls on by itself. Faint marks show where the halves will rest.
+- Four or more of one flavour touching stick together and pop. What rested on them falls, and another four from
+  that is a chain, worth more each time. Emptying the bottle is a bonus.
+- Popping sends rock-hard mochi (かちかちもち) to the other bottle: one for each 40 points of a pop, so more for
+  a chain, and three more for an empty bottle. They wait over the bottle and fall in, six at most at once, when
+  its next pair lands without a pop; a pop of one's own first cancels the ones waiting. A hard mochi has no
+  flavour, and goes only when something pops right beside it.
+- The pairs fall faster every eight pairs. A bottle is lost when a mochi is left stuck in its neck.
+
+The pet plays its bottle through the same moves a player has (`choose` and `steer` in `games/bottle.js`): it looks
+at every place its pair could go and takes the best, slipping more often on an easier level; on hard it also looks
+a pair ahead and drops at once. Both bottles get the same pairs. The server checks a result (`validatePlay`): the
+level, who won, and a score that the mochi popped could have earned. Winning is worth more happiness on a harder
+level. The game, its pieces and its music are this game's own.
 
 ## Games as memories
 

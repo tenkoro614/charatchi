@@ -16,6 +16,7 @@ export const GAME_NAMES = Object.freeze({
   mochifight: N("もちもちファイト", "Mochi Fight"),
   mochirace: N("もちもちレース", "Mochi Race"),
   mochibaseball: N("もちもちベースボール", "Mochi Baseball"),
+  mochibottle: N("もちもちボトル", "Mochi Bottle"),
 });
 
 /** The ten mochi, named as in public/games/fight.js. */
@@ -115,6 +116,16 @@ function tell(e, who) {
       if (b > a) return { outcome: "pet", level, detail, result: N(`${b}-${a}で ぼくの チームの かち！`, `My team won ${b}–${a}.`) };
       return { outcome: "draw", level, detail, result: N(`${a}-${b}で ひきわけ！`, `A draw, ${a}–${b}.`) };
     }
+    case "mochibottle": {
+      const [n, c] = [num(e.popped), num(e.chain)];
+      const detail = n > 0
+        ? N(`きみは もちを ${n}こ けしたよ${c >= 2 ? `。さいだい ${c}れんさ` : ""}。`, `${S} popped ${n} mochi${c >= 2 ? `, with a best chain of ${c}` : ""}.`)
+        : null;
+      const level = LEVELS[e.level] ?? null;
+      return e.won
+        ? { outcome: "player", level, detail, result: N("きみの かち！ ぼくの びんが さきに いっぱいに なっちゃった。", `${S} won: my bottle filled up first.`) }
+        : { outcome: "pet", level, detail, result: N("ぼくの かち！ きみの びんが さきに いっぱいに なったよ。", `I won: ${P.toLowerCase()} bottle filled up first.`) };
+    }
     default: {
       // Star Catch, and anything older this file doesn't know: the score is all there is.
       const n = num(e.caught);
@@ -159,6 +170,10 @@ const FEELINGS = {
     pet: N("ぼくの チームが かって、うれしくて とびはねたよ。もう いっかい やりたいなあ。", "My team won and I jumped for joy. I want to play again already."),
     player: N("まけちゃって くやしい〜！ きみの チーム、よく うつなあ。つぎは ぜったい おさえるぞ。", "We lost, and it stung! Your team can really hit. Next time I'll shut you down."),
     draw: N("ひきわけ！ さいごまで どきどきで、てに あせ にぎっちゃった。つぎで きめよう。", "A draw! I was on edge to the very last out. Let's settle it next time."),
+  },
+  mochibottle: {
+    pet: N("かてた！ かちかちもちを どさっと おくるの、ちょっと わるい かおに なっちゃった。えへへ。", "I won! Sending you a pile of rock-hard mochi made me grin a slightly wicked grin. Hee hee."),
+    player: N("ぼくの びんが ぎゅうぎゅうで くやしい〜！ もちなのに もちに まけるなんて。つぎは れんさで かえすぞ。", "My bottle got packed tight, and it stung! A mochi, beaten by mochi. Next time I'll answer with a chain."),
   },
 };
 const feelingOf = (e, outcome) => (FEELINGS[e.game] ?? FEELINGS.starcatch)[outcome] ?? FEELINGS.starcatch.solo;
@@ -279,6 +294,15 @@ export function describeGame(event, lang = "en") {
       scorePlayerVsMe: `${event.runs}-${event.petRuns}`,
       winner: event.won ? "the player" : event.petRuns > event.runs ? "me" : "nobody (a draw)",
       playersHomeRuns: event.homers,
+    };
+  }
+  if (event.game === "mochibottle") {
+    return {
+      game: `Mochi Bottle (a falling-puzzle battle video game: the player and I each had a glass bottle that pairs of little coloured mochi dropped into; four of one colour touching pop, and popping sends rock-hard mochi into the other's bottle; whoever's bottle fills up first loses), on ${{ easy: "easy", hard: "hard" }[event.level] ?? "normal"}`,
+      winner: event.won ? "the player" : "me",
+      playersScore: event.score,
+      playersMochiPopped: event.popped,
+      playersLongestChain: event.chain,
     };
   }
   return { game: "Star Catch (catching falling stars)", score: event.score };

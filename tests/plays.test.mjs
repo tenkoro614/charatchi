@@ -40,6 +40,7 @@ test("every game makes a memory with a title and a result in both languages", ()
     mochifight: FIGHT,
     mochirace: { level: "easy", course: "night", rider: "panda", rival: "pizza", place: 2, petPlace: 1, time: 71.2 },
     mochibaseball: BASEBALL,
+    mochibottle: { level: "normal", won: true, score: 120, popped: 8, chain: 2 },
   };
   assert.deepEqual(Object.keys(samples).sort(), [...GAMES].sort());
   for (const [game, summary] of Object.entries(samples)) {

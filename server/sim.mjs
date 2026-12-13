@@ -413,6 +413,22 @@ export function validatePlay(game, result) {
     }
     return { gain: clamp(12 + 2 * Math.min(runs, 5) + (won ? prize : runs === petRuns ? 2 : 0), 12, 35), summary: { level, captain, rival, runs, petRuns, hits, homers, won } };
   }
+  if (game === "mochibottle") {
+    // A falling-puzzle battle, the player's bottle against the pet's: `won` if the pet's filled first. The player
+    // popped `popped` mochi in groups of four or more, each worth ten points times the chain it popped in
+    // (`chain` is the longest); an emptied bottle is a bonus of 100.
+    const { level, won, score, popped, chain } = result;
+    const prize = { easy: 3, normal: 7, hard: 12 }[level];
+    if (
+      prize === undefined || typeof won !== "boolean" ||
+      !isInt(score, 0, 99_990) || !isInt(popped, 0, 9999) || !isInt(chain, 0, 18) || score % 10 !== 0 ||
+      (popped === 0) !== (chain === 0) || (popped > 0 && popped < 4) ||
+      score < 10 * popped || score > 10 * popped * chain + 100 * Math.floor(popped / 4)
+    ) {
+      throw new AppError("invalid");
+    }
+    return { gain: clamp(12 + Math.min(8, Math.floor(popped / 4)) + 2 * Math.max(0, chain - 1) + (won ? prize : 0), 12, 35), summary: { level, won, score, popped, chain } };
+  }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");
   return { gain: clamp(12 + Math.floor(score / 2), 12, 35), summary: { score, caught } };
