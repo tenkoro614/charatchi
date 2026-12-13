@@ -1369,3 +1369,5 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-item .shop-facts { gap: 6px; margin-top: 2px; font-size: 0.8rem; }
 .shop-item .shop-facts > * { display: inline-flex; align-items: center; gap: 3px; padding: 3px 11px; border: 2px solid #f1e4dc; border-radius: 999px; background: #fff; }
 .shop-item .shop-facts .shop-lift { border-color: #f7cbd6; background: #fff1f4; }
+/* The reviewers' faces are as small as the seller's. */
+.shop-review .shop-face { width: 30px; height: 30px; margin-top: 2px; }

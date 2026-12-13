@@ -244,7 +244,7 @@ function itemPage(item) {
       head.append(el("strong", "", nameOf(review.by)), stars(review.stars));
       const words = el("div", "shop-review-body");
       words.append(head, el("p", "", local(review)));
-      row.append(face(review.by, "shop-face big"), words);
+      row.append(face(review.by), words);
       list.append(row);
     }
     nodes.push(el("h3", "shop-h", t("shop.reviews", { n: item.reviews.length })), list);
