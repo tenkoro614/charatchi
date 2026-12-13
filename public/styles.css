@@ -1333,6 +1333,7 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-face.big { width: 56px; height: 56px; }
 .shop-card-seller { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); }
 .shop-card-seller > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shop-card .shop-face { width: 24px; height: 24px; }
 .shop-card .price { padding: 1px 10px 1px 6px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fff; }
 .shop-mark { top: 8px; left: 8px; z-index: 2; }
 .shop-wish { top: 8px; right: 10px; z-index: 2; }
