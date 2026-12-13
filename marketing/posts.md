@@ -46,3 +46,29 @@ Google sign-in and why (each player has a private save); what feedback you want.
 
 Title: I made a browser pet that eats your photos and redraws itself overnight based on them
 Body: two sentences on the loop, one screenshot, link with `?ref=reddit`, and a note that it needs Google sign-in.
+
+## F. YouTube Shorts and TikTok — `shop-promo-ja.mp4` / `shop-promo-en.mp4`
+
+Japanese title / caption:
+
+うちのペットに しごとを買った（はなまる2こ）
+
+ナマケモノから「まくらの けんさかん」バッジを買ったら、とどくのは まさかの翌日。
+前の晩はワクワクで眠れず、とどいた夜にわかった仕事内容は……
+写真を食べて育つ、ブラウザのペット「キャラっち」のフリマです。
+https://charatchi.web.app/?ref=shorts-ja
+
+#キャラっち #バーチャルペット #個人開発 #shorts
+
+English title / caption:
+
+I bought my pet a job (for 2 hanamaru)
+
+Sloth sold us a Pillow Inspector badge. Sloth answers emails in three weeks; the badge came the next day.
+Mochi was too excited about work to sleep. Then we read the job description.
+The flea market of Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#charatchi #virtualpet #indiedev #shorts
+
+Cover: the hook card at 0:02.
