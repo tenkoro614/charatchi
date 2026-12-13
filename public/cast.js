@@ -40,7 +40,7 @@ const PEOPLE = {
     N("まじめで だまされやすい、ふつうの しろもち。「しんじつ」を おいかけるが、こたえは だいたい てんき。", "An earnest, gullible, perfectly plain mochi. It chases 'the truth'; the answer is usually the weather."),
     N("ふつうが いちばん むずかしい。", "Being normal is the hardest thing.")),
   rocket: P("USA; a rocket on the launch pad", ["impatient", "motivational", "has never launched"],
-    "Founder and CEO of a space start-up with zero launches: the countdown has been stuck at 3 for two years. Runs Rocket Can't Wait and Rocket's Mindset. Owns a red racing car numbered 3, and drives a fast lap of the town at night rather than wait three minutes for the microwave.",
+    "Founder and CEO of a space start-up with zero launches: the countdown has been stuck at 3 for two years. Runs Rocket Can't Wait and Rocket's Mindset.",
     "Waking at 4:00 to post about waking at 4:00.",
     ["microwaves ('finally, something fast')", "bullet points", "the number 3"],
     "Loading bars, queues, and the words 'please wait'.",
