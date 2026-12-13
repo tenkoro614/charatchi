@@ -104,6 +104,22 @@ art.mochibaseball = wrap(`<rect width="320" height="180" fill="#a6dcff"/>
   <g transform="translate(270 40)"><circle r="20" fill="#fffdf8" ${S}/><path d="M-11,-15 q9,15 0,30 M11,-15 q-9,15 0,30" fill="none" stroke="#f0586a" stroke-width="3.5" stroke-linecap="round"/></g>
   ${spark(232, 76, 8)}${spark(300, 84, 6)}`);
 
+// Mochi Bottle: little flavoured mochi dropping into a glass bottle, and Mochi a bit worried about it.
+const blob = (x, y, fill, mouth = "q4,4 8,0") => `<g transform="translate(${x} ${y})"><circle r="14" fill="${fill}" ${thin}/><circle cx="-5" cy="-1" r="2.2" fill="${C}"/><circle cx="5" cy="-1" r="2.2" fill="${C}"/><path d="M-4,5 ${mouth}" fill="none" ${fine}/></g>`;
+art.mochibottle = wrap(`${rays(196, 96, 12, "#dff3fc", "#cdeafa")}
+  <path d="M0,156 h320 v24 h-320z" fill="#e9bd8d"/><path d="M0,156 h320" fill="none" ${thin}/>
+  <ellipse cx="196" cy="160" rx="66" ry="6" fill="${C}" opacity="0.16"/>
+  <path d="M178,26 v22 q0,10 -10,10 h-18 q-14,0 -14,14 v72 q0,14 14,14 h92 q14,0 14,-14 v-72 q0,-14 -14,-14 h-18 q-10,0 -10,-10 v-22z" fill="#f4fbff" ${S}/>
+  ${blob(154, 142, "#f9b6c2")}${blob(182, 142, "#f9b6c2")}${blob(210, 142, "#b9e0a0")}${blob(238, 142, "#cdbcf3")}
+  ${blob(154, 114, "#f6d88c")}${blob(182, 114, "#f9b6c2")}${blob(210, 114, "#b9e0a0")}${blob(238, 114, "#b9e0a0")}
+  ${blob(154, 86, "#cdbcf3")}
+  ${blob(196, 44, "#f9b6c2", "a3,3.500 0 1 0 8,0 a3,3.500 0 1 0 -8,0")}${blob(196, 10, "#b9e0a0", "a3,3.500 0 1 0 8,0 a3,3.500 0 1 0 -8,0")}
+  <path d="M170,22 h52" fill="none" stroke="${C}" stroke-width="8" stroke-linecap="round"/>
+  <path d="M146,76 v44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  ${mochi({ x: 66, y: 102, s: 0.92, face: "wow", look: 1, arms: "down", r: -4 })}
+  <path d="M106,52 q-2,-10 4,-14 q6,6 2,14 q-3,4 -6,0z" fill="#9fd4ff" ${fine}/>
+  ${spark(282, 40, 8)}${spark(296, 110, 6)}${spark(24, 34, 7)}`);
+
 // Cat Teaser: Mochi with cat ears jumping after the fluffy teaser.
 art.nekojarashi = wrap(`${rays(220, 60, 14, "#e3d9fb", "#d6c9f7")}
   <path d="M0,152 q160,-22 320,0 v28 h-320z" fill="#c4b3ef"/>
