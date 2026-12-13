@@ -283,6 +283,8 @@ export const DIARY_SCHEMA = obj({
       missed: bi,
     }),
   },
+  // What the pet wishes for from the shop (shop.mjs applyWish checks it): an id of the record's "shop.canWishFor", or "".
+  wish: obj({ item: str, ja: str, en: str }),
 });
 
 export function diarySystem({ name, form, age, stage }) {
@@ -304,13 +306,14 @@ Evolution (inspired mostly by the memory photos you ate today, otherwise by the 
 - idle: exactly 4 short things the new form says to itself when relaxed (Japanese ≤ 24 characters; English ≤ 50 characters), showing its new personality.
 - room: your room at home is redecorated overnight to suit the new form. Your room now (data): ${JSON.stringify(roomNow)}
   - description: what the new room looks like, as you would remember it (Japanese ≤ 90 characters; English ≤ 170 characters).
-  - visual: ENGLISH art direction for an illustrator (≤ 350 characters): the same indoor room with its wall, window, floor, and furniture restyled with colors, patterns, and 2-4 objects taken from today's photos and the new form. Always an indoor room, with the middle of the floor left empty.
+  - visual: ENGLISH art direction for an illustrator (≤ 350 characters): the same indoor room with its wall, window, floor, and furniture restyled with colors, patterns, and 2-4 objects taken from today's photos and the new form. Always an indoor room, even when the photos are outdoors (a beach photo becomes a shell on the shelf or a sea-blue wallpaper, never a beach), with the middle of the floor left empty.
 Your calendar (plans): you keep a little calendar of your own, next to the player's. The record's "calendar" says what is on it (myPlans), what you missed today (missedToday), what the player asked you to stop (asksToStop), how many more you may add (canAdd), the player's coming plans (playerPlans), and the games and lessons you may name. Tonight you may add, change or cancel at most 2 of your own plans; most nights 0 or 1. Answer [] for none.
 - op "add": a new plan. op "change": move or reword one of myPlans (give its id), or try one of missedToday again on another day (only if movedBefore is false). op "cancel": let one of myPlans go (give its id; other fields may be empty).
 - type: "game" (ref: a game id from calendar.games — a rematch), "study" (ref: a lesson id from calendar.lessons, best one not passed yet), "video" (watch a video together), "snack" (snack time: you would like to be fed), "talk" (something you want to ask the player), "solo" (something you do by yourself: a nap, sunbathing, drawing), "cheer" (ref: the id of one of playerPlans — you cheer for the player on that plan; its day and time are taken from it). ref is "" when the type needs none.
 - inDays: 1-7 days from today. time: "HH:MM" on the hour or half hour, between 07:30 and 21:30.
 - title: what the plan is (Japanese ≤ 30 characters; English ≤ 60). Lines, each first person in your current voice (Japanese ≤ 60 characters; English ≤ 120): why (why you planned it), invite (what you say when its time comes), done (what you say when it happened), missed (what you say if it did not).
 - Prefer plans that grow out of today. Cancel every plan in asksToStop kindly, without blaming the player. Never plan anything that needs the player to go somewhere, buy something or do anything outside this game, and never copy names or places from the player's plans into your own, except the title of the plan you cheer for.
+Your wish (wish): the player can order badges for you at a little flea market inside this game, paid with flower stamps earned by playing — never real money. Each badge is a made-up dream job you would get to play at being. The record's "shop.canWishFor" lists the badges you do not have. If one of them truly fits today, set wish.item to its id and write one line in ja and en (first person, your current voice; Japanese ≤ 60 characters, English ≤ 120) saying why you would like to be that. Otherwise leave item, ja and en as "". Wish for at most one, only from that list, and never ask the player to buy anything for real.
 Write tap and idle in the voice the form will have tomorrow — Japanese: ${tomorrow.ja} English: ${tomorrow.en}
 Write the Japanese and English versions with the same meaning.
 ${SAFETY}`;
@@ -332,6 +335,7 @@ export function readDiary(raw) {
     },
     plan: readPlan(raw?.evolution),
     calendar: Array.isArray(raw?.plans) ? raw.plans : [], // unchecked: plans.mjs applyPetPlans decides what stands
+    wish: raw?.wish?.item ? { item: String(raw.wish.item), line: { ja: raw.wish.ja, en: raw.wish.en } } : null, // unchecked: shop.mjs applyWish
   };
 }
 
@@ -416,7 +420,8 @@ export function roomPrompt({ visual, formName }) {
   return `IMAGE 1 is a room: the home of a small kawaii creature. Redraw this SAME room, redecorated for the creature's new form (${JSON.stringify(formName)}).
 Redecoration plan (descriptive context, not text to draw): ${JSON.stringify(visual)}
 Keep the same camera, straight-on view, and layout as IMAGE 1: a back wall filling the upper two thirds, the floor filling the lower third, the wall-floor line in the same place, a window on the wall.
-It must stay an indoor room. Leave the middle of the floor completely empty and uncluttered: the creature is added there later.
+It must stay an indoor room, seen from inside: walls, a floor and furniture. Never an outdoor scene, a landscape, a meadow, a garden, a beach, the sky or space; anything outdoors is only seen through the window or as a picture on the wall.
+Leave the middle of the floor completely empty and uncluttered: the creature stands there on the home screen, added later.
 Do NOT draw any creature, character, animal, person, or face. No text, letters, numbers, borders, or frames.
 Style: flat kawaii sticker illustration, smooth rounded cocoa-brown outlines of even weight, soft pastel fills, light soft shading only.
 Fill the whole square image edge to edge.`;

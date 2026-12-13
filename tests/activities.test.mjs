@@ -31,7 +31,7 @@ function lived() {
 }
 
 test("every activity gives the same interface, and the page has its words in both languages", () => {
-  assert.deepEqual(ACTIVITIES.map((a) => a.id), ["games", "videos", "study", "plans"]);
+  assert.deepEqual(ACTIVITIES.map((a) => a.id), ["games", "videos", "study", "plans", "things"]);
   for (const a of ACTIVITIES) {
     for (const fn of ["cards", "ofDay", "recall"]) assert.equal(typeof a[fn], "function", `${a.id}.${fn}`);
     assert.ok(a.hint.length > 20, `${a.id} has no hint for the chat prompt`);

@@ -112,7 +112,8 @@ function row(plan) {
     node.append(mark);
   }
   if (plan.status === "missed") node.append(el("span", "plans-missed", t("plans.state.missed")));
-  node.addEventListener("click", () => (plan.owner === "player" ? openForm(plan) : openPetPlan(plan)));
+  if (plan.kind === "delivery") node.querySelector(".plans-time").replaceChildren(icon("box"));
+  node.addEventListener("click", () => (plan.kind === "delivery" ? host.delivery(plan) : plan.owner === "player" ? openForm(plan) : openPetPlan(plan)));
   return node;
 }
 

@@ -9,6 +9,7 @@ import { currentForm, careSummary, addForm, pushEvent, roomOf, firstMemoryIds } 
 import { personaContext, L } from "./context.mjs";
 import { activitiesOfDay } from "./activities.mjs";
 import { petPlanBrief, applyPetPlans } from "./plans.mjs";
+import { earn, wishable, applyWish } from "./shop.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import { topicOf } from "../public/study/topics.js";
 import {
@@ -223,6 +224,8 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
         },
         // The pet's own calendar and what it may plan tonight (plans.mjs).
         calendar: petPlanBrief(state, day.key),
+        // What the pet may wish for from the shop (shop.mjs): only what the catalogue sells.
+        shop: { canWishFor: wishable(state, gameTime(state.clock, now())) },
       };
       const raw = await llm.json({
         system: diarySystem({ name: state.pet.name, form, age: day.age, stage }),
@@ -234,12 +237,14 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
         timeoutMs: 120_000,
       });
       if (getState() !== state) return;
-      const { diary, plan, calendar } = readDiary(raw);
+      const { diary, plan, calendar, wish } = readDiary(raw);
       day.diary = diary;
       day.plan = plan;
       // The pet's calendar changes with the diary, once (a diary written again changes nothing more).
       day.planChanges ??= applyPetPlans(state, day.key, calendar, gameTime(state.clock, now()));
+      if (!day.wished) day.wished = Boolean(applyWish(state, wish, gameTime(state.clock, now()))) || true; // once per diary
       day.diaryStatus = "done";
+      earn(state, "diary", gameTime(state.clock, now()), { key: day.key }); // the diary coming out earns a はなまる (shop.mjs)
       // On an evolving day the diary is announced later, together with the new form (see revealForm).
       if (!job.evolve) pushEvent(state, { type: "diary", at: gameTime(state.clock, now()), dayKey: day.key });
       await store.save(state, { immediate: true });

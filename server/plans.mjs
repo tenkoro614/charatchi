@@ -49,6 +49,8 @@ export function planAt(state, plan) {
 
 const plansOf = (state) => state.plans ?? [];
 const live = (plan) => plan.status !== "cancelled";
+/** A delivery of the shop (shop.mjs): on the calendar as the player's, but only the shop changes or settles it. */
+const isDelivery = (plan) => plan.kind === "delivery";
 
 function nextPlanId(state) {
   state.seq += 1;
@@ -77,7 +79,7 @@ function readPlayerPlan(state, t, input, old = null) {
 }
 
 function assertRoom(state, t, fields, { guest = false, except = null } = {}) {
-  const mine = plansOf(state).filter((p) => p.owner === "player" && p !== except);
+  const mine = plansOf(state).filter((p) => p.owner === "player" && !isDelivery(p) && p !== except);
   if (mine.filter((p) => p.status === "planned").length >= (guest ? P.guestFuture : P.future)) throw new AppError("planFull");
   if (mine.filter((p) => p.dayKey === fields.dayKey).length >= P.perDay) throw new AppError("planDayFull");
 }
@@ -101,7 +103,7 @@ function findPlan(state, id) {
 /** The player changes one of their own plans that is still ahead. A new day or time is reminded of afresh. */
 export function editPlan(state, t, id, input) {
   const plan = findPlan(state, id);
-  if (plan.owner !== "player" || plan.status !== "planned") throw new AppError("planLocked");
+  if (plan.owner !== "player" || isDelivery(plan) || plan.status !== "planned") throw new AppError("planLocked");
   const fields = readPlayerPlan(state, t, input ?? {}, plan);
   if (fields.dayKey !== plan.dayKey) assertRoom(state, t, fields, { except: plan });
   if (fields.dayKey !== plan.dayKey || fields.time !== plan.time || fields.remind !== plan.remind) plan.said = {};
@@ -116,7 +118,7 @@ export function editPlan(state, t, id, input) {
 /** The player deletes one of their own plans: it is gone from the save. */
 export function removePlan(state, id) {
   const plan = findPlan(state, id);
-  if (plan.owner !== "player") throw new AppError("planLocked");
+  if (plan.owner !== "player" || isDelivery(plan)) throw new AppError("planLocked");
   state.plans = plansOf(state).filter((p) => p !== plan);
   // The pet was going to cheer for it: that plan goes too.
   for (const cheer of state.plans) if (cheer.owner === "pet" && cheer.type === "cheer" && cheer.ref === plan.id && cheer.status === "planned") cheer.status = "cancelled";
@@ -125,7 +127,7 @@ export function removePlan(state, id) {
 /** Settles what the clock has passed: a player's plan is done once its moment has come. */
 export function syncPlans(state, t) {
   for (const plan of plansOf(state)) {
-    if (plan.status !== "planned") continue;
+    if (plan.status !== "planned" || isDelivery(plan)) continue; // a delivery is done when its box is opened
     const at = planAt(state, plan);
     if (plan.owner === "player" || !INVITING.includes(plan.type)) {
       // The player's plans, and what the pet does by itself (or cheers for), are done once their moment has come.
@@ -182,7 +184,7 @@ export function petPlanBrief(state, key) {
     missedToday: mine.filter((p) => p.status === "missed" && p.dayKey === key).map((p) => ({ id: p.id, type: p.type, title: p.title.en, movedBefore: p.moved === true })),
     asksToStop: planned.filter((p) => p.stop).map((p) => p.id),
     canAdd: Math.max(0, P.petFuture - planned.length),
-    playerPlans: plansOf(state).filter((p) => p.owner === "player" && p.status === "planned" && within(p)).map((p) => ({ id: p.id, title: p.title, inDays: daysBetween(key, p.dayKey), time: p.time ?? "all day" })),
+    playerPlans: plansOf(state).filter((p) => p.owner === "player" && !isDelivery(p) && p.status === "planned" && within(p)).map((p) => ({ id: p.id, title: p.title, inDays: daysBetween(key, p.dayKey), time: p.time ?? "all day" })),
     games: [...GAMES],
     lessons: Object.keys(state.study ?? {}).length ? Object.values(state.study).map((p) => ({ id: p.topic, passed: p.passed === true })) : [],
   };
@@ -211,7 +213,7 @@ export function applyPetPlans(state, key, answer, t) {
     let ref = String(item?.ref ?? old?.ref ?? "") || null;
     let when;
     if (type === "cheer") {
-      const theirs = all().find((p) => p.owner === "player" && p.id === ref && p.status === "planned");
+      const theirs = all().find((p) => p.owner === "player" && !isDelivery(p) && p.id === ref && p.status === "planned");
       if (!theirs || daysBetween(key, theirs.dayKey) < 1 || daysBetween(key, theirs.dayKey) > P.petAhead) return null;
       when = cheerWhen(theirs);
     } else {
@@ -330,6 +332,7 @@ export function prunePlans(state, t) {
 export function planView(state, plan, t) {
   return {
     id: plan.id, owner: plan.owner, dayKey: plan.dayKey, time: plan.time, status: plan.status, title: plan.title,
+    ...(isDelivery(plan) ? { kind: "delivery", order: plan.order, icon: "box" } : {}),
     ...(plan.owner === "player"
       ? { note: plan.note, remind: plan.remind, reaction: plan.reaction ?? null }
       : { type: plan.type, ref: plan.ref ?? null, icon: planIcon(plan), now: INVITING.includes(plan.type) ? null : plan.lines.invite, why: plan.lines.why, line: plan.lines[plan.status === "done" ? "done" : plan.status === "missed" ? "missed" : "invite"], stop: plan.stop === true }),
@@ -351,7 +354,7 @@ export function plansView(state, t, from, to) {
     .filter((p) => live(p) && p.dayKey >= first && p.dayKey <= last)
     .sort(inOrder)
     .map((p) => planView(state, p, t));
-  const mine = plansOf(state).filter((p) => p.owner === "player" && p.status === "planned").length;
+  const mine = plansOf(state).filter((p) => p.owner === "player" && !isDelivery(p) && p.status === "planned").length;
   return { plans, today, from: first, to: last, limits: { title: P.title, note: P.note, aheadDays: P.aheadDays, future: P.future, left: Math.max(0, P.future - mine) } };
 }
 
@@ -362,7 +365,7 @@ export function plansView(state, t, from, to) {
 export function homePlans(state, t) {
   const today = dayKey(t, tzOf(state));
   const all = plansOf(state).filter(live).sort(inOrder);
-  const next = all.find((p) => p.owner === "player" && p.status === "planned" && p.dayKey > today && daysBetween(today, p.dayKey) <= 3);
+  const next = all.find((p) => p.owner === "player" && !isDelivery(p) && p.status === "planned" && p.dayKey > today && daysBetween(today, p.dayKey) <= 3);
   const invite = openInvitation(state, t);
   const said = state.planSaid ?? {};
   const awake = !isAsleep(t, tzOf(state));
@@ -492,7 +495,7 @@ function askAbout(state, t) {
   if (asks?.day === today && asks.n >= P.dayAsks) return null;
   const over = (p) => (p.time ? planAt(state, p) : atDay(p.dayKey, 18, 0, tzOf(state)));
   return plansOf(state)
-    .filter((p) => p.owner === "player" && p.status === "done" && !p.asked && t - over(p) >= ASK_AFTER && t - over(p) <= ASK_UNTIL)
+    .filter((p) => p.owner === "player" && !isDelivery(p) && p.status === "done" && !p.asked && t - over(p) >= ASK_AFTER && t - over(p) <= ASK_UNTIL)
     .sort((a, b) => over(b) - over(a))[0] ?? null;
 }
 
