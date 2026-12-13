@@ -154,6 +154,11 @@ test("sales: on their days of every year everything costs less; the black cat's 
     assert.equal(saleOn(later(`${year}-${friday}`, -1)), null, `${year} Thursday`);
   }
   assert.equal(saleOn("2027-01-02").id, "new-year");
+  // Every sale has its scene at every time of day, and every weekday its bunting.
+  for (const sale of SALES) {
+    for (const time of ["morning", "day", "evening", "night"]) assert.ok(existsSync(new URL(`../public/assets/shop/sale/${sale.id}-${time}.svg`, import.meta.url)), `${sale.id}-${time}`);
+  }
+  for (let day = 0; day < 7; day += 1) assert.ok(existsSync(new URL(`../public/assets/shop/sale/bunting-${day}.svg`, import.meta.url)), `bunting-${day}`);
   const item = itemOf("star-polisher");
   assert.equal(priceOn(item, "2026-12-14"), item.price);
   assert.ok(priceOn(item, "2026-11-30") < item.price);

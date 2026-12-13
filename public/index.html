@@ -31,7 +31,6 @@
           <span class="form-name" id="form-name"></span>
         </div>
         <div class="clock">
-          <button type="button" class="wallet-pill" id="home-hanamaru" data-i18n-attr="aria-label:shop.wallet"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg><b id="home-hanamaru-n">0</b></button>
           <span class="day-pill" id="day-label"></span>
           <span class="time-pill"><span id="clock-icon" aria-hidden="true">☀️</span><span id="clock-time">--:--</span></span>
         </div>
@@ -49,6 +48,10 @@
             <span class="hearts" aria-hidden="true"></span>
             <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
           </div>
+          <button type="button" class="meter meter-wallet" id="home-hanamaru" data-i18n-attr="aria-label:shop.wallet">
+            <span class="meter-label"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg><span data-i18n="shop.hanamaru">はなまる</span></span>
+            <b class="wallet-n" id="home-hanamaru-n">0</b>
+          </button>
         </section>
       </div>
 

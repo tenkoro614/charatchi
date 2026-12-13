@@ -1276,6 +1276,7 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 @keyframes boxShake { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg) translateY(-3px); } }
 .stage-bedside { position: absolute; left: calc(50% + var(--char-size) * 0.36); bottom: calc(var(--ground) - 2px); z-index: 0; width: calc(var(--char-size) * 0.3); }
 .worn { position: absolute; transform: translateX(-50%); pointer-events: none; }
+.worn.on-pillow { transform: translateX(-50%) rotate(14deg); filter: drop-shadow(0 2px 0 rgba(90, 58, 44, 0.18)); }
 .unbox { position: absolute; left: calc(50% + var(--char-size) * 0.36); bottom: calc(var(--ground) + var(--char-size) * 0.02); z-index: 6; display: grid; justify-items: center; gap: 4px; transform: translateX(-50%); pointer-events: none; }
 .unbox img { width: calc(var(--char-size) * 0.4); filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #ffe08a); }
 .unbox strong { padding: 2px 12px; border: 2.5px solid var(--cocoa); border-radius: 999px; background: #fff; font-size: 0.9rem; white-space: nowrap; }
@@ -1292,7 +1293,18 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-awning { display: block; height: 26px; border-bottom: 3px solid var(--cocoa); background: repeating-linear-gradient(90deg, var(--pink) 0 28px, #fff 28px 56px); }
 .shop-sign p { margin: 0; font-size: 0.8rem; font-weight: 700; line-height: 1.5; color: var(--cocoa-soft); }
 /* The sale's sign: its name big, the share off as a red stamp, why, and until when. */
-.shop-sign-body { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 14px 10px; text-align: center; }
+.shop-sign-body {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 196px; padding: 44px 14px 14px; text-align: center;
+  background-color: #9fd8f6; background-repeat: no-repeat; background-position: center top, center bottom; background-size: 100% auto, 100% auto;
+}
+/* Above the scene the sky goes on in the colour of its top. */
+.shop-sign-body[data-time="morning"] { background-color: #ffd9c9; }
+.shop-sign-body[data-time="evening"] { background-color: #f79f8c; }
+.shop-sign-body[data-time="night"] { background-color: #2c3266; }
+.shop-sign-body p { max-width: 92%; padding: 5px 12px; border-radius: 12px; background: rgba(255, 253, 248, 0.88); color: var(--cocoa); }
+.shop-sign-body small { padding: 1px 10px; border-radius: 999px; background: rgba(255, 253, 248, 0.88); }
+.shop-sign-body[data-time="night"] .shop-sale-name { -webkit-text-stroke-color: #fffdf8; }
+.shop-sign-body .shop-sale-name { font-size: 1.45rem; -webkit-text-stroke-width: 6px; }
 .shop-sale-name { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.04em; color: #d0607e; paint-order: stroke; -webkit-text-stroke: 4px #fff; }
 .shop-sale-off { display: inline-block; padding: 2px 12px; border-radius: 999px; background: #e0566f; color: #fff; font-size: 0.85rem; font-weight: 900; transform: rotate(-3deg); box-shadow: 0 2px 0 #a83a50; }
 .shop-sign-body small { font-size: 0.75rem; font-weight: 800; color: var(--cocoa); }
@@ -1369,12 +1381,12 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 /* The reviewers' faces are as small as the seller's. */
 .shop-review .shop-face { width: 30px; height: 30px; margin-top: 2px; }
 
-/* はなまる on the home screen, beside the day: what the player has to spend at the フリマ (tap: the フリマ). */
-.wallet-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px 2px 5px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fff; font: inherit; font-size: 0.85rem; font-weight: 900; color: var(--cocoa); font-variant-numeric: tabular-nums; cursor: pointer; }
-.wallet-pill .ic { width: 1.25em; height: 1.25em; }
-.wallet-pill.bump { animation: walletBump 0.5s ease; }
-@keyframes walletBump { 40% { transform: scale(1.18); } }
-@media (prefers-reduced-motion: reduce) { .wallet-pill.bump { animation: none; } }
+/* はなまる in the widget, after おなか and ごきげん, in the same style: icon, word, then the count (tap: the フリマ). */
+.meter-wallet { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.meter-wallet .wallet-n { min-width: 1.4em; font-size: 0.95rem; font-weight: 900; color: #d0607e; font-variant-numeric: tabular-nums; text-align: left; }
+.meter-wallet.bump .wallet-n { display: inline-block; animation: walletBump 0.5s ease; }
+@keyframes walletBump { 40% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .meter-wallet.bump .wallet-n { animation: none; } }
 /* On a sale day the フリマ's icon wears a little tilted tag. */
 .action > span.sale-tag[data-i18n] { position: absolute; left: 50%; top: -6px; transform: translateX(-62%) rotate(-8deg); padding: 1px 6px; border: 2px solid #fff; border-radius: 6px; background: #e0566f; color: #fff; font-size: 0.6rem; font-weight: 900; line-height: 1.3; white-space: nowrap; pointer-events: none; -webkit-text-stroke: 0; paint-order: normal; }
 .action > span.sale-tag[hidden] { display: none; }

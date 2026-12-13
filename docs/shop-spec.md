@@ -175,6 +175,8 @@ Items past their `until` date are not listed. An owned `once` item stays listed,
 
 - Every item costs `round(price × (100 − off) / 100)`, never below 1 (`priceOn`). The server charges that price; a cancel gives back what was paid.
 - Each sale has a silly reason told in one line (a black cat nibbled the price tags; Rocket pressed the wrong button).
+- The sign is a picture (public/assets/shop/sale/, drawn by scripts/make-sale-scenes.mjs): the sale's own scene at the time of day (morning, day, evening, night: the sky, the sun or the moon and stars), with bunting across the top in the weekday's colours (confetti at the weekend). The words sit over it.
+- While the pet sleeps, the badge delivered last lies on its pillow (§8.2).
 - Cards and the item page show the old price struck through beside the sale price. The フリマ's icon wears a small "セール" tag. The pet knows of the sale (`saleToday` in its recall) and may mention it once.
 
 ---
@@ -291,15 +293,15 @@ A grid of every badge owned, newest first: the badge, its name, the day it came,
 
 The pet wears **one badge at a time**, pinned on its chest at a fixed spot (the same for every form: `BADGE_AT` in public/shop.js). Nothing else from the market is drawn in the room.
 
-### 8.2 By night: beside the bed
+### 8.2 By night: on the pillow
 
-While the pet sleeps, the badge is not drawn on it. Instead **one thing stands beside the bed: the badge that was delivered last.**
+While the pet sleeps, the badge is not drawn on it. Instead **the badge that was delivered last lies on its pillow**, beside its head, tilted a little, the way a child puts a treasure by the pillow for the night.
 
 - "Delivered last" = the badge with the latest **opening** time (`state.things` newest). If several boxes were opened on the same day, it is the last one opened.
-- A box that arrived but was **not opened** before bedtime stands beside the bed **as a box**, and it wins over older badges. With several unopened boxes, the one that arrived last.
+- A box that arrived but was **not opened** before bedtime stands on the floor beside the bed **as a box**, and it wins over older badges. With several unopened boxes, the one that arrived last.
 - It does not matter which badge is worn by day.
 - With nothing delivered yet, nothing stands there.
-- It is drawn at the right of the bed, small, with the night's tint. It is not a button.
+- It is drawn on the right of the pillow in the in-bed picture (`PILLOW_AT` in public/shop.js), with the night's tint. It is not a button.
 - `publicState.shop.bedside` = `{ item: id } | { box: true } | null`, worked out by the server so that the page, a shared picture and the AI agree.
 
 ### 8.3 Evolved forms **(default)**

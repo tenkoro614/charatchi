@@ -16,6 +16,9 @@ const NEW_DAYS = 3;
 const DAY = 24 * 60 * 60 * 1000;
 /** Where the badge the pet wears is pinned, on its chest, the same on every form: [left %, top %, width %]. */
 const BADGE_AT = [64, 50, 26];
+// Asleep, the pet is in bed (the in-bed picture): the badge lies on the pillow beside its head, like a child's
+// treasure put by the pillow for the night.
+const PILLOW_AT = [80, 21, 17];
 
 let host = null; // { state(), onState(state), say(text, ms), react(mood), hop(), bare(), busy() } from app.js
 let shop = null; // GET /api/shop
@@ -150,7 +153,13 @@ function front() {
       el("p", "", local(sale.line)),
       el("small", "", sale.from === sale.to ? t("shop.sale.today") : t("shop.sale.until", { day: dayText(sale.to) })),
     );
-    sign.append(el("span", "shop-awning"), body);
+    // The picture behind it: the sale's own scene at this time of day, and the weekday's bunting across the top
+    // (public/assets/shop/sale/, scripts/make-sale-scenes.mjs).
+    const time = { dawn: "morning", day: "day", evening: "evening", dusk: "evening", night: "night" }[$("stage").dataset.time] ?? "day";
+    const weekday = new Date(`${shop.today}T00:00:00Z`).getUTCDay();
+    body.style.backgroundImage = `url("/assets/shop/sale/bunting-${weekday}.svg"), url("/assets/shop/sale/${sale.id}-${time}.svg")`;
+    body.dataset.time = time;
+    sign.append(body);
     nodes.push(sign);
   }
   // What is on the way, and what is at the door.
@@ -387,20 +396,21 @@ export function renderShopHome() {
 
   // By day: the badge it wears. By night: the badge delivered last, beside the bed.
   const worn = $("stage-worn");
-  const wornId = asleep ? null : mine.worn;
+  // By day the badge worn on the chest; at night the one delivered last, on the pillow.
+  const pillow = asleep && mine.bedside?.item ? mine.bedside.item : null;
+  const wornId = asleep ? pillow : mine.worn;
   worn.hidden = !wornId;
-  if (wornId && worn.dataset.item !== wornId) {
-    worn.dataset.item = wornId;
+  const shown = wornId && `${wornId}:${asleep ? "pillow" : "chest"}`;
+  if (wornId && worn.dataset.item !== shown) {
+    worn.dataset.item = shown;
     worn.src = itemImage(wornId);
-    place(worn, BADGE_AT);
+    worn.classList.toggle("on-pillow", Boolean(asleep));
+    place(worn, asleep ? PILLOW_AT : BADGE_AT);
   }
+  // An unopened box waits on the floor beside the bed.
   const bed = $("stage-bedside");
-  const beside = asleep ? mine.bedside : null;
-  bed.hidden = !beside;
-  if (beside) {
-    const src = beside.box ? itemImage("box") : itemImage(beside.item);
-    if (!bed.src.endsWith(src)) bed.src = src;
-  }
+  bed.hidden = !(asleep && mine.bedside?.box);
+  if (!bed.hidden && !bed.src.endsWith(itemImage("box"))) bed.src = itemImage("box");
   renderParcel();
 }
 
