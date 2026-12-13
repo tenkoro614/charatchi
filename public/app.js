@@ -661,9 +661,37 @@ function renderClock() {
   stage.dataset.time = timeOfDay(hour);
 }
 
-/** The pet's room (redrawn at every evolution) is the backdrop of the stage and the mini-games. */
+/**
+ * The pet's room (redrawn at every evolution) is the wallpaper of the home screen, the pet standing on its floor,
+ * and the backdrop of the mini-games. Below the picture the floor goes on in its own colour (--floor), taken
+ * from the bottom of the picture, so a redrawn room of any colour reaches the bottom of the screen.
+ */
+let roomSrc = null;
 function setRoom(form) {
-  document.documentElement.style.setProperty("--room", `url("${form?.room?.image ?? "/assets/room.svg"}")`);
+  const src = form?.room?.image ?? "/assets/room.svg";
+  if (src === roomSrc) return;
+  roomSrc = src;
+  const root = document.documentElement.style;
+  root.setProperty("--room", `url("${src}")`);
+  if (src.endsWith(".svg")) return root.setProperty("--floor", "#f4cfa6");
+  const img = new Image();
+  img.addEventListener("load", () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 32;
+      canvas.height = 4;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, img.naturalHeight * 0.96, img.naturalWidth, img.naturalHeight * 0.04, 0, 0, 32, 4);
+      const px = ctx.getImageData(0, 0, 32, 4).data;
+      const sum = [0, 0, 0];
+      for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c += 1) sum[c] += px[i + c];
+      const n = px.length / 4;
+      if (roomSrc === src) root.setProperty("--floor", `rgb(${sum.map((v) => Math.round(v / n)).join(",")})`);
+    } catch {
+      /* keep the last floor colour */
+    }
+  });
+  img.src = src;
 }
 
 function untilText(ms) {

@@ -64,6 +64,7 @@ A small online shop inside Charatchi where the player orders things for the pet.
 ### 2.3 Where the player sees it
 
 - A small はなまる counter in the shop's header and on the item page.
+- On the home screen, beside the day: a はなまる pill with the count. It hops when the count grows; a tap opens the フリマ.
 - When はなまる are earned, the stamp that already appears (ticket, exam) is followed by "+1" flying to the おかいもの icon. Nothing new is shown for the diary's and the welcome stamp except a line in the shop ("きょうの はなまる +1").
 
 ---
@@ -129,7 +130,7 @@ Rules, checked by tests:
 
 From top to bottom:
 
-1. Header: "おかいもの", the はなまる counter, and "とどく もの" (orders on the way: a row of small boxes with their day, tap one for §4.5).
+1. Header: "おかいもの", the はなまる counter. On a sale day only (§4.7), the sale's sign under it: an awning, the sale's name, "ぜんぶ ○% オフ", why the prices fell, and until when. On any other day there is no sign. Then "とどく もの" (orders on the way: a row of small boxes with their day, tap one for §4.5).
 2. **あたらしい しょうひん** — items released in the last 3 days (hidden when there are none).
 3. **モチの ほしいもの** — the wish list (§9.2), at most 3, each with a small heart (hidden when empty).
 4. Category tabs: ぜんぶ / おやつ / おもちゃ / ふく / かざり / ほん. Cards in a 2-column grid: drawing, name, price, and one of the marks NEW / もってる (owned) / とどく まえ (on the way).
@@ -160,6 +161,21 @@ Items past their `until` date are not listed. An owned `once` item stays listed,
 | Orders placed per day | 3 |
 | Wallet cap | 99 |
 | Guests | may browse and order like anyone; nothing is different **(default)** |
+
+### 4.7 Sales
+
+- The calendar of sales is in the catalogue (`SALES` in public/shop/items.js), the same every year, on the player's game day:
+
+| Sale | Days | Off |
+|---|---|---|
+| おとしだま セール | Jan 1-3 | 20% |
+| とけとけ なつの セール | Jul 25-31 | 25% |
+| くろねこ フライデー | the Friday after the fourth Thursday of November, to the Sunday | 30% |
+| ピコピコ マンデー | the Monday after | 40% |
+
+- Every item costs `round(price × (100 − off) / 100)`, never below 1 (`priceOn`). The server charges that price; a cancel gives back what was paid.
+- Each sale has a silly reason told in one line (a black cat nibbled the price tags; Rocket pressed the wrong button).
+- Cards and the item page show the old price struck through beside the sale price. The フリマ's icon wears a small "セール" tag. The pet knows of the sale (`saleToday` in its recall) and may mention it once.
 
 ---
 

@@ -306,7 +306,7 @@ Evolution (inspired mostly by the memory photos you ate today, otherwise by the 
 - idle: exactly 4 short things the new form says to itself when relaxed (Japanese ≤ 24 characters; English ≤ 50 characters), showing its new personality.
 - room: your room at home is redecorated overnight to suit the new form. Your room now (data): ${JSON.stringify(roomNow)}
   - description: what the new room looks like, as you would remember it (Japanese ≤ 90 characters; English ≤ 170 characters).
-  - visual: ENGLISH art direction for an illustrator (≤ 350 characters): the same indoor room with its wall, window, floor, and furniture restyled with colors, patterns, and 2-4 objects taken from today's photos and the new form. Always an indoor room, with the middle of the floor left empty.
+  - visual: ENGLISH art direction for an illustrator (≤ 350 characters): the same indoor room with its wall, window, floor, and furniture restyled with colors, patterns, and 2-4 objects taken from today's photos and the new form. Always an indoor room, even when the photos are outdoors (a beach photo becomes a shell on the shelf or a sea-blue wallpaper, never a beach), with the middle of the floor left empty.
 Your calendar (plans): you keep a little calendar of your own, next to the player's. The record's "calendar" says what is on it (myPlans), what you missed today (missedToday), what the player asked you to stop (asksToStop), how many more you may add (canAdd), the player's coming plans (playerPlans), and the games and lessons you may name. Tonight you may add, change or cancel at most 2 of your own plans; most nights 0 or 1. Answer [] for none.
 - op "add": a new plan. op "change": move or reword one of myPlans (give its id), or try one of missedToday again on another day (only if movedBefore is false). op "cancel": let one of myPlans go (give its id; other fields may be empty).
 - type: "game" (ref: a game id from calendar.games — a rematch), "study" (ref: a lesson id from calendar.lessons, best one not passed yet), "video" (watch a video together), "snack" (snack time: you would like to be fed), "talk" (something you want to ask the player), "solo" (something you do by yourself: a nap, sunbathing, drawing), "cheer" (ref: the id of one of playerPlans — you cheer for the player on that plan; its day and time are taken from it). ref is "" when the type needs none.
@@ -420,7 +420,8 @@ export function roomPrompt({ visual, formName }) {
   return `IMAGE 1 is a room: the home of a small kawaii creature. Redraw this SAME room, redecorated for the creature's new form (${JSON.stringify(formName)}).
 Redecoration plan (descriptive context, not text to draw): ${JSON.stringify(visual)}
 Keep the same camera, straight-on view, and layout as IMAGE 1: a back wall filling the upper two thirds, the floor filling the lower third, the wall-floor line in the same place, a window on the wall.
-It must stay an indoor room. Leave the middle of the floor completely empty and uncluttered: the creature is added there later.
+It must stay an indoor room, seen from inside: walls, a floor and furniture. Never an outdoor scene, a landscape, a meadow, a garden, a beach, the sky or space; anything outdoors is only seen through the window or as a picture on the wall.
+Leave the middle of the floor completely empty and uncluttered: the creature stands there on the home screen, added later.
 Do NOT draw any creature, character, animal, person, or face. No text, letters, numbers, borders, or frames.
 Style: flat kawaii sticker illustration, smooth rounded cocoa-brown outlines of even weight, soft pastel fills, light soft shading only.
 Fill the whole square image edge to edge.`;

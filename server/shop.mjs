@@ -14,7 +14,7 @@
 import { RULES, MINUTE } from "./rules.mjs";
 import { AppError } from "./errors.mjs";
 import { dayKey, atDay, SERVER_TZ } from "./clock.mjs";
-import { ITEMS, itemOf } from "../public/shop/items.js";
+import { ITEMS, itemOf, saleOn, priceOn } from "../public/shop/items.js";
 
 const S = RULES.shop;
 const tzOf = (state) => state.clock?.tz ?? SERVER_TZ;
@@ -92,10 +92,11 @@ export function placeOrder(state, t, itemId) {
   if (mine.filter(pending).length >= S.onTheWay) throw new AppError("shopFull");
   if (mine.filter((o) => o.status !== "cancelled" && dayKey(o.at, tzOf(state)) === today).length >= S.perDay) throw new AppError("shopFull");
   const wallet = walletOf(state);
-  if (wallet.hanamaru < item.price) throw new AppError("shopShort", { short: item.price - wallet.hanamaru });
-  wallet.hanamaru -= item.price;
+  const price = priceOn(item, today); // less on a sale day; a cancelled order gives back what was paid
+  if (wallet.hanamaru < price) throw new AppError("shopShort", { short: price - wallet.hanamaru });
+  wallet.hanamaru -= price;
   state.seq += 1;
-  const order = { id: `o${state.seq}`, item: item.id, price: item.price, at: t, dayKey: dayAfter(today, item.days), arriveAt: 0, status: "ordered", plan: null, openedAt: null, said: false };
+  const order = { id: `o${state.seq}`, item: item.id, price, at: t, dayKey: dayAfter(today, item.days), arriveAt: 0, status: "ordered", plan: null, openedAt: null, said: false };
   order.arriveAt = arrivalOf(state, order);
   state.seq += 1;
   const plan = { id: `y${state.seq}`, owner: "player", kind: "delivery", order: order.id, title: deliveryTitle(item), dayKey: order.dayKey, time: null, remind: "none", note: "", createdAt: t, status: "planned", doneAt: null, said: {} };
@@ -203,6 +204,7 @@ export function homeShop(state, t) {
     onTheWay: ordersOf(state).filter((o) => o.status === "ordered").map((o) => ({ ...orderView(o), cancel: today < o.dayKey })),
     worn: things.find((thing) => thing.worn)?.item ?? null,
     bedside: bedside(state),
+    sale: saleOn(today) ? { off: saleOn(today).off } : null, // a tag on the フリマ's icon
   };
 }
 
@@ -214,12 +216,19 @@ export function thingsView(state) {
     .reverse();
 }
 
+/** The sale on `today`, as the shop's sign and the pet show it, or null. */
+function saleView(today) {
+  const sale = saleOn(today);
+  return sale && { id: sale.id, name: sale.name, line: sale.line, off: sale.off, from: sale.from, to: sale.to };
+}
+
 /** The shop as its sheet shows it: what is sold today, how each item stands for this player, the wishes. */
 export function shopView(state, t) {
   const today = dayKey(t, tzOf(state));
   return {
     ...homeShop(state, t),
     today,
+    sale: saleView(today),
     items: Object.fromEntries(ITEMS.filter((item) => sold(item, today)).map((item) => [item.id, standing(state, item.id)])),
     wishes: (state.wishes ?? []).filter((wish) => itemOf(wish.item) && sold(itemOf(wish.item), today) && !standing(state, wish.item)),
     things: thingsView(state),
@@ -285,7 +294,9 @@ export function shopRecall(state, { t }) {
   const wearing = all.find((thing) => thing.worn);
   const coming = ordersOf(state).filter((o) => pending(o) && o.at <= t).map((o) => ({ badge: nameOf(o.item), arrives: o.dayKey, ...(o.status === "arrived" ? { waiting: "the box is here, not opened yet" } : {}) }));
   const bed = bedside(state);
+  const sale = saleOn(dayKey(t, tzOf(state)));
   return {
+    ...(sale ? { saleToday: `${sale.name.en}: everything at the flea market is ${sale.off}% off until ${sale.to}. ${sale.line.en}` } : {}),
     ...(mine.length ? { myBadges: mine } : {}),
     ...(wearing ? { wearingBadge: nameOf(wearing.item) } : {}),
     ...(coming.length ? { onTheWay: coming } : {}),

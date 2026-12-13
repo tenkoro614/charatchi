@@ -9,7 +9,7 @@ import { addPlan, editPlan, removePlan, plansView } from "../server/plans.mjs";
 import { collectNotices } from "../server/notify.mjs";
 import { activityCards, activitiesOfDay, activityRecall } from "../server/activities.mjs";
 import { earn, walletOf, placeOrder, cancelOrder, syncOrders, openOrder, setThing, bedside, homeShop, shopView, shopNotice, wishable, applyWish } from "../server/shop.mjs";
-import { ITEMS, ITEM_IDS, CATEGORIES, itemOf } from "../public/shop/items.js";
+import { ITEMS, ITEM_IDS, CATEGORIES, itemOf, SALES, saleOn, priceOn } from "../public/shop/items.js";
 import { MOCHI } from "../public/shows/feed.js";
 import { dictionaries } from "../public/i18n.js";
 
@@ -135,6 +135,50 @@ test("what cannot be ordered: unknown, too dear, owned, on the way, too many at 
   const owner = fresh(40);
   get(owner, "star-polisher");
   assert.equal(codeOf(() => placeOrder(owner, now(owner), "star-polisher")), "shopOwned", "every badge is owned once");
+});
+
+test("sales: on their days of every year everything costs less; the black cat's Friday follows the fourth Thursday", () => {
+  assert.ok(SALES.length >= 3);
+  for (const sale of SALES) {
+    assert.ok(sale.off > 0 && sale.off < 100, sale.id);
+    for (const lang of ["ja", "en"]) assert.ok(sale.name[lang] && sale.line[lang], sale.id);
+  }
+  assert.equal(saleOn("2026-12-14"), null);
+  assert.equal(saleOn("not a day"), null);
+  // The fourth Thursday of November and the days after it, in four years (2024: the 28th, a Friday on the 29th).
+  for (const [year, friday, monday] of [[2024, "11-29", "12-02"], [2025, "11-28", "12-01"], [2026, "11-27", "11-30"], [2029, "11-23", "11-26"]]) {
+    assert.equal(saleOn(`${year}-${friday}`).id, "black-cat-friday", `${year}`);
+    assert.equal(saleOn(later(`${year}-${friday}`, 2)).id, "black-cat-friday", `${year} Sunday`);
+    assert.equal(saleOn(`${year}-${monday}`).id, "beep-boop-monday", `${year}`);
+    assert.equal(saleOn(later(`${year}-${monday}`, 1)), null, `${year} Tuesday`);
+    assert.equal(saleOn(later(`${year}-${friday}`, -1)), null, `${year} Thursday`);
+  }
+  assert.equal(saleOn("2027-01-02").id, "new-year");
+  const item = itemOf("star-polisher");
+  assert.equal(priceOn(item, "2026-12-14"), item.price);
+  assert.ok(priceOn(item, "2026-11-30") < item.price);
+  for (const thing of ITEMS) assert.ok(priceOn(thing, "2026-11-30") >= 1, thing.id);
+});
+
+test("on a sale day an order takes the sale price, a cancel gives back what was paid, and the shop shows the sale", () => {
+  const state = createSave({ name: "モチ", realNow: atDay("2026-11-30", 9, 0, TZ), tz: TZ });
+  walletOf(state).hanamaru = 20;
+  const item = itemOf("star-polisher");
+  const pay = priceOn(item, "2026-11-30");
+  assert.ok(pay < item.price);
+  const view = shopView(state, now(state));
+  assert.equal(view.sale.id, "beep-boop-monday");
+  assert.equal(view.sale.to, "2026-11-30");
+  assert.deepEqual(homeShop(state, now(state)).sale, { off: view.sale.off });
+  const { order } = placeOrder(state, now(state), item.id);
+  assert.equal(order.price, pay);
+  assert.equal(walletOf(state).hanamaru, 20 - pay);
+  cancelOrder(state, now(state), order.id);
+  assert.equal(walletOf(state).hanamaru, 20);
+  assert.match(activityRecall(state, { key: "2026-11-30", t: now(state) }).saleToday, /Beep-Boop Monday.*% off until 2026-11-30/);
+  // An ordinary day: no sale, no sign.
+  assert.equal(shopView(fresh(), START).sale, null);
+  assert.equal(homeShop(fresh(), START).sale, null);
 });
 
 test("cancelling before the day gives everything back and clears the calendar; on the day it is too late", () => {

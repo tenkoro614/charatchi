@@ -88,27 +88,17 @@ img { max-width: 100%; }
 .home { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; --feet: 280px; --w: min(100vw, 480px); }
 .home > * { position: relative; z-index: 1; }
 /* --ground: the pet's feet, measured up from the bottom of the screen. A little above the middle of a tall screen,
-   and never lower than the icons. The hills and the sky are placed from the same line, so they follow the pet. */
+   and never lower than the icons. The wallpaper is the pet's room (--room, app.js setRoom): as tall as the screen,
+   placed so the middle of its floor (the lower third of the picture) is where the pet stands; below the picture the
+   floor goes on in its own colour (--floor). The time of day tints it (.room-light). */
 .home > .stage {
   position: absolute; z-index: 0; inset: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-bottom));
   overflow: hidden; isolation: isolate; user-select: none; container-type: inline-size;
   --ground: max(var(--feet) + var(--pad-bottom), 37dvh);
   --char-size: max(150px, min(var(--w) * 0.7, 330px, 100dvh - var(--ground) - 230px));
-  background:
-    url("/assets/meadow-sky.svg") center bottom calc(var(--ground) + var(--char-size) * 0.62) / 100% auto no-repeat,
-    linear-gradient(#8fd0f4, #dff3fc calc(100% - var(--ground) - var(--w) * 0.2));
+  --room-h: max(100dvh, var(--w) + 40px);
+  background: var(--room, url("/assets/room.svg")) center bottom calc(var(--ground) - var(--room-h) * 0.15) / auto var(--room-h) no-repeat, var(--floor, #f4cfa6);
 }
-.home > .stage::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -2; height: calc(var(--ground) + var(--w) * 0.3846);
-  background: #93d6b6 url("/assets/meadow-hills.svg") center top / 100% auto no-repeat; transition: filter 1.2s ease;
-}
-.home > .stage[data-time="night"] {
-  background:
-    url("/assets/meadow-night.svg") center bottom calc(var(--ground) + var(--char-size) * 0.62) / 100% auto no-repeat,
-    linear-gradient(#2c3163, #6b5c9f calc(100% - var(--ground) - var(--w) * 0.2));
-}
-.home > .stage[data-time="night"]::before { filter: brightness(0.5) saturate(0.75) hue-rotate(18deg); }
-.home > .stage[data-time="night"] .room-light { background: none; }
 .game-stage { background: #fdecd8 var(--room, url("/assets/room.svg")) center bottom / cover no-repeat; }
 .home .pet-id strong, .home .form-name { paint-order: stroke; -webkit-text-stroke: 5px var(--paper); overflow: visible; }
 .home .form-name { -webkit-text-stroke-width: 4px; }
@@ -1300,7 +1290,14 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop .sheet-head { background: #fff7f3; }
 .shop-sign { border: 3px solid var(--cocoa); border-radius: 18px; background: #fff; overflow: hidden; box-shadow: var(--shadow); }
 .shop-awning { display: block; height: 26px; border-bottom: 3px solid var(--cocoa); background: repeating-linear-gradient(90deg, var(--pink) 0 28px, #fff 28px 56px); }
-.shop-sign p { margin: 0; padding: 8px 12px; font-size: 0.85rem; font-weight: 800; text-align: center; }
+.shop-sign p { margin: 0; font-size: 0.8rem; font-weight: 700; line-height: 1.5; color: var(--cocoa-soft); }
+/* The sale's sign: its name big, the share off as a red stamp, why, and until when. */
+.shop-sign-body { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 14px 10px; text-align: center; }
+.shop-sale-name { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.04em; color: #d0607e; paint-order: stroke; -webkit-text-stroke: 4px #fff; }
+.shop-sale-off { display: inline-block; padding: 2px 12px; border-radius: 999px; background: #e0566f; color: #fff; font-size: 0.85rem; font-weight: 900; transform: rotate(-3deg); box-shadow: 0 2px 0 #a83a50; }
+.shop-sign-body small { font-size: 0.75rem; font-weight: 800; color: var(--cocoa); }
+.price.sale { color: #d0405e; }
+.price.sale s { margin-right: 2px; font-size: 0.9em; font-weight: 700; color: var(--cocoa-soft); opacity: 0.7; }
 .shop-h { display: flex; align-items: center; gap: 6px; }
 .shop-h::before { content: ""; width: 10px; height: 10px; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--butter); }
 .shop-card { align-content: start; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0 0 10px; gap: 5px; overflow: hidden; }
@@ -1371,3 +1368,13 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 .shop-item .shop-facts .shop-lift { border-color: #f7cbd6; background: #fff1f4; }
 /* The reviewers' faces are as small as the seller's. */
 .shop-review .shop-face { width: 30px; height: 30px; margin-top: 2px; }
+
+/* はなまる on the home screen, beside the day: what the player has to spend at the フリマ (tap: the フリマ). */
+.wallet-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px 2px 5px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fff; font: inherit; font-size: 0.85rem; font-weight: 900; color: var(--cocoa); font-variant-numeric: tabular-nums; cursor: pointer; }
+.wallet-pill .ic { width: 1.25em; height: 1.25em; }
+.wallet-pill.bump { animation: walletBump 0.5s ease; }
+@keyframes walletBump { 40% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .wallet-pill.bump { animation: none; } }
+/* On a sale day the フリマ's icon wears a little tilted tag. */
+.action > span.sale-tag[data-i18n] { position: absolute; left: 50%; top: -6px; transform: translateX(-62%) rotate(-8deg); padding: 1px 6px; border: 2px solid #fff; border-radius: 6px; background: #e0566f; color: #fff; font-size: 0.6rem; font-weight: 900; line-height: 1.3; white-space: nowrap; pointer-events: none; -webkit-text-stroke: 0; paint-order: normal; }
+.action > span.sale-tag[hidden] { display: none; }

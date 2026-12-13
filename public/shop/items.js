@@ -575,3 +575,71 @@ const BY_ID = new Map(ITEMS.map((item) => [item.id, item]));
 
 /** One item of the catalogue, or null for something the shop never sold. */
 export const itemOf = (id) => BY_ID.get(id) ?? null;
+
+// ------------------------------------------------------------------ sales
+//
+// On these days of every year (the player's own game day) everything at the フリマ costs less, and the shop's
+// front shows the sale's sign; on any other day there is no sign at all. `days(year)` gives the first and the last
+// day, both included, as "YYYY-MM-DD". `off` is the percentage taken off every price (a price never drops below 1).
+// Each sale has a reason, told by the cast in one line: something silly happened to the price tags.
+
+/** "YYYY-MM-DD" of the month `m` (1-12) and day `d` of `y`; a day past the month's end rolls into the next. */
+const key = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
+/** The day after the fourth Thursday of November: the black cat's Friday (Nov 23-29). */
+function catFriday(year) {
+  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay(); // 0 Sunday … 4 Thursday
+  return 1 + ((4 - first + 7) % 7) + 21 + 1;
+}
+
+export const SALES = Object.freeze([
+  {
+    id: "new-year",
+    days: (y) => [key(y, 1, 1), key(y, 1, 3)],
+    off: 20,
+    name: N("おとしだま セール", "New Year Pocket-Money Sale"),
+    line: N("ふくろうもちが ねぼけて、ねふだに「おめでとう」と かいた。ねだんが すこし きえた。",
+      "Owl wrote 'Happy New Year' on the price tags half asleep. Some of the prices got covered up."),
+  },
+  {
+    id: "melty-summer",
+    days: (y) => [key(y, 7, 25), key(y, 7, 31)],
+    off: 25,
+    name: N("とけとけ なつの セール", "Melty Summer Sale"),
+    line: N("あつすぎて、ねふだが とけた。ゆきだるまもちが いっしょうけんめい ひやしてる。",
+      "It got so hot the price tags melted. Snowman is fanning them as hard as it can."),
+  },
+  {
+    id: "black-cat-friday",
+    days: (y) => [key(y, 11, catFriday(y)), key(y, 11, catFriday(y) + 2)],
+    off: 30,
+    name: N("くろねこ フライデー", "Black Cat Friday"),
+    line: N("よなかに くろねこが きて、ねふだの はしっこを ぜんぶ かじった。だから ぜんぶ やすい。",
+      "A black cat came in the night and nibbled the corner off every price tag. So everything is cheaper."),
+  },
+  {
+    id: "beep-boop-monday",
+    days: (y) => [key(y, 11, catFriday(y) + 3), key(y, 11, catFriday(y) + 3)],
+    off: 40,
+    name: N("ピコピコ マンデー", "Beep-Boop Monday"),
+    line: N("ロケットもちが ねだんを うちこんだら、ボタンを ひとつ おしまちがえた。きょう だけ。",
+      "Rocket typed in the prices and pressed one wrong button. Today only."),
+  },
+]);
+
+/** The sale on the game day `today` ("YYYY-MM-DD"), or null. One at a time: the first that matches. */
+export function saleOn(today) {
+  if (typeof today !== "string" || !/^\d{4}-\d\d-\d\d$/.test(today)) return null;
+  const year = Number(today.slice(0, 4));
+  for (const sale of SALES) {
+    const [from, to] = sale.days(year);
+    if (from <= today && today <= to) return { ...sale, from, to };
+  }
+  return null;
+}
+
+/** What an item costs on the game day `today`: its price, less the sale's share (never below 1). */
+export function priceOn(item, today) {
+  const sale = saleOn(today);
+  if (!sale) return item.price;
+  return Math.max(1, Math.round((item.price * (100 - sale.off)) / 100));
+}

@@ -8,7 +8,7 @@ import { t, local, pick } from "./i18n.js";
 import { el } from "./fx.js";
 import { icon } from "./icons.js";
 import { play as sfx } from "./sound.js";
-import { ITEMS, CATEGORIES, itemOf } from "./shop/items.js";
+import { ITEMS, CATEGORIES, itemOf, priceOn } from "./shop/items.js";
 import { MOCHI } from "./shows/feed.js";
 
 const $ = (id) => document.getElementById(id);
@@ -58,6 +58,20 @@ function price(n) {
   return node;
 }
 
+/** What an item costs today (less on a sale day). */
+const cost = (item) => priceOn(item, shop.today);
+
+/** An item's price as a card or its page shows it: on a sale day, the old price struck through beside the new one. */
+function tag(item) {
+  const now = cost(item);
+  const node = price(now);
+  if (now < item.price) {
+    node.classList.add("sale");
+    node.prepend(el("s", "", String(item.price)));
+  }
+  return node;
+}
+
 /** A member of the cast, close up: its face and shoulders cut from the standing picture, on a soft round. */
 function face(by, cls = "shop-face") {
   const node = el("span", cls);
@@ -104,7 +118,7 @@ function card(item) {
   // The badge, its name and stars, who lists it, and the price.
   const seller = el("span", "shop-card-seller");
   seller.append(face(item.maker), el("span", "", nameOf(item.maker)));
-  node.append(tile(item), el("strong", "", local(item.name)), rating(item), seller, price(item.price));
+  node.append(tile(item), el("strong", "", local(item.name)), rating(item), seller, tag(item));
   if (how) node.append(el("span", "badge-tag shop-mark", t(`shop.mark.${how}`)));
   else if (isNew(item)) node.append(el("span", "badge-tag new-badge shop-mark", "NEW"));
   if (shop.wishes.some((wish) => wish.item === item.id)) {
@@ -125,10 +139,20 @@ function grid(items) {
 function front() {
   const sold = ITEMS.filter((item) => item.id in shop.items);
   const nodes = [];
-  // The shop's front: an awning, and what the shop is for.
-  const sign = el("div", "shop-sign");
-  sign.append(el("span", "shop-awning"), el("p", "", t("shop.hello", { name: host.state().pet.name })));
-  nodes.push(sign);
+  // The shop's front has a sign only on a sale day: the sale's name, why the prices fell, how much and until when.
+  if (shop.sale) {
+    const sale = shop.sale;
+    const sign = el("div", "shop-sign");
+    const body = el("div", "shop-sign-body");
+    body.append(
+      el("strong", "shop-sale-name", local(sale.name)),
+      el("span", "shop-sale-off", t("shop.sale.off", { n: sale.off })),
+      el("p", "", local(sale.line)),
+      el("small", "", sale.from === sale.to ? t("shop.sale.today") : t("shop.sale.until", { day: dayText(sale.to) })),
+    );
+    sign.append(el("span", "shop-awning"), body);
+    nodes.push(sign);
+  }
   // What is on the way, and what is at the door.
   if (shop.boxes.length || shop.onTheWay.length) {
     const row = el("div", "shop-orders");
@@ -176,7 +200,7 @@ function blocked(item) {
   if (how === "arrived") return t("shop.block.arrived");
   if (how === "onTheWay") return null; // its page shows the order instead
   if (shop.boxes.length + shop.onTheWay.length >= shop.limits.onTheWay) return t("shop.block.full");
-  if (hanamaru() < item.price) return t("shop.block.short", { n: item.price - hanamaru() });
+  if (hanamaru() < cost(item)) return t("shop.block.short", { n: cost(item) - hanamaru() });
   return null;
 }
 
@@ -193,7 +217,7 @@ function itemPage(item) {
   comment.append(seller, el("p", "", local(item.blurb)));
   top.append(hero, el("h3", "", local(item.name)), rating(item), comment);
   const facts = el("div", "shop-facts");
-  facts.append(price(item.price), el("span", "shop-lift", t("shop.lifts", { n: item.mood })), el("span", "shop-when", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
+  facts.append(tag(item), el("span", "shop-lift", t("shop.lifts", { n: item.mood })), el("span", "shop-when", order ? t("shop.arrives", { day: dayText(order.dayKey) }) : t("shop.arrives", { day: dayText(dayAfter(shop.today, item.days)) })));
   top.append(facts);
   const wish = shop.wishes.find((w) => w.item === item.id);
   if (wish) {
@@ -268,7 +292,7 @@ function confirmOrder(item) {
   confirming = item;
   $("shop-confirm-img").src = itemImage(item.id);
   $("shop-confirm-title").textContent = local(item.name);
-  $("shop-confirm-text").textContent = t("shop.confirm", { n: item.price, day: dayText(dayAfter(shop.today, item.days)) });
+  $("shop-confirm-text").textContent = t("shop.confirm", { n: cost(item), day: dayText(dayAfter(shop.today, item.days)) });
   $("shop-confirm-error").hidden = true;
   $("shop-confirm-yes").disabled = false;
   $("shop-confirm").showModal();
@@ -339,6 +363,21 @@ export function renderShopHome() {
   if (lastHanamaru != null && mine.hanamaru > lastHanamaru) earned(mine.hanamaru - lastHanamaru);
   lastHanamaru = mine.hanamaru;
   if ($("shop-dialog").open) $("shop-hanamaru").textContent = String(mine.hanamaru);
+  // On the home screen, beside the day: the wallet, which hops when it grows.
+  const wallet = $("home-hanamaru-n");
+  if (wallet.textContent !== String(mine.hanamaru)) {
+    const grew = Number(wallet.textContent) < mine.hanamaru && wallet.dataset.ready;
+    wallet.textContent = String(mine.hanamaru);
+    wallet.dataset.ready = "1";
+    if (grew) {
+      const pill = $("home-hanamaru");
+      pill.classList.remove("bump");
+      void pill.offsetWidth;
+      pill.classList.add("bump");
+    }
+  }
+
+  $("shop-sale-tag").hidden = !mine.sale;
 
   // The box that arrived, beside the pet.
   const boxes = asleep ? [] : mine.boxes;
@@ -511,6 +550,7 @@ async function useThing() {
 export function initShop(options) {
   host = options;
   $("shop-close").addEventListener("click", closeShop);
+  $("home-hanamaru").addEventListener("click", () => openShop());
   $("shop-back").addEventListener("click", () => show({ page: "front" }));
   $("shop-confirm-yes").addEventListener("click", order);
   $("shop-confirm-no").addEventListener("click", () => $("shop-confirm").close());

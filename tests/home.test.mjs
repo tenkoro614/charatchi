@@ -22,11 +22,10 @@ test("the message box opens from the talk icon and can be closed again", () => {
   assert.match(read("coach.js"), /id === "chat-form"[^\n]*id = "talk-btn"/, "the guidance points at the icon while the box is closed");
 });
 
-test("the wallpaper art exists, and the new words come in both languages", () => {
-  for (const file of ["meadow-hills.svg", "meadow-sky.svg", "meadow-night.svg"]) {
-    assert.ok(existsSync(new URL(`assets/${file}`, root)), file);
-    assert.match(read("styles.css"), new RegExp(`/assets/${file}`));
-  }
+test("the wallpaper is the pet's room, and the new words come in both languages", () => {
+  assert.ok(existsSync(new URL("assets/room.svg", root)));
+  assert.match(read("styles.css"), /\.home > \.stage \{[^}]*background: var\(--room, url\("\/assets\/room\.svg"\)\)[^}]*var\(--floor/);
+  assert.match(read("app.js"), /setProperty\("--floor"/);
   const words = read("i18n.js");
   for (const key of ["action.talk", "widget.mood", "chat.close", "hint.asleep", "hint.asleepEvolve", "hint.upLate", "hint.evolveTonight"]) {
     assert.equal((words.match(new RegExp(`"${key}":`, "g")) ?? []).length, 2, key);
