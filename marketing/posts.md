@@ -47,7 +47,7 @@ Google sign-in and why (each player has a private save); what feedback you want.
 Title: I made a browser pet that eats your photos and redraws itself overnight based on them
 Body: two sentences on the loop, one screenshot, link with `?ref=reddit`, and a note that it needs Google sign-in.
 
-## F. YouTube Shorts and TikTok — `shop-promo-ja.mp4` / `shop-promo-en.mp4`
+## F. YouTube Shorts and TikTok — `shop-promo-ja.mp4` / `shop-promo-en.mp4` (posted 2026-12-12; links in PLAN.md)
 
 Japanese title / caption:
 
