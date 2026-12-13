@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 // Every new video gets music written for it: its own tune, key and ending, never another show's.
-const OWN = ["takoyaki-sore"];
+const OWN = ["takoyaki-sore", "fox-kotoba", "owl-eigo"];
 
 for (const id of OWN) {
   test(`${id}: its music is its own, down to the last card`, async () => {
@@ -14,7 +14,7 @@ for (const id of OWN) {
   });
 }
 
-test("the new video does not end on the series' own card music", async () => {
+test("the new videos do not end on the series' own card music", async () => {
   const { show: plain } = await import("../public/shows/donut-kinkyu.js"); // ends on the series' own card music
   const rate = 4000;
   const ending = (show) => {
