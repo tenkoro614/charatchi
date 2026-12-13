@@ -314,18 +314,53 @@ async function order() {
   try {
     const result = await api("/api/shop/order", { item: item.id });
     take(result);
+    const from = $("shop-confirm-img").getBoundingClientRect();
     $("shop-confirm").close();
     closeShop();
     sfx("star");
     host.react("excited");
     host.hop();
     host.say(pick("shop.say.ordered", { day: dayText(result.order.dayKey) }), 4200);
-    nudge("plans-btn");
+    flyBox(item, from);
   } catch (problem) {
     $("shop-confirm-error").textContent = problem.message;
     $("shop-confirm-error").hidden = false;
     $("shop-confirm-yes").disabled = false;
   }
+}
+
+/** The order, packed in its box with the badge peeking out, hops up and flies into よてい, which wiggles as it lands. */
+function flyBox(item, from) {
+  const target = $("plans-btn");
+  const to = (target.querySelector(".action-icon") || target).getBoundingClientRect();
+  if (still() || !from.width || !to.width || !document.body.animate) return nudge("plans-btn");
+  const flyer = el("div", "fly-box");
+  const badge = el("img", "fly-box-badge");
+  badge.src = itemImage(item.id);
+  badge.alt = "";
+  const box = el("img", "fly-box-box");
+  box.src = "/assets/shop/box.svg";
+  box.alt = "";
+  flyer.append(badge, box);
+  document.body.append(flyer);
+  const [sx, sy] = [from.left + from.width / 2, from.top + from.height / 2];
+  const [ex, ey] = [to.left + to.width / 2, to.top + to.height / 2];
+  const top = Math.min(sy, ey) - Math.max(60, Math.abs(ey - sy) * 0.35);
+  const at = (x, y, scale, turn) => ({ transform: `translate(${x}px, ${y}px) scale(${scale}) rotate(${turn}deg)` });
+  const flight = flyer.animate(
+    [
+      { ...at(sx, sy, 0.4, 0), offset: 0 },
+      { ...at(sx, sy - 24, 1.1, -8), offset: 0.22, easing: "ease-out" },
+      { ...at(sx + (ex - sx) * 0.55, top, 0.85, 6), offset: 0.6, easing: "ease-in" },
+      { ...at(ex, ey, 0.4, 14), offset: 1 },
+    ],
+    { duration: 1100, easing: "linear", fill: "forwards" },
+  );
+  flight.finished.then(() => {
+    flyer.remove();
+    sfx("pon");
+    nudge("plans-btn");
+  }, () => flyer.remove());
 }
 
 function nudge(id) {

@@ -146,7 +146,7 @@ Items past their `until` date are not listed. An owned `once` item stays listed,
 ### 4.4 Ordering
 
 - One tap on ちゅうもんする, then a small confirm sheet: the item, the price, the day it comes, **ちゅうもんする** / **やめる**. No second confirmation.
-- On success: the box flies to the よてい icon, the pet says a line ("わーい！ ○日が たのしみ！"), and the shop shows the order under とどく もの.
+- On success: the box, with the badge peeking out of its top, hops up from the confirm sheet and flies in an arc into the よてい icon (about a second), which wiggles as it lands with a soft "pon". With reduced motion there is no flight, only the wiggle. Meanwhile the pet hops and says a line ("わーい！ ○日が たのしみ！"), and the shop shows the order under とどく もの.
 
 ### 4.5 An order on the way
 
