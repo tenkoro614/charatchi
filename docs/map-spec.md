@@ -206,8 +206,8 @@ Example, the Night Library (Owl's):
 - When a trip ends, its event is `events[n % events.length]`, where `n` is how many times the pet has already reached this spot. So a spot's events come in order and repeat only after all were seen. `leave` lines are chosen the same way.
 - At a **friend's place** the friend answers the door, and what happens is that friend being itself, using only what `cast.js` says. If writing an event shows something new about a friend, it is added to `cast.js` in the same change.
 - At a **shop** the spot's fee (§6.5) pays for the visit: a taste, a ride, a try. The pet brings home the feeling and nothing to keep.
-- Example, the park: `did` ブランコに のった。 / `feel` そらまで とんで いきそうで、おなかが ふわっと した！ / `back` ブランコで そらまで とんだ きぶん！ / `stars` 5.
-- Example, the Night Library: `did` フクロウと さいごの ページの ちいさい じを よんだ。 / `feel` じが ちいさくて めが まわったけど、ふたりで よむと わくわく した。 / `back` 「しーっ」って いわれちゃった！ / `stars` 4.
+- Example, the park: `did` ブランコに のった。 / `feel` そらに とどきそう だったのに、ブランコが まいかい つれもどす。くやしくて わらった。 / `back` ブランコで そらまで とんだ きぶん！ / `stars` 5.
+- Example, the Night Library: `did` ふくろうと さいごの ページの ちいさい じを よんだ。 / `feel` ちいさい じを さいごまで よんだ。おちは なかった。ふくろうが まんぞく そうで、こっちも まんぞく。 / `back` ちいさい じ、ぜんぶ よんできたよ！ / `stars` 4.
 
 ### 4.6 Adding a spot later
 

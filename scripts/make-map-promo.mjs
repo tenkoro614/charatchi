@@ -1,4 +1,4 @@
-// The promotion of the マップ (the town map and the pet's outings): marketing/assets/map-promo-<ja|en>.mp4, 35 s, 1080×1920 with sound.
+// The promotion of the マップ (the town map and the pet's outings): marketing/assets/map-promo-<ja|en>.mp4, 44 s, 1080×1920 with sound.
 //   node scripts/make-map-promo.mjs [ja|en]                               the movie
 //   node scripts/make-map-promo.mjs [ja|en] still <seconds> <file.jpg>    one frame
 //   node scripts/make-map-promo.mjs [ja|en] sheet <file.jpg> [t,t,…]      many frames on one sheet, to look over

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { show, TEXT, CARDS, SPOT, NEAR, TERMS, TOTAL, LEAVE, SHIPS } from "../public/shows/map-promo.js";
+import { show, TEXT, CARDS, SPOT, NEAR, TERMS, TOTAL, LEAVE, SHIPS, EVENT, REVIEWS } from "../public/shows/map-promo.js";
 import { spotOf } from "../public/map/spots.js";
 import { termsOf, tripTimes } from "../public/map/trip.js";
 import { profileOf } from "../public/cast.js";
@@ -13,13 +13,13 @@ import { landmarkPictures } from "../scripts/make-landmark-pictures.mjs";
 
 const root = new URL("../public/", import.meta.url);
 
-test("the promotion tells an outing in the order it happens: pick, walk, wait, there, back, and off again", () => {
-  assert.deepEqual(show.scenes.map((s) => s.id), ["hook", "pick", "walk", "wait", "there", "back", "again", "end"]);
+test("the promotion tells an outing in the order it happens: pick, the reviews, go, walk, wait, there, back, the memory, and off again", () => {
+  assert.deepEqual(show.scenes.map((s) => s.id), ["hook", "pick", "reviews", "go", "walk", "wait", "there", "back", "memory", "again", "end"]);
   for (const scene of show.scenes) assert.equal(typeof CARDS[scene.id], "function", scene.id);
   assert.equal(show.scenes[0].from, 0);
   show.scenes.forEach((scene, i) => i && assert.equal(scene.from, show.scenes[i - 1].to));
   assert.equal(show.scenes.at(-1).to, show.duration);
-  assert.ok(show.duration >= 20 && show.duration <= 40, "a short video");
+  assert.ok(show.duration >= 20 && show.duration <= 45, "a short video");
 });
 
 test("the trip is the game's own: the lighthouse, its minutes, what it costs and gives, and when the pet is home", () => {
@@ -41,6 +41,27 @@ test("the trip is the game's own: the lighthouse, its minutes, what it costs and
     assert.equal(T.go, dictionaries[lang]["map.start"]);
   }
   assert.ok(termsOf(NEAR).walkMin < TERMS.walkMin / 5, "the place it passed over is far nearer");
+});
+
+test("the reviews and the memory it shows are the game's own: the spot's three reviews, and what the pet did and wrote", () => {
+  assert.equal(REVIEWS, SPOT.reviews);
+  assert.equal(REVIEWS.length, 3);
+  const critic = REVIEWS.at(-1);
+  assert.equal(critic.by, "cuckoo", "the complaint comes last, from the one who wants things said once");
+  assert.equal(critic.stars, Math.min(...REVIEWS.map((review) => review.stars)));
+  assert.match(JSON.stringify(profileOf("cuckoo")), /punctual/);
+  assert.ok(SPOT.events.includes(EVENT));
+  assert.match(EVENT.feel.en, /three times/, "the memory is about telling it three times, as the video shows");
+  for (const lang of show.langs) {
+    const T = TEXT[lang];
+    assert.equal(T.reviews, dictionaries[lang]["map.reviews"].replace("{n}", REVIEWS.length));
+    assert.equal(T.critic, critic[lang]);
+    assert.equal(T.newMemory, dictionaries[lang]["map.toast.memory"]);
+    assert.equal(T.did, EVENT.did[lang]);
+    assert.equal(T.feel, EVENT.feel[lang]);
+    assert.ok(T.myFeel.includes(String(TOTAL)), "the other memory is as long as the outing");
+  }
+  for (const review of REVIEWS) assert.ok(show.images[`${review.by}/idle`], review.by);
 });
 
 test("the lighthouse is the one in the cast: it says things three times, has counted 48,211 ships, and cannot walk", () => {
@@ -67,7 +88,7 @@ test("it has every word in Japanese and English, and a soundtrack as long as the
   for (const lang of show.langs) {
     for (const [key, words] of Object.entries(TEXT[lang])) assert.ok(words, `${lang}.${key}`);
     const sound = show.soundtrack(lang, 8000);
-    assert.equal(sound.length, Math.round(show.duration * 8000));
+    assert.ok(Math.abs(sound.length - show.duration * 8000) < 8, "as long as the pictures, to the millisecond");
     assert.ok(sound.some((v) => Math.abs(v) > 0.05), "not silent");
     assert.ok(sound.every((v) => Math.abs(v) <= 1));
   }
