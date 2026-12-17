@@ -924,6 +924,43 @@ function tripPage(out) {
 
 // ------------------------------------------------------------------ the sheet: which view
 
+const EASE = "cubic-bezier(0.2, 0.9, 0.3, 1)";
+
+/** The sheet as it stands, just before what it shows changes: its height, and a picture of it to slide away. */
+function sheetBefore() {
+  const sheet = $("map-sheet");
+  if (still() || !sheet.offsetHeight) return null;
+  const ghost = sheet.cloneNode(true);
+  ghost.removeAttribute("id");
+  for (const node of ghost.querySelectorAll("[id]")) node.removeAttribute("id");
+  ghost.classList.add("ghost");
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.inert = true;
+  ghost.querySelector(".map-sheet-body").scrollTop = 0;
+  return { height: sheet.offsetHeight, ghost, scroll: $("map-sheet-body").scrollTop };
+}
+
+/**
+ * The sheet moves to what it shows now. Taller (a card opens, the list unfolds): it slides up from where its top was.
+ * Lower (a card closes): the old one slides down and away, and the new one is there under it. The same height: the new one fades up.
+ */
+function sheetMoves(was) {
+  const sheet = $("map-sheet");
+  const now = sheet.offsetHeight;
+  for (const old of sheet.parentNode.querySelectorAll(".map-sheet.ghost")) old.remove();
+  for (const running of sheet.getAnimations()) running.cancel();
+  if (now > was.height + 8) {
+    sheet.animate([{ transform: `translateY(${now - was.height}px)` }, { transform: "none" }], { duration: 340, easing: EASE });
+  } else if (now < was.height - 8) {
+    sheet.after(was.ghost);
+    was.ghost.querySelector(".map-sheet-body").scrollTop = was.scroll;
+    const gone = was.ghost.animate([{ transform: "none" }, { transform: `translateY(${was.height + 16}px)` }], { duration: 320, easing: "cubic-bezier(0.45, 0, 0.75, 0.3)" });
+    gone.finished.catch(() => {}).then(() => was.ghost.remove());
+  } else {
+    $("map-sheet-body").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: EASE });
+  }
+}
+
 function show(next = {}, { stay = false } = {}) {
   const before = view;
   view = { ...view, ...next };
@@ -938,9 +975,12 @@ function show(next = {}, { stay = false } = {}) {
   chips();
   const body = $("map-sheet-body");
   const nodes = view.page === "spot" ? spotPage(spot) : view.page === "route" ? routePage(spot) : view.page === "trip" ? tripPage(out) : view.page === "home" ? homePage() : listPage();
+  const turned = before.page !== view.page || before.spot !== view.spot || before.wide !== view.wide;
+  const was = turned ? sheetBefore() : null;
   body.replaceChildren(...nodes);
   if (before.page !== view.page || before.spot !== view.spot) body.scrollTop = 0;
   $("map-sheet").dataset.page = view.page;
+  if (was) sheetMoves(was);
   // The line on top while the pet is out, whatever the sheet shows.
   const banner = $("map-banner");
   banner.hidden = !out || view.page === "trip";

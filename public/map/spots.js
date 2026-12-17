@@ -68,7 +68,7 @@ const S = (id, cat, area, at, road, rank, text, extra = {}) => ({
 export const SPOTS = Object.freeze([
   // ---------------------------------------------------------------- places to play
   S("park", "play", "town", [430, 450], "west1", 1, {
-    name: N("こうえん", "The Park"),
+    name: N("ぶらぶら こうえん", "Dilly-Dally Park"),
     blurb: N("ブランコと すべりだいの ある こうえん。", "A park with swings and a slide."),
     about: N("まちの こうえん。ブランコは 2つ、すべりだいは 1つ。すなばの やまは だれかが まいにち つくりなおしている。", "The town park: two swings, one slide, and a sand hill that somebody rebuilds every day."),
     hours: N("いつでも あそべるよ", "Always open for play"),
@@ -88,7 +88,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("fountain", "play", "town", [520, 470], "center", 2, {
-    name: N("ふんすい ひろば", "Fountain Square"),
+    name: N("ぴゅーっと ひろば", "Whoosh Square"),
     blurb: N("みずが ぴゅーっと あがる ひろば。", "A square where the water shoots up."),
     about: N("まちの まんなかの ひろば。ふんすいは 10ぷんに 1かい たかく あがる。ベンチは いつも だれかの ひるねで うまっている。", "The square at the heart of town. Every 10 minutes the fountain jumps high. The bench is always taken by somebody's nap."),
     hours: N("10ぷんに 1かい、ぴゅー", "A big splash every 10 min"),
@@ -130,7 +130,7 @@ export const SPOTS = Object.freeze([
     ],
   }, { fee: 2, gives: { happiness: 14, fullness: 10 } }),
   S("bakery", "shop", "town", [428, 632], "home", 2, {
-    name: N("パンやさん", "The Bakery"),
+    name: N("もちふわ ベーカリー", "The Mochi-Soft Bakery"),
     blurb: N("やきたての においが する パンやさん。", "A bakery that smells of fresh bread."),
     about: N("あさ いちばんに あく パンやさん。まどには パンが 24こ ならんでいて、ひるには 0こに なる。ドアの ベルが いい おと。", "The first shop to open in the morning. 24 loaves sit in the window, and by noon there are none. The door bell has a lovely ring."),
     hours: N("ひるには うりきれ", "Sold out by noon"),
@@ -152,7 +152,7 @@ export const SPOTS = Object.freeze([
 
   // ---------------------------------------------------------------- scenery
   S("pond", "nature", "town", [560, 612], "southeast", 2, {
-    name: N("はすの いけ", "The Lily Pond"),
+    name: N("ケロケロ いけ", "Ribbit Pond"),
     blurb: N("はすの はっぱが うかぶ しずかな いけ。", "A quiet pond with floating lily pads."),
     about: N("まちの はずれの ちいさな いけ。はすの はっぱは 7まい。カエルが 1ぴき いて、あいさつ すると 3びょう あとに へんじを する。", "A small pond at the edge of town with 7 lily pads and one frog, who answers a hello 3 seconds later."),
     hours: N("カエルが おきて いれば", "When the frog is awake"),
@@ -172,7 +172,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("meadow", "nature", "fields", [300, 740], "fields1", 2, {
-    name: N("はらっぱ", "The Meadow"),
+    name: N("ごろごろ はらっぱ", "Roly-Poly Meadow"),
     blurb: N("ごろごろ ころがれる ひろい はらっぱ。", "A wide meadow made for rolling."),
     about: N("みなみの ひろい はらっぱ。さかは ゆるくて、ころがると 12かい まわって とまる。よつばの クローバーが どこかに ある らしい。", "A wide meadow to the south. Roll down its gentle slope and you turn 12 times before you stop. A four-leaf clover is said to be in here somewhere."),
     hours: N("いつでも ひらいてるよ", "Always open"),
@@ -192,7 +192,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("flower-field", "nature", "fields", [200, 880], "fields2", 2, {
-    name: N("はなばたけ", "The Flower Field"),
+    name: N("しましま はなばたけ", "The Stripy Flower Field"),
     blurb: N("ピンクと きいろの はなが いっぱい。", "Pink and yellow flowers everywhere."),
     about: N("ピンクと きいろの はなが ならぶ はたけ。ハチは 9ひき はたらいていて、みんな いそがしいので だれも さされない。", "A field of pink and yellow flowers. Nine bees work here, all far too busy to sting anyone."),
     hours: N("ハチの しごとちゅう", "While the bees are at work"),
@@ -212,7 +212,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("big-tree", "nature", "forest", [215, 400], "forest1", 1, {
-    name: N("おおきな き", "The Big Tree"),
+    name: N("のっぽの どんぐりの き", "The Tall Acorn Tree"),
     blurb: N("もりで いちばん おおきな き。", "The biggest tree in the forest."),
     about: N("もりの いりぐちに たつ おおきな き。うでを ひろげて かこむと 14にんぶん。どんぐりは まいとし かぞえきれない ほど おちる。", "The big tree at the forest's edge. It takes 14 of us, arms out, to hug it. More acorns fall every year than anyone can count."),
     hours: N("300ねん まえから", "Since 300 years ago"),
@@ -232,7 +232,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("lookout", "nature", "hills", [560, 330], "hill1", 1, {
-    name: N("みはらしの おか", "Lookout Hill"),
+    name: N("まめつぶ てんぼうだい", "The Tiny-Town Lookout"),
     blurb: N("まちが ぜんぶ みえる おか。", "A hill with a view of the whole town."),
     about: N("まちと うみが ぜんぶ みえる おか。ぼうえんきょうは 1だい。のぞくと じぶんの おうちが まめつぶ くらいに みえる。", "A hill where you can see the whole town and the sea. Through its one telescope your own house looks the size of a bean."),
     hours: N("はれた ひが おすすめ", "Best on a clear day"),
@@ -252,7 +252,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("waterfall", "nature", "hills", [660, 180], "hill2", 2, {
-    name: N("たき", "The Waterfall"),
+    name: N("にじの たき", "Rainbow Falls"),
     blurb: N("にじが かかる やまの たき。", "A mountain waterfall with a rainbow."),
     about: N("やまの なかの たき。たかさは おもち 40こぶん。しぶきに にじが かかる。おとが おおきいので、ないしょばなしは できない。", "A waterfall in the hills, as tall as 40 rice cakes stacked up. A rainbow hangs in the spray. It is too loud for secrets."),
     hours: N("ずっと ながれてるよ", "Always running"),
@@ -272,7 +272,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("beach", "nature", "seaside", [790, 600], "shore", 1, {
-    name: N("すなはま", "The Sandy Beach"),
+    name: N("おいかけっこ ビーチ", "Chase-Me Beach"),
     blurb: N("なみが おいかけてくる すなはま。", "A beach where the waves chase you."),
     about: N("ひがしの ひろい すなはま。なみは 8びょうに 1かい くる。かいがらは みぎの ほうに おおい。", "The wide beach to the east. A wave comes every 8 seconds, and the shells are mostly on the right."),
     hours: N("なみは 8びょうに 1かい", "A wave every 8 seconds"),
@@ -292,7 +292,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("pier", "nature", "seaside", [900, 480], "pier", 2, {
-    name: N("さんばし", "The Pier"),
+    name: N("52まいの さんばし", "The 52-Plank Pier"),
     blurb: N("うみの うえを あるける さんばし。", "A pier for walking out over the sea."),
     about: N("うみに つきでた きの さんばし。いたは 52まい。さきっぽに たつと、うみの まんなかに いる きぶんに なれる。", "A wooden pier out over the sea, 52 planks long. At the very end you feel you are standing in the middle of the sea."),
     hours: N("かぜの ひは ゆれるよ", "Wobbly on windy days"),
@@ -374,7 +374,7 @@ export const SPOTS = Object.freeze([
     ],
   }, { gives: { happiness: 10, fullness: 10 } }),
   S("lighthouse", "friend", "seaside", [860, 150], "cliff", 1, {
-    name: N("とうだい", "The Lighthouse"),
+    name: N("3かい とうだい", "The Three-Times Lighthouse"),
     blurb: N("おなじ ことを 3かい いう とうだい。", "The lighthouse that says everything three times."),
     about: N("がけの うえの しましまの とうだい。かいだんは 99だん。とうだいは ふねを かぞえるのが すきで、いまは 48211そう。", "The striped lighthouse on the cliff. 99 steps up. It loves counting ships: 48,211 so far."),
     hours: N("きりの ひは おおいそがし", "Very busy on foggy days"),
@@ -394,7 +394,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("windmill", "friend", "fields", [120, 800], "fields3", 2, {
-    name: N("ふうしゃごや", "The Windmill"),
+    name: N("かぜまかせ ふうしゃ", "The Whichever-Way Windmill"),
     blurb: N("かぜむきで いけんが かわる ふうしゃ。", "The windmill whose opinion turns with the wind."),
     about: N("チューリップばたけの よこの ふうしゃ。チューリップの れつは ものさしで はかって ある。かぜの ない ひは とても しずか。", "The windmill beside the tulip field. The tulip rows have been measured with a ruler. On a day without wind it is very quiet."),
     hours: N("かぜむき しだい だね", "Depends on the wind"),
@@ -414,7 +414,7 @@ export const SPOTS = Object.freeze([
     ],
   }),
   S("sloth", "friend", "forest", [150, 650], "forest3", 2, {
-    name: N("ナマケモノの き", "Sloth's Tree"),
+    name: N("あしたの あしたの き", "The Day-After-Tomorrow Tree"),
     blurb: N("ゆっくりが いちばんの ナマケモノの き。", "The tree of a sloth who takes its time."),
     about: N("ナマケモノが ぶらさがって いる おおきな き。ヨガの ポーズは 1きせつに 1つ。へんじは あしたの あした。", "The big tree Sloth hangs in. One yoga pose per season. Answers come the day after tomorrow."),
     hours: N("あしたの あしたで いい？", "Would the day after tomorrow do?"),
@@ -454,7 +454,7 @@ export const SPOTS = Object.freeze([
     ],
   }, { fee: 1, gives: { happiness: 10, fullness: 15 } }),
   S("takoyaki", "friend", "town", [345, 568], "west1", 2, {
-    name: N("おまつりの やたい", "The Festival Stall"),
+    name: N("まいにち おまつり やたい", "The Everyday Festival Stall"),
     blurb: N("あつあつ たこやきの おまつり やたい。", "A festival stall of piping-hot takoyaki."),
     about: N("おまつりの たこやき やたい。そとは にこにこ、なかは あつあつ。やきあがる あいだに ちきゅうぎを まわして だじゃれを いう。", "The takoyaki stall of every festival. All smiles outside, scalding inside. Between batches it spins a globe and makes a pun."),
     hours: N("あつい うちが はな！", "Best while hot!"),
@@ -475,7 +475,7 @@ export const SPOTS = Object.freeze([
   }, { fee: 1, gives: { happiness: 10, fullness: 12 } }),
   // ---------------------------------------------------------------- the desert
   S("oasis", "nature", "desert", [775, 860], "desert2", 1, {
-    name: N("さばくの オアシス", "The Desert Oasis"),
+    name: N("ほんものの オアシス", "The Real Oasis"),
     blurb: N("すなの まんなかの ちいさな みずべ。", "A small pool in the middle of the sand."),
     about: N("さばくで ただ ひとつの みずべ。ヤシの きは 2ほん。とおくから みると ちかく、ちかづくと とおい。でも ほんとうに ある。", "The only water in the desert, with 2 palm trees. It looks near from far and far from near, but it is really there."),
     hours: N("かげが ある あいだ", "While there is shade"),
@@ -556,7 +556,7 @@ export const SPOTS = Object.freeze([
     ],
   }, { fee: 1, gives: { happiness: 12, fullness: 8 } }),
   S("rink", "play", "snow", [255, 150], "snow2", 1, {
-    name: N("こおりの スケートじょう", "The Ice Rink"),
+    name: N("つるつる リンク", "Slippy-Slidey Rink"),
     blurb: N("つるつる すべる まんまるの こおり。", "A round sheet of ice to slide on."),
     about: N("ゆきの さとの まんなかの スケートじょう。すべりかたは じゆう。おなかで すべる ひとも いる（みて いない ことに する）。", "The rink in the middle of the snow village. Slide any way you like. Someone slides on their belly (we pretend not to see)."),
     hours: N("こおりが ある あいだ", "While there is ice"),
