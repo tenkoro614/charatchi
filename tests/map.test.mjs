@@ -13,7 +13,8 @@ import { ACTIVITIES, activityCards, activitiesOfDay, activityRecall } from "../s
 import { canGo, startTrip, callBack, syncTrips, markTripSeen, mapView, tripNotice, awayAt, pruneTrips, unreadTrips, readTrips } from "../server/map.mjs";
 import { SPOTS, CATEGORIES, AREAS, AREA_LABELS, spotOf, openOn, spotsOn } from "../public/map/spots.js";
 import { WORLD, ROADS } from "../public/map/roads.js";
-import { MAP_RULES as M, routeOf, lengthOf, walkMin, termsOf, tripTimes, phaseOf, positionOf, plansInside, ratingOf } from "../public/map/trip.js";
+import { MAP_RULES as M, routeOf, lengthOf, walkMin, termsOf, paceOf, tripTimes, phaseOf, positionOf, plansInside, ratingOf } from "../public/map/trip.js";
+import { metOf } from "../server/firsts.mjs";
 import { CAST_IDS } from "../public/cast.js";
 import { MOCHI } from "../public/shows/feed.js";
 import { ERRORS } from "../server/errors.mjs";
@@ -26,9 +27,11 @@ const codeOf = (fn) => { try { fn(); } catch (error) { return error.code; } retu
 const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url), "utf8");
 const count = (text) => [...text].length;
 
-function fresh({ hanamaru = 5, at = START } = {}) {
+/** A pet with its first, quick outing behind it (server/firsts.mjs), so a trip takes its usual time; `first`: not yet. */
+function fresh({ hanamaru = 5, at = START, first = false } = {}) {
   const state = createSave({ name: "モチ", realNow: at, tz: TZ });
   walletOf(state).hanamaru = hanamaru;
+  if (!first) state.met.outing = true;
   return state;
 }
 const now = (state) => state.sim.t;
@@ -264,9 +267,57 @@ test("bedtime: a trip must be home by 21:00, so a near spot stays possible later
   assert.equal(codeOf(() => canGo(evening, now(evening), "fountain")), null);
   assert.equal(codeOf(() => canGo(evening, now(evening), "lighthouse")), "mapLate");
   assert.equal(mapView(evening, now(evening)).lastHomeAt, atDay(DAY1, 21, 0, TZ));
-  // A newborn kept up on its first night is not asleep, but cannot leave either.
-  const newborn = createSave({ name: "モチ", realNow: atDay(DAY1, 23, 0, TZ), tz: TZ, intro: true });
-  assert.equal(codeOf(() => canGo(newborn, now(newborn), "fountain")), "mapLate");
+  // A newborn kept up on its first night must be home before it falls asleep: its quick first outing fits, a
+  // long one late in its 40 minutes does not.
+  const born = atDay(DAY1, 23, 0, TZ);
+  const newborn = createSave({ name: "モチ", realNow: born, tz: TZ, intro: true });
+  assert.equal(mapView(newborn, born).lastHomeAt, born + RULES.intro.awakeMs);
+  assert.equal(codeOf(() => canGo(newborn, born, "fountain")), null);
+  assert.equal(codeOf(() => canGo(newborn, born + 30 * MINUTE, "lighthouse")), "mapLate");
+  assert.equal(codeOf(() => canGo(newborn, born + 41 * MINUTE, "fountain")), "mapAsleep");
+});
+
+test("the first outing is a quick one: the pet runs, at the same price, and the next takes its usual time", () => {
+  const takes = (id, first) => tripTimes(spotOf(id), 0, { first }).homeAt / MINUTE;
+  assert.deepEqual(paceOf(spotOf("fountain"), { first: true }), { walkMin: 1, stayMin: 3 });
+  assert.deepEqual([takes("fountain", true), takes("park", true), takes("lighthouse", true)], [5, 7, 14]);
+  assert.ok(SPOTS.every((spot) => takes(spot.id, true) <= 15 && takes(spot.id, true) < takes(spot.id, false)));
+  assert.deepEqual(paceOf(spotOf("park")), { walkMin: termsOf(spotOf("park")).walkMin, stayMin: termsOf(spotOf("park")).stayMin });
+
+  const state = fresh({ first: true });
+  assert.equal(mapView(state, START).first, true);
+  // Called back before it arrives, the trip did not happen: the next one is still the first.
+  startTrip(state, START, "park");
+  callBack(state, START + 30_000);
+  assert.equal(mapView(state, now(state)).first, true);
+  const before = { fullness: Math.round(state.pet.fullness), hanamaru: walletOf(state).hanamaru };
+  const trip = startTrip(state, now(state), "park");
+  assert.equal(trip.homeAt - trip.leaveAt, 7 * MINUTE);
+  assert.equal(trip.walkMin, termsOf(spotOf("park")).walkMin, "the memory still says how far the park is");
+  advance(state, trip.homeAt);
+  // What it took and gave is what the park always takes and gives.
+  assert.equal(trip.delta.fullness, termsOf(spotOf("park")).fullness);
+  assert.equal(walletOf(state).hanamaru, before.hanamaru + RULES.shop.earn.spot);
+  assert.equal(metOf(state).outing, true);
+  assert.equal(mapView(state, now(state)).first, false);
+  const next = startTrip(state, now(state), "fountain");
+  assert.equal(next.homeAt - next.leaveAt, 40 * MINUTE);
+
+  // A save from before the first outing was kept: quick if the pet has never been anywhere, usual if it has.
+  const old = fresh({ first: true });
+  delete old.met;
+  assert.equal(mapView(old, START).first, true);
+  old.spots = { pond: { n: 1, event: "frog", stars: 4, dayKey: DAY1 } };
+  assert.equal(mapView(old, START).first, false);
+});
+
+test("a new pet whose first photo is turning into its first evolution stays in", () => {
+  const state = createSave({ name: "モチ", realNow: START, tz: TZ, intro: true });
+  state.intro.first = "queued";
+  assert.equal(codeOf(() => canGo(state, START, "fountain")), "mapTingly");
+  state.intro.first = "done";
+  assert.equal(codeOf(() => canGo(state, START, "fountain")), null);
+  assert.ok(ERRORS.mapTingly);
 });
 
 test("three trips a day, and a fresh three the next morning", () => {

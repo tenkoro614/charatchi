@@ -16,6 +16,7 @@ import { topicOf, mark } from "../public/study/topics.js";
 import { badgeCounts } from "./badges.mjs";
 import { syncOrders, pruneOrders, homeShop } from "./shop.mjs";
 import { syncTrips, pruneTrips, mapView, awayAt, awayUntil, unreadTrips } from "./map.mjs";
+import { FIRSTS, metOf } from "./firsts.mjs";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -65,6 +66,7 @@ export function createSave({ name, realNow, tz, intro = false }) {
     chat: [],
     jobs: [],
     events: [],
+    met: {}, // nothing met yet (firsts.mjs)
   };
   if (intro) {
     state.intro = { step: INTRO_STEPS[0], done: false, first: null };
@@ -736,6 +738,8 @@ export function publicState(state, realNow, providers) {
       upLate,
     },
     intro: state.intro ? { step: state.intro.step, done: state.intro.done, first: state.intro.first ?? null } : null,
+    // What this player has not met yet: an app never opened wears a NEW mark, and the pet speaks of it (firsts.mjs).
+    firsts: FIRSTS.filter((what) => !metOf(state)[what]),
     form: formView(state, currentForm(state)),
     today: dayView(state, today),
     jobs: state.jobs

@@ -236,7 +236,7 @@ That is all. Before `since` the spot does not exist on the map; from that day it
 
 ### 5.1 Opening
 
-- App icon **マップ** (`map-btn`: a drawn folded map with a pin; tile colour `#dff3e4`). **(default)** It is the third icon of the second row of the app grid (どうが ゲーム マップ フリマ), and wears the "new" dot of `public/news.js` until first opened; later the dot returns whenever a new spot has opened.
+- App icon **マップ** (`map-btn`: a drawn folded map with a pin; tile colour `#dff3e4`). **(default)** It is the third icon of the second row of the app grid (どうが ゲーム マップ フリマ), and wears a NEW mark until first opened (`server/firsts.mjs`, like the other apps the first minutes' guide leaves out). During that guide the icon is pale and a tap is answered with "that's for later".
 - It opens a full-height sheet, `<dialog class="sheet tall map" id="map-dialog">`, built by a new module `public/map.js`.
 - The map can be opened at any time, also while the pet sleeps (it is then drawn asleep at home with "Z z z", and no trip can start).
 
@@ -303,7 +303,7 @@ Nothing happens until しゅっぱつ！ is pressed, so a wrong tap costs nothin
 
 ### 6.1 The four times
 
-`public/map/trip.js` holds the pure rules, used by the server and the page alike: `routeOf(spot)`, `walkMin(spot)`, `termsOf(spot)`, `tripTimes`, `phaseOf`, `positionOf`, `plansInside`.
+`public/map/trip.js` holds the pure rules, used by the server and the page alike: `routeOf(spot)`, `walkMin(spot)`, `termsOf(spot)`, `paceOf`, `tripTimes`, `phaseOf`, `positionOf`, `plansInside`.
 
 Times are fixed at the start (`t` = the game time of leaving):
 
@@ -314,7 +314,9 @@ Times are fixed at the start (`t` = the game time of leaving):
 | `departAt` | `arriveAt` + `stay[cat]` |
 | `homeAt` | `departAt` + `walkMin` |
 
-The way back is the same route reversed. With the default numbers the shortest trip takes 30 minutes and the longest (a friend at the far end of the map) about 2 hours 40 minutes.
+The way back is the same route reversed. With the catalogue as it is the shortest trip takes 40 minutes (the fountain) and the longest 2 hours 20 minutes (the lighthouse).
+
+**The first outing is a quick one.** Until the pet has come home from a spot once (`state.met.outing`, `server/firsts.mjs`), it runs: `paceOf(spot, { first: true })` gives a tenth of the walk and of the stay, a minute each at least, so the first trip takes 5 minutes (the fountain) to 14 (the lighthouse) and a new player sees the whole of it, ただいま and memory included, in one sitting. Everything else is the usual: the fee, the おなか it uses, what it gives, the events, the はじめて スタンプ, and the memory still says how far the spot is. A trip called back before it arrives did not happen, so the next is still the first. The map says so: until then the list's sheet carries one line (いきたい ばしょを タップ してね。ぼく ひとりで いってくるよ！), and the route card, above しゅっぱつ！, has the pet say that it will run, that the room will be empty meanwhile, and that よびもどす calls it back.
 
 ### 6.2 Phases
 
@@ -343,6 +345,7 @@ Checked by `canGo(state, t, spotId)` on the server; the card shows the same reas
 | `mapShort` | there is not enough はなまる for the spot's fee | はなまるが あと 1つ たりないよ。また こんど いこうね。 |
 | `mapLate` | `homeAt` would be after `lastHome` (21:00) (§6.7) | いまから いくと ねる じかんに まにあわないよ。あした いこう！ |
 | `mapTired` | `perDay` trips were already reached today | きょうは もう たくさん あるいたよ。あしが ぱんぱん！ |
+| `mapTingly` | a new pet's first photo is turning into its first evolution (`intro.first` is `queued`): it stays in to be seen changing | いま からだが むずむず してるんだ… おでかけは もうすこし まってね。 |
 | `mapNoSpot` | the spot is unknown or not open yet | — |
 
 ごきげん is never a reason to stay home: a sad pet may always go out, and comes back happier.
@@ -429,6 +432,7 @@ The most any trip can need is 24 (the farthest spot, an hour's walk each way).
 | `feeMax` | 3 | the most はなまる a spot may cost |
 | `lastHome` | "21:00" | the latest a trip may end (§6.7) |
 | `perDay` | 3 | reached trips in one day |
+| `firstFaster` | 10 | the first outing's walk and stay are divided by this (§6.1) |
 | `keep` | 300 | finished trips kept in the save (the newest) |
 | `newDays` | 7 | days a new spot wears its ribbon |
 
@@ -451,7 +455,7 @@ The pet sleeps from 22:00 to 07:00. A trip never touches that:
    From 17:00 the card shows it under the button: **きょうは 19:20までに しゅっぱつ してね**. After it, the button gives way to the `mapLate` line.
 3. **Not before it wakes.** A sleeping pet cannot be sent (`mapAsleep`); the earliest trip starts at 07:00.
 4. **Nothing is cut short.** Because of rule 1 there is no "bedtime came while it was out": no forced return, no sleeping at a friend's, no trip across midnight. The pet goes to bed at 22:00 as on any other day, and a trip does not make it sleep earlier or later.
-5. **A newborn kept up on its first night** cannot leave: the trip would end after 21:00.
+5. **A newborn kept up on its first night** (awake for 40 minutes past bedtime to meet its player) may leave, but must be home before it falls asleep: for it, the latest `homeAt` is the end of those 40 minutes, not 21:00. Its quick first outing (§6.1) fits; a second, full-length trip does not.
 6. If the app is closed all evening, the trip still ends at its `homeAt` (§7.5); the pet is home and asleep by 22:00, and the ただいま scene waits for the morning, after any evolution.
 
 ---

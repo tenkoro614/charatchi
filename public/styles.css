@@ -213,6 +213,15 @@ img { max-width: 100%; }
 .zzz span:nth-child(2) { animation-delay: 0.4s; font-size: 1.1rem; }
 .zzz span:nth-child(3) { animation-delay: 0.8s; font-size: 0.9rem; }
 @keyframes zfloat { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-8px); opacity: 1; } }
+/* During the first minutes' guide the apps it leaves out wait: pale, but they answer a tap (public/app.js notYet). */
+.action.later { color: var(--cocoa-soft); }
+.action.later .action-icon { opacity: 0.55; }
+/* An app the player has never opened wears a NEW mark at its top left (the number sits at the top right). */
+.action.is-new::before {
+  content: "NEW"; position: absolute; top: -7px; left: calc(50% - var(--tile) / 2 - 10px); z-index: 1; padding: 1px 6px;
+  border: 2px solid var(--cocoa); border-radius: 10px; background: var(--danger); color: #fff; font-size: 0.6rem; font-weight: 800; line-height: 1.4;
+}
+.action.locked.is-new::before { display: none; }
 .action.locked, .action.locked:disabled { opacity: 1; color: var(--cocoa-soft); }
 .action.locked .action-icon {
   background: #ece6e1; border-color: var(--cocoa-soft); box-shadow: 0 2px 0 var(--cocoa-soft); transform: translateY(2px);
@@ -1658,6 +1667,7 @@ html[data-motion="reduce"] .life-cloud:nth-child(5) { transform: translateX(480p
 .map-skips { display: grid; gap: 2px; padding: 8px 12px; border: 2px dashed var(--cocoa-soft); border-radius: 14px; background: #fff7e0; font-size: 0.82rem; }
 .map-why { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--pink-soft); font-size: 0.86rem; font-weight: 700; line-height: 1.45; }
 .map-why .shop-face { flex: none; }
+.map-hint { margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--pink-soft); font-size: 0.86rem; font-weight: 700; line-height: 1.45; }
 .map-progress { height: 12px; overflow: hidden; border: 2.5px solid var(--cocoa); border-radius: 999px; background: #fff; }
 .map-progress i { display: block; height: 100%; background: #3b8be0; transition: width 0.5s linear; }
 .map-trip-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

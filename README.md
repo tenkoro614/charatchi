@@ -70,6 +70,24 @@ got to is kept in the save (`intro`, moved on with `POST /api/intro`), so a relo
 created through the API without `intro: true`, and pets started over, skip it. Without `FAL_KEY` the pet says it will
 evolve tonight instead.
 
+The guide asks for one thing at a time, so everything else waits. While it runs, the apps it does not ask for
+(マップ, どうが, べんきょう, フリマ, よてい) are pale and answer a tap with "that's for later", and the icons wear no
+numbers. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
+`state.met`; the page is told what is left in `firsts`, and reports with `POST /api/met`):
+
+- an app never opened wears a NEW mark, and on each later visit the pet brings up one of them, once a day;
+- the first はなまる earned after the guide makes the pet say what it is and where it is spent (help lists how it is
+  earned);
+- the guide's last line asks to be sent out from the map before the player leaves, and the pet's **first outing is a
+  quick one**: it runs, so the whole trip takes a tenth of the usual time (5 to 14 minutes instead of 40 to 140) at
+  the same price, and a new player sees it come home with its memory in the same sitting. The route card says so,
+  and that the room will be empty and よびもどす calls it back. A pet kept up on its first night can go too, as long
+  as it is home before it falls asleep; a pet whose first evolution is on its way stays in until it has been seen.
+
+A new pet has enough of everything else to try each app on its first day: おなか 45 (the farthest spot needs 20),
+4 はなまる (3 to start with and 1 for the day's visit; 12 of the 22 things at the フリマ cost 4 or less, and no
+spot costs more than 2), and nothing else is asked for.
+
 No service account or Admin SDK is needed: the browser signs in with Firebase, sends the ID token once, and the server
 checks it against Google's public keys and issues its own HttpOnly session cookie (`SESSION_SECRET`, or a random
 secret saved in `data/.session-secret`). The Firebase web config is public by design; keep `.env` out of git.
@@ -109,6 +127,7 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
 server/   index (entry) · app (HTTP, routes, per-player games) · rules · clock · sim · context · prompts
           plays (a game that was played, as a memory: the facts, and how it felt to the pet)
           llm (Claude) · fal (GPT Image) · images (sharp) · jobs (diary → evolution) · store · auth · errors
+          firsts (what a player has met once: the apps the guide leaves out, はなまる, the first outing)
           notify (what to tell an absent player, and when) · push (Web Push: VAPID + encryption, node:crypto only)
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, the pet's babbling voice, and the mini-games' music, all synthesized; switch in settings)
           coach.js (the pet's own introduction) · login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js

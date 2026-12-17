@@ -23,6 +23,10 @@ export const MAP_RULES = Object.freeze({
   feeMax: 3, // the most はなまる a spot may cost
   lastHome: Object.freeze([21, 0]), // the latest a trip may end: an hour before bed
   perDay: 3, // reached trips in one day
+  // The pet's first outing ever: it is so excited that it runs, so the walk and the time there take a tenth of the
+  // usual (a minute at least), and a new player sees it come home in the same sitting. What the trip costs and
+  // gives is the same.
+  firstFaster: 10,
   keep: 300, // finished trips kept in the save
   newDays: 7, // days a new spot wears its ribbon
 });
@@ -76,9 +80,16 @@ export function termsOf(spot) {
   return { walkMin: walk, stayMin: M.stay[spot.cat], fee: spot.fee ?? base.fee, uses, gives, fullness, need: Math.max(0, -fullness) };
 }
 
-/** The four times of a trip that leaves at `t`. */
-export function tripTimes(spot, t) {
+/** How long the walk one way and the time there take: { walkMin, stayMin }. `first`: the pet's first outing, which it runs. */
+export function paceOf(spot, { first = false } = {}) {
   const { walkMin: walk, stayMin } = termsOf(spot);
+  if (!first) return { walkMin: walk, stayMin };
+  return { walkMin: Math.max(1, Math.round(walk / M.firstFaster)), stayMin: Math.max(1, Math.round(stayMin / M.firstFaster)) };
+}
+
+/** The four times of a trip that leaves at `t`. `first`: the pet's first outing (paceOf). */
+export function tripTimes(spot, t, { first = false } = {}) {
+  const { walkMin: walk, stayMin } = paceOf(spot, { first });
   const arriveAt = t + walk * MINUTE;
   const departAt = arriveAt + stayMin * MINUTE;
   return { leaveAt: t, arriveAt, departAt, homeAt: departAt + walk * MINUTE };

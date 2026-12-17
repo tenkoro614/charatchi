@@ -14,7 +14,7 @@ import { play as sfx } from "./sound.js";
 import { formImage } from "./character.js";
 import { SPOTS, CATEGORIES, AREAS, AREA_LABELS, spotOf, openOn } from "./map/spots.js";
 import { WORLD, ROADS } from "./map/roads.js";
-import { MAP_RULES as M, routeOf, termsOf, tripTimes, phaseOf, positionOf, ratingOf } from "./map/trip.js";
+import { MAP_RULES as M, routeOf, termsOf, paceOf, tripTimes, phaseOf, positionOf, ratingOf } from "./map/trip.js";
 import { MOCHI } from "./shows/feed.js";
 
 const $ = (id) => document.getElementById(id);
@@ -639,8 +639,8 @@ function chips() {
 }
 
 /** What a trip changes, as small marks: the walk, おなか, ごきげん, はなまる. */
-function termMarks(spot, { full = false } = {}) {
-  const terms = termsOf(spot);
+function termMarks(spot, { full = false, pace = null } = {}) {
+  const terms = { ...termsOf(spot), ...pace }; // `pace`: the times of this very trip, when they are not the usual ones
   const node = el("div", "map-terms");
   const mark = (cls, label, value) => {
     const one = el("span", `map-term ${cls}`);
@@ -685,11 +685,13 @@ function listPage() {
   head.setAttribute("aria-expanded", String(view.wide));
   head.append(el("strong", "", t("map.list.count", { n: spots.length })), el("small", "", t(view.wide ? "map.list.close" : "map.list.open")));
   head.addEventListener("click", () => show({ wide: !view.wide }));
-  if (!view.wide) return [head];
-  if (!spots.length) return [head, el("p", "empty", t("map.list.none"))];
+  // Until the pet has been anywhere, the sheet says what the map is for.
+  const hint = mapOf().first && !mapOf().out ? [el("p", "map-hint", t("map.first.hint"))] : [];
+  if (!view.wide) return [head, ...hint];
+  if (!spots.length) return [head, ...hint, el("p", "empty", t("map.list.none"))];
   const list = el("div", "map-list");
   for (const spot of spots) list.append(row(spot));
-  return [head, list];
+  return [head, ...hint, list];
 }
 
 // ------------------------------------------------------------------ the sheet: a spot's card
@@ -798,9 +800,10 @@ function whyNot(spot, now) {
   const map = mapOf();
   if (s.pet.asleep) return t("map.no.asleep");
   if (map.out) return t("map.no.out");
+  if (s.intro?.first === "queued") return t("map.no.tingly");
   if (s.pet.fullness < terms.need) return t("map.no.hungry", { n: terms.need - s.pet.fullness });
   if ((s.shop?.hanamaru ?? 0) < terms.fee) return t("map.no.short", { n: terms.fee - (s.shop?.hanamaru ?? 0) });
-  if (tripTimes(spot, now).homeAt > map.lastHomeAt) return t("map.no.late");
+  if (tripTimes(spot, now, { first: Boolean(map.first) }).homeAt > map.lastHomeAt) return t("map.no.late");
   if (map.left <= 0) return t("map.no.tired");
   return null;
 }
@@ -813,9 +816,10 @@ function stop(time, label, cls = "") {
 
 function routePage(spot) {
   const now = host.now();
-  const terms = termsOf(spot);
-  const times = tripTimes(spot, now);
   const map = mapOf();
+  const first = Boolean(map.first); // the pet's first outing: it runs (trip.js paceOf)
+  const terms = { ...termsOf(spot), ...paceOf(spot, { first }) };
+  const times = tripTimes(spot, now, { first });
   const head = el("div", "map-card-head");
   const title = el("div", "map-card-title");
   title.append(el("h3", "", t("map.route.title", { spot: local(spot.name) })), el("small", "", t("map.route.total", { n: terms.walkMin * 2 + terms.stayMin, time: clock(times.homeAt) })));
@@ -829,9 +833,17 @@ function routePage(spot) {
     stop("", t("map.route.walk", { n: terms.walkMin }), "leg"),
     stop(clock(times.homeAt), t("map.route.home"), "home"),
   );
-  const nodes = [head, steps, termMarks(spot, { full: true })];
+  const nodes = [head, steps, termMarks(spot, { full: true, pace: paceOf(spot, { first }) })];
 
   const why = whyNot(spot, now);
+  // Before its first outing the pet says what is about to happen: it will run, the room will be empty, it can be called.
+  if (first && !why) {
+    const line = el("p", "map-why first");
+    const me = el("span", "shop-face me");
+    me.append(petImage(host.form(), "happy"));
+    line.append(me, el("span", "", t("map.first.run")));
+    nodes.push(line);
+  }
   // The pet's own plans that fall inside the trip: it will skip them (the same ones the server skips).
   const skipped = (map.plans ?? []).filter((plan) => plan.at >= times.leaveAt && plan.at < times.homeAt);
   if (skipped.length && !why) {
