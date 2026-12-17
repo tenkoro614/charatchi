@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#bfe6fa"/>
+<circle cx="60" cy="44" r="20" fill="#ffe08a" stroke="#fff3c4" stroke-width="8"/>
+<rect y="104" width="400" height="90" fill="#7fc4f0"/>
+<rect y="104" width="400" height="14" fill="#6ab6e6"/>
+<path d="M0 152q50-8 100 0t100 0 100 0 100 0v40H0z" fill="#a8dcf7"/>
+<path d="M40 128q8-6 16 0t16 0M180 124q8-6 16 0t16 0M300 132q8-6 16 0t16 0M110 142q8-6 16 0t16 0M240 144q8-6 16 0t16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<path d="M0 178q50-10 100-2t100 0 100-2 100 2v124H0z" fill="#f8e6c2"/>
+<path d="M0 185q50-10 100-2t100 0 100-2 100 2" fill="none" stroke="#edd5a8" stroke-width="5"/>
+<path d="M0 178q50-10 100-2t100 0 100-2 100 2" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<g fill="#ecd3a4"><circle cx="30" cy="220" r="2.5"/><circle cx="140" cy="286" r="2.5"/><circle cx="214" cy="282" r="2.5"/><circle cx="262" cy="206" r="2.5"/><circle cx="386" cy="266" r="2.5"/><circle cx="118" cy="214" r="2.5"/><circle cx="20" cy="284" r="2.5"/></g>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#fffdf8" stroke-width="3">
+<path d="M150 60a12 12 0 0 1 3-23 17 17 0 0 1 32-3 13 13 0 0 1 3 26z"/>
+<path d="M306 46a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z"/>
+</g>
+<path d="M244 76q6-8 12 0 6-8 12 0" fill="none" stroke-width="2.5"/>
+<!-- sandcastle -->
+<path d="M332 172v-26" fill="none" stroke-width="3"/><path d="M332 146l16 6-16 6z" fill="#f59bb0" stroke-width="3"/>
+<path d="M322 206v-34h6v6h8v-6h6v34z" fill="#f3d9a0"/>
+<rect x="310" y="204" width="44" height="34" fill="#f0cf96"/>
+<path d="M288 238v-58h7v7h10v-7h7v58zM352 238v-58h7v7h10v-7h7v58z" fill="#f3d9a0"/>
+<path d="M326 238v-12a6 6 0 0 1 12 0v12z" fill="#c98f62" stroke-width="3"/>
+<path d="M297 200v8M361 200v8" fill="none" stroke-width="3"/>
+<path d="M278 240q54-8 108 0" fill="none" stroke="#e3c58f"/>
+<!-- bucket -->
+<path d="M264 250q10-14 20 0" fill="none" stroke-width="3"/>
+<path d="M262 250h24l-3 20h-18z" fill="#a8dcf7" stroke-width="3"/>
+<!-- shell and starfish -->
+<g stroke-width="3">
+<path d="M60 252l-17-9a19 19 0 0 1 34 0z" fill="#fde1e8"/><path d="M60 250l-8-17M60 250v-20M60 250l8-17" fill="none" stroke-width="2"/>
+<path d="M118 255L121.2 263.6 130.4 264 123.2 269.7 125.6 278.5 118 273.5 110.4 278.5 112.8 269.7 105.6 264 114.8 263.6z" fill="#f9a88a"/>
+</g>
+</g>
+</svg>

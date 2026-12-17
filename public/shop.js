@@ -452,7 +452,7 @@ export function renderShopHome() {
 /** The banner at the top: a box is waiting. It never shows together with the pet's invitation. */
 function renderParcel() {
   const state = host.state();
-  const box = state?.pet && !state.pet.asleep ? state.shop?.boxes?.[0] : null;
+  const box = state?.pet && !state.pet.asleep && !state.pet.away ? state.shop?.boxes?.[0] : null; // a box waits for the pet to be home
   const item = box && itemOf(box.item);
   const wanted = item && !opening && laterFor !== box.order && host.bare() && (!state.plans?.invitation || state.plans.invitation.answered) && $("ticket").hidden;
   const banner = $("parcel");
@@ -491,7 +491,7 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Opens a box with the pet: it hops over and shakes it, the badge pops out, the pet pins it on and says how it feels. */
 export async function openBox(orderId = host.state()?.shop?.boxes?.[0]?.order) {
   const state = host.state();
-  if (!orderId || opening || state?.pet?.asleep || host.busy()) return;
+  if (!orderId || opening || state?.pet?.asleep || state?.pet?.away || host.busy()) return;
   opening = true;
   $("parcel").hidden = true;
   const box = $("stage-box");

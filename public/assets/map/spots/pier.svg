@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#bfe6fa"/>
+<circle cx="64" cy="42" r="20" fill="#ffe08a" stroke="#fff3c4" stroke-width="8"/>
+<rect y="116" width="400" height="184" fill="#7fc4f0"/>
+<rect y="116" width="400" height="14" fill="#6ab6e6"/>
+<path d="M30 150q8-6 16 0t16 0M330 170q8-6 16 0t16 0M24 226q8-6 16 0t16 0M346 240q8-6 16 0t16 0M70 180q8-6 16 0t16 0M290 140q8-6 16 0t16 0M20 284q8-6 16 0t16 0M350 290q8-6 16 0t16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#fffdf8" stroke-width="3">
+<path d="M150 62a12 12 0 0 1 3-23 17 17 0 0 1 32-3 13 13 0 0 1 3 26z"/>
+<path d="M300 52a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z"/>
+</g>
+<!-- far sailboat -->
+<g stroke-width="2.5"><path d="M330 114V88l14 22h-14" fill="#fde1e8"/><path d="M330 110V92l-9 18z" fill="#fffdf8"/><path d="M316 112h32l-5 8h-22z" fill="#f59bb0"/></g>
+<!-- pier -->
+<g fill="#d9a273"><rect x="162" y="128" width="9" height="22" rx="3"/><rect x="229" y="128" width="9" height="22" rx="3"/></g>
+<path d="M70 304L168 140h64l98 164z" fill="#e9b98b"/>
+<path d="M157 158h86M144 180h112M126 208h148M106 242h188M81 282h238" fill="none" stroke="#c98f62" stroke-width="3"/>
+<g fill="#d9a273"><rect x="128" y="150" width="12" height="44" rx="4"/><rect x="260" y="150" width="12" height="44" rx="4"/><rect x="80" y="196" width="18" height="72" rx="5"/><rect x="302" y="196" width="18" height="72" rx="5"/></g>
+<path d="M89 198Q106 194 134 152M311 198Q294 194 266 152M134 152Q150 150 166 130M266 152Q250 150 234 130" fill="none" stroke-width="2.5"/>
+<!-- life ring -->
+<circle cx="89" cy="230" r="13" fill="#fffdf8"/>
+<circle cx="89" cy="230" r="9" fill="none" stroke="#f0586a" stroke-width="7" stroke-dasharray="7.07" stroke-linecap="butt"/>
+<circle cx="89" cy="230" r="13" fill="none" stroke-width="3"/>
+<circle cx="89" cy="230" r="5" fill="#d9a273" stroke-width="3"/>
+<!-- mooring post -->
+<path d="M290 254q22 2 30 26" fill="none" stroke="#c98f62" stroke-width="3"/>
+<path d="M270 264v-24h18v24z" fill="#a9a5c0"/>
+<rect x="265" y="232" width="28" height="10" rx="5" fill="#c9c4d8"/>
+<path d="M270 252h18" fill="none" stroke="#f3d9a0" stroke-width="3"/>
+</g>
+</svg>

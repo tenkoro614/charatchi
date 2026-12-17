@@ -18,7 +18,8 @@
 //           counts as seen for the number the moment it starts, though the memory of it comes only at its half)
 //   study   the topics whose exam has not been passed yet
 //   diary   the days whose diary came out and has not been opened: one per day, not one per memory. Opening the
-//           diary reads them all (POST /api/diary/read keeps the last day read as state.diaryRead)
+//           diary reads them all (POST /api/diary/read keeps the last day read as state.diaryRead). Plus the outings
+//           that came home since it was last opened (map.mjs unreadTrips)
 //   plans   today's plans that are still ahead, the player's and the pet's alike; it falls as each one's time passes
 //           or it is kept, and is 0 again by bedtime
 //   shop    the boxes that have arrived and are waiting to be opened (shop.mjs)
@@ -31,8 +32,8 @@ export const BADGES = Object.freeze([
   { app: "play", awake: true, count: (state, { played }) => GAMES.filter((game) => !played[game]).length },
   { app: "watch", awake: true, count: (state) => SHOW_IDS.filter((id) => !state.watched?.[id] && !state.opened?.[id]).length },
   { app: "study", awake: true, count: (state) => TOPIC_IDS.filter((id) => !state.study?.[id]?.passed).length },
-  { app: "diary", awake: false, count: (state, { diaryKeys }) => diaryKeys.filter((key) => key > (state.diaryRead ?? "")).length },
-  { app: "plans", awake: false, count: (state, { plansToday }) => plansToday.filter((plan) => plan.status === "planned").length },
+  { app: "diary", awake: false, count: (state, { diaryKeys, trips }) => diaryKeys.filter((key) => key > (state.diaryRead ?? "")).length + (trips ?? 0) },
+  { app: "plans", awake: false, count: (state, { plansToday }) => plansToday.filter((plan) => plan.status === "planned" && plan.kind !== "outing").length },
   { app: "shop", awake: true, count: (state, { boxes }) => boxes?.length ?? 0 },
 ]);
 

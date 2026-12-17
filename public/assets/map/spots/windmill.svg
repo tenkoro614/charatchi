@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<g id="b"><path d="M0 0v-62" fill="none"/><rect x="1" y="-60" width="15" height="44" fill="#fffdf8" stroke-width="3"/><path d="M1-49h15M1-38h15M1-27h15M8.5-60v44" fill="none" stroke-width="2"/></g>
+<g id="t"><path d="M0 26V6" fill="none" stroke="#6bb47a" stroke-width="3.5"/><path d="M0 26q-10-3-11-15 9 2 11 15zM0 26q10-3 11-15-9 2-11 15z" fill="#8fd19e" stroke-width="2.5"/><path d="M-7 2v-10l3.5 4 3.5-6 3.5 6 3.5-4v10a7 7 0 0 1-14 0z" stroke-width="3"/></g>
+</defs>
+<rect width="400" height="300" fill="#bfe6fa"/>
+<circle cx="344" cy="40" r="20" fill="#ffe08a" stroke="#fff3c4" stroke-width="8"/>
+<path d="M0 150q100-14 200-6t200-8v20H0z" fill="#a9dfc4"/>
+<!-- dead-straight tulip rows, far -->
+<rect y="150" width="400" height="40" fill="#8fd19e"/>
+<rect y="152" width="400" height="6" fill="#f28b8b"/><rect y="161" width="400" height="7" fill="#ffe08a"/><rect y="171" width="400" height="8" fill="#f9b7c6"/><rect y="182" width="400" height="8" fill="#d8cdf4"/>
+<path d="M0 188h400v112H0z" fill="#c9ecb0"/>
+<path d="M0 197h140M260 197h140" fill="none" stroke="#f28b8b" stroke-width="7" stroke-dasharray=".1 10" stroke-linecap="round"/>
+<path d="M186 250l4-8 4 8M226 284l4-8 4 8M160 290l4-8 4 8M240 212l4-8 4 8" fill="none" stroke="#a5d88a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#fffdf8" stroke-width="3">
+<path d="M190 60a12 12 0 0 1 3-23 17 17 0 0 1 32-3 13 13 0 0 1 3 26z"/>
+<path d="M270 92a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z"/>
+</g>
+<!-- windmill -->
+<path d="M56 186l14-86h36l14 86z" fill="#fff0d8"/>
+<path d="M64 102q24-34 48 0z" fill="#e8966a"/>
+<path d="M54 146h68" fill="none" stroke-width="9"/><path d="M54 146h68" fill="none" stroke="#e9b98b" stroke-width="3.5"/>
+<path d="M80 186v-16a8 8 0 0 1 16 0v16z" fill="#a9dfc4" stroke-width="3"/>
+<rect x="82" y="118" width="12" height="14" rx="6" fill="#bfe3f7" stroke-width="3"/>
+<g transform="translate(88 92) rotate(24)"><use href="#b"/><use href="#b" transform="rotate(90)"/><use href="#b" transform="rotate(180)"/><use href="#b" transform="rotate(270)"/></g>
+<circle cx="88" cy="92" r="6" fill="#ffe08a" stroke-width="3"/>
+<!-- near tulip rows -->
+<g fill="#f28b8b"><use href="#t" x="18" y="218"/><use href="#t" x="46" y="218"/><use href="#t" x="74" y="218"/><use href="#t" x="102" y="218"/><use href="#t" x="130" y="218"/><use href="#t" x="270" y="218"/><use href="#t" x="298" y="218"/><use href="#t" x="326" y="218"/><use href="#t" x="354" y="218"/><use href="#t" x="382" y="218"/></g>
+<g fill="#ffe08a"><use href="#t" x="18" y="256"/><use href="#t" x="46" y="256"/><use href="#t" x="74" y="256"/><use href="#t" x="102" y="256"/><use href="#t" x="130" y="256"/><use href="#t" x="270" y="256"/><use href="#t" x="298" y="256"/><use href="#t" x="326" y="256"/><use href="#t" x="354" y="256"/><use href="#t" x="382" y="256"/></g>
+</g>
+</svg>

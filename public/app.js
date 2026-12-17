@@ -17,6 +17,7 @@ import { initStudy, openStudy, closeStudy } from "./study.js";
 import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
 import { initInvite, renderInvite, planKept, acceptInvite } from "./invite.js";
 import { initShop, openShop, closeShop, renderShopHome, renderThings } from "./shop.js";
+import { initMap, openMap, renderMapHome, snapshot } from "./map.js";
 import { byNewest, GAME_RELEASED } from "./news.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
@@ -715,22 +716,6 @@ function renderBadges() {
   }
 }
 
-/**
- * The icons' pages, as on a phone's home screen: the apps on the first, せってい on the second. A swipe changes the
- * page (the row scrolls and snaps); the dots under it say which one shows, and change it too.
- */
-function initPages() {
-  const pages = $("actions");
-  const dots = [...document.querySelectorAll("#page-dots button")];
-  const shown = () => Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
-  const mark = () => dots.forEach((dot, i) => dot.setAttribute("aria-selected", String(i === shown())));
-  pages.addEventListener("scroll", mark, { passive: true });
-  for (const dot of dots) {
-    dot.addEventListener("click", () => pages.scrollTo({ left: Number(dot.dataset.page) * pages.clientWidth, behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth" }));
-  }
-  mark();
-}
-
 /** よてい on the home screen: the icon shows today's date. */
 function renderPlans() {
   const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
@@ -746,7 +731,7 @@ let planSpoken = 0; // when the pet last said something about the calendar by it
  */
 function speakOfPlans() {
   const plans = state.plans;
-  if (!plans || state.pet.asleep || plans.invitation || !homeIsBare() || Date.now() - planSpoken < 20_000) return;
+  if (!plans || state.pet.asleep || state.pet.away || plans.invitation || !homeIsBare() || Date.now() - planSpoken < 20_000) return;
   if (plans.greet) {
     planSpoken = Date.now();
     const { count, title } = plans.greet;
@@ -773,7 +758,7 @@ function remindPlans() {
   const now = gameNow();
   const since = planChecked ?? now;
   planChecked = now;
-  if (state.pet.asleep) return;
+  if (state.pet.asleep || state.pet.away) return;
   const due = (state.plans?.today ?? []).find((p) => p.remindAt != null && p.remindAt > since && p.remindAt <= now);
   if (!due) return;
   // A plan of the pet's own that it does by itself, or its cheer, is said in its own words.
@@ -816,6 +801,7 @@ function renderHint() {
   if (active) text = t(active.step === "drawing" ? "hint.drawing" : active.kind === "first" ? "hint.first" : "hint.writing");
   else if (failed) text = t("hint.failed");
   else if (pet.asleep) text = t(pet.evolutionWaiting ? "hint.asleepEvolve" : "hint.asleep", { wake: state.rules.wakeHour, until: until() });
+  else if (pet.away && state.map?.out) text = t("hint.away", { time: fmtTime(state.map.out.homeAt).split(" ")[1] });
   else if (pet.upLate) text = t("hint.upLate", { until: until() });
   else if (fresh > 0 && Date.now() < evolveHintUntil) text = t("hint.evolveTonight", { n: fresh, sleep: state.rules.sleepHour });
   hint.textContent = text;
@@ -843,24 +829,27 @@ function render() {
   remindPlans();
   renderInvite();
   renderShopHome();
+  renderMapHome();
   speakOfPlans();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
+  // What needs the pet is locked while it sleeps, and while it is out on the map (public/map.js).
+  const gone = pet.asleep || pet.away;
   for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn"), $("shop-btn")]) {
-    btn.classList.toggle("locked", pet.asleep);
-    btn.disabled = pet.asleep;
+    btn.classList.toggle("locked", gone);
+    btn.disabled = gone;
   }
-  if (pet.asleep) setTalking(false);
-  feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
-  playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
+  if (gone) setTalking(false);
+  feedBtn.classList.toggle("attention", !gone && (pet.status === "hungry" || pet.status === "both"));
+  playBtn.classList.toggle("attention", !gone && (pet.status === "bored" || pet.status === "both"));
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
   renderBadges();
 
   const input = $("chat-input");
   input._i18nParams = { name: pet.name };
-  input.disabled = pet.asleep || busy;
-  $("chat-send").disabled = pet.asleep || busy;
-  const placeholder = pet.asleep ? t("chat.asleep", { name: pet.name }) : t("chat.placeholder", { name: pet.name });
+  input.disabled = gone || busy;
+  $("chat-send").disabled = gone || busy;
+  const placeholder = pet.asleep ? t("chat.asleep", { name: pet.name }) : pet.away ? t("chat.away", { name: pet.name }) : t("chat.placeholder", { name: pet.name });
   input.placeholder = placeholder;
   input.setAttribute("aria-label", placeholder);
 
@@ -913,9 +902,16 @@ async function poll(quick = false) {
 }
 
 let changeRefreshAt = 0;
+let tripRefreshAt = 0;
 setInterval(() => {
   if (!state?.pet || $("home").hidden) return;
   renderClock();
+  // The pet's outing is over: ask at once, so it walks in on time.
+  const homeAt = state.map?.out?.homeAt;
+  if (homeAt && gameNow() >= homeAt && tripRefreshAt !== homeAt && !busy) {
+    tripRefreshAt = homeAt;
+    poll(true);
+  }
   if (state.pet.asleep || state.pet.upLate) renderHint(); // it counts down to waking (or to bed)
   if (gameNow() >= state.clock.nextChangeAt && changeRefreshAt !== state.clock.nextChangeAt && !busy) {
     changeRefreshAt = state.clock.nextChangeAt;
@@ -979,7 +975,7 @@ function tapLines() {
 }
 
 async function onTap() {
-  if (!state?.pet || busy || cutscenePlaying) return;
+  if (!state?.pet || busy || cutscenePlaying || state.pet.away) return;
   lastInteraction = Date.now();
   if (state.pet.asleep) {
     burst(["💤"], { count: 2 });
@@ -1014,7 +1010,7 @@ async function onTap() {
 // ------------------------------------------------------------------ idle chatter
 
 setInterval(() => {
-  if (!state?.pet || busy || cutscenePlaying || document.hidden || $("home").hidden) return;
+  if (!state?.pet || busy || cutscenePlaying || document.hidden || $("home").hidden || state.pet.away) return;
   if (coach.running() || barOwner) return; // the pet is in the middle of asking for something
   if (document.querySelector("dialog[open]")) return;
   if (Date.now() - lastInteraction < 25_000) return;
@@ -1644,8 +1640,9 @@ function photoCard(m) {
 function activityCard(a) {
   const card = el("article", `memory-card play ${a.tone ?? ""}`);
   card.dataset.kind = a.kind;
-  const sign = el("span", "play-tile");
-  sign.append(icon(a.icon ?? "star"));
+  // An outing's memory is a snapshot: the spot's picture with the pet in it, as it looked that day (public/map.js).
+  const sign = a.kind === "outings" ? snapshot({ photo: a.image, stand: a.stand, found: a.found }, journalData?.forms.find((f) => f.id === a.form) ?? state.form) : el("span", "play-tile");
+  if (a.kind !== "outings") sign.append(icon(a.icon ?? "star"));
   const body = el("div");
   body.append(
     el("strong", "", local(a.title)),
@@ -2270,7 +2267,25 @@ function bindUi() {
     hop: () => motion("hop", 600),
     onState: (next) => apply(next),
   });
-  initPages();
+  $("map-btn").addEventListener("click", () => {
+    if (!state?.pet || busy || coach.running()) return;
+    lastInteraction = Date.now();
+    openMap();
+  });
+  initMap({
+    state: () => state,
+    now: gameNow,
+    form: () => shownForm ?? state.form,
+    bare: homeIsBare,
+    busy: () => busy || coach.running() || cutscenePlaying,
+    say: (text, ms) => say(text, { ms }),
+    react: (mood) => petView.react(mood, 3500),
+    hop: () => motion("hop", 600),
+    toast,
+    delta: floatDelta,
+    onState: (next) => apply(next),
+    stale: () => (journalData = null), // an outing's memory is new
+  });
   initPlans({
     form: () => shownForm ?? state.form,
     name: () => state.pet.name,
@@ -2278,6 +2293,11 @@ function bindUi() {
     todayPlans: () => state.plans?.today ?? [],
     invitation: () => (state.pet.asleep ? null : state.plans?.invitation ?? null),
     join: (plan) => acceptInvite(plan),
+    // An outing on the map: its row opens the map.
+    outing: () => {
+      closePlans();
+      openMap();
+    },
     // A delivery of the shop: its row opens the order there.
     delivery: (plan) => {
       closePlans();

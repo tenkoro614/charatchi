@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#cdeefb"/>
+<path d="M0 44V14q30-20 60-4 30-22 64-2 36-18 70 2 30-20 64-2 34-20 70 0 36-16 72 4v34z" fill="#8fd19e"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- cliff -->
+<path d="M-6 36q80-10 166-4l-6 126H-6zM406 36q-80-10-166-4l6 126h160z" fill="#cbc6d9"/>
+<path d="M40 70l14 22-8 24M110 60l-8 30 10 30M300 62l10 28-8 26M360 74l-12 20 6 26" fill="none" stroke="#aaa4c0" stroke-width="3"/>
+<path d="M-6 36q80-10 166-4-2 14-20 10-14 10-30 0-16 10-34 0-16 12-36 2-20 10-46 2zM406 36q-80-10-166-4 2 14 20 10 14 10 30 0 16 10 34 0 16 12 36 2 20 10 46 2z" fill="#8fd19e"/>
+<!-- waterfall -->
+<path d="M160 30h80l6 122h-92z" fill="#a8dcf7"/>
+<path d="M178 44v84M200 40v96M222 44v84M189 70v40M211 66v44" fill="none" stroke="#fff" stroke-width="3"/>
+<!-- pool -->
+<path d="M36 160c0-22 80-30 164-30s164 8 164 30-70 28-164 28S36 182 36 160z" fill="#7fc4f0"/>
+<path d="M70 164q10-4 20 0M110 176q12-4 24 0M270 174q12-4 24 0M312 160q10-4 20 0" fill="none" stroke="#d6f0fb" stroke-width="3"/>
+<!-- rainbow in the spray -->
+<g fill="none" stroke-width="5" stroke-linecap="butt" opacity=".85">
+<path d="M224 150a44 44 0 0 1 88 0" stroke="#f59bb0"/><path d="M229 150a39 39 0 0 1 78 0" stroke="#ffe08a"/><path d="M234 150a34 34 0 0 1 68 0" stroke="#a9dfc4"/><path d="M239 150a29 29 0 0 1 58 0" stroke="#a8c8f0"/>
+</g>
+<path d="M156 152a10 10 0 0 1 6-18 14 14 0 0 1 26-4 14 14 0 0 1 26 0 14 14 0 0 1 24 4 10 10 0 0 1 6 18z" fill="#fff" stroke-width="2.5"/>
+<g fill="#fff" stroke="none"><circle cx="150" cy="122" r="3"/><circle cx="254" cy="118" r="3"/><circle cx="262" cy="134" r="2.5"/><circle cx="142" cy="138" r="2.5"/></g>
+</g>
+<!-- bank -->
+<path d="M0 192q200-10 400 0v108H0z" fill="#b9e6a8"/>
+<path d="M130 240l4-8 4 8M262 280l4-8 4 8M110 284l4-8 4 8M290 226l4-8 4 8" fill="none" stroke="#8fd19e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- mossy rocks -->
+<path d="M26 214q-8-36 24-44t48 16q10 20-6 28z" fill="#cbc6d9"/>
+<path d="M22 196q-2-24 28-26t44 14q-18 10-36 2-18 12-36 10z" fill="#8fd19e"/>
+<path d="M374 214q8-36-24-44t-48 16q-10 20 6 28z" fill="#cbc6d9"/>
+<path d="M378 196q2-24-28-26t-44 14q18 10 36 2 18 12 36 10z" fill="#8fd19e"/>
+<path d="M76 236q-2-16 14-16t16 16zM300 240q-2-14 12-14t14 14z" fill="#cbc6d9" stroke-width="3"/>
+<!-- ferns -->
+<g fill="#7cc88f" stroke-width="3"><path d="M10 300q-8-40 14-60 6 34-14 60zM22 300q10-30 36-36-4 28-36 36z"/><path d="M390 300q8-40-14-60-6 34 14 60zM378 300q-10-30-36-36 4 28 36 36z"/></g>
+</g>
+</svg>

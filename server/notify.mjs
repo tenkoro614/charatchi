@@ -4,6 +4,7 @@ import { RULES } from "./rules.mjs";
 import { isAsleep } from "./clock.mjs";
 import { planNotice } from "./plans.mjs";
 import { shopNotice } from "./shop.mjs";
+import { tripNotice, awayAt } from "./map.mjs";
 
 /** The page asks the server every 15 s while it is on screen; longer than this without a visit means "away". */
 export const AWAY_MS = 45_000;
@@ -62,6 +63,9 @@ export function collectNotices(state, realNow) {
   // おかいもの: a box arrived (shop.mjs). Said once.
   const box = shopNotice(state, state.sim.t, { send: away });
   if (box) notices.push(box);
+  // マップ: the pet came home from an outing (map.mjs). Said once.
+  const trip = tripNotice(state, state.sim.t, { send: away });
+  if (trip) notices.push(trip);
 
   const fresh = state.events.filter((e) => eventNumber(e.id) > push.event);
   push.event = Math.max(push.event, state.seq);
@@ -75,7 +79,7 @@ export function collectNotices(state, realNow) {
 
   const pet = state.pet;
   for (const meter of ["fullness", "happiness"]) if (pet[meter] >= RULES.low + REARM) push.low[meter] = false;
-  if (away && !isAsleep(state.sim.t, state.clock.tz)) {
+  if (away && !isAsleep(state.sim.t, state.clock.tz) && !awayAt(state, state.sim.t)) {
     const hungry = pet.fullness < RULES.low && !push.low.fullness;
     const bored = pet.happiness < RULES.low && !push.low.happiness;
     if (hungry) push.low.fullness = true;
@@ -100,6 +104,7 @@ const WORDS = {
     planCheer: (n, _f, p) => [`${n}が おうえんしてるよ`, p.line],
     planInvite: (n, _f, p) => [`${n}から おさそい`, p.line],
     shopArrived: (n, _f, p) => [`${n}より：にもつが とどいたよ！`, `「${p.title}」が とどいたよ。いっしょに あけよう！`],
+    tripBack: (n, _f, p) => [`${n}が かえってきたよ`, `ただいま！ ${p.title}の おもいでが できたよ。`],
     planMorning: (n, _f, p) => ["きょうの よてい", p.count > 1 ? `きょうは よていが ${p.count}つ あるよ。まずは「${p.title}」。` : `きょうは「${p.title}」の ひ！`],
   },
   en: {
@@ -114,6 +119,7 @@ const WORDS = {
     planCheer: (n, _f, p) => [`${n} is cheering for you`, p.line],
     planInvite: (n, _f, p) => [`${n} invites you`, p.line],
     shopArrived: (n, _f, p) => [`${n}: a parcel is here!`, `“${p.title}” has arrived. Let's open it together!`],
+    tripBack: (n, _f, p) => [`${n} is home`, `I'm back! I made a memory at ${p.title}.`],
     planMorning: (n, _f, p) => ["Today's plans", p.count > 1 ? `You have ${p.count} plans today. First: “${p.title}”.` : `Today is “${p.title}” day!`],
   },
 };
@@ -131,6 +137,7 @@ const DELIVERY = {
   planMorning: { ttl: 6 * 3600, topic: "plan" },
   planCheer: { ttl: 2 * 3600, topic: "plan" },
   shopArrived: { ttl: 6 * 3600, topic: "shop" },
+  tripBack: { ttl: 3 * 3600, topic: "map" },
   planInvite: { ttl: 2 * 3600, topic: "plan" },
 };
 // Where tapping a notice takes the player (public/sw.js; the page opens that sheet).

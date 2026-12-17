@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><path id="a" d="M0 0h34v16a17 8 0 0 1-34 0z"/></defs>
+<rect width="400" height="300" fill="#bfe6fa"/>
+<path d="M0 188h400v112H0z" fill="#f4e6d6"/>
+<path d="M0 220h400M0 258h400M60 188v32M340 188v32M30 220v38M100 220v38M300 220v38M370 220v38M70 258v42M330 258v42" fill="none" stroke="#e6d2bc" stroke-width="2.5"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M74 34a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z" fill="#fffdf8" stroke-width="3"/>
+<path d="M300 30a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z" fill="#fffdf8" stroke-width="3"/>
+<!-- building -->
+<rect x="36" y="50" width="328" height="138" rx="6" fill="#ffe9d2"/>
+<circle cx="200" cy="34" r="19" fill="#fffdf8"/>
+<path d="M200 23l2.7 7.3 7.8.3-6.1 4.8 2.1 7.5-6.5-4.3-6.5 4.3 2.1-7.5-6.1-4.8 7.8-.3z" fill="#ffe08a" stroke-width="2.5"/>
+<rect x="28" y="44" width="344" height="16" rx="7" fill="#f9b7c6"/>
+<g fill="#bfe3f7"><rect x="54" y="70" width="60" height="30" rx="6"/><rect x="128" y="70" width="60" height="30" rx="6"/><rect x="212" y="70" width="60" height="30" rx="6"/><rect x="286" y="70" width="60" height="30" rx="6"/></g>
+<path d="M64 92l14-14M138 92l14-14M222 92l14-14M296 92l14-14" fill="none" stroke="#fff" stroke-width="3"/>
+<!-- shop windows -->
+<rect x="50" y="142" width="88" height="38" rx="5" fill="#d9f0fb"/>
+<rect x="262" y="142" width="88" height="38" rx="5" fill="#d9f0fb"/>
+<g stroke-width="2.5">
+<rect x="64" y="158" width="22" height="18" fill="#f59bb0"/><path d="M75 158v18M64 166h22" fill="none"/><path d="M75 158q-8-9-10-1zM75 158q8-9 10-1z" fill="#ffe08a"/>
+<circle cx="112" cy="166" r="10" fill="#ffe08a"/><path d="M103 162q9 5 18 0" fill="none"/>
+<path d="M288 164q-10-10-4-18 8 6 4 18zM288 164q10-8 14-2-6 6-14 2z" fill="#8fd19e"/><path d="M279 164h18l-3 12h-12z" fill="#e8966a"/>
+<path d="M320 176v-14M314 176h12" fill="none"/><path d="M310 162l4-14h12l4 14z" fill="#d8cdf4"/>
+</g>
+<!-- glass doors with the escalator inside -->
+<rect x="152" y="138" width="96" height="50" rx="5" fill="#e6f5fc"/>
+<path d="M160 186l58-30h24v8h-20l-46 22z" fill="#c9c4d8" stroke-width="2.5"/>
+<path d="M176 178v8M190 171v8M204 164v9M158 174l56-29h28" fill="none" stroke-width="2.5"/>
+<path d="M200 138v50M193 160v10M207 160v10" fill="none" stroke-width="3"/>
+<!-- awning -->
+<use href="#a" x="30" y="110" fill="#f59bb0"/><use href="#a" x="64" y="110" fill="#fffdf8"/><use href="#a" x="98" y="110" fill="#f59bb0"/><use href="#a" x="132" y="110" fill="#fffdf8"/><use href="#a" x="166" y="110" fill="#f59bb0"/><use href="#a" x="200" y="110" fill="#fffdf8"/><use href="#a" x="234" y="110" fill="#f59bb0"/><use href="#a" x="268" y="110" fill="#fffdf8"/><use href="#a" x="302" y="110" fill="#f59bb0"/><use href="#a" x="336" y="110" fill="#fffdf8"/>
+<!-- balloons -->
+<path d="M22 198L14 118M22 198L34 104M22 198L28 138M378 198L386 118M378 198L366 104M378 198L372 138" fill="none" stroke-width="2"/>
+<rect x="15" y="196" width="14" height="9" rx="3" fill="#d8cdf4" stroke-width="3"/><rect x="371" y="196" width="14" height="9" rx="3" fill="#d8cdf4" stroke-width="3"/>
+<g stroke-width="3">
+<ellipse cx="14" cy="104" rx="12" ry="14" fill="#f9b7c6"/><ellipse cx="34" cy="90" rx="12" ry="14" fill="#ffe08a"/><ellipse cx="28" cy="124" rx="12" ry="14" fill="#a8dcf7"/>
+<ellipse cx="386" cy="104" rx="12" ry="14" fill="#a9dfc4"/><ellipse cx="366" cy="90" rx="12" ry="14" fill="#f9b7c6"/><ellipse cx="372" cy="124" rx="12" ry="14" fill="#ffe08a"/>
+</g>
+<path d="M9 98q2-5 6-6M29 84q2-5 6-6M23 118q2-5 6-6M381 98q2-5 6-6M361 84q2-5 6-6M367 118q2-5 6-6" fill="none" stroke="#fff" stroke-width="2.5"/>
+</g>
+</svg>

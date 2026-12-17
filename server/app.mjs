@@ -8,7 +8,7 @@ import { RULES, DAY, stageForAge } from "./rules.mjs";
 import { gameTime, setSpeed, settleTurbo, catchUpTarget, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
-  createSave, advance, publicState, journalView, readDiary as markDiaryRead, openWatch, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
+  createSave, advance, settleTrips, publicState, journalView, readDiary as markDiaryRead, openWatch, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
   assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf, liveDayKey, queueFirstEvolution, INTRO_STEPS,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
@@ -18,6 +18,7 @@ import { personaContext, describeGame } from "./context.mjs";
 import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter, markLater, markSeen, mayReact, whenFrom } from "./plans.mjs";
 import { playRecord, playNames } from "./plays.mjs";
 import { earn, shopView, placeOrder, cancelOrder, openOrder, setThing } from "./shop.mjs";
+import { startTrip, callBack, markTripSeen, readTrips } from "./map.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
   PLAY_SCHEMA, playSystem, playUser, readPlayNote,
@@ -693,6 +694,29 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { shop: shopView(state, state.sim.t), state: view(player) });
       }
 
+      // マップ (map.mjs, public/map.js): the pet leaves for a spot, is called back, and its homecoming was shown.
+      case "POST /api/map/go": {
+        const state = requireState(player);
+        const trip = startTrip(state, state.sim.t, body.to);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { trip: trip.id, state: view(player) });
+      }
+
+      case "POST /api/map/back": {
+        const state = requireState(player);
+        const trip = callBack(state, state.sim.t);
+        settleTrips(state, state.sim.t);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { trip: trip.id, reached: trip.reached, state: view(player) });
+      }
+
+      case "POST /api/map/seen": {
+        const state = requireState(player);
+        markTripSeen(state, body.trip);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
+      }
+
       // Study: a lesson to watch and an exam to sit, per topic (public/study/, public/study.js).
       case "GET /api/study": {
         const state = requireState(player);
@@ -754,6 +778,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/diary/read": {
         const state = requireState(player);
         markDiaryRead(state);
+        readTrips(state, state.sim.t); // and the outings that came home (map.mjs)
         await player.store.save(state);
         return send(res, 200, { state: view(player) });
       }

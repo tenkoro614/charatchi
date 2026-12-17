@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><g id="p"><path d="M0 0Q-30-36-64-2Q-30-13 0 0zM0 0Q30-36 64-2Q30-13 0 0zM0 0Q-22-44-54-38Q-28-22 0 0zM0 0Q22-44 54-38Q28-22 0 0zM0 0Q-10-38 8-54Q13-26 0 0z"/><circle cx="-5" cy="7" r="6" fill="#c98f62" stroke-width="3"/><circle cx="7" cy="8" r="6" fill="#c98f62" stroke-width="3"/></g></defs>
+<rect width="400" height="300" fill="#ffebcc"/>
+<rect y="100" width="400" height="70" fill="#ffd9b4"/>
+<circle cx="50" cy="128" r="26" fill="#fff3c4" stroke="#fff9e2" stroke-width="9"/>
+<!-- dunes -->
+<path d="M0 156q60-36 130-10 50-24 110-2 80-36 160 6v40H0z" fill="#efc68c"/>
+<path d="M8 170v-14h8v-12h8v-12h10v12h8v12h8v14zM352 172v-12h7v-10h9v10h7v12z" fill="#e9bd84"/>
+<path d="M0 172q100-20 200-4t200-4v30H0z" fill="#f4d49e"/>
+<path d="M0 184q200-8 400 0v116H0z" fill="#f9e6c0"/>
+<path d="M16 240q12-6 24 0t24 0M292 262q12-6 24 0t24 0M84 282q12-6 24 0t24 0" fill="none" stroke="#ecd0a0" stroke-width="3" stroke-linecap="round"/>
+<g fill="#ecd0a0"><circle cx="126" cy="218" r="2.5"/><circle cx="270" cy="222" r="2.5"/><circle cx="372" cy="282" r="2.5"/><circle cx="22" cy="288" r="2.5"/><circle cx="264" cy="286" r="2.5"/></g>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- flag -->
+<path d="M200 30V6" fill="none" stroke-width="3"/><path d="M200 6l22 7-22 7z" fill="#f59bb0" stroke-width="3"/>
+<!-- steps -->
+<rect x="178" y="30" width="44" height="30" fill="#f8e0ac"/>
+<rect x="150" y="58" width="100" height="34" fill="#f3d39a"/>
+<rect x="118" y="90" width="164" height="34" fill="#f8e0ac"/>
+<rect x="86" y="122" width="228" height="34" fill="#f3d39a"/>
+<rect x="54" y="154" width="292" height="32" fill="#f8e0ac"/>
+<path d="M182 76h20M222 68h16M136 100h22M232 108h26M104 132h24M150 146h20M262 134h30M72 164h26M120 176h22M270 166h24M312 176h20" fill="none" stroke="#e0bd82" stroke-width="3"/>
+<!-- doorway -->
+<path d="M178 186v-30a22 22 0 0 1 44 0v30z" fill="#b9855c"/>
+<path d="M187 186v-28a13 13 0 0 1 26 0v28z" fill="#5a3a2c" stroke="none"/>
+<!-- palm -->
+<path d="M342 206q4-58-14-108h14q22 52 24 108z" fill="#e3b07c"/>
+<path d="M342 176h22M338 148h20M332 122h17" fill="none" stroke="#c08a64" stroke-width="3"/>
+<use href="#p" x="334" y="96" fill="#7cc79a"/>
+<path d="M286 52a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z" fill="#fffdf8" stroke-width="3"/>
+<!-- stones and jars -->
+<path d="M14 224q2-16 18-16t20 16z" fill="#e9dccb" stroke-width="3"/>
+<path d="M56 232q1-10 11-10t12 10z" fill="#e9dccb" stroke-width="3"/>
+<path d="M304 240q-8-4-8-14t8-14h14q8 4 8 14t-8 14z" fill="#e8966a" stroke-width="3"/>
+<path d="M303 212v-7h16v7" fill="#e8966a" stroke-width="3"/>
+</g>
+</svg>

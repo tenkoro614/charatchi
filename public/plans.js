@@ -111,9 +111,11 @@ function row(plan) {
     mark.title = t("plans.state.done");
     node.append(mark);
   }
-  if (plan.status === "missed") node.append(el("span", "plans-missed", t("plans.state.missed")));
+  // A plan the pet skipped because it was out on the map is not one it failed at.
+  if (plan.status === "missed") node.append(el("span", `plans-missed${plan.skipped ? " skipped" : ""}`, t(plan.skipped ? "plans.state.skipped" : "plans.state.missed")));
   if (plan.kind === "delivery") node.querySelector(".plans-time").replaceChildren(icon("box"));
-  node.addEventListener("click", () => (plan.kind === "delivery" ? host.delivery(plan) : plan.owner === "player" ? openForm(plan) : openPetPlan(plan)));
+  if (plan.kind === "outing") node.querySelector(".plans-who").replaceChildren(icon("footprint"), host.name());
+  node.addEventListener("click", () => (plan.kind === "delivery" ? host.delivery(plan) : plan.kind === "outing" ? host.outing(plan) : plan.owner === "player" ? openForm(plan) : openPetPlan(plan)));
   return node;
 }
 
@@ -297,7 +299,7 @@ function openPetPlan(plan) {
   $("pet-plan-title").textContent = local(plan.title);
   $("pet-plan-when").textContent = `${dayName(plan.dayKey)} ${timeText(plan.time)}`;
   $("pet-plan-why").textContent = local(plan.status === "planned" ? plan.why : plan.line);
-  const state = plan.stop ? "plans.pet.stopping" : plan.status === "done" ? "plans.pet.done" : plan.status === "missed" ? "plans.pet.missed" : null;
+  const state = plan.stop ? "plans.pet.stopping" : plan.status === "done" ? "plans.pet.done" : plan.status === "missed" ? (plan.skipped ? "plans.pet.skipped" : "plans.pet.missed") : null;
   $("pet-plan-state").textContent = state ? t(state) : "";
   $("pet-plan-state").hidden = !state;
   $("pet-plan-stop").hidden = plan.status !== "planned" || plan.past || plan.stop;

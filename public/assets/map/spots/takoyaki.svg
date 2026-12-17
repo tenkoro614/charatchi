@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<path id="a" d="M0 0h28.9v8a14.45 8 0 0 1-28.9 0z"/>
+<g id="n"><path d="M0-20v6" fill="none" stroke-width="2"/><ellipse rx="11" ry="13"/><path d="M-5-13h10M-5 13h10" fill="none" stroke-width="4"/></g>
+</defs>
+<rect width="400" height="300" fill="#b9b4e6"/>
+<rect y="120" width="400" height="70" fill="#f6c3bd"/>
+<rect y="104" width="400" height="22" fill="#d9bbd6"/>
+<g fill="#fff3a8"><circle cx="24" cy="70" r="2"/><circle cx="60" cy="96" r="1.5"/><circle cx="372" cy="84" r="2"/><circle cx="340" cy="62" r="1.5"/></g>
+<path d="M0 190v-30q26-18 52 0 20-12 40 2v28zM308 190v-28q22-14 42 0 26-16 50 2v26z" fill="#a39ed2"/>
+<path d="M0 186h400v114H0z" fill="#e9dcc8"/>
+<ellipse cx="200" cy="234" rx="140" ry="36" fill="#f4eadb"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- paper lanterns on a string -->
+<path d="M-5 10Q200 46 405 10" fill="none" stroke-width="2.5"/>
+<!-- stall -->
+<rect x="92" y="92" width="216" height="50" fill="#fff0c9"/>
+<path d="M92 142V92M308 142V92" fill="none" stroke-width="11"/><path d="M92 142V92M308 142V92" fill="none" stroke="#e9b98b" stroke-width="5"/>
+<rect x="86" y="150" width="228" height="36" fill="#f9b7c6"/>
+<g fill="#fffdf8" stroke-width="2.5"><circle cx="130" cy="168" r="7"/><circle cx="200" cy="168" r="7"/><circle cx="270" cy="168" r="7"/></g>
+<rect x="76" y="140" width="248" height="12" rx="5" fill="#e9b98b"/>
+<!-- griddle of takoyaki -->
+<path d="M104 140l10-24h92l10 24z" fill="#8d8aa3"/>
+<g fill="#e9b06a" stroke-width="2.5"><circle cx="124" cy="123" r="6.5"/><circle cx="139" cy="123" r="6.5"/><circle cx="154" cy="123" r="6.5"/><circle cx="169" cy="123" r="6.5"/><circle cx="184" cy="123" r="6.5"/><circle cx="198" cy="123" r="6.5"/><circle cx="119" cy="133" r="6.5"/><circle cx="136" cy="133" r="6.5"/><circle cx="153" cy="133" r="6.5"/><circle cx="170" cy="133" r="6.5"/><circle cx="187" cy="133" r="6.5"/><circle cx="203" cy="133" r="6.5"/></g>
+<path d="M117 131q2-2 4 0M134 131q2-2 4 0M151 131q2-2 4 0M168 131q2-2 4 0M185 131q2-2 4 0M201 131q2-2 4 0" fill="none" stroke="#8d5f44" stroke-width="2"/>
+<path d="M150 106q-5-7 0-14M172 108q5-7 0-14" fill="none" stroke="#fff" stroke-width="4"/>
+<!-- small globe -->
+<path d="M256 140h28M270 140v-8" fill="none"/>
+<circle cx="270" cy="116" r="15" fill="#a8dcf7"/>
+<path d="M262 106q8-2 10 4t-6 8q-6-2-4-12zM274 120q6-2 8 2-2 6-8 4z" fill="#a9dfc4" stroke-width="2"/>
+<path d="M256 124a16 16 0 0 0 28-2" fill="none" stroke-width="2.5"/>
+<!-- sauce pot -->
+<path d="M230 140v-14h14v14z" fill="#c98f62" stroke-width="3"/><path d="M240 126l5-12" fill="none" stroke-width="3"/>
+<!-- striped roof -->
+<path d="M70 92l20-44h220l20 44z" fill="#fffdf8"/>
+<g fill="#f28b8b" stroke-width="3"><path d="M90 48h24.4L98.9 92H70z"/><path d="M138.9 48h24.4l-6.6 44h-28.9z"/><path d="M187.8 48h24.4l2.2 44h-28.8z"/><path d="M236.7 48h24.4l11.1 44h-28.9z"/><path d="M285.6 48H310l20 44h-28.9z"/></g>
+<g stroke-width="3"><use href="#a" x="70" y="92" fill="#f28b8b"/><use href="#a" x="98.9" y="92" fill="#fffdf8"/><use href="#a" x="127.8" y="92" fill="#f28b8b"/><use href="#a" x="156.7" y="92" fill="#fffdf8"/><use href="#a" x="185.6" y="92" fill="#f28b8b"/><use href="#a" x="214.4" y="92" fill="#fffdf8"/><use href="#a" x="243.3" y="92" fill="#f28b8b"/><use href="#a" x="272.2" y="92" fill="#fffdf8"/><use href="#a" x="301.1" y="92" fill="#f28b8b"/></g>
+<path d="M70 92l20-44h220l20 44z" fill="none"/>
+<g stroke-width="3"><use href="#n" x="20" y="34" fill="#f28b8b"/><use href="#n" x="56" y="39" fill="#ffe08a"/><use href="#n" x="344" y="39" fill="#ffe08a"/><use href="#n" x="380" y="34" fill="#f28b8b"/><use href="#n" transform="translate(140 41) scale(.7)" fill="#f9b7c6"/><use href="#n" transform="translate(260 41) scale(.7)" fill="#f9b7c6"/></g>
+</g>
+</svg>
