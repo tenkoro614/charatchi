@@ -570,7 +570,7 @@ test("the routes: go, the locks while it is out, back, seen", async () => {
 test("the page: the map's icon, its screen, its words in both languages, and every drawing it names", async () => {
   const { dictionaries } = await import("../public/i18n.js");
   const html = read("index.html");
-  for (const id of ["map-btn", "map-dialog", "map-view", "map-world", "map-roads", "map-pins", "map-search", "map-chips", "map-sheet-body", "away", "away-sign", "away-note-1", "away-back", "trip-snap", "trip-prop"]) {
+  for (const id of ["map-btn", "map-dialog", "map-view", "map-world", "map-roads", "map-life", "map-pins", "map-glow", "map-search", "map-chips", "map-sheet-body", "away", "away-sign", "away-note-1", "away-back", "trip-snap", "trip-prop"]) {
     assert.ok(html.includes(`id="${id}"`), `#${id}`);
   }
   const source = read("map.js");
@@ -587,6 +587,18 @@ test("the page: the map's icon, its screen, its words in both languages, and eve
   const app = new Set([...read("assets/icons.svg").matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]));
   for (const id of ["home", "tinymap", ...Object.keys(CATEGORIES).map((cat) => `prop-${cat}`)]) assert.ok(own.has(id), `map icon ${id}`);
   for (const id of ["map", "footprint", "arrow-left", "hanamaru"]) assert.ok(app.has(id), `icon ${id}`);
+  // What moves on the map, and what a tap leaves behind.
+  const life = [...source.matchAll(/(?:thing|passing)\("([a-z]+)"/g)].map((m) => m[1]);
+  assert.ok(life.length >= 6);
+  for (const kind of [...life, "heart", "leaf", "flake"]) assert.ok(own.has(`life-${kind}`), `map icon life-${kind}`);
+  // Every spot stands on the map as its own small building; none of them is drawn with letters, pictures from outside, or styles.
+  const sprite = read("assets/map/landmarks.svg");
+  const buildings = new Set([...sprite.matchAll(/<symbol id="lm-([^"]+)" viewBox="0 0 64 64"/g)].map((m) => m[1]));
+  for (const id of ["home", "windmill-blades", ...SPOTS.map((spot) => spot.id)]) assert.ok(buildings.has(id), `landmark ${id}`);
+  assert.ok(!/<(text|image|style|script|use|linearGradient|radialGradient|filter|clipPath|mask|pattern)\b/.test(sprite), "landmarks are plain shapes");
+  assert.ok(!EMOJI.test(sprite));
+  // The friend who stands beside a friend's place has a picture.
+  for (const spot of SPOTS.filter((s) => s.friend)) assert.ok(existsSync(new URL(`../public/fighters/${spot.friend}/idle.webp`, import.meta.url)), `friend ${spot.friend}`);
   const { SFX } = await import("../public/sound.js");
   for (const name of [...source.matchAll(/sfx\((?:[^"()]*\? )?"([a-z0-9]+)"(?: : "([a-z0-9]+)")?/g)].flatMap((m) => [m[1], m[2]].filter(Boolean))) assert.ok(SFX[name], `sound ${name}`);
 });

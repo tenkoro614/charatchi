@@ -1,8 +1,9 @@
 // マップ, the town map (docs/map-spec.md). The rules are the server's (server/map.mjs); what a trip needs and gives
 // is worked out by public/map/trip.js, which the server reads too, so the card here and the check there agree.
 //
-// The screen: a map to drag and zoom, pins for the spots (public/map/spots.js), a search bar and chips, and a sheet
-// at the bottom with one of four views: the list, a spot's card, the way there, the trip under way.
+// The screen: a picture map to drag and zoom. Every spot (public/map/spots.js) stands on it as a small building, with
+// its friend beside it; clouds, a sailboat, gulls and butterflies move over it, and the ground answers a tap.
+// A search bar and chips float on top; the sheet at the bottom has the list, a spot's card, the way there, the trip.
 // On the home screen: the pet leaving (いってきます), the empty room with its signboard and note, and the pet
 // coming home (ただいま) with a snapshot that flies into おもいで.
 import { api } from "./api.js";
@@ -24,7 +25,7 @@ const ZOOM = [1, 3];
 const CHIPS = ["all", "nature", "shop", "play", "friend", "new"];
 
 let host = null; // { state(), now(), form(), bare(), busy(), say(text, ms), react(mood), hop(), toast(text), delta(kind, n), onState(state), stale() } from app.js
-let view = { page: "list", spot: null, chip: "all", query: "", wide: false };
+let view = { page: "list", spot: null, chip: "all", query: "", wide: false, via: "pin" }; // via: how the card was opened, from its "pin" or from the "list"
 let cam = { x: WORLD.home[0], y: WORLD.home[1], z: 1.5 };
 let shift = { x: 0, y: 0 }; // where the world is drawn: its top-left corner on the screen
 let builtFor = null; // the day the pins on the map were made for
@@ -61,6 +62,18 @@ function mapIcon(id, cls = "mi") {
   svg.setAttribute("aria-hidden", "true");
   const use = document.createElementNS(SVG, "use");
   use.setAttribute("href", `/assets/map/icons.svg#${id}`);
+  svg.append(use);
+  return svg;
+}
+
+/** A landmark: the small building that stands on the map for a spot (public/assets/map/landmarks.svg). */
+function landmark(id, cls = "lm") {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", cls);
+  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG, "use");
+  use.setAttribute("href", `/assets/map/landmarks.svg#lm-${id}`);
   svg.append(use);
   return svg;
 }
@@ -146,9 +159,11 @@ function drawRoads(spots) {
   for (const spot of spots) pieces.push([spot.road === "home" ? WORLD.home : ROADS[spot.road].at, spot.at, "lane"]);
   const edge = document.createElementNS(SVG, "g");
   const top = document.createElementNS(SVG, "g");
+  const stitch = document.createElementNS(SVG, "g");
   for (const [a, b, by] of pieces) {
     edge.append(line(a, b, `road-edge ${by}`));
     top.append(line(a, b, `road ${by}`));
+    if (by === "walk") stitch.append(line(a, b, "road-stitch"));
   }
   const way = document.createElementNS(SVG, "polyline");
   way.setAttribute("id", "map-way");
@@ -156,7 +171,34 @@ function drawRoads(spots) {
   const walked = document.createElementNS(SVG, "polyline");
   walked.setAttribute("id", "map-walked");
   walked.setAttribute("class", "way walked");
-  svg.replaceChildren(edge, top, way, walked);
+  svg.replaceChildren(edge, top, stitch, way, walked);
+}
+
+// Where smoke or steam rises from a landmark, in % of its picture.
+const PUFFS = { home: [70, 12], bakery: [70, 10], panda: [50, 30], ramen: [50, 18] };
+
+/** A landmark with what moves on it: the windmill's sails, smoke and steam, the lighthouse's lamp, the friend who lives there. */
+function art(id, friend = null) {
+  const box = el("span", "pin-art");
+  box.append(landmark(id));
+  if (id === "windmill") box.append(landmark("windmill-blades", "lm lm-blades"));
+  if (id === "lighthouse") box.append(el("span", "lm-beam"));
+  const puff = PUFFS[id];
+  for (let i = 0; puff && i < 3; i += 1) {
+    const node = el("span", "lm-puff");
+    node.style.left = `${puff[0]}%`;
+    node.style.top = `${puff[1]}%`;
+    node.style.animationDelay = `${i * -1.1}s`;
+    box.append(node);
+  }
+  if (friend) {
+    const img = el("img", "lm-friend");
+    img.src = `/fighters/${friend}/idle.webp`;
+    img.alt = "";
+    img.draggable = false;
+    box.append(img);
+  }
+  return box;
 }
 
 function pin(spot) {
@@ -167,10 +209,13 @@ function pin(spot) {
   node.style.left = `${spot.at[0] / 10}%`;
   node.style.top = `${spot.at[1] / 10}%`;
   node.style.setProperty("--c", CATEGORIES[spot.cat].color);
-  const drop = el("span", "pin-drop");
-  drop.append(mapIcon(`pin-${CATEGORIES[spot.cat].icon}`));
-  node.append(drop, el("span", "pin-name", local(spot.name)));
-  node.addEventListener("click", () => !moved && show({ page: "spot", spot: spot.id, wide: false }));
+  const picture = art(spot.id, spot.friend);
+  node.append(picture, el("span", "pin-name", local(spot.name)));
+  node.addEventListener("click", () => {
+    if (moved) return;
+    replay(picture, "boing");
+    show({ page: "spot", spot: spot.id, wide: false, via: "pin" });
+  });
   return node;
 }
 
@@ -188,16 +233,25 @@ function build() {
     return node;
   });
   $("map-areas").replaceChildren(...areas);
-  const home = el("span", "map-home");
+  const home = el("button", "map-home");
+  home.type = "button";
   home.style.left = `${WORLD.home[0] / 10}%`;
   home.style.top = `${WORLD.home[1] / 10}%`;
-  home.append(mapIcon("home"), el("span", "pin-name", t("map.home")));
+  const house = art("home");
+  home.append(house, el("span", "pin-name", t("map.home")));
+  home.addEventListener("click", () => {
+    if (moved) return;
+    replay(house, "boing");
+    sfx("pon");
+    burst([WORLD.home[0], WORLD.home[1] - 34], "heart", 4);
+  });
   const pet = el("span", "map-pet");
   pet.id = "map-pet";
   const body = el("span", "map-pet-body");
   body.append(petImage());
   pet.append(body);
   $("map-pins").replaceChildren(home, ...spots.map(pin), pet);
+  buildLife();
 }
 
 const kana = (text) => text.toLowerCase().replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
@@ -218,6 +272,7 @@ function markPins() {
     const spot = spotOf(node.dataset.spot);
     node.classList.toggle("dim", !wanted(spot));
     node.classList.toggle("been", Boolean(visitOf(spot.id)));
+    node.classList.toggle("new", isNew(spot));
     node.classList.toggle("on", view.spot === spot.id && view.page !== "list");
     node.classList.toggle("goal", out?.to === spot.id);
     node.setAttribute("aria-label", `${local(spot.name)} ${local(CATEGORIES[spot.cat].name)}`);
@@ -272,7 +327,11 @@ function place({ glide = false } = {}) {
   const world = $("map-world");
   world.classList.toggle("glide", glide && !still());
   world.style.transform = `translate(${shift.x}px, ${shift.y}px) scale(${k})`;
+  // Names keep their size; the buildings grow a little as the map comes closer, so that far away they do not crowd.
+  const grow = 0.8 + 0.36 * (cam.z - 1);
   world.style.setProperty("--inv", String(1 / k));
+  world.style.setProperty("--lm", String(grow / k));
+  world.style.setProperty("--name", String(1 / grow));
   world.dataset.zoom = cam.z >= 2.4 ? "3" : cam.z >= 1.6 ? "2" : "1";
 }
 
@@ -329,7 +388,15 @@ function bindMap() {
     if (pts.length === 1) {
       const dx = pts[0].x - from.pts[0].x;
       const dy = pts[0].y - from.pts[0].y;
-      if (Math.hypot(dx, dy) > 6) moved = true;
+      if (!moved && Math.hypot(dx, dy) > 6) {
+        moved = true;
+        // The map is being moved: a spot's card gets out of the way (the way to a spot stays, to be looked along).
+        if (view.page === "spot") {
+          dismiss();
+          start();
+          return;
+        }
+      }
       if (!moved) return;
       const k = base * cam.z;
       cam.x = from.cam.x - dx / k;
@@ -355,8 +422,13 @@ function bindMap() {
     const { left, y0 } = frame();
     zoomAt(event.clientX - left, event.clientY - y0, cam.z * (event.deltaY < 0 ? 1.15 : 1 / 1.15));
   }, { passive: false });
+  surface.addEventListener("click", (event) => {
+    if (moved || event.target.closest(".map-pin, .map-home, .life-tap")) return;
+    if (carded()) return dismiss(); // a tap on the map puts the card away
+    poke(worldAt(event.clientX, event.clientY));
+  });
   surface.addEventListener("dblclick", (event) => {
-    if (event.target.closest(".map-pin")) return;
+    if (event.target.closest(".map-pin, .map-home, .life-tap")) return;
     const { left, y0 } = frame();
     zoomAt(event.clientX - left, event.clientY - y0, cam.z * 1.6, { glide: true });
   });
@@ -377,6 +449,175 @@ function bindMap() {
   $("map-zoom-out").addEventListener("click", () => zoomBy(1 / 1.5));
   $("map-here").addEventListener("click", flyToPet);
   window.addEventListener("resize", () => $("map-dialog").open && place());
+}
+
+// ------------------------------------------------------------------ the map: what lives on it
+
+const PETALS = ["#f59bb0", "#ffe08a", "#fffdf8", "#d8cdf4", "#f2994a"];
+const LEAVES = ["#6cc39b", "#59b36b", "#f2994a", "#ffe08a"];
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+const between = (a, b) => a + Math.random() * (b - a);
+const beyond = (x, y, at, r) => Math.hypot(x - at[0], y - at[1]) > r;
+
+/** The place of the world under a point of the screen. */
+function worldAt(px, py) {
+  const { base, left, y0 } = frame();
+  const k = base * cam.z;
+  return [(px - left - shift.x) / k, (py - y0 - shift.y) / k];
+}
+
+/** What kind of ground a place is (as public/assets/map/world.svg draws it). */
+function groundAt(x, y) {
+  if (!beyond(x, y, [560, 615], 24)) return "pond";
+  if (x > 872 && beyond(x, y, [860, 150], 70) && beyond(x, y, [900, 480], 30)) return "sea";
+  if (!beyond(x, y, [170, 170], 115)) return "snow";
+  if (x < 300 && y > 290 && y < 700) return "forest";
+  return "land";
+}
+
+/** One thing of the life layer: a drawing at a place of the world, sized in the world's units. */
+function thing(kind, cls, at, size, { tap = null, layer = "map-life" } = {}) {
+  const node = el(tap ? "button" : "span", `life ${cls}`);
+  if (tap) {
+    node.type = "button";
+    node.tabIndex = -1;
+    node.classList.add("life-tap");
+    node.addEventListener("click", () => !moved && tap(node));
+  }
+  node.style.left = `${at[0]}px`;
+  node.style.top = `${at[1]}px`;
+  node.style.width = `${size}px`;
+  const body = el("span", "life-body");
+  if (kind) body.append(mapIcon(`life-${kind}`));
+  node.append(body);
+  $(layer).append(node);
+  return node;
+}
+
+/** A thing that is there for a moment (a splash, a leaf, a heart) and takes itself away. */
+function passing(kind, cls, at, size, ms) {
+  const node = thing(kind, cls, at, size);
+  setTimeout(() => node.remove(), still() ? 600 : ms);
+  return node;
+}
+
+function ripple(at) {
+  passing(null, "life-ripple", at, 30, 900);
+}
+
+/** A fish jumps out of the water and back. */
+function jump(at) {
+  passing("fish", "life-fish", at, 22, 1000);
+  setTimeout(() => ripple(at), 700);
+}
+
+/** Small things fly out from a place: leaves, snowflakes, hearts. */
+function burst(at, kind, n, colours = null) {
+  for (let i = 0; i < n; i += 1) {
+    const node = passing(kind, "life-bit", at, kind === "heart" ? 13 : 10, 900);
+    const angle = (Math.PI * 2 * i) / n + between(-0.4, 0.4);
+    node.style.setProperty("--dx", `${Math.cos(angle) * between(16, 30)}px`);
+    node.style.setProperty("--dy", `${Math.sin(angle) * between(10, 22) - 16}px`);
+    if (colours) node.style.color = any(colours);
+  }
+}
+
+/** A flower comes up where the ground was tapped, and stays a while (twelve at most). */
+function sprout(at) {
+  const node = passing("flower", "life-flower", at, 18, 9000);
+  node.style.color = any(PETALS);
+  const flowers = $("map-life").querySelectorAll(".life-flower");
+  if (flowers.length > 12) flowers[0].remove();
+}
+
+/** The ground answers a tap: a splash and sometimes a fish, snowflakes, falling leaves, a flower. */
+function poke([x, y]) {
+  const ground = groundAt(x, y);
+  if (ground === "sea" || ground === "pond") {
+    ripple([x, y]);
+    if (ground === "sea" && Math.random() < 0.45) jump([x + 14, y - 4]);
+    sfx("plop");
+  } else if (ground === "snow") {
+    burst([x, y], "flake", 6);
+    sfx("slip");
+  } else if (ground === "forest" && Math.random() < 0.5) {
+    burst([x, y], "leaf", 5, LEAVES);
+    sfx("swish");
+  } else {
+    sprout([x, y]);
+    sfx("pon");
+  }
+}
+
+/** A cloud that is tapped rains, and a flower grows where the rain fell. */
+function rain(cloud) {
+  const box = cloud.getBoundingClientRect();
+  const [x, y] = worldAt(box.left + box.width / 2, box.bottom);
+  replay(cloud.firstChild, "squish");
+  sfx("cloud");
+  for (let i = 0; i < 6; i += 1) {
+    const drop = passing("drop", "life-drop", [x + between(-34, 34), y - 8], 7, 1300);
+    drop.style.animationDelay = `${i * 0.09}s`;
+  }
+  if (groundAt(x, y + 46) === "land") setTimeout(() => sprout([x + between(-16, 16), y + 46]), 800);
+}
+
+/** What moves on the map, made once: clouds, a sailboat, gulls, a balloon, butterflies by day, fireflies by night. */
+function buildLife() {
+  if ($("map-life").childElementCount) return;
+  for (const [y, size, seconds, delay] of [[86, 120, 150, -20], [255, 90, 115, -70], [505, 105, 135, -100], [760, 84, 100, -45], [905, 110, 160, -130]]) {
+    const cloud = thing("cloud", "life-cloud", [0, y], size, { tap: rain });
+    cloud.style.animationDuration = `${seconds}s`;
+    cloud.style.animationDelay = `${delay}s`;
+  }
+  thing("boat", "life-boat", [938, 250], 44, {
+    tap: (boat) => {
+      const box = boat.getBoundingClientRect();
+      const [x, y] = worldAt(box.left + box.width / 2, box.top + box.height / 2);
+      replay(boat.firstChild, "hop");
+      jump([x - 30, y + 12]);
+      sfx("plop");
+    },
+  });
+  thing("balloon", "life-balloon", [392, 150], 38, {
+    tap: (balloon) => {
+      replay(balloon.firstChild, "lift");
+      sfx("hoi");
+    },
+  });
+  const loop = (node, rx, ry, seconds, delay) => {
+    node.style.setProperty("--rx", `${rx}px`);
+    node.style.setProperty("--ry", `${ry}px`);
+    node.style.animationDuration = `${seconds}s`;
+    node.style.animationDelay = `${delay}s`;
+    return node;
+  };
+  for (const [at, rx, ry, seconds, delay] of [[[800, 330], 70, 34, 17, 0], [[840, 690], 54, 40, 21, -8], [[905, 120], 46, 22, 14, -3]]) {
+    loop(thing("gull", "life-gull life-loop", at, 30), rx, ry, seconds, delay);
+  }
+  for (const [at, rx, ry, seconds, delay, colour] of [[[318, 715], 26, 14, 9, 0, "#f59bb0"], [[228, 852], 30, 16, 11, -4, "#ffe08a"], [[452, 430], 20, 12, 8, -2, "#d8cdf4"], [[590, 640], 22, 12, 10, -6, "#fffdf8"], [[590, 300], 24, 14, 12, -9, "#f2994a"]]) {
+    loop(thing("butterfly", "life-butterfly life-loop life-day", at, 16), rx, ry, seconds, delay).style.color = colour;
+  }
+  for (const [x, y, delay] of [[95, 370, 0], [150, 430, -3], [205, 505, -5], [120, 560, -1], [245, 600, -4], [170, 660, -6], [70, 500, -2], [230, 360, -7], [300, 760, -3], [560, 640, -5]]) {
+    const fly = thing(null, "life-fly life-loop", [x, y], 5, { layer: "map-glow" });
+    loop(fly, between(10, 22), between(8, 16), between(7, 12), delay);
+  }
+}
+
+/** The light on the map follows the pet's clock: dawn, day, evening, dusk, night. */
+function daylight() {
+  const hour = new Date(host.now() + (state()?.clock?.tzOffsetMin ?? 0) * MINUTE).getUTCHours();
+  const time = hour >= 5 && hour < 7 ? "dawn" : hour >= 7 && hour < 16 ? "day" : hour >= 16 && hour < 19 ? "evening" : hour >= 19 && hour < 21 ? "dusk" : "night";
+  if ($("map-dialog").dataset.time !== time) $("map-dialog").dataset.time = time;
+}
+
+let nextFish = 0;
+/** Now and then a fish jumps somewhere out at sea. */
+function seaLife() {
+  if (still() || Date.now() < nextFish) return;
+  nextFish = Date.now() + between(4000, 9000);
+  const at = [between(890, 985), between(240, 930)];
+  if (groundAt(...at) === "sea") jump(at);
 }
 
 // ------------------------------------------------------------------ the sheet: the list
@@ -429,7 +670,7 @@ function row(spot) {
   const visit = visitOf(spot.id);
   if (visit) node.append(el("span", "badge-tag map-been", t("map.been", { n: visit.n })));
   else if (isNew(spot)) node.append(el("span", "badge-tag new-badge", "NEW"));
-  node.addEventListener("click", () => show({ page: "spot", spot: spot.id, wide: false }));
+  node.addEventListener("click", () => show({ page: "spot", spot: spot.id, wide: false, via: "list" }));
   return node;
 }
 
@@ -458,6 +699,30 @@ function backButton(to) {
   return button;
 }
 
+/** The × on a card: back to the map, with the list folded. */
+function closeButton() {
+  const button = el("button", "icon-btn small map-x");
+  button.type = "button";
+  button.setAttribute("aria-label", t("common.close"));
+  button.append(icon("close"));
+  button.addEventListener("click", dismiss);
+  return button;
+}
+
+const carded = () => view.page === "spot" || view.page === "route";
+/** Puts the card away. The map stays where it is. */
+function dismiss() {
+  if (!carded()) return;
+  const before = { ...shift };
+  show({ page: "list", spot: null, wide: false }, { stay: true });
+  // The sheet is lower now, so the middle of the free part moved: the camera is told, and the picture does not jump.
+  const { w, h, base, top, bottom } = frame();
+  const k = base * cam.z;
+  cam.x = (w / 2 - before.x) / k;
+  cam.y = (top + (h - top - bottom) / 2 - before.y) / k;
+  place();
+}
+
 function review(who, n, words, mine = false) {
   const node = el("div", `shop-review${mine ? " mine" : ""}`);
   const head = el("div", "shop-review-head");
@@ -477,7 +742,9 @@ function spotPage(spot) {
   kind.style.setProperty("--c", CATEGORIES[spot.cat].color);
   kind.append(el("i"), `${local(CATEGORIES[spot.cat].name)} · ${local(AREAS[spot.area])}`);
   title.append(el("h3", "", local(spot.name)), rating(spot), kind);
-  head.append(backButton({ page: "list", wide: true }), title);
+  // A card opened from the list goes back to the list; one opened from its place on the map only closes.
+  if (view.via === "list") head.append(backButton({ page: "list", wide: true }));
+  head.append(title, closeButton());
 
   const photo = el("div", "map-photo");
   const img = el("img");
@@ -548,7 +815,7 @@ function routePage(spot) {
   const head = el("div", "map-card-head");
   const title = el("div", "map-card-title");
   title.append(el("h3", "", t("map.route.title", { spot: local(spot.name) })), el("small", "", t("map.route.total", { n: terms.walkMin * 2 + terms.stayMin, time: clock(times.homeAt) })));
-  head.append(backButton({ page: "spot" }), title);
+  head.append(backButton({ page: "spot" }), title, closeButton());
 
   const steps = el("ol", "map-stops");
   steps.append(
@@ -657,7 +924,7 @@ function tripPage(out) {
 
 // ------------------------------------------------------------------ the sheet: which view
 
-function show(next = {}) {
+function show(next = {}, { stay = false } = {}) {
   const before = view;
   view = { ...view, ...next };
   if (!$("map-dialog").open) return;
@@ -687,7 +954,7 @@ function show(next = {}) {
     const mid = [(WORLD.home[0] + spot.at[0]) / 2, (WORLD.home[1] + spot.at[1]) / 2];
     const span = Math.max(Math.abs(WORLD.home[0] - spot.at[0]), Math.abs(WORLD.home[1] - spot.at[1]), ...route.map((p) => Math.abs(p.at[1] - mid[1]) * 2));
     requestAnimationFrame(() => flyTo(far ? mid : spot.at, far ? clamp(420 / Math.max(120, span), 1, 2.4) : Math.max(cam.z, 1.8)));
-  } else requestAnimationFrame(() => place({ glide: true }));
+  } else if (!stay) requestAnimationFrame(() => place({ glide: true }));
 }
 
 /** The trip ended while the map was open: the pet is at the door. */
@@ -707,6 +974,8 @@ function tick() {
   if (!$("map-dialog").open) return;
   const out = mapOf().out;
   placePet();
+  daylight();
+  seaLife();
   if (!out) return;
   const now = host.now();
   const text = tripLine(out, now);
@@ -923,6 +1192,7 @@ export function openMap({ spot = null } = {}) {
   cam = { x: at[0], y: at[1], z: 1.5 };
   show();
   place();
+  daylight();
   clearInterval(ticker);
   ticker = setInterval(tick, 500);
 }

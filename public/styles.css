@@ -1408,7 +1408,7 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 /* The screen: the map fills it; the search bar and chips float on top, the sheet rises from the bottom. */
 dialog.mapapp {
   width: min(480px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0 auto; padding: 0; border: 0;
-  background: #c8ecac; color: var(--cocoa); overflow: hidden;
+  background: #dcf0fb; color: var(--cocoa); overflow: hidden; /* the sky at the top of the map goes on behind the search bar */
 }
 dialog.mapapp[open] { animation: slideUp 0.25s ease-out; }
 .map-view { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -1432,37 +1432,155 @@ dialog.mapapp[open] { animation: slideUp 0.25s ease-out; }
 .way.going { animation: wayMarch 0.9s linear infinite; }
 @keyframes wayMarch { to { stroke-dashoffset: -13; } }
 
+/* A stitched line down the middle of a road, as on a toy map. */
+.road-stitch { stroke: #ecd6a6; stroke-width: 1.6; stroke-dasharray: 5 8; }
+
+/* What stands on the map. A spot is a small building (public/assets/map/landmarks.svg) standing on its place:
+   --lm makes it a little bigger as the map comes closer, --name keeps its nameplate the same size. */
 .map-pin, .map-home, .map-pet, .map-area { position: absolute; transform: translate(-50%, -100%) scale(var(--inv)); transform-origin: 50% 100%; }
-.map-pin { z-index: 2; display: grid; justify-items: center; padding: 0; border: 0; background: none; pointer-events: auto; touch-action: none; transition: opacity 0.2s; }
-.pin-drop {
-  display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 7px; border: 2.5px solid #fff; border-radius: 50% 50% 50% 4px;
-  background: var(--c); transform: rotate(-45deg); box-shadow: -2px 2px 4px rgba(60, 35, 25, 0.35);
+.map-pin, .map-home {
+  z-index: 2; width: 64px; height: 64px; padding: 0; border: 0; background: none; pointer-events: auto; touch-action: none; cursor: pointer;
+  transform: translate(-50%, -90%) scale(var(--lm)); transform-origin: 50% 90%; transition: opacity 0.2s, filter 0.2s; -webkit-tap-highlight-color: transparent;
 }
-.pin-drop .mi { width: 17px; height: 17px; transform: rotate(45deg); }
+.pin-art { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 90%; }
+.lm { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1px #fffdf8) drop-shadow(0 0 1px #fffdf8); }
+.pin-art.boing { animation: lmBoing 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes lmBoing { 0% { transform: scale(1.18, 0.78); } 45% { transform: scale(0.9, 1.14) translateY(-5px); } 100% { transform: none; } }
+/* The windmill's sails turn on its hub (at 32,20 of the picture; the sails are drawn about 32,32). */
+.lm-blades { top: -18.75%; filter: none; animation: lmSpin 7s linear infinite; }
+@keyframes lmSpin { to { transform: rotate(360deg); } }
+/* Smoke from a chimney, steam from a pot. */
+.lm-puff { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: 0; animation: lmPuff 3.3s ease-out infinite; pointer-events: none; }
+@keyframes lmPuff { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.4); } 18% { opacity: 0.9; } 100% { opacity: 0; transform: translate(calc(-50% + 7px), -22px) scale(1.5); } }
+/* The friend who lives there stands beside the door and bobs. */
+.lm-friend { position: absolute; right: -36%; bottom: -8%; width: 74%; max-width: none; pointer-events: none; transform-origin: 50% 90%; animation: lmBob 1.7s ease-in-out infinite; filter: drop-shadow(0 0 1px #fffdf8) drop-shadow(0 0 1px #fffdf8); }
+@keyframes lmBob { 0%, 100% { transform: none; } 50% { transform: translateY(-2px) scale(1.03, 0.97); } }
+.map-pin.on .lm-friend { animation: lmWave 0.5s ease-in-out infinite; }
+@keyframes lmWave { 0%, 100% { transform: rotate(-7deg); } 50% { transform: translateY(-4px) rotate(7deg); } }
+/* The lighthouse's lamp sweeps the sea once the sun is low. */
+.lm-beam {
+  display: none; position: absolute; left: 50%; top: 20%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, rgba(255, 240, 150, 0.95) 0 42deg, transparent 42deg); -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%); mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: lmSpin 6s linear infinite;
+}
+dialog.mapapp[data-time="dusk"] .lm-beam, dialog.mapapp[data-time="night"] .lm-beam { display: block; }
+/* The nameplate under a building, with a dot in its kind's colour. */
 .pin-name {
-  position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); font-size: 0.72rem; font-weight: 900; line-height: 1.2; white-space: nowrap;
-  color: var(--cocoa); paint-order: stroke; -webkit-text-stroke: 3.5px #fffdf8; pointer-events: none;
+  position: absolute; left: 50%; top: calc(100% - 5px); transform: translateX(-50%) scale(var(--name, 1)); transform-origin: 50% 0; display: flex; align-items: center; gap: 4px;
+  padding: 1px 7px 1px 5px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fffdf8; box-shadow: 0 2px 0 rgba(90, 58, 44, 0.28);
+  font-size: 0.68rem; font-weight: 900; line-height: 1.25; white-space: nowrap; color: var(--cocoa); pointer-events: none;
 }
+.pin-name::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c, #e0606e); }
+.map-pin.new .pin-name::after { content: "NEW"; margin-left: 1px; padding: 0 4px; border-radius: 999px; background: #e0606e; color: #fff; font-size: 0.5rem; letter-spacing: 0.04em; }
 /* A name shows from the zoom its spot's rank asks for (1: always). */
 .map-world[data-zoom="1"] .map-pin[data-rank="2"] .pin-name, .map-world:not([data-zoom="3"]) .map-pin[data-rank="3"] .pin-name { display: none; }
-.map-pin.on .pin-name, .map-pin.goal .pin-name { display: block !important; }
-.map-pin.on, .map-pin.goal { z-index: 5; transform: translate(-50%, -100%) scale(calc(var(--inv) * 1.3)); }
-.map-pin.on .pin-drop { animation: pinHop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
-@keyframes pinHop { 0% { transform: rotate(-45deg) translate(8px, -8px); } 100% { transform: rotate(-45deg); } }
-.map-pin.dim { opacity: 0.28; z-index: 1; }
-/* Been there: a small はなまる-yellow dot on the pin. */
-.map-pin.been::after { content: ""; position: absolute; right: -3px; top: -3px; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #ffcf3f; }
-.map-home { z-index: 2; transform: translate(-50%, -62%) scale(var(--inv)); transform-origin: 50% 62%; display: grid; justify-items: center; }
-.map-home .mi { width: 38px; height: 38px; filter: drop-shadow(0 2px 2px rgba(60, 35, 25, 0.3)); }
-.map-home .pin-name { top: calc(100% - 3px); }
-.map-area { transform: translate(-50%, -50%) scale(var(--inv)); transform-origin: 50% 50%; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.35em; white-space: nowrap; color: rgba(90, 58, 44, 0.42); }
+.map-pin.on .pin-name, .map-pin.goal .pin-name { display: flex !important; background: var(--butter); }
+.map-pin.on, .map-pin.goal { z-index: 5; transform: translate(-50%, -90%) scale(calc(var(--lm) * 1.25)); }
+.map-pin.dim { opacity: 0.3; filter: grayscale(0.7); z-index: 1; }
+/* Been there: a little yellow flag flies on the roof. */
+.map-pin.been .pin-art::before { content: ""; position: absolute; z-index: 1; left: 22%; top: -2%; width: 2.5px; height: 15px; border-radius: 2px; background: var(--cocoa); }
+.map-pin.been .pin-art::after { content: ""; position: absolute; z-index: 1; left: calc(22% + 2.5px); top: -1%; border-left: 11px solid #ffcf3f; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; filter: drop-shadow(0 0 0.6px var(--cocoa)) drop-shadow(0 0 0.6px var(--cocoa)); transform-origin: 0 50%; animation: flagWave 1.2s ease-in-out infinite; }
+@keyframes flagWave { 0%, 100% { transform: skewY(-6deg); } 50% { transform: skewY(8deg) scaleX(0.9); } }
+.map-home { z-index: 2; }
+.map-home .pin-name { background: var(--pink-soft, #fde1e8); }
+.map-home .pin-name::before { background: #e0606e; }
+/* An area's name, on a small ribbon. */
+.map-area {
+  transform: translate(-50%, -50%) scale(var(--inv)) rotate(-3deg); transform-origin: 50% 50%; padding: 1px 10px; border-radius: 4px; background: rgba(255, 253, 248, 0.72);
+  box-shadow: 0 0 0 1.5px rgba(90, 58, 44, 0.28); font-size: 0.66rem; font-weight: 900; letter-spacing: 0.3em; text-indent: 0.3em; white-space: nowrap; color: rgba(90, 58, 44, 0.7); pointer-events: none;
+}
+.map-area:nth-child(even) { transform: translate(-50%, -50%) scale(var(--inv)) rotate(2.5deg); }
 .map-world[data-zoom="3"] .map-area { opacity: 0; }
+
+/* What lives on the map (the life layer): everything is sized in the world's units, so it comes closer with the map. */
+.life { position: absolute; display: block; padding: 0; border: 0; background: none; margin: 0; pointer-events: none; }
+.life-tap { pointer-events: auto; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.life-body { display: block; transform-origin: 50% 80%; }
+.life .mi { display: block; width: 100%; height: auto; overflow: visible; }
+/* Clouds drift across, each with its shadow on the ground; a tapped cloud rains. */
+.life-cloud { opacity: 0.93; animation: cloudDrift 120s linear infinite; }
+.life-cloud::after { content: ""; position: absolute; left: 22%; top: 118%; width: 78%; height: 34%; border-radius: 50%; background: rgba(60, 80, 60, 0.13); }
+.life-cloud .mi { aspect-ratio: 2; }
+@keyframes cloudDrift { from { transform: translateX(-140px); } to { transform: translateX(1040px); } }
+.life-body.squish { animation: cloudSquish 0.6s ease-out; }
+@keyframes cloudSquish { 0% { transform: scale(1.2, 0.7); } 50% { transform: scale(0.92, 1.1); } 100% { transform: none; } }
+.life-drop { animation: dropFall 0.75s ease-in both; }
+@keyframes dropFall { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(52px); } }
+/* The sailboat goes up and down the coast, rocking. */
+.life-boat { animation: boatSail 95s ease-in-out infinite alternate; }
+.life-boat .life-body { animation: boatRock 2.6s ease-in-out infinite alternate; }
+.life-boat .mi { aspect-ratio: 1; }
+@keyframes boatSail { to { transform: translate(18px, 560px); } }
+@keyframes boatRock { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-2px); } }
+.life-boat .life-body.hop { animation: lifeHop 0.6s ease-out; }
+@keyframes lifeHop { 0%, 100% { transform: none; } 35% { transform: translateY(-16px) rotate(-12deg); } 70% { transform: translateY(2px) rotate(6deg); } }
+/* The balloon floats over the hills. */
+.life-balloon { animation: balloonDrift 80s ease-in-out infinite alternate; }
+.life-balloon .life-body { animation: balloonBob 3.4s ease-in-out infinite alternate; }
+.life-balloon .mi { aspect-ratio: 2 / 3; filter: drop-shadow(0 0 1px #fffdf8); }
+@keyframes balloonDrift { to { transform: translate(300px, -70px); } }
+@keyframes balloonBob { from { transform: translateY(3px) rotate(-2deg); } to { transform: translateY(-4px) rotate(2deg); } }
+.life-balloon .life-body.lift { animation: balloonLift 1.6s ease-in-out; }
+@keyframes balloonLift { 0%, 100% { transform: none; } 40% { transform: translateY(-46px) rotate(5deg); } }
+/* Gulls, butterflies and fireflies go round a small loop (--rx by --ry). */
+.life-loop { animation: lifeLoop 12s linear infinite; }
+@keyframes lifeLoop {
+  0% { transform: translate(var(--rx), 0); } 12.5% { transform: translate(calc(var(--rx) * 0.707), calc(var(--ry) * 0.707)); } 25% { transform: translate(0, var(--ry)); }
+  37.5% { transform: translate(calc(var(--rx) * -0.707), calc(var(--ry) * 0.707)); } 50% { transform: translate(calc(var(--rx) * -1), 0); }
+  62.5% { transform: translate(calc(var(--rx) * -0.707), calc(var(--ry) * -0.707)); } 75% { transform: translate(0, calc(var(--ry) * -1)); }
+  87.5% { transform: translate(calc(var(--rx) * 0.707), calc(var(--ry) * -0.707)); } 100% { transform: translate(var(--rx), 0); }
+}
+.life-gull .mi { aspect-ratio: 2; }
+.life-gull .life-body { transform-origin: 50% 50%; animation: wingFlap 0.5s ease-in-out infinite alternate; }
+@keyframes wingFlap { from { transform: scaleY(1); } to { transform: scaleY(0.35); } }
+.life-butterfly .mi { aspect-ratio: 20 / 16; }
+.life-butterfly .life-body { transform-origin: 50% 50%; animation: wingFold 0.22s ease-in-out infinite alternate; }
+@keyframes wingFold { from { transform: scaleX(1); } to { transform: scaleX(0.3); } }
+.life-day { transition: opacity 1s; }
+dialog.mapapp[data-time="dusk"] .life-day, dialog.mapapp[data-time="night"] .life-day { opacity: 0; }
+.life-fly { height: 5px; border-radius: 50%; background: #fff7b0; box-shadow: 0 0 6px 3px rgba(255, 240, 130, 0.8); opacity: 0; transition: opacity 1s; }
+.life-fly .life-body { display: none; }
+dialog.mapapp[data-time="dusk"] .life-fly, dialog.mapapp[data-time="night"] .life-fly { opacity: 1; }
+/* What a tap leaves: rings on the water, a fish, a flower, small things flying out. */
+.life-ripple, .life-fish, .life-flower, .life-bit, .life-drop { translate: -50% -50%; }
+.life-ripple { height: 14px; border: 2px solid #fff; border-radius: 50%; animation: rippleOut 0.9s ease-out both; }
+.life-ripple .life-body { display: none; }
+@keyframes rippleOut { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.life-fish .mi { aspect-ratio: 24 / 14; }
+.life-fish { animation: fishJump 0.95s ease-in-out both; }
+@keyframes fishJump { 0% { transform: translateY(6px) rotate(-60deg) scale(0.6); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(-14px, -24px) rotate(-10deg); } 85% { opacity: 1; } 100% { transform: translate(-28px, 6px) rotate(50deg) scale(0.6); opacity: 0; } }
+.life-flower { translate: -50% -92%; }
+.life-flower .mi { aspect-ratio: 20 / 26; }
+.life-flower .life-body { transform-origin: 50% 100%; animation: flowerUp 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both, flowerSway 2.4s ease-in-out 0.5s infinite alternate; }
+.life-flower { animation: flowerGo 9s linear both; }
+@keyframes flowerUp { from { transform: scale(0); } }
+@keyframes flowerSway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes flowerGo { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.life-bit .mi { aspect-ratio: 1; }
+.life-bit { animation: bitFly 0.85s ease-out both; }
+@keyframes bitFly { from { transform: scale(0.4); opacity: 1; } 70% { opacity: 1; } to { transform: translate(var(--dx, 0), var(--dy, -20px)) rotate(140deg); opacity: 0; } }
+/* The light of the hour lies over the map; what glows (fireflies) is above it. */
+.map-tint { z-index: 8; transition: background-color 1.5s; }
+#map-glow { z-index: 9; }
+dialog.mapapp[data-time="dawn"] .map-tint { background-color: rgba(246, 170, 180, 0.13); }
+dialog.mapapp[data-time="evening"] .map-tint { background-color: rgba(247, 150, 100, 0.15); }
+dialog.mapapp[data-time="dusk"] .map-tint { background-color: rgba(90, 70, 160, 0.17); }
+dialog.mapapp[data-time="night"] .map-tint { background-color: rgba(22, 28, 80, 0.3); }
+/* Still pictures for those who ask for less motion: everything keeps its place. */
+html[data-motion="reduce"] .map-world .life, html[data-motion="reduce"] .map-world .life-body, html[data-motion="reduce"] .lm-blades, html[data-motion="reduce"] .lm-friend, html[data-motion="reduce"] .lm-beam { animation: none !important; }
+html[data-motion="reduce"] .lm-puff { display: none; }
+html[data-motion="reduce"] .life-cloud:nth-child(1) { transform: translateX(120px); }
+html[data-motion="reduce"] .life-cloud:nth-child(2) { transform: translateX(640px); }
+html[data-motion="reduce"] .life-cloud:nth-child(3) { transform: translateX(300px); }
+html[data-motion="reduce"] .life-cloud:nth-child(4) { transform: translateX(780px); }
+html[data-motion="reduce"] .life-cloud:nth-child(5) { transform: translateX(480px); }
+
 /* The pet on the map: it toddles along the road, sits beside the house when it is home. */
 .map-pet { z-index: 6; width: 46px; pointer-events: none; transition: left 0.5s linear, top 0.5s linear; }
 .map-pet-body { display: block; animation: mapToddle 0.36s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 .map-pet img { display: block; width: 100%; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 2px rgba(60, 35, 25, 0.35)); }
 .map-pet.west img { transform: scaleX(-1); }
-.map-pet[data-phase="home"] { transform: translate(18%, -78%) scale(var(--inv)); }
+.map-pet[data-phase="home"] { transform: translate(42%, -70%) scale(calc(var(--inv) * 0.86)); }
 .map-pet[data-phase="home"] .map-pet-body { animation: none; }
 .map-pet[data-phase="there"] .map-pet-body { animation: mapPlay 0.7s ease-in-out infinite; }
 @keyframes mapToddle { from { transform: rotate(-6deg); } to { transform: translateY(-4px) rotate(6deg); } }
@@ -1510,7 +1628,8 @@ dialog.mapapp[open] { animation: slideUp 0.25s ease-out; }
 .badge-tag.map-been { background: var(--butter); }
 
 .map-card-head { display: flex; align-items: center; gap: 10px; }
-.map-card-title { display: grid; gap: 2px; min-width: 0; }
+.map-card-title { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.map-x { flex: none; align-self: flex-start; }
 .map-card-title h3 { font-size: 1.15rem; line-height: 1.3; }
 .map-card-title > small { font-size: 0.8rem; font-weight: 700; color: var(--cocoa-soft); }
 .map-photo { position: relative; height: clamp(120px, 24dvh, 200px); overflow: hidden; border: 2.5px solid var(--cocoa); border-radius: 16px; }

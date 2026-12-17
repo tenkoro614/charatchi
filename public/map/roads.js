@@ -43,4 +43,8 @@ export const ROADS = Object.freeze({
   fields3: R(140, 760, "fields2"),
   // south-east: the desert
   desert1: R(660, 780, "southeast"),
+  desert2: R(690, 845, "desert1"),
+  // north-west: up through the forest to the snow village
+  snow1: R(165, 300, "forest2"),
+  snow2: R(180, 215, "snow1"),
 });

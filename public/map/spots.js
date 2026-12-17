@@ -28,7 +28,7 @@
 //             gives the spot that day), found (a small thing it brings home: a symbol of /assets/map/icons.svg, or null)
 //
 // Adding a spot is one entry here and one picture (and one entry in roads.js if no road passes near it).
-// A spot is never removed, renamed by id, or moved.
+// Once the map is out, a spot is never removed, renamed by id, or moved.
 // Japanese is for young children: kana, with spaces between words, numbers as digits. No emoji, no real brands.
 // Kind and safe: nobody is mocked for what they cannot help, and nobody is mean.
 
@@ -129,7 +129,7 @@ export const SPOTS = Object.freeze([
       E("sample", N("ししょくを たべて、もう 1しゅう した。", "Had a free taste, then went round again."), N("2かいめも「はじめて です」って かおを した。どきどき した。", "The second time I made an 'it's my first time' face too. My heart was pounding."), N("ししょく、おいしかった〜。2かい たべたの ないしょね。", "The tasting was yummy. Don't tell: I had it twice."), 5, "sticker"),
     ],
   }, { fee: 2, gives: { happiness: 14, fullness: 10 } }),
-  S("bakery", "shop", "town", [455, 595], "home", 2, {
+  S("bakery", "shop", "town", [428, 632], "home", 2, {
     name: N("パンやさん", "The Bakery"),
     blurb: N("やきたての においが する パンやさん。", "A bakery that smells of fresh bread."),
     about: N("あさ いちばんに あく パンやさん。まどには パンが 24こ ならんでいて、ひるには 0こに なる。ドアの ベルが いい おと。", "The first shop to open in the morning. 24 loaves sit in the window, and by noon there are none. The door bell has a lovely ring."),
@@ -453,7 +453,7 @@ export const SPOTS = Object.freeze([
       E("soup", N("スープの はなしを 3ぷん きいた。", "Listened to 3 minutes about soup."), N("3ぷん きっかりで はなしが おわって、めんも ちょうど できた。すごい。", "The talk ended at exactly 3 minutes, just as the noodles were done. Amazing."), N("スープの はなしは 3ぷん ちょうど だったよ。", "The soup talk took exactly 3 minutes."), 4),
     ],
   }, { fee: 1, gives: { happiness: 10, fullness: 15 } }),
-  S("takoyaki", "friend", "town", [395, 572], "west1", 2, {
+  S("takoyaki", "friend", "town", [345, 568], "west1", 2, {
     name: N("おまつりの やたい", "The Festival Stall"),
     blurb: N("あつあつ たこやきの おまつり やたい。", "A festival stall of piping-hot takoyaki."),
     about: N("おまつりの たこやき やたい。そとは にこにこ、なかは あつあつ。やきあがる あいだに ちきゅうぎを まわして だじゃれを いう。", "The takoyaki stall of every festival. All smiles outside, scalding inside. Between batches it spins a globe and makes a pun."),
@@ -473,6 +473,108 @@ export const SPOTS = Object.freeze([
       E("flakes", N("かつおぶしが ゆらゆら てを ふって いた。", "The bonito flakes were waving."), N("てを ふりかえしたら、もっと ゆれた きが して うれしかった。", "I waved back, and I think they waved harder. That made me happy."), N("かつおぶしに てを ふってきたよ。", "I waved at the bonito flakes."), 5),
     ],
   }, { fee: 1, gives: { happiness: 10, fullness: 12 } }),
+  // ---------------------------------------------------------------- the desert
+  S("oasis", "nature", "desert", [775, 860], "desert2", 1, {
+    name: N("さばくの オアシス", "The Desert Oasis"),
+    blurb: N("すなの まんなかの ちいさな みずべ。", "A small pool in the middle of the sand."),
+    about: N("さばくで ただ ひとつの みずべ。ヤシの きは 2ほん。とおくから みると ちかく、ちかづくと とおい。でも ほんとうに ある。", "The only water in the desert, with 2 palm trees. It looks near from far and far from near, but it is really there."),
+    hours: N("かげが ある あいだ", "While there is shade"),
+    reviews: [
+      V("gelato", 5, "ひかげと みず。さばくで とけずに すんだ。きせき。", "Shade and water. I did not melt in a desert. A miracle."),
+      V("whale", 3, "うみだと きいて きた。あしゆ だった。", "I was told it was the sea. It was a foot bath."),
+      V("sunflower", 4, "おひさまが ちかい。まぶしくて さいこう。みずも ある。", "The sun is close. Dazzling, wonderful. Water, too."),
+    ],
+    leave: [
+      N("さばくの オアシスまで いってくるね。みず、あるかな。", "Off to the desert oasis. I hope the water is there."),
+      N("ヤシの きの かげで ひとやすみ してくる。", "I'm going to rest in the shade of the palms."),
+    ],
+    events: [
+      E("mirage", N("オアシスが 3つ みえた。ほんものは 1つ だった。", "Saw three oases. Only one was real."), N("にせものに 2かい とびこんで、すなだらけで わらっちゃった。", "I jumped into two fake ones and laughed, covered in sand."), N("オアシス、3つ あったよ。2つは すな だった！", "There were three oases. Two were sand!"), 4),
+      E("shade", N("ヤシの かげで みずに あしを つけた。", "Dipped my feet in the water in the palm shade."), N("あつい ところの つめたい みずって、こんなに うれしいんだ。", "Cold water in a hot place: I never knew it felt this good."), N("あし、ひんやり してきたよ〜", "My feet are all cool now!"), 5, "pebble"),
+      E("footprints", N("すなに あしあとを つけて あるいた。", "Walked along leaving footprints in the sand."), N("ふりかえると ぜんぶ かぜで きえて いて、ちょっと さみしくて おもしろかった。", "When I looked back the wind had taken them all. A bit sad, and funny."), N("あしあと、ぜんぶ きえちゃった。", "All my footprints blew away."), 4),
+    ],
+  }),
+  S("cactus", "friend", "desert", [605, 870], "desert2", 2, {
+    name: N("フリーハグ うけつけ", "The Free Hugs Stand"),
+    blurb: N("ハグは むりょう。きぼうしゃは まだ ゼロ。", "Hugs are free. Takers so far: zero."),
+    about: N("サボテンが「フリー ハグ」の かんばんを もって たって いる。かんばんは まいにち ぬりなおす。じょうだんは からからに かわいて いる。", "Cactus stands here with a 'free hugs' sign, repainted every day. The jokes are bone dry."),
+    hours: N("みずやりは つきに 1ぱい", "Watered once a month"),
+    reviews: [
+      V("hedgehog", 5, "ねんに 1かい ハグ する。「いたっ」「ありがとう」。", "We hug once a year. 'Ow.' 'Thank you.'"),
+      V("balloon", 4, "じょうだんが すき。3メートル はなれて きいた。", "I love the jokes. I listened from three metres away."),
+      V("donut", 3, "きんきゅう！ ハグの れつが ゼロにん！ だれか！", "Emergency! The hug queue is zero people! Somebody!"),
+    ],
+    leave: [
+      N("サボテンの ところに いってくる。ハグ できるかな。", "Off to see Cactus. I wonder if we can hug."),
+      N("かわいた じょうだん、ききに いってくるね。", "I'm going to hear some dry jokes."),
+    ],
+    events: [
+      E("hug", N("そーっと ハグ した。ちょっと ちくっと した。", "Hugged very gently. It prickled a little."), N("ちくっと したけど、サボテンが うれしそうで、こっちまで うれしく なった。", "It prickled, but Cactus looked so happy that I was happy too."), N("ハグ してきたよ。ちくっ！ でも にこにこ。", "I got a hug. Prickle! But all smiles."), 5),
+      E("joke", N("かわいた じょうだんを 5こ きいた。", "Heard five dry jokes."), N("ぜんぶ よく わからなかったけど、いっしょに わらえて たのしかった。", "I didn't get any of them, but laughing together was fun."), N("じょうだん、からからで みずが ほしく なった。", "The jokes were so dry I needed water."), 4),
+      E("sign", N("かんばんを ぬりなおすのを てつだった。", "Helped repaint the sign."), N("ハートを 1こ かかせて もらえて、とくいな きもちに なった。", "I got to paint one heart, and felt very proud."), N("かんばんに ハート かいてきたよ！", "I painted a heart on the sign!"), 5, "sticker"),
+    ],
+  }),
+  S("pyramid", "friend", "desert", [700, 935], "desert2", 2, {
+    name: N("むかしばなし ピラミッド", "The Story Pyramid"),
+    blurb: N("4500さいの ピラミッドの ながい おはなし。", "Long stories from a 4,500-year-old pyramid."),
+    about: N("ピラミッドは 4500さい。どの おはなしも「わしが わかい ころ」で はじまる。すなを 1つぶずつ あつめて いる。「あたらしい」は きんく。", "Pyramid is 4,500 years old. Every story starts 'when I was young'. It collects sand one grain at a time. Never say 'new'."),
+    hours: N("4500ねん まえから", "Since 4,500 years ago"),
+    reviews: [
+      V("owl", 4, "さいごまで きいた。よる だったから おきて いた だけ。", "I listened to the end. It was night, so I was awake anyway."),
+      V("volcano", 3, "どっちが としうえか、また きまらなかった。おちついて いる。", "We failed again to settle who is older. I am calm."),
+      V("pinata", 4, "よこくへんに したい。ほんぺんは 4500ねん かかる。", "I want to make the trailer. The film would take 4,500 years."),
+    ],
+    leave: [
+      N("ピラミッドの むかしばなしを ききに いくね。ながいよ。", "Off to hear Pyramid's old stories. They are long."),
+      N("さばくの さんかくまで いってくる！", "I'm off to the big triangle in the desert!"),
+    ],
+    events: [
+      E("story", N("「わしが わかい ころ」の おはなしを きいた。", "Listened to a 'when I was young' story."), N("ながくて とちゅうで ねちゃったけど、おきても まだ つづいてて あんしん した。", "It was so long I fell asleep, and it was still going when I woke. Comforting."), N("おはなし、まだ おわって ないって。", "The story still isn't finished, apparently."), 4),
+      E("grain", N("すなを 1つぶ ひろって わたした。", "Picked up one grain of sand and handed it over."), N("「これは いい つぶ じゃ」って ほめられて、すごく ほこらしかった。", "'A fine grain, this,' it said, and I felt so proud."), N("すなつぶを ほめられたよ。1つぶ！", "My grain of sand got praised. One grain!"), 5, "pebble"),
+      E("triangle", N("さんかくの かげで すずんだ。", "Cooled off in the triangle's shadow."), N("かげまで さんかくで、なんだか まもられてる きが した。", "Even the shadow was a triangle. I felt somehow protected."), N("さんかくの かげ、ひんやり だったよ。", "The triangle's shadow was nice and cool."), 4),
+    ],
+  }),
+  // ---------------------------------------------------------------- the snow village
+  S("snowman", "friend", "snow", [105, 190], "snow2", 2, {
+    name: N("ふゆの アイスやさん", "The Winter Ice-Cream Stand"),
+    blurb: N("ふゆに アイスを うる ゆきだるまの みせ。", "A snowman's shop that sells ice cream in winter."),
+    about: N("ゆきの さとの アイスやさん。きょねん うれたのは 3こ。なつやすみの けいかくは まいとし たてて、まいとし えんき。", "The ice-cream stand of the snow village. Last year it sold 3 cones. The summer holiday is planned every year and postponed every year."),
+    hours: N("はるは おやすみ", "Closed in spring"),
+    reviews: [
+      V("gelato", 5, "れいとうこの そとで あえた。ここは ぜんぶ れいとうこ。", "We met outside a freezer. This whole place is a freezer."),
+      V("donut", 4, "「きんきゅう！」と でんわ した。「だいじょうぶ」。だいじょうぶ だった。", "I rang: 'Emergency!' 'That sounds manageable.' It was."),
+      V("volcano", 3, "てがみは だす。あいには いけない。とける から。", "I send letters. I cannot visit. It would melt."),
+    ],
+    leave: [
+      N("ゆきの さとの アイスやさんに いってくる。さむそう！", "Off to the ice-cream stand in the snow. Brr!"),
+      N("ふゆの アイス、たべて みたいんだ。", "I want to try ice cream in winter."),
+    ],
+    events: [
+      E("cone", N("ゆきの なかで アイスを たべた。ことし 1こめ だって。", "Ate ice cream in the snow. The first sold this year."), N("さむいのに おいしくて、ふるえながら にこにこ しちゃった。", "It was cold and delicious, and I grinned while shivering."), N("ア、アイス、お、おいしかった…ぶるぶる。", "The i-ice cream was g-good… brr."), 5),
+      E("plan", N("なつやすみの けいかくを いっしょに かんがえた。", "Helped plan the summer holiday."), N("うみの えを かいて わたしたら、すごく よろこんで くれて うれしかった。", "I drew the sea and handed it over. It was so pleased, and so was I."), N("なつやすみの けいかく、ことしも えんき だって。", "The summer holiday is postponed again this year."), 4, "note"),
+      E("scarf", N("マフラーを まきなおして あげた。", "Re-tied its scarf for it."), N("「あったかい かんげいは にがて」って いわれて、そっと てを ふった。", "'I'm not good with warm welcomes,' it said, so I waved gently."), N("マフラー、きれいに まいて あげたよ。", "I tied the scarf nice and neat."), 4),
+    ],
+  }, { fee: 1, gives: { happiness: 12, fullness: 8 } }),
+  S("rink", "play", "snow", [255, 150], "snow2", 1, {
+    name: N("こおりの スケートじょう", "The Ice Rink"),
+    blurb: N("つるつる すべる まんまるの こおり。", "A round sheet of ice to slide on."),
+    about: N("ゆきの さとの まんなかの スケートじょう。すべりかたは じゆう。おなかで すべる ひとも いる（みて いない ことに する）。", "The rink in the middle of the snow village. Slide any way you like. Someone slides on their belly (we pretend not to see)."),
+    hours: N("こおりが ある あいだ", "While there is ice"),
+    reviews: [
+      V("penguin", 5, "すべって など いない。こおりの てんけん です。おなかで。", "I was not sliding. I was inspecting the ice. With my belly."),
+      V("flamingo", 4, "かたあしで 9じかん たった。りょうあしだと ころぶ。", "Stood on one leg for 9 hours. On two, I fall over."),
+      V("fox", 4, "しんせつは すき。ばけて すべったら しっぽで ばれた。", "I love fresh snow. I skated in disguise. My tail gave me away."),
+    ],
+    leave: [
+      N("スケートじょうに いってくる。ころばないぞ！", "Off to the ice rink. I will not fall over!"),
+      N("こおりの うえで つるつる してくるね。", "I'm going to go slip-sliding on the ice."),
+    ],
+    events: [
+      E("spin", N("くるくる まわって、とまれなく なった。", "Spun round and round and could not stop."), N("めが まわったけど、せかいも いっしょに まわってて おもしろかった。", "I got dizzy, but the whole world spun with me and it was funny."), N("くるくる…まだ まわってる〜", "Round and round… I'm still spinning."), 5),
+      E("fall", N("3かい ころんで、4かいめで すべれた。", "Fell over three times and slid on the fourth go."), N("おしりは つめたかったけど、すべれた ときは とびあがるほど うれしかった。", "My bottom was cold, but when I finally slid I could have jumped for joy."), N("すべれたよ！ 4かいめで！", "I did it! On the fourth go!"), 5),
+      E("belly", N("おなかで すべって みた。", "Tried sliding on my tummy."), N("すーっと どこまでも いけて、もちで よかったって おもった。", "I glided on and on, and felt glad to be a mochi."), N("おなかで すーっ！ て してきた。", "I went whoosh on my tummy!"), 5),
+    ],
+  }),
 ].map((spot) => Object.freeze(spot)));
 
 const BY_ID = new Map(SPOTS.map((spot) => [spot.id, spot]));

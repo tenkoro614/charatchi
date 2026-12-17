@@ -944,10 +944,15 @@ Places that are new to a friend's story (the ladder to the moon, the Weather Des
 
 What the first version does, where it differs from or narrows the text above:
 
-- **20 spots** are open (Appendix A lists the 100 planned). Each is one entry in `public/map/spots.js` and one picture.
-- **Pictures are drawings** (`.svg`), not generated images. The pins, props and found things are one sprite, `public/assets/map/icons.svg`.
-- **Roads** are drawn from `public/map/roads.js` over the ground picture; `swim` and `climb` change only how a piece of road is drawn (no branch uses them yet).
+- **25 spots** are open (Appendix A lists the 100 planned): 7 in town, 5 in the forest, 3 in the fields, 2 in the hills, 3 by the sea, 3 in the desert, 2 in the snow village. Each is one entry in `public/map/spots.js`, one picture, and one building.
+- **A spot is a small building, not a pin.** Every spot stands on the map as its own drawing (`public/assets/map/landmarks.svg`, symbol `lm-<id>`, 64 × 64, standing on its bottom centre), with a nameplate under it carrying a dot in its kind's colour and NEW while it is new. At a friend's place the friend stands beside the door. A yellow flag flies on a building the pet has been to. Buildings grow a little as the map comes closer.
+- **Adding a spot** is therefore: its entry, its picture `spots/<id>.svg`, its building `lm-<id>`, and a road point if none is near. The ground picture keeps a clearing of 42 units around every spot and a corridor along every road.
+- **The ground** (`public/assets/map/world.svg`) is a drawn picture map: houses and gardens in town, trees, crops, dunes, cabins in the snow, waves. Roads are drawn over it from `public/map/roads.js`; `swim` and `climb` change only how a piece of road is drawn (no branch uses them yet).
+- **Things move on the map** (the life layer of `public/map.js`): clouds with their shadows, a sailboat, gulls, a balloon over the hills, butterflies by day and fireflies after sunset, the windmill's sails, smoke and steam, a fish that jumps now and then. The light follows the pet's clock (dawn, day, evening, dusk, night), and the lighthouse's lamp turns once the sun is low. With reduced motion everything stands still.
+- **The map answers a tap.** The sea and the pond splash (sometimes a fish jumps), the snow throws snowflakes, the forest drops leaves, and anywhere else a flower comes up and stays a while. A tapped cloud rains and a flower grows under it; the boat hops; the balloon lifts; the house sends up hearts. None of it is saved or changes any number.
+- **Closing a card.** A spot's card closes when the map is dragged, when the map is tapped, or with its ×. A card opened from the spot on the map has no back arrow; one opened from the list has one, back to the list. The way to a spot stays open while the map is dragged (it is there to be looked along) and closes with a tap on the map, its × or its back arrow.
+- **Pictures are drawings** (`.svg`), not generated images. The props, found things and moving things are one sprite, `public/assets/map/icons.svg`.
 - **The sheet** has a fifth, small view, `home`: the trip ended while the map was open, with one button back to the room.
 - **A homecoming nobody watched before bedtime** plays no scene: the pet is in bed, the memory and its number on おもいで are there in the morning.
 - **A delivery box** that arrives while the pet is out stays on the floor where it always stands; it opens once the pet is home.
-- **Not built yet:** the NEW ribbon on pins (the list and the card show it), and dragging the sheet by its handle (the list opens and closes with a tap).
+- **Not built yet:** dragging the sheet by its handle (the list opens and closes with a tap).
