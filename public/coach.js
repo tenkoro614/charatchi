@@ -262,7 +262,6 @@ export function createCoach(host) {
         return;
       }
       if (ending) return;
-      const before = step;
       if (petId !== s.pet.id || !step) {
         petId = s.pet.id;
         step = s.intro.step;
@@ -272,8 +271,6 @@ export function createCoach(host) {
         step = s.intro.step;
         phase = 0;
       }
-      // Picked up after a reload, or moved on by the server: what waits depends on the step (the map, on the last).
-      if (step !== before) host.stepped?.();
       resolve();
     },
 

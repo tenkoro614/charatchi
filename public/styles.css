@@ -153,9 +153,8 @@ img { max-width: 100%; }
   border-right: 2.5px solid var(--cocoa); border-bottom: 2.5px solid var(--cocoa); transform: translateX(-50%) rotate(45deg);
 }
 .bubble p { margin: 0; font-size: 0.95rem; line-height: 1.45; min-height: 1.4em; max-height: 7.4em; overflow-y: auto; overflow-wrap: anywhere; }
-/* Never taller than the room above the pet's head: a long line scrolls instead of leaving the stage. The 164px are
-   the name, the meters and the hint under them (the guide's bar is no longer up there: it lies over the icons). */
-.stage > .bubble { display: flex; flex-direction: column; max-height: max(3.4em, calc(100% - var(--ground) - var(--char-size) * 0.74 - 164px)); }
+/* Never taller than the room above the pet's head: a long line scrolls instead of leaving the stage. */
+.stage > .bubble { display: flex; flex-direction: column; max-height: max(3.4em, calc(100% - var(--ground) - var(--char-size) * 0.74 - 190px)); }
 .stage > .bubble p { min-height: 1.4em; flex: 0 1 auto; }
 .bubble.thinking p::after { content: "…"; display: inline-block; animation: dots 1s steps(3) infinite; width: 1.2em; overflow: hidden; vertical-align: bottom; }
 @keyframes dots { from { width: 0; } to { width: 1.2em; } }

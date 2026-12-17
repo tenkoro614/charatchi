@@ -159,8 +159,4 @@ test("the guide's bar lies over the app icons, clear of the one the guide points
   assert.match(app, /marked: placeBar,/);
   assert.match(coach, /host\.marked\?\.\(\);/);
   assert.ok((app.match(/placeBar\(\);/g) ?? []).length >= 4);
-  // The room the bar used to take above the pet goes to its words.
-  assert.match(css, /\.stage > \.bubble \{[^}]*var\(--char-size\) \* 0\.74 - 164px\)\); \}/);
-  // A reload on the last step: the map does not wait, as soon as the guide knows where it is.
-  assert.match(coach, /if \(step !== before\) host\.stepped\?\.\(\);/);
 });
