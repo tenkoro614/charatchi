@@ -1410,7 +1410,8 @@ dialog.mapapp {
   width: min(480px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0 auto; padding: 0; border: 0;
   background: #dcf0fb; color: var(--cocoa); overflow: hidden; /* the sky at the top of the map goes on behind the search bar */
 }
-dialog.mapapp[open] { animation: slideUp 0.25s ease-out; }
+/* It grows out of its button and shrinks back into it (public/map.js comeIn, closeMap). */
+dialog.mapapp[open] { transform-origin: 50% 50%; }
 .map-view { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .map-view:active { cursor: grabbing; }
 .map-view:focus-visible { outline-offset: -4px; }

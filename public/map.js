@@ -306,10 +306,14 @@ function placePet() {
 // ------------------------------------------------------------------ the map: moving it
 
 function frame() {
-  const box = $("map-view").getBoundingClientRect();
+  // The sizes are the layout's own (not what is on the screen), so they hold while the map is still zooming open.
+  const surface = $("map-view");
+  const box = surface.getBoundingClientRect();
+  const w = surface.offsetWidth;
+  const h = surface.offsetHeight;
   const top = $("map-top").offsetHeight + 6;
-  const bottom = Math.min($("map-sheet").offsetHeight, box.height * 0.66);
-  return { w: box.width, h: box.height, base: Math.max(box.width, box.height) / WORLD.size, top, bottom, left: box.left, y0: box.top };
+  const bottom = Math.min($("map-sheet").offsetHeight, h * 0.66);
+  return { w, h, base: Math.max(w, h) / WORLD.size, top, bottom, left: box.left, y0: box.top };
 }
 
 /** Draws the world where the camera says, kept inside the screen: one transform, and the pins keep their size. */
@@ -1038,7 +1042,7 @@ async function leave(spot) {
     leaving = false;
     throw problem;
   }
-  closeMap();
+  await closeMap();
   host.onState(result.state);
   await leaveScene(spot);
 }
@@ -1221,11 +1225,40 @@ export function renderMapHome() {
 
 // ------------------------------------------------------------------ opening and closing
 
+/** Where the map opens from and closes back to: the button that was pressed, if it is on the screen. */
+function doorway(dialog) {
+  const box = dialog.getBoundingClientRect();
+  let from = [window.innerWidth / 2, window.innerHeight * 0.82];
+  for (const button of [document.activeElement, $("away-map"), $("map-btn")]) {
+    const b = button?.id === "away-map" || button?.id === "map-btn" ? button.getBoundingClientRect() : null;
+    if (!b?.width || b.left < 0 || b.right > window.innerWidth) continue;
+    from = [b.left + b.width / 2, b.top + b.height / 2];
+    break;
+  }
+  return `translate(${from[0] - (box.left + box.width / 2)}px, ${from[1] - (box.top + box.height / 2)}px) scale(0.06)`;
+}
+
+let door = "none"; // the way the map came in: it goes out the same way
+let closing = 0; // the map is on its way out (the number of that closing)
+
+/** The map grows out of its button; then the search bar comes down and the sheet comes up. */
+function comeIn(dialog) {
+  for (const running of dialog.getAnimations()) running.cancel();
+  if (still()) return;
+  dialog.animate([{ transform: door, opacity: 0, borderRadius: "140px" }, { opacity: 1, offset: 0.45 }, { transform: "none", opacity: 1, borderRadius: "0px" }], { duration: 420, easing: EASE });
+  const late = { duration: 320, delay: 230, easing: EASE, fill: "backwards" };
+  $("map-top").animate([{ transform: "translateY(-40px)", opacity: 0 }, { transform: "none", opacity: 1 }], late);
+  $("map-sheet").animate([{ transform: "translateY(100%)" }, { transform: "none" }], late);
+  for (const tools of dialog.querySelectorAll(".map-tools")) tools.animate([{ transform: "translateX(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], late);
+}
+
 export function openMap({ spot = null } = {}) {
   const dialog = $("map-dialog");
   const out = mapOf().out;
   view = { ...view, page: out ? "trip" : spot ? "spot" : "list", spot: out?.to ?? spot, query: "", wide: false };
   $("map-search").value = "";
+  const fresh = !dialog.open || closing;
+  closing = 0;
   if (!dialog.open) dialog.showModal();
   sfx("open");
   const at = out ? positionOf(out, spotOf(out.to), host.now()).at : WORLD.home;
@@ -1233,13 +1266,32 @@ export function openMap({ spot = null } = {}) {
   show();
   place();
   daylight();
+  if (fresh) {
+    door = doorway(dialog);
+    comeIn(dialog);
+  }
   clearInterval(ticker);
   ticker = setInterval(tick, 500);
 }
 
+/** The map shrinks back into its button. Answers once it is gone. */
 export function closeMap() {
+  const dialog = $("map-dialog");
   clearInterval(ticker);
-  if ($("map-dialog").open) $("map-dialog").close();
+  if (!dialog.open) return Promise.resolve();
+  if (still()) {
+    dialog.close();
+    return Promise.resolve();
+  }
+  if (closing) return new Promise((done) => dialog.addEventListener("close", done, { once: true }));
+  const mine = (closing = Date.now());
+  const out = dialog.animate([{ transform: "none", opacity: 1, borderRadius: "0px" }, { opacity: 1, offset: 0.6 }, { transform: door, opacity: 0, borderRadius: "140px" }], { duration: 300, easing: "cubic-bezier(0.5, 0, 0.75, 0.2)", fill: "forwards" });
+  return out.finished.catch(() => {}).then(() => {
+    if (closing !== mine) return; // it was opened again meanwhile
+    closing = 0;
+    dialog.close();
+    out.cancel();
+  });
 }
 
 export function initMap(options) {
@@ -1247,6 +1299,11 @@ export function initMap(options) {
   bindMap();
   $("map-close").addEventListener("click", closeMap);
   $("map-dialog").addEventListener("close", () => clearInterval(ticker));
+  // Esc closes the map the same way its button does.
+  $("map-dialog").addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeMap();
+  });
   const search = $("map-search");
   search.addEventListener("input", () => show({ page: "list", query: search.value, wide: true }));
   $("map-clear").addEventListener("click", () => {
