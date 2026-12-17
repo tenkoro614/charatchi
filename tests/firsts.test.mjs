@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createSave, publicState } from "../server/sim.mjs";
+import { createSave, publicState, INTRO_STEPS } from "../server/sim.mjs";
 import { FIRSTS, metOf, markMet } from "../server/firsts.mjs";
 import { atDay } from "../server/clock.mjs";
 import { startApp, settle } from "./helpers.mjs";
@@ -68,7 +68,7 @@ test("the guide: the apps it leaves out answer a tap, the numbers wait, and its 
     const from = app.indexOf(`$("${id}").addEventListener("click"`);
     assert.ok(from > 0, id);
     const handler = app.slice(from, from + 260);
-    assert.match(handler, /if \(notYet\(\)\) return;/, id);
+    assert.match(handler, id === "map-btn" ? /if \(notYet\("map"\)\) return;/ : /if \(notYet\(\)\) return;/, id);
     assert.ok(!handler.includes("coach.running()"), `${id} does not go quiet during the guide`);
   }
   assert.match(app, /function openTv\([^)]*\) \{\n[^\n]*\n\s+if \(notYet\(\)\) return;/);
@@ -85,10 +85,48 @@ test("the guide: the apps it leaves out answer a tap, the numbers wait, and its 
   assert.match(i18n, /"coach\.skipped": "[^"]*Settings[^"]*How to play/);
 });
 
+test("the guide ends with the pet's first outing, and points at よびもどす while it is out", async () => {
+  const coach = read("coach.js");
+  const app = read("app.js");
+  const i18n = read("i18n.js");
+  // The outing is the last step, here and on the server, and has the last dot.
+  assert.match(coach, /const STEPS = \[[^\]]*"notify", "outing"\];/);
+  assert.match(coach, /const DOTS = \[[^\]]*"evolved", "outing"\];/);
+  assert.equal(INTRO_STEPS.at(-1), "outing");
+  // Every way out of the steps before it leads there, as long as the outing is still ahead.
+  assert.match(coach, /if \(host\.state\(\)\.map\?\.first\) return go\("outing"\);/);
+  assert.ok(!/\(\) => finish\(\)\]/.test(coach), "no button ends the guide before the outing");
+  // It points at the map, then at よびもどす once the signboard is down, and ends when the pet is home and has told of it.
+  assert.match(coach, /target: "map-btn"/);
+  assert.match(coach, /note: t\("coach\.outing\.out"\), target: "away-back"/);
+  assert.match(coach, /step === "outing" && !s\.pet\.away && !s\.map\?\.back && s\.map\?\.first === false\) return void finish\(\);/);
+  // On that step the map does not wait, and the pet may leave and come home while the guide runs.
+  assert.match(app, /if \(!coach\.running\(\) \|\| \(app === "map" && outingStep\(\)\)\) return false;/);
+  assert.match(app, /classList\.toggle\("later", guiding && !\(app === "map" && outingStep\(\)\)\);/);
+  assert.match(app, /bare: \(\) => roomIsBare\(\) && \(!coach\.running\(\) \|\| outingStep\(\)\),/);
+  assert.match(app, /busy: \(\) => busy \|\| \(coach\.running\(\) && !outingStep\(\)\) \|\| cutscenePlaying,/);
+  for (const key of ["coach.outing", "coach.outing.nudge", "coach.outing.out"]) {
+    assert.equal(i18n.split(`"${key}":`).length, 3, `${key} in both languages`);
+  }
+  assert.match(i18n, /"coach\.outing\.out": "[^"]*よびもどす/);
+  assert.match(i18n, /"coach\.outing\.out": "[^"]*Call back/);
+  assert.ok(!/"coach\.done": "[^"]*(マップから|from the Map)/.test(i18n), "the last line no longer asks for what the guide has just done");
+
+  // The server keeps the step like any other.
+  const ctx = await startApp();
+  try {
+    await ctx.post("/api/pet", { name: "モチ", intro: true });
+    assert.equal((await ctx.post("/api/intro", { step: "outing" })).body.intro.step, "outing");
+    assert.equal((await ctx.post("/api/intro", { done: true })).body.intro.done, true);
+  } finally {
+    await ctx.close();
+  }
+});
+
 test("the new words come in both languages, and no line is too long for the bubble", () => {
   const i18n = read("i18n.js");
   const keys = [
-    "coach.later", "coach.done", "coach.notify", "first.map", "first.watch", "first.study", "first.shop", "first.plans", "first.hanamaru",
+    "coach.later", "coach.done", "coach.notify", "coach.outing", "coach.outing.nudge", "coach.outing.out", "first.map", "first.watch", "first.study", "first.shop", "first.plans", "first.hanamaru",
     "help.hanamaru", "help.map", "help.apps", "map.no.tingly", "map.first.hint", "map.first.run", "plans.hello.first",
   ];
   for (const key of keys) {
@@ -97,7 +135,7 @@ test("the new words come in both languages, and no line is too long for the bubb
     if (key.startsWith("first.") || key.startsWith("coach.")) assert.ok([...lines[0]].length <= 60, `${key} is ${[...lines[0]].length} characters`);
   }
   // The guide's last line asks for an outing; the notification ask names the homecoming it will announce.
-  assert.match(i18n, /"coach\.done": "[^"]*マップ[^"]*おでかけ/);
+  assert.match(i18n, /"coach\.outing": "[^"]*マップ[^"]*おでかけ|"coach\.outing": "[^"]*おでかけ[^"]*マップ/, "the guide asks for the outing");
   assert.match(i18n, /"coach\.notify": "[^"]*おでかけから かえった/);
   // Help says how はなまる is earned, and the page shows the three new rows with drawn icons.
   assert.match(read("app.js"), /\[icon\("hanamaru"\), t\("help\.hanamaru"\)\],\n\s+\[icon\("map"\), t\("help\.map"\)\],\n\s+\[icon\("phone"\), t\("help\.apps"\)\],/);

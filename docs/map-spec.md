@@ -316,7 +316,7 @@ Times are fixed at the start (`t` = the game time of leaving):
 
 The way back is the same route reversed. With the catalogue as it is the shortest trip takes 40 minutes (the fountain) and the longest 2 hours 20 minutes (the lighthouse).
 
-**The first outing is a quick one.** Until the pet has come home from a spot once (`state.met.outing`, `server/firsts.mjs`), it runs: `paceOf(spot, { first: true })` gives a tenth of the walk and of the stay, a minute each at least, so the first trip takes 5 minutes (the fountain) to 14 (the lighthouse) and a new player sees the whole of it, ただいま and memory included, in one sitting. Everything else is the usual: the fee, the おなか it uses, what it gives, the events, the はじめて スタンプ, and the memory still says how far the spot is. A trip called back before it arrives did not happen, so the next is still the first. The map says so: until then the list's sheet carries one line (いきたい ばしょを タップ してね。ぼく ひとりで いってくるよ！), and the route card, above しゅっぱつ！, has the pet say that it will run, that the room will be empty meanwhile, and that よびもどす calls it back.
+**The first outing is a quick one.** Until the pet has come home from a spot once (`state.met.outing`, `server/firsts.mjs`), it runs: `paceOf(spot, { first: true })` gives a tenth of the walk and of the stay, a minute each at least, so the first trip takes 5 minutes (the fountain) to 14 (the lighthouse) and a new player sees the whole of it, ただいま and memory included, in one sitting. Everything else is the usual: the fee, the おなか it uses, what it gives, the events, the はじめて スタンプ, and the memory still says how far the spot is. A first outing counts whenever it is called back, even before it arrives (§6.4), so there is only ever one. It is the last step of the first minutes' guide (`public/coach.js`): the pet asks for it and points at the map, and while it is out the guide's bar points at よびもどす, so a new player need not wait at all; one who waits sees it come home within those minutes. The map says so: until then the list's sheet carries one line (いきたい ばしょを タップ してね。ぼく ひとりで いってくるよ！), and the route card, above しゅっぱつ！, has the pet say that it will run, that the room will be empty meanwhile, and that よびもどす calls it back.
 
 ### 6.2 Phases
 
@@ -356,6 +356,8 @@ One button, on the map and on the sign. `POST /api/map/back`:
 
 - **Before it arrived** (`going`): the pet runs home at once. The trip ends with `reached: false`: no memory, no review, no change to the meters, the fee is given back, its calendar entry is removed, and it does not count toward `perDay`. It bursts in out of breath: はぁ はぁ… いそいで かえってきたよ！ どうしたの？
 - **After it arrived** (`there` or `returning`): the pet comes home at once and the trip ends as a normal return (§7.5), memory and all.
+
+- **Its first outing** (`state.met.outing` not yet set, §6.1) counts in full whenever the call comes: called back before it arrived, it "was there and back already" (`arriveAt`, `departAt` and `homeAt` are all set to now), and the trip ends as a normal return. The first minutes' guide tells the player to press the button, and nobody should lose a first memory by doing as they were told. The page says so too: its fine print under the button is the "after" line.
 
 "At once" is literal: `homeAt` is set to now. There is no walking back to simulate.
 
