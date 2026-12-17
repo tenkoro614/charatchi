@@ -344,7 +344,8 @@ export async function openPlans({ day = null } = {}) {
   await load();
   if (!open) return;
   const ahead = plansOn(today).filter((p) => p.status === "planned").length;
-  say(ahead ? t("plans.hello.today", { n: ahead }) : pick("plans.hello"), ahead ? "excited" : "happy");
+  // A pet on its first day has no plans of its own yet: it says when they will come.
+  say(ahead ? t("plans.hello.today", { n: ahead }) : host.firstDay?.() ? t("plans.hello.first") : pick("plans.hello"), ahead ? "excited" : "happy");
 }
 
 function close() {

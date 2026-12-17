@@ -31,6 +31,7 @@ import { createTally } from "./tally.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import sharp from "sharp";
 import { cleanSubscription } from "./push.mjs";
+import { markMet, FIRSTS } from "./firsts.mjs";
 import { pushState, addDevice, removeDevice, collectNotices, wordNotice } from "./notify.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -550,6 +551,15 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
           else throw new AppError("invalid");
           await player.store.save(state, { immediate: true });
         }
+        return send(res, 200, view(player));
+      }
+
+      // The player opened an app for the first time, or the pet explained はなまる (firsts.mjs).
+      case "POST /api/met": {
+        const state = requireState(player);
+        if (!FIRSTS.includes(body.what)) throw new AppError("invalid");
+        markMet(state, body.what);
+        await player.store.save(state, { immediate: true });
         return send(res, 200, view(player));
       }
 

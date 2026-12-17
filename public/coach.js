@@ -1,6 +1,8 @@
 // The first minutes with a new pet. The pet itself asks for things, one at a time: pat me, feed me a photo,
 // play with me, talk to me. Its first photo makes it evolve while the player is still there, and only then
-// does it explain the nightly diary and ask a guest to save it with Google.
+// does it explain the nightly diary and ask a guest to save it with Google. The apps it does not ask for
+// (マップ, どうが, べんきょう, フリマ, よてい) wait until it is done, and it brings them up afterwards, a little
+// at a time (public/app.js renderFirsts, speakOfFirsts): its last line here already asks to be sent out on the map.
 //
 // The coach never locks the screen: it shows one line in the pet's speech bubble, points at one control, and
 // moves on when the player has done the thing (or something later in the list).
@@ -189,7 +191,7 @@ export function createCoach(host) {
   function tick() {
     if (farewell) {
       if (host.away() || host.quiet() || host.bubbleOwner()) return;
-      host.say(t(farewell), { ms: 5200 });
+      host.say(t(farewell), { ms: 7000 });
       if (farewell === "coach.done") host.cheer();
       farewell = null;
       return;

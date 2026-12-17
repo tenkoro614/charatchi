@@ -22,6 +22,7 @@ import { AppError } from "./errors.mjs";
 import { dayKey, atDay, hhmm, isAsleep, SERVER_TZ } from "./clock.mjs";
 import { planAt } from "./plans.mjs";
 import { walletOf, earn } from "./shop.mjs";
+import { metOf, markMet } from "./firsts.mjs";
 import { SPOTS, CATEGORIES, spotOf, openOn } from "../public/map/spots.js";
 import { MAP_RULES as M, termsOf, tripTimes, phaseOf, plansInside } from "../public/map/trip.js";
 import { MOCHI } from "../public/shows/feed.js";
@@ -40,8 +41,18 @@ export const awayAt = (state, t) => tripsOf(state).some((trip) => trip.status ==
 /** The moment the pet's trip ends, if it is out (the simulation stops there so the homecoming is exact). */
 export const awayUntil = (state, t) => tripsOf(state).find((trip) => trip.status === "out" && t < trip.homeAt)?.homeAt ?? null;
 
-/** The latest a trip may end on the day of `t`. */
-const lastHomeAt = (state, t) => atDay(dayKey(t, tzOf(state)), M.lastHome[0], M.lastHome[1], tzOf(state));
+/**
+ * The latest a trip may end on the day of `t`. A pet that is up past bedtime to meet its new player (sim.mjs
+ * createSave) must be home before it falls asleep instead.
+ */
+const lastHomeAt = (state, t) => {
+  const tz = tzOf(state);
+  if (isAsleep(t, tz) && state.pet?.awakeUntil > t) return state.pet.awakeUntil;
+  return atDay(dayKey(t, tz), M.lastHome[0], M.lastHome[1], tz);
+};
+
+/** Whether the pet has never come home from a spot: its first outing is a quick one (trip.js paceOf, firsts.mjs). */
+export const firstOuting = (state) => !metOf(state).outing;
 
 /** How many trips reached their spot on the day `key`. */
 const reachedOn = (state, key) => tripsOf(state).filter((trip) => trip.dayKey === key && trip.reached && trip.status === "home").length;
@@ -61,8 +72,10 @@ export function canGo(state, t, spotId) {
   if (!spot || !openOn(spot, today)) throw new AppError("mapNoSpot");
   if (isAsleep(t, tzOf(state)) && !(state.pet.awakeUntil > t)) throw new AppError("mapAsleep");
   if (outTrip(state)) throw new AppError("mapOut");
+  // A new pet whose first photo is turning into its first evolution stays in to be seen changing (sim.mjs queueFirstEvolution).
+  if (state.intro?.first === "queued") throw new AppError("mapTingly");
   const terms = termsOf(spot);
-  const times = tripTimes(spot, t);
+  const times = tripTimes(spot, t, { first: firstOuting(state) });
   const fullness = Math.round(state.pet.fullness);
   if (fullness < terms.need) throw new AppError("mapHungry", { extra: { short: terms.need - fullness } });
   const wallet = walletOf(state);
@@ -113,6 +126,7 @@ function finish(state, trip, t) {
     pet.happiness = Math.min(100, Math.max(0, pet.happiness + terms.gives.happiness));
     pet.fullness = Math.min(100, Math.max(0, pet.fullness + terms.fullness));
     if (n === 0) hanamaru = earn(state, "spot", t);
+    if (firstOuting(state)) markMet(state, "outing");
     Object.assign(trip, { event: event.id, stars: event.stars });
     (state.spots ??= {})[spot.id] = { n: n + 1, event: event.id, stars: event.stars, dayKey: trip.dayKey };
   }
@@ -220,6 +234,7 @@ export function mapView(state, t) {
     today,
     left: Math.max(0, M.perDay - reachedOn(state, today)),
     lastHomeAt: last,
+    first: firstOuting(state), // nothing reached yet: the next outing is the quick first one
     // The pet's own plans still ahead today that an outing would make it skip, for the route card (§8.2).
     plans: plansInside(state.plans ?? [], t, last, momentOf(state)).map((plan) => ({ id: plan.id, title: plan.title, at: planAt(state, plan) })),
   };

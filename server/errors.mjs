@@ -31,6 +31,7 @@ export const ERRORS = Object.freeze({
   mapHungry: [409, "そこまで あるくには おなかが たりないよ… さきに ごはん たべたいな。", "I'm too hungry to walk that far… I'd like to eat first."],
   mapShort: [409, "はなまるが たりないよ。また こんど いこうね。", "Not enough hanamaru. Let's go another time."],
   mapLate: [409, "いまから いくと ねる じかんに まにあわないよ。あした いこう！", "If I went now I wouldn't be back by bedtime. Let's go tomorrow!"],
+  mapTingly: [409, "いま からだが むずむず してるんだ… おでかけは もうすこし まってね。", "I feel all tingly right now… let's go out a little later."],
   mapTired: [409, "きょうは もう たくさん あるいたよ。あしが ぱんぱん！", "I've walked a lot today. My legs are done!"],
   away: [409, "おでかけちゅうだよ。かえってくるまで まってね。", "It's out. Wait until it comes home."],
   tooLarge: [413, "データが大きすぎます。", "The request is too large."],

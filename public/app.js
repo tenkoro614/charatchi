@@ -708,12 +708,81 @@ const homeIsBare = () =>
 /** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
 const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop"];
 function renderBadges() {
+  const guiding = guideOn(); // one thing at a time: the numbers wait until the pet has finished asking
   for (const app of BADGE_APPS) {
     const n = state.badges?.[app] ?? 0;
     const mark = $(`badge-${app}`);
     mark.textContent = n > 99 ? "99+" : String(n);
-    mark.hidden = n <= 0;
+    mark.hidden = guiding || n <= 0;
   }
+}
+
+/** The first minutes' guide is still going (by the save, so it is true before the coach has caught up). */
+const guideOn = () => Boolean(state?.intro && !state.intro.done);
+
+/** The apps the guide leaves out, by the name the server knows them by (server/sim.mjs FIRSTS) and their icon. */
+const LATER_APPS = { map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn" };
+
+/**
+ * During the guide those apps wait ("later"); after it, one the player has never opened wears a NEW mark.
+ */
+function renderFirsts() {
+  const guiding = guideOn();
+  const fresh = state.firsts ?? [];
+  for (const [app, id] of Object.entries(LATER_APPS)) {
+    $(id).classList.toggle("later", guiding);
+    $(id).classList.toggle("is-new", !guiding && fresh.includes(app));
+  }
+}
+
+/** A tap on an app that waits during the guide: the pet says so, then goes back to what it was asking for. */
+function notYet() {
+  if (!coach.running()) return false;
+  say(t("coach.later"), { ms: 2400 });
+  petView.react("happy", 1400);
+  return true;
+}
+
+/** The player has met one of the server's FIRSTS (opened an app for the first time, heard about はなまる). */
+function meet(what) {
+  if (!(state?.firsts ?? []).includes(what)) return;
+  state.firsts = state.firsts.filter((one) => one !== what);
+  renderFirsts();
+  api("/api/met", { what }).catch(() => {});
+}
+
+const APP_SPOKEN_KEY = "charatchi.appSpoken";
+let appSpoken = false; // the pet has spoken of an app on this visit
+let guidedHere = false; // the guide ran on this visit: its last line was enough for today
+let walletSeen = null; // はなまる as last seen, to notice the first one earned
+let walletRose = false;
+/**
+ * After the guide the pet brings up what it left out, a little at a time, on the bare home screen:
+ * the first はなまる earned since (what it is, what it is for), and on each visit one app never opened.
+ */
+function speakOfFirsts() {
+  const fresh = state.firsts ?? [];
+  const wallet = state.shop?.hanamaru ?? null;
+  if (walletSeen !== null && wallet !== null && wallet > walletSeen) walletRose = true;
+  walletSeen = wallet;
+  if (guideOn()) return void (guidedHere = true);
+  // Not while it is out, nor before it has walked back in and told of its outing (map.js): then the room is its own.
+  if (!fresh.length || state.pet.asleep || state.pet.away || state.map?.back || state.plans?.invitation || !homeIsBare() || !$("bubble").hidden) return;
+  if (walletRose && fresh.includes("hanamaru")) {
+    walletRose = false;
+    say(t("first.hanamaru"), { ms: 7000 });
+    petView.react("excited", 3000);
+    replay($("home-hanamaru"), "bump");
+    meet("hanamaru");
+    return;
+  }
+  const app = fresh.find((one) => LATER_APPS[one]);
+  if (!app || appSpoken || guidedHere || performance.now() < 9000 || localStorage.getItem(APP_SPOKEN_KEY) === todayKey()) return;
+  appSpoken = true;
+  localStorage.setItem(APP_SPOKEN_KEY, todayKey());
+  say(t(`first.${app}`), { ms: 6500 });
+  petView.react("curious", 3000);
+  replay($(LATER_APPS[app]), "attention-once");
 }
 
 /** よてい on the home screen: the icon shows today's date. */
@@ -831,6 +900,8 @@ function render() {
   renderShopHome();
   renderMapHome();
   speakOfPlans();
+  renderFirsts();
+  speakOfFirsts();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
   // What needs the pet is locked while it sleeps, and while it is out on the map (public/map.js).
@@ -1353,8 +1424,10 @@ function showMemoryCard(memory) {
 // ------------------------------------------------------------------ watch (Mochi TV, public/watch.js)
 
 function openTv(id = null, options) {
-  if (!state?.pet || state.pet.asleep || busy || coach.running()) return;
+  if (!state?.pet || state.pet.asleep || busy) return;
+  if (notYet()) return;
   lastInteraction = Date.now();
+  meet("watch");
   openWatch(id, options);
 }
 
@@ -1842,12 +1915,16 @@ function renderHelp() {
     ["🌙", t("help.sleep", { sleep: r.sleepHour, wake: r.wakeHour })],
     ["📔", t("help.diary", { sleep: r.sleepHour })],
     ["✨", t("help.evolve", { wake: r.wakeHour })],
+    [icon("hanamaru"), t("help.hanamaru")],
+    [icon("map"), t("help.map")],
+    [icon("phone"), t("help.apps")],
     ["⚡", t("help.turbo")],
   ];
   $("help-rules").replaceChildren(
-    ...rows.map(([icon, text]) => {
+    ...rows.map(([mark, text]) => {
       const li = el("li");
-      const i = el("span", "", icon);
+      const i = el("span");
+      i.append(mark); // an emoji of the first game, or a drawn icon
       i.setAttribute("aria-hidden", "true");
       li.append(i, el("span", "", text));
       return li;
@@ -2237,8 +2314,10 @@ function bindUi() {
     },
   });
   $("study-btn").addEventListener("click", () => {
-    if (!state?.pet || state.pet.asleep || busy || coach.running()) return;
+    if (!state?.pet || state.pet.asleep || busy) return;
+    if (notYet()) return;
     lastInteraction = Date.now();
+    meet("study");
     openStudy();
   });
   initStudy({
@@ -2249,13 +2328,21 @@ function bindUi() {
     },
   });
   $("plans-btn").addEventListener("click", () => {
-    if (!state?.pet || busy || coach.running()) return;
+    if (!state?.pet || busy) return;
+    if (notYet()) return;
     lastInteraction = Date.now();
+    meet("plans");
     openPlans();
   });
+  // The wallet on the home screen opens the shop too (shop.js); it counts as a first visit all the same.
+  $("home-hanamaru").addEventListener("click", () => {
+    if (state?.pet && !state.pet.asleep && !state.pet.away && !busy && !notYet()) meet("shop");
+  });
   $("shop-btn").addEventListener("click", () => {
-    if (!state?.pet || state.pet.asleep || busy || coach.running()) return;
+    if (!state?.pet || state.pet.asleep || busy) return;
+    if (notYet()) return;
     lastInteraction = Date.now();
+    meet("shop");
     openShop();
   });
   initShop({
@@ -2268,8 +2355,10 @@ function bindUi() {
     onState: (next) => apply(next),
   });
   $("map-btn").addEventListener("click", () => {
-    if (!state?.pet || busy || coach.running()) return;
+    if (!state?.pet || busy) return;
+    if (notYet()) return;
     lastInteraction = Date.now();
+    meet("map");
     openMap();
   });
   initMap({
@@ -2289,6 +2378,7 @@ function bindUi() {
   initPlans({
     form: () => shownForm ?? state.form,
     name: () => state.pet.name,
+    firstDay: () => state.pet.age <= 1,
     today: () => new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(0, 10),
     todayPlans: () => state.plans?.today ?? [],
     invitation: () => (state.pet.asleep ? null : state.plans?.invitation ?? null),
