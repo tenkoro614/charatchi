@@ -90,7 +90,24 @@
           <span class="visually-hidden" id="character-label"></span>
           <div class="character-motion" id="character-motion"><div id="character-view"></div><img class="worn" id="stage-worn" alt="" hidden></div>
           <span class="zzz" aria-hidden="true"><span>Z</span><span>z</span><span>z</span></span>
+          <span class="trip-prop" id="trip-prop" aria-hidden="true" hidden></span>
+          <span class="trip-map" id="trip-map" aria-hidden="true" hidden></span>
         </button>
+        <!-- マップ: the empty room while the pet is out (public/map.js): its signboard, the note it left, its footprints. -->
+        <div class="away" id="away" hidden>
+          <div class="away-note" id="away-note"><p id="away-note-1"></p><p id="away-note-2" hidden></p></div>
+          <button type="button" class="away-sign" id="away-sign">
+            <small id="away-title" data-i18n="map.sign.out">おでかけちゅう</small>
+            <strong id="away-spot"></strong>
+            <span id="away-time"></span>
+          </button>
+          <div class="away-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="away-buttons" id="away-buttons">
+            <button type="button" class="pill-btn" id="away-map" data-i18n="map.seeMap">マップで みる</button>
+            <button type="button" class="pill-btn" id="away-back" data-i18n="map.callBack">よびもどす</button>
+          </div>
+        </div>
+        <div class="trip-snap" id="trip-snap" aria-hidden="true" hidden></div>
         <img class="stage-bedside" id="stage-bedside" alt="" hidden>
         <button type="button" class="stage-box" id="stage-box" hidden><img src="/assets/shop/box.svg" alt=""><span class="stage-box-count" id="stage-box-count" hidden></span><span class="visually-hidden" data-i18n="shop.box.open">にもつを あける</span></button>
         <div class="unbox" id="unbox" aria-hidden="true" hidden><img id="unbox-item" alt=""><strong id="unbox-name"></strong></div>
@@ -128,6 +145,7 @@
             <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="count" id="badge-study" aria-hidden="true" hidden></span></button>
           </div>
           <div class="actions-page" id="actions-page-2">
+            <button type="button" class="action" id="map-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><span data-i18n="action.map">マップ</span></button>
             <button type="button" class="action" id="settings-btn"><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
           </div>
         </nav>
@@ -402,6 +420,34 @@
       <button type="button" class="icon-btn small" id="shop-close" data-i18n-attr="aria-label:common.close">✕</button>
     </div>
     <div class="shop-body" id="shop-body"></div>
+  </dialog>
+
+  <!-- マップ (public/map.js): the map to drag and zoom, the search bar and chips over it, the sheet at the bottom. -->
+  <dialog class="mapapp" id="map-dialog" aria-labelledby="map-title">
+    <h2 class="visually-hidden" id="map-title" data-i18n="map.title">マップ</h2>
+    <div class="map-view" id="map-view" tabindex="0" role="application" data-i18n-attr="aria-label:map.view">
+      <div class="map-world" id="map-world">
+        <img class="map-ground" src="/assets/map/world.svg" alt="" draggable="false">
+        <svg class="map-roads" id="map-roads" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+        <div class="map-layer" id="map-areas" aria-hidden="true"></div>
+        <div class="map-layer" id="map-pins"></div>
+      </div>
+    </div>
+    <div class="map-top" id="map-top">
+      <div class="map-search">
+        <button type="button" class="icon-btn small" id="map-close" data-i18n-attr="aria-label:common.close"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+        <input id="map-search" type="search" maxlength="20" enterkeyhint="search" autocomplete="off" data-i18n-attr="placeholder:map.search;aria-label:map.search">
+        <button type="button" class="icon-btn small" id="map-clear" data-i18n-attr="aria-label:map.clear">✕</button>
+      </div>
+      <div class="map-chips" id="map-chips" role="group" data-i18n-attr="aria-label:map.chips"></div>
+      <p class="map-banner" id="map-banner" role="status" hidden></p>
+    </div>
+    <div class="map-tools">
+      <button type="button" id="map-zoom-in" data-i18n-attr="aria-label:map.zoomIn">＋</button>
+      <button type="button" id="map-zoom-out" data-i18n-attr="aria-label:map.zoomOut">−</button>
+      <button type="button" id="map-here" data-i18n-attr="aria-label:map.here"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#footprint"/></svg></button>
+    </div>
+    <section class="map-sheet" id="map-sheet"><div class="map-sheet-body" id="map-sheet-body"></div></section>
   </dialog>
 
   <dialog class="sheet" id="shop-confirm" aria-labelledby="shop-confirm-title">

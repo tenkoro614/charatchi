@@ -351,7 +351,7 @@ test("the page: the icons in their order on two pages, おもいで with its バ
   const html = read("index.html");
   const page = (n) => [...html.split(`id="actions-page-${n}"`)[1].split("</div>")[0].matchAll(/id="([a-z]+)-btn"/g)].map((m) => m[1]);
   assert.deepEqual(page(1), ["talk", "feed", "plans", "diary", "watch", "play", "shop", "study"]);
-  assert.deepEqual(page(2), ["settings"]);
+  assert.deepEqual(page(2), ["map", "settings"]); // マップ comes first on the second page (public/map.js)
   assert.match(html, /id="badge-shop"/);
   assert.match(html, /data-tab="things"/);
   assert.equal(dictionaries.ja["action.diary"], "おもいで");

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#bfe6fa"/>
+<circle cx="366" cy="38" r="18" fill="#ffe08a" stroke="#fff3c4" stroke-width="8"/>
+<rect y="126" width="400" height="174" fill="#7fc4f0"/>
+<rect y="126" width="400" height="14" fill="#6ab6e6"/>
+<path d="M20 160q8-6 16 0t16 0M110 176q8-6 16 0t16 0M30 214q8-6 16 0t16 0M150 150q8-6 16 0t16 0M220 162q8-6 16 0t16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<!-- light beam -->
+<path d="M288 50L40 14v62z" fill="#fff3a8" opacity=".4"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#fffdf8" stroke-width="3">
+<path d="M130 62a11 11 0 0 1 3-21 16 16 0 0 1 30-3 12 12 0 0 1 3 24z"/>
+<path d="M352 100a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z"/>
+</g>
+<!-- seagulls far off -->
+<path d="M96 92q6-8 12 0 6-8 12 0M200 76q5-7 10 0 5-7 10 0M170 104q4-6 8 0 4-6 8 0" fill="none" stroke-width="2.5"/>
+<!-- ships on the horizon -->
+<g stroke-width="2.5">
+<path d="M34 124v-8h8v8" fill="#fffdf8"/><path d="M24 124h32l-4 8H28z" fill="#f59bb0"/>
+<path d="M150 122v-12l10 12" fill="#fffdf8"/><path d="M140 122h26l-4 7h-18z" fill="#ffe08a"/>
+<path d="M226 124v-7h7v7" fill="#fffdf8"/><path d="M218 124h26l-4 7h-18z" fill="#a9dfc4"/>
+</g>
+<!-- cliff -->
+<path d="M92 194q-34 36-52 110h90z" fill="#e3cdb8"/>
+<path d="M78 226l-8 22M96 240l-10 30M66 268l-6 20" fill="none" stroke="#c9ae96" stroke-width="3"/>
+<path d="M92 194q70-12 140-10t174-10v130H84q-6-50 8-110z" fill="#b9e6a8"/>
+<!-- foam and rocks at the foot -->
+<path d="M-6 296a10 10 0 0 1 12-14 12 12 0 0 1 22-2 10 10 0 0 1 16 8 8 8 0 0 1 4 12v6H-6z" fill="#fff" stroke-width="3"/>
+<!-- lighthouse -->
+<path d="M272 188l10-118h36l10 118z" fill="#fffdf8"/>
+<path d="M272 188l2.5-30h51l2.5 30zM277 129l2.5-30h41l2.5 30z" fill="#f0586a" stroke-width="3"/>
+<path d="M272 188l10-118h36l10 118z" fill="none"/>
+<path d="M293 188v-16a7 7 0 0 1 14 0v16z" fill="#8d6a55" stroke-width="3"/>
+<rect x="294" y="136" width="12" height="14" rx="6" fill="#bfe3f7" stroke-width="3"/>
+<rect x="286" y="38" width="28" height="26" fill="#fff3a8"/>
+<path d="M300 38v26" fill="none" stroke-width="3"/>
+<rect x="274" y="62" width="52" height="10" rx="4" fill="#aaa4c0"/>
+<path d="M280 40l20-20 20 20z" fill="#f0586a"/>
+<circle cx="300" cy="18" r="4" fill="#ffe08a" stroke-width="3"/>
+<!-- fence along the edge -->
+<path d="M104 196v-14M130 192v-14M156 190v-14M104 186l52-6" fill="none" stroke-width="7"/>
+<path d="M104 196v-14M130 192v-14M156 190v-14M104 186l52-6" fill="none" stroke="#e9b98b" stroke-width="2.5"/>
+<!-- flowers -->
+<path d="M120 262v-12M350 252v-12M290 284v-12" fill="none" stroke="#6bb47a" stroke-width="3"/>
+<g stroke-width="2.5"><circle cx="120" cy="248" r="5" fill="#fffdf8"/><circle cx="350" cy="238" r="5" fill="#ffe08a"/><circle cx="290" cy="270" r="5" fill="#f9b7c6"/></g>
+</g>
+<path d="M130 290l4-8 4 8M262 218l4-8 4 8M370 280l4-8 4 8M196 284l4-8 4 8" fill="none" stroke="#8fd19e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

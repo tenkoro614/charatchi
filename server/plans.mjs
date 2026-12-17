@@ -51,6 +51,12 @@ const plansOf = (state) => state.plans ?? [];
 const live = (plan) => plan.status !== "cancelled";
 /** A delivery of the shop (shop.mjs): on the calendar as the player's, but only the shop changes or settles it. */
 const isDelivery = (plan) => plan.kind === "delivery";
+/** An outing on the map (map.mjs): on the calendar as the pet's, but only the map makes, settles or removes it. */
+const isOuting = (plan) => plan.kind === "outing";
+/** One of the pet's own plans, made at diary time (not an outing). */
+const petOwn = (plan) => plan.owner === "pet" && !isOuting(plan);
+/** Whether the pet is out on the map at `t` (as map.mjs awayAt; kept here so the two modules do not import each other). */
+const away = (state, t) => (state.trips ?? []).some((trip) => trip.status === "out" && t < trip.homeAt);
 
 function nextPlanId(state) {
   state.seq += 1;
@@ -127,7 +133,7 @@ export function removePlan(state, id) {
 /** Settles what the clock has passed: a player's plan is done once its moment has come. */
 export function syncPlans(state, t) {
   for (const plan of plansOf(state)) {
-    if (plan.status !== "planned" || isDelivery(plan)) continue; // a delivery is done when its box is opened
+    if (plan.status !== "planned" || isDelivery(plan) || isOuting(plan)) continue; // a delivery is done when its box is opened, an outing when the pet is home
     const at = planAt(state, plan);
     if (plan.owner === "player" || !INVITING.includes(plan.type)) {
       // The player's plans, and what the pet does by itself (or cheers for), are done once their moment has come.
@@ -176,12 +182,12 @@ function cleanBi(value, max) {
 
 /** What the diary's AI is told about the calendar so that it can plan (prompts.mjs explains the rules). */
 export function petPlanBrief(state, key) {
-  const mine = plansOf(state).filter((p) => p.owner === "pet");
+  const mine = plansOf(state).filter(petOwn);
   const planned = mine.filter((p) => p.status === "planned");
   const within = (p) => daysBetween(key, p.dayKey) >= 1 && daysBetween(key, p.dayKey) <= P.petAhead;
   return {
     myPlans: planned.map((p) => ({ id: p.id, type: p.type, ref: p.ref ?? "", title: p.title.en, inDays: daysBetween(key, p.dayKey), time: p.time })),
-    missedToday: mine.filter((p) => p.status === "missed" && p.dayKey === key).map((p) => ({ id: p.id, type: p.type, title: p.title.en, movedBefore: p.moved === true })),
+    missedToday: mine.filter((p) => p.status === "missed" && p.dayKey === key).map((p) => ({ id: p.id, type: p.type, title: p.title.en, movedBefore: p.moved === true, ...(p.skip ? { skippedBecause: "you were out on the map at that time" } : {}) })),
     asksToStop: planned.filter((p) => p.stop).map((p) => p.id),
     canAdd: Math.max(0, P.petFuture - planned.length),
     playerPlans: plansOf(state).filter((p) => p.owner === "player" && !isDelivery(p) && p.status === "planned" && within(p)).map((p) => ({ id: p.id, title: p.title, inDays: daysBetween(key, p.dayKey), time: p.time ?? "all day" })),
@@ -198,8 +204,8 @@ export function petPlanBrief(state, key) {
 export function applyPetPlans(state, key, answer, t) {
   const changes = [];
   const all = () => plansOf(state);
-  const mine = (id) => all().find((p) => p.owner === "pet" && p.id === String(id ?? ""));
-  const planned = () => all().filter((p) => p.owner === "pet" && p.status === "planned");
+  const mine = (id) => all().find((p) => petOwn(p) && p.id === String(id ?? ""));
+  const planned = () => all().filter((p) => petOwn(p) && p.status === "planned");
   const cancel = (plan) => {
     plan.status = "cancelled";
     changes.push({ op: "cancel", id: plan.id, title: plan.title });
@@ -284,7 +290,7 @@ export function applyPetPlans(state, key, answer, t) {
  * bedtime, while the pet is awake. One at a time; the next waits until this one is done or the day is over.
  */
 export function openInvitation(state, t) {
-  if (isAsleep(t, tzOf(state))) return null;
+  if (isAsleep(t, tzOf(state)) || away(state, t)) return null; // nobody is home to invite anyone
   return plansOf(state)
     .filter((p) => p.owner === "pet" && p.status === "planned" && INVITING.includes(p.type) && planAt(state, p) <= t && t < bedtimeOf(state, p))
     .sort(inOrder)[0] ?? null;
@@ -301,7 +307,7 @@ export function markLater(state, t, id) {
 /** The player asks the pet to stop one of its plans: it decides tonight, in its diary (and will let it go). */
 export function askStop(state, t, id) {
   const plan = findPlan(state, id);
-  if (plan.owner !== "pet" || plan.status !== "planned" || planAt(state, plan) <= t) throw new AppError("planLocked");
+  if (!petOwn(plan) || plan.status !== "planned" || planAt(state, plan) <= t) throw new AppError("planLocked");
   plan.stop = true;
   return plan;
 }
@@ -333,12 +339,15 @@ export function planView(state, plan, t) {
   return {
     id: plan.id, owner: plan.owner, dayKey: plan.dayKey, time: plan.time, status: plan.status, title: plan.title,
     ...(isDelivery(plan) ? { kind: "delivery", order: plan.order, icon: "box" } : {}),
+    ...(plan.skip ? { skipped: true } : {}), // the pet was out on the map when its moment came (map.mjs)
     ...(plan.owner === "player"
       ? { note: plan.note, remind: plan.remind, reaction: plan.reaction ?? null }
+      : isOuting(plan)
+      ? { kind: "outing", trip: plan.trip, icon: "footprint", now: null, why: null, line: null, stop: false }
       : { type: plan.type, ref: plan.ref ?? null, icon: planIcon(plan), now: INVITING.includes(plan.type) ? null : plan.lines.invite, why: plan.lines.why, line: plan.lines[plan.status === "done" ? "done" : plan.status === "missed" ? "missed" : "invite"], stop: plan.stop === true }),
     past: planAt(state, plan) <= t,
     // When the page says it itself, if it is open: a reminder, or what the pet does by itself (`now`).
-    remindAt: plan.owner === "player" ? remindAt(state, plan) : INVITING.includes(plan.type) ? null : planAt(state, plan),
+    remindAt: plan.owner === "player" ? remindAt(state, plan) : isOuting(plan) || INVITING.includes(plan.type) ? null : planAt(state, plan),
   };
 }
 
@@ -369,7 +378,7 @@ export function homePlans(state, t) {
   const invite = openInvitation(state, t);
   const said = state.planSaid ?? {};
   const awake = !isAsleep(t, tzOf(state));
-  const ahead = all.filter((p) => p.dayKey === today && p.status === "planned");
+  const ahead = all.filter((p) => p.dayKey === today && p.status === "planned" && !isOuting(p));
   const ask = awake ? askAbout(state, t) : null;
   return {
     // The first time the home screen shows on a day with plans still ahead, the pet says so (POST /api/plans/seen).
@@ -435,7 +444,7 @@ export function planNotice(state, t, { send = true } = {}) {
   const calendar = (state.planSaid ??= {});
   if (t >= woke && !isAsleep(t, tz) && calendar.morning !== today) {
     calendar.morning = today;
-    const plans = plansOf(state).filter((p) => live(p) && p.dayKey === today && (p.owner === "pet" || p.remind === "morning")).sort(inOrder);
+    const plans = plansOf(state).filter((p) => live(p) && p.dayKey === today && (petOwn(p) || p.remind === "morning")).sort(inOrder);
     if (plans.length && t - woke <= LATE_MS) due.push({ at: woke, notice: { kind: "planMorning", title: plans[0].title, count: plans.length } });
   }
   // The pet invites the player when the time of something it planned to do together has come.
@@ -446,7 +455,7 @@ export function planNotice(state, t, { send = true } = {}) {
   }
   // The pet cheers the player on when the plan it cheers for begins.
   for (const plan of plansOf(state)) {
-    if (plan.owner !== "pet" || plan.type !== "cheer" || plan.status === "cancelled" || plan.said?.at) continue;
+    if (!petOwn(plan) || plan.type !== "cheer" || plan.status === "cancelled" || plan.said?.at) continue;
     const at = planAt(state, plan);
     if (at > t || isAsleep(at, tz)) continue;
     (plan.said ??= {}).at = true;
@@ -459,14 +468,22 @@ export function planNotice(state, t, { send = true } = {}) {
 
 // ---------------------------------------------------------------- for the AI (activities.mjs)
 
-const forAi = (plan) => ({ owner: plan.owner === "pet" ? "you" : "player", ...(plan.owner === "pet" ? { type: plan.type } : {}), title: typeof plan.title === "string" ? plan.title : plan.title.en, time: plan.time ?? "all day", ...(plan.note ? { note: plan.note } : {}), ...(plan.asked ? { youAskedHowItWent: true } : {}) });
+const forAi = (plan) => ({ owner: plan.owner === "pet" ? "you" : "player", ...(plan.owner === "pet" ? { type: isOuting(plan) ? "outing" : plan.type } : {}), title: typeof plan.title === "string" ? plan.title : plan.title.en, time: plan.time ?? "all day", ...(plan.note ? { note: plan.note } : {}), ...(plan.asked ? { youAskedHowItWent: true } : {}) });
+
+/** How a plan stands at `t`, for the AI. A plan skipped for an outing is not something the pet failed at. */
+function outcomeOf(state, plan, t) {
+  if (isOuting(plan)) return plan.status === "done" ? "you went and came home" : "you are out now";
+  if (plan.skip) return "skipped: you were out on the map";
+  if (plan.owner === "pet" && plan.status !== "planned") return plan.status === "done" ? "done together" : "missed";
+  return planAt(state, plan) <= t ? "its time has come" : "still ahead";
+}
 
 /** The plans of the day `key`, with how each stands at `t`: "still ahead" or "its time has come". */
 export function plansOfDay(state, key, t = state.sim?.t ?? 0) {
   return plansOf(state)
     .filter((p) => live(p) && p.dayKey === key)
     .sort(inOrder)
-    .map((p) => ({ ...forAi(p), outcome: p.owner === "pet" && p.status !== "planned" ? (p.status === "done" ? "done together" : "missed") : planAt(state, p) <= t ? "its time has come" : "still ahead" }));
+    .map((p) => ({ ...forAi(p), outcome: outcomeOf(state, p, t) }));
 }
 
 /** What is on the calendar around the day `key`: the next week (`ahead`) and the last three days (`lately`). */

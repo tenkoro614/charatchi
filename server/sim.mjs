@@ -15,6 +15,7 @@ import { whatsNew } from "../public/news.js";
 import { topicOf, mark } from "../public/study/topics.js";
 import { badgeCounts } from "./badges.mjs";
 import { syncOrders, pruneOrders, homeShop } from "./shop.mjs";
+import { syncTrips, pruneTrips, mapView, awayAt, awayUntil, unreadTrips } from "./map.mjs";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -156,9 +157,11 @@ export function advance(state, target, { frozen = false } = {}) {
   const tz = tzOf(state);
   while (state.sim.t < target) {
     const from = state.sim.t;
-    const to = Math.min(target, from + RULES.step, nextBoundary(from, tz));
+    // While the pet is out on the map (map.mjs) its meters stand still, and the step ends where its trip does.
+    const homeAt = awayUntil(state, from);
+    const to = Math.min(target, from + RULES.step, nextBoundary(from, tz), homeAt ?? Infinity);
     const minutes = (to - from) / MINUTE;
-    if (!frozen && !isAsleep(from, tz)) {
+    if (!frozen && !isAsleep(from, tz) && homeAt == null) {
       const hours = minutes / 60;
       const day = ensureDay(state, dayKey(from, tz));
       // Care tracking uses the meters at the start of the step.
@@ -172,6 +175,7 @@ export function advance(state, target, { frozen = false } = {}) {
       clampMeters(pet);
     }
     state.sim.t = to;
+    if (homeAt != null) settleTrips(state, to);
     if (to === atHour(to, RULES.sleepHour, 0, tz)) {
       if (closeDay(state, dayKey(to, tz), to)) result.closed.push(dayKey(to, tz));
     } else if (to === atHour(to, RULES.wakeHour, 0, tz)) {
@@ -179,9 +183,18 @@ export function advance(state, target, { frozen = false } = {}) {
       if (revealed != null) result.revealed = revealed;
     }
   }
+  settleTrips(state, state.sim.t); // the map: a trip whose time is up ends; before the calendar, which it changes (map.mjs)
   syncPlans(state, state.sim.t); // the calendar: what the clock has passed is settled (plans.mjs)
   syncOrders(state, state.sim.t); // the shop: an order whose moment has come is a box at home (shop.mjs)
   return result;
+}
+
+/**
+ * The map (map.mjs): a trip whose time is up ends, and the day remembers the outing (so the diary is written that
+ * night even if nothing else happened). Also called right after the player calls the pet back.
+ */
+export function settleTrips(state, t) {
+  for (const trip of syncTrips(state, t)) ensureDay(state, trip.dayKey).events.push({ type: "trip", id: trip.id, at: trip.homeAt, to: trip.to });
 }
 
 function dayCounts(day) {
@@ -202,6 +215,7 @@ export function closeDay(state, key, t) {
   day.closedAt = t;
   prunePlans(state, t);
   pruneOrders(state, t);
+  pruneTrips(state);
   const active = day.care.pats > 0 || day.events.length > 0;
   if (!active) {
     day.diaryStatus = "none";
@@ -291,8 +305,10 @@ export function addForm(state, form, t) {
 
 // ---------------------------------------------------------------- actions
 
+/** Everything the player does with the pet needs it awake, and at home: not out on the map (map.mjs). */
 export function assertAwake(state, t) {
   if (asleepAt(state, t)) throw new AppError("sleeping");
+  if (awayAt(state, t)) throw new AppError("away");
 }
 
 function rollGainWindow(pet, t) {
@@ -677,7 +693,8 @@ export function publicState(state, realNow, providers) {
   const now = Math.max(t, state.sim.t);
   const pet = state.pet;
   const tz = tzOf(state);
-  const status = petStatus(pet, now, tz);
+  const away = awayAt(state, now); // out on the map (map.mjs): never while asleep, a trip is home by 21:00
+  const status = away ? "away" : petStatus(pet, now, tz);
   const age = petAge(state, now);
   const today = ensureDay(state, liveDayKey(state, now));
   const upLate = pet.awakeUntil > now && isAsleep(now, tz);
@@ -708,6 +725,7 @@ export function publicState(state, realNow, providers) {
       fullness: Math.round(pet.fullness),
       happiness: Math.round(pet.happiness),
       asleep: status === "asleep",
+      away,
       status,
       mood: baseMood(status),
       full: pet.fullness >= RULES.fullAt,
@@ -729,10 +747,12 @@ export function publicState(state, realNow, providers) {
     plans: { ...plans, push: state.push?.plans !== false },
     // おかいもの: the wallet, the boxes waiting, what is on the way, what is worn, out, and beside the bed (shop.mjs).
     shop,
+    // マップ: the trip the pet is on, the one it just came home from, where it has been (map.mjs).
+    map: mapView(state, now),
     // The number each app's icon wears (badges.mjs).
     // The games this player has never played: their cards wear a red dot (public/app.js renderGameCards).
     unplayed: GAMES.filter((game) => !playedGames(state)[game]),
-    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes }, { asleep: status === "asleep" }),
+    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes, trips: unreadTrips(state) }, { asleep: status === "asleep" || away }),
     rules: {
       low: RULES.low,
       high: RULES.high,

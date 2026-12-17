@@ -2,7 +2,7 @@
 // Every kind is told to the rest of the server through ONE interface, so a new kind is added here and nowhere else:
 //
 //   {
-//     id        "games" | "videos" | "study" | "plans" | "things": the filter of the Memories tab (i18n memories.filter.<id>,
+//     id        "games" | "videos" | "study" | "plans" | "things" | "outings": the filter of the Memories tab (i18n memories.filter.<id>,
 //               memories.none.<id>), unless the kind says `memories: false` (it keeps no cards there)
 //     hint      one phrase for the chat prompt: what the pet may recall of this kind, naming the keys `recall` gives
 //     cards     (state) → the memories of this kind for the player, newest first, each in the shape of a card (below)
@@ -22,6 +22,7 @@ import { topicOf } from "../public/study/topics.js";
 import { playMemory, playLine, playRecord, playFeeling, describeGame } from "./plays.mjs";
 import { plansOfDay, plansAround } from "./plans.mjs";
 import { shopCards, shopOfDay, shopRecall } from "./shop.mjs";
+import { tripCards, tripsOfDay, tripRecall } from "./map.mjs";
 
 const N = (ja, en) => ({ ja, en });
 const join = (...parts) => {
@@ -208,9 +209,21 @@ const things = {
   recall: (state, at) => shopRecall(state, at),
 };
 
+// ---------------------------------------------------------------- outings (the map)
+
+// マップ (map.mjs): the pet goes to a spot of the town map by itself and comes home with a memory: a snapshot of it
+// at the spot, with what happened and how it felt (which is also its own review of the spot).
+const outings = {
+  id: "outings",
+  hint: "your outings on the town map (outings: where you went today by yourself, what happened there, how it felt and the stars you gave; placesIveBeen: spots you know and how often you went; knownSpots: every spot on the map — you may talk about your outings and say where you would like to go next, but only spots from knownSpots, and never ask the player to go anywhere in real life)",
+  cards: (state) => tripCards(state),
+  ofDay: (state, day) => (day?.key ? tripsOfDay(state, day.key) : {}),
+  recall: (state, at) => tripRecall(state, at),
+};
+
 // ---------------------------------------------------------------- all of them
 
-export const ACTIVITIES = Object.freeze([games, videos, study, plans, things]);
+export const ACTIVITIES = Object.freeze([games, videos, study, plans, things, outings]);
 
 /** Every activity's memories as cards, newest first. */
 export const activityCards = (state) => ACTIVITIES.flatMap((a) => a.cards(state)).sort((a, b) => b.at - a.at);

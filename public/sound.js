@@ -89,6 +89,9 @@ export const SFX = {
   pop2: [...seq("p50", ["G5", "C6."], { step: 0.055, v: 0.4 }), slide("noise", 4000, 1200, 0, 0.05, 0.2)],
   pop3: [...seq("p50", ["B5", "E6."], { step: 0.055, v: 0.4 }), slide("noise", 4000, 1200, 0, 0.05, 0.2)],
   pop4: [...seq("p50", ["D6", "G6", "B6."], { step: 0.05, v: 0.4 }), slide("noise", 5000, 1500, 0, 0.06, 0.2)],
+  // マップ: a knock at the door (とん、とん), and small feet walking off.
+  knock: [slide("tri", 210, 120, 0, 0.09, 0.75), slide("noise", 1400, 400, 0, 0.05, 0.3), slide("tri", 210, 120, 0.26, 0.09, 0.75), slide("noise", 1400, 400, 0.26, 0.05, 0.3)],
+  steps: [0, 0.2, 0.4, 0.6, 0.8, 1.0].flatMap((t, i) => [slide("tri", i % 2 ? 330 : 290, i % 2 ? 250 : 220, t, 0.07, 0.5), slide("noise", 2400, 900, t, 0.03, 0.14)]),
   // もちもちレース: a cushion caught in sticky mochi, and a lap done.
   sticky: [slide("tri", 240, 90, 0, 0.2, 0.65), slide("noise", 700, 300, 0.02, 0.16, 0.3)],
   lap: [...seq("p50", ["G5", "C6", "E6."], { step: 0.07, v: 0.4 })],
