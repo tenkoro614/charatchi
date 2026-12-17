@@ -85,11 +85,7 @@ img { max-width: 100%; }
 /* The home screen is laid out like a phone's: the stage is the wallpaper behind everything, edge to edge, and the
    widgets and app icons sit on top of it. --feet is how far above the bottom of the screen the pet stands: just above
    the icons (app.js measures them, so a new row of icons lifts the pet and its hill). */
-.home {
-  position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; --feet: 280px; --w: min(100vw, 480px);
-  --ground: max(var(--feet) + var(--pad-bottom), 37dvh);
-  --char-size: max(150px, min(var(--w) * 0.7, 330px, 100dvh - var(--ground) - 230px));
-}
+.home { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; --feet: 280px; --w: min(100vw, 480px); }
 .home > * { position: relative; z-index: 1; }
 /* --ground: the pet's feet, measured up from the bottom of the screen. A little above the middle of a tall screen,
    and never lower than the icons. The wallpaper is the pet's room (--room, app.js setRoom): as tall as the screen,
@@ -98,6 +94,8 @@ img { max-width: 100%; }
 .home > .stage {
   position: absolute; z-index: 0; inset: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-bottom));
   overflow: hidden; isolation: isolate; user-select: none; container-type: inline-size;
+  --ground: max(var(--feet) + var(--pad-bottom), 37dvh);
+  --char-size: max(150px, min(var(--w) * 0.7, 330px, 100dvh - var(--ground) - 230px));
   --room-h: max(100dvh, var(--w) + 40px);
   background: var(--room, url("/assets/room.svg")) center bottom calc(var(--ground) - var(--room-h) * 0.15) / auto var(--room-h) no-repeat, var(--floor, #f4cfa6);
 }
@@ -155,15 +153,9 @@ img { max-width: 100%; }
   border-right: 2.5px solid var(--cocoa); border-bottom: 2.5px solid var(--cocoa); transform: translateX(-50%) rotate(45deg);
 }
 .bubble p { margin: 0; font-size: 0.95rem; line-height: 1.45; min-height: 1.4em; max-height: 7.4em; overflow-y: auto; overflow-wrap: anywhere; }
-/* On the home screen the pet's words are drawn in front of whatever is above its head: on a tall screen that is the
-   wall, on a short one the meters, which are back as soon as it stops speaking. They grow upward from its head, as
-   tall as the line needs, and never past the top of the screen. (--ground is measured from the bottom of the
-   screen, and .home ends --pad-bottom above it.) */
-.home > .bubble {
-  position: absolute; z-index: 2; --head: calc(var(--ground) - var(--pad-bottom) + var(--char-size) * 0.74 + 12px);
-  bottom: var(--head); width: min(92%, 360px); display: flex; flex-direction: column; max-height: max(3.4em, calc(100% - var(--head)));
-}
-.home > .bubble p { min-height: 1.4em; flex: 0 1 auto; }
+/* Never taller than the room above the pet's head: a long line scrolls instead of leaving the stage. */
+.stage > .bubble { display: flex; flex-direction: column; max-height: max(3.4em, calc(100% - var(--ground) - var(--char-size) * 0.74 - 190px)); }
+.stage > .bubble p { min-height: 1.4em; flex: 0 1 auto; }
 .bubble.thinking p::after { content: "…"; display: inline-block; animation: dots 1s steps(3) infinite; width: 1.2em; overflow: hidden; vertical-align: bottom; }
 @keyframes dots { from { width: 0; } to { width: 1.2em; } }
 @keyframes pop { from { transform: translateX(-50%) scale(0.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
@@ -911,22 +903,19 @@ dialog.sheet.wide { width: min(940px, 100vw); }
 }
 .link-btn:disabled { opacity: 0.6; }
 
-/* The guide: one control to press, pointed at by a finger. What there is to press for the guide itself (the answer to
-   what the pet asks, the way out) is one row right under the pet's feet, in the gap the icons leave below them
-   (--feet), so the room above its head is for its words alone, on a screen of any height. */
-.coach-bar { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 42px; margin: auto 0 -16px; }
-.coach-bar:not([hidden]) + .stage-footer { margin-top: 0; }
-/* A memory card over the pet (what it just ate, where it has been) has the floor to itself for a moment. */
-.home:has(.memory-pop) .coach-bar { visibility: hidden; }
-.coach-buttons { display: flex; gap: 8px; min-width: 0; }
+/* The guide: one control to press, pointed at by a finger, and the answers to what the pet asks */
+.coach-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px; padding: 7px 12px; border: 2.5px solid var(--cocoa); border-radius: 18px; background: rgba(255, 253, 248, 0.93); }
+.coach-steps { display: flex; gap: 5px; }
+.coach-steps span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cocoa); background: var(--paper); }
+.coach-steps span.on { background: var(--pink); }
+.coach-buttons { display: flex; flex: 1 1 100%; gap: 8px; order: 3; }
 .coach-buttons:empty { display: none; }
-.coach-buttons button { min-height: 42px; padding: 0 16px; white-space: nowrap; animation: nudge 0.3s ease-out; }
-.coach-bar .link-btn { margin: 0; padding: 6px 10px; border-radius: 999px; background: rgba(255, 253, 248, 0.8); white-space: nowrap; }
-/* What the pet would say if it were in the room (it is out on its first outing): two short lines in the same row,
-   which is then right under よびもどす. */
-.coach-note { margin: 0; padding: 3px 12px; border-radius: 14px; background: rgba(255, 253, 248, 0.93); font-size: 0.82rem; font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; animation: nudge 0.3s ease-out; }
+.coach-buttons button { flex: 1; min-height: 44px; padding: 0 12px; animation: nudge 0.3s ease-out; }
+/* What the pet would say if it were in the room (it is out on its first outing). */
+.coach-note { flex: 1 1 100%; order: 3; margin: 0; font-size: 0.88rem; font-weight: 700; line-height: 1.5; animation: nudge 0.3s ease-out; }
 .away-buttons .pill-btn.coach-target { position: relative; }
-.away-buttons .coach-finger { right: -14px; bottom: -8px; }
+.away-buttons .coach-finger { right: 6px; bottom: -20px; }
+.coach-bar .link-btn { margin: 0 0 0 auto; padding: 4px 6px; }
 .coach-target { animation: coachRing 1.4s ease-out infinite; }
 .chat-bar.coach-target { position: relative; border-radius: 999px; }
 .action.coach-target { animation: none; }

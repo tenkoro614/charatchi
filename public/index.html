@@ -84,6 +84,7 @@
 
       <section class="stage" id="stage" data-time="day">
         <div class="room-light" aria-hidden="true"></div>
+        <div class="bubble" id="bubble" hidden aria-hidden="true"><p id="bubble-text"></p></div>
         <p class="visually-hidden" id="speech-live" aria-live="polite"></p>
         <button type="button" class="character" id="character">
           <span class="visually-hidden" id="character-label"></span>
@@ -114,12 +115,8 @@
       </section>
 
 
-      <!-- The pet's words. Outside the stage so that they are drawn in front of the meters: on a short screen its
-           head reaches them, and its words must not go behind. -->
-      <div class="bubble" id="bubble" hidden aria-hidden="true"><p id="bubble-text"></p></div>
-
-      <!-- The guide's own controls, in one row under the pet's feet: the answer to what it asks, and the way out. -->
       <div class="coach-bar" id="coach-bar" hidden>
+        <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
         <div class="coach-buttons" id="coach-buttons"></div>
         <p class="coach-note" id="coach-note" hidden></p>
         <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>

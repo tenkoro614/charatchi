@@ -72,18 +72,15 @@ evolve tonight instead.
 
 The guide asks for one thing at a time, so everything else waits. While it runs, the apps it does not ask for
 (どうが, べんきょう, フリマ, よてい, and マップ until the last step) are pale and answer a tap with "that's for
-later", and the icons wear no numbers. The pet's words are above its head and everything the guide gives to press is
-below its feet, on a screen of any height: the speech bubble is drawn in front of the meters (a short screen has no
-other room for it, and the meters are back when it stops speaking), and the answer to what it asks and ガイドを
-スキップ share one row in the gap above the icons. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
+later", and the icons wear no numbers. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
 `state.met`; the page is told what is left in `firsts`, and reports with `POST /api/met`):
 
 - an app never opened wears a NEW mark, and on each later visit the pet brings up one of them, once a day;
 - the first はなまる earned after the guide makes the pet say what it is and where it is spent (help lists how it is
   earned);
 - the pet's **first outing is the guide's last step, and nobody has to wait for it**. The pet asks to go out and
-  points at the map; once it is out (the room is empty, most apps are locked), the guide says, right under the button, that よびもどす
-  brings it straight home, and points at it. Called back at any moment, even before it has arrived, a first
+  points at the map; once it is out (the room is empty, most apps are locked), the guide's bar says that よびもどす
+  brings it straight home and points at that button. Called back at any moment, even before it has arrived, a first
   outing counts in full: the memory, the review, the はなまる of a first visit. Waiting works as well: the pet
   runs, so the whole trip takes a tenth of the usual time (5 to 14 minutes instead of 40 to 140) at the same price,
   and it comes home by itself, also while the page is closed. Either way the guide ends when it is home and has told

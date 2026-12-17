@@ -842,8 +842,7 @@ This section of the original specification predates the guide. A player's first 
 (`public/coach.js`: pat, photo, game, a word, the first evolution, saving, notifications, its first outing), and what the guide leaves
 out is met afterwards, a little at a time (`server/firsts.mjs`, `public/app.js` `renderFirsts` / `speakOfFirsts`):
 the apps that wait during the guide and wear a NEW mark until first opened, the pet's line about はなまる, and its
-quick first outing on the map. On the home screen the speech bubble is drawn in front of the meters, and the guide's
-answer button and its skip link are one row under the pet's feet. The README's "The first minutes" describes all of it; `docs/map-spec.md` §6.1 and
+quick first outing on the map. The README's "The first minutes" describes all of it; `docs/map-spec.md` §6.1 and
 §6.7 have the first outing's times.
 
 ---

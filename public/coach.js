@@ -11,6 +11,8 @@ import { t, lang } from "./i18n.js";
 import { el } from "./fx.js";
 
 const STEPS = ["pat", "feed", "play", "wait", "evolved", "save", "notify", "outing"];
+const DOTS = ["pat", "feed", "play", "evolved", "outing"];
+const DOT_OF = { wait: "play", save: "evolved", notify: "evolved" }; // the steps that have no dot of their own
 const NUDGE_MS = 14_000;
 const index = (name) => STEPS.indexOf(name);
 
@@ -18,7 +20,7 @@ const index = (name) => STEPS.indexOf(name);
  * host: {
  *   state(), isGuest(), away() (the home screen is not showing), quiet() (something else has the stage),
  *   bubbleOwner() → null | "coach" | other, say(text, opts), hideBubble(), cheer(),
- *   bar({ buttons, skip, note } | null), post(body) → state, apply(state),
+ *   bar({ dots, filled, buttons, skip, note } | null), post(body) → state, apply(state),
  *   canNotify() → Promise<boolean>, enablePush(), saveWithGoogle() → "saved" | "switched" | "cancelled",
  *   cutscenePending(), signDown() (the pet is out and its signboard, with よびもどす, is showing),
  *   stepped() (the guide moved on: what waits and what does not may have changed)
@@ -194,7 +196,8 @@ export function createCoach(host) {
     const key = `${step}:${phase}:${lang()}:${c.note ?? ""}`;
     if (key === barKey) return;
     barKey = key;
-    host.bar({ buttons: c.buttons ?? [], note: c.note ?? "", skip: () => finish("coach.skipped") });
+    const at = DOTS.indexOf(DOT_OF[step] ?? step);
+    host.bar({ dots: DOTS.length, filled: at < 0 ? DOTS.length : at + 1, buttons: c.buttons ?? [], note: c.note ?? "", skip: () => finish("coach.skipped") });
   }
 
   function tick() {

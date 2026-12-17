@@ -2016,12 +2016,12 @@ function renderSettings() {
 
 let barOwner = null; // "coach" | "ask"
 
-/**
- * The guide's own controls, one row under the pet's feet: the answers to what the pet is asking, and the way out.
- * While the pet is away the row carries what it would have said instead (note), under よびもどす.
- */
-function showBar(owner, { buttons = [], skip = null, note = "" } = {}) {
+/** The strip under the stage: how far the introduction has got, and the answers to what the pet is asking. */
+function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null, note = "" } = {}) {
   barOwner = owner;
+  const steps = $("coach-steps");
+  steps.hidden = !dots;
+  steps.replaceChildren(...Array.from({ length: dots }, (_, i) => el("span", i < filled ? "on" : "")));
   $("coach-buttons").replaceChildren(
     ...buttons.map(([label, onClick, primary]) => {
       const b = el("button", primary ? "primary-btn" : "ghost-btn", label);
@@ -2033,16 +2033,17 @@ function showBar(owner, { buttons = [], skip = null, note = "" } = {}) {
   $("coach-note").textContent = note;
   $("coach-note").hidden = !note;
   const skipBtn = $("coach-skip");
-  // Two answers, or a note, fill the row on a narrow phone: the way out of the guide is back on the next step.
-  skipBtn.hidden = !skip || buttons.length > 1 || Boolean(note);
+  skipBtn.hidden = !skip;
   skipBtn.onclick = skip;
-  $("coach-bar").hidden = !(buttons.length || note || skip);
+  $("coach-bar").hidden = false;
+  $("home").classList.add("coaching");
 }
 
 function hideBar(owner) {
   if (owner && barOwner !== owner) return;
   barOwner = null;
   $("coach-bar").hidden = true;
+  $("home").classList.remove("coaching");
 }
 
 const cheer = () => {
