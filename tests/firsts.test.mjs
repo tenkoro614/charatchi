@@ -89,9 +89,8 @@ test("the guide ends with the pet's first outing, and points at よびもどす 
   const coach = read("coach.js");
   const app = read("app.js");
   const i18n = read("i18n.js");
-  // The outing is the last step, here and on the server, and has the last dot.
+  // The outing is the last step, here and on the server.
   assert.match(coach, /const STEPS = \[[^\]]*"notify", "outing"\];/);
-  assert.match(coach, /const DOTS = \[[^\]]*"evolved", "outing"\];/);
   assert.equal(INTRO_STEPS.at(-1), "outing");
   // Every way out of the steps before it leads there, as long as the outing is still ahead.
   assert.match(coach, /if \(host\.state\(\)\.map\?\.first\) return go\("outing"\);/);
@@ -139,4 +138,28 @@ test("the new words come in both languages, and no line is too long for the bubb
   assert.match(i18n, /"coach\.notify": "[^"]*おでかけから かえった/);
   // Help says how はなまる is earned, and the page shows the three new rows with drawn icons.
   assert.match(read("app.js"), /\[icon\("hanamaru"\), t\("help\.hanamaru"\)\],\n\s+\[icon\("map"\), t\("help\.map"\)\],\n\s+\[icon\("phone"\), t\("help\.apps"\)\],/);
+});
+
+test("the pet's words are in front of the meters, and the guide's controls are one row under its feet", () => {
+  const html = read("index.html");
+  const css = read("styles.css");
+  const app = read("app.js");
+  const coach = read("coach.js");
+  // The bubble is the home screen's own child, after the stage (which is drawn behind the meters), and above them.
+  const stage = html.slice(html.indexOf('<section class="stage" id="stage"'), html.indexOf("</section>", html.indexOf('<section class="stage" id="stage"')));
+  assert.ok(!stage.includes('id="bubble"'), "not inside the stage");
+  assert.ok(html.indexOf('id="bubble"') > html.indexOf('id="stage"'));
+  assert.match(css, /\.home > \.bubble \{[^}]*z-index: 2;[^}]*bottom: var\(--head\);[^}]*max-height: max\(3\.4em, calc\(100% - var\(--head\)\)\);/);
+  assert.ok(!/calc\(100% - var\(--ground\) - var\(--char-size\) \* 0\.74 - 190px\)/.test(css), "no guessed room above its head");
+  // The measures the bubble stands on are the home screen's, so both it and the stage can use them.
+  assert.match(css, /\.home \{[^}]*--ground: [^;]+;[^}]*--char-size: [^;]+;/);
+  // One row: the answers, the note, the way out. No dots, and it sits just above the icons.
+  const bar = html.slice(html.indexOf('id="coach-bar"'), html.indexOf("</div>\n\n", html.indexOf('id="coach-bar"')));
+  assert.match(bar, /id="coach-buttons"[\s\S]*id="coach-note"[\s\S]*id="coach-skip"/);
+  assert.ok(!html.includes("coach-steps") && !coach.includes("DOTS"), "the dots are gone");
+  assert.match(css, /\.coach-bar \{[^}]*margin: auto 0 -16px;/);
+  assert.match(css, /\.coach-bar:not\(\[hidden\]\) \+ \.stage-footer \{ margin-top: 0; \}/);
+  // Two answers or a note fill the row: there the way out waits for the next step.
+  assert.match(app, /skipBtn\.hidden = !skip \|\| buttons\.length > 1 \|\| Boolean\(note\);/);
+  assert.match(coach, /host\.bar\(\{ buttons: c\.buttons \?\? \[\], note: c\.note \?\? "", skip: \(\) => finish\("coach\.skipped"\) \}\);/);
 });
