@@ -1,12 +1,15 @@
-// The promotion of the マップ (the town map and the pet's outings): 35 seconds (84 beats at 144 BPM), drawn by code like
-// every show, so every frame is a pure function of the time. It is a comedy told by the one who stays at home:
+// The promotion of the マップ (the town map and the pet's outings): 44 seconds (106 beats at 144 BPM), drawn by code
+// like every show, so every frame is a pure function of the time. It is a comedy told by the one who stays at home:
 //   a hook ("My pet goes out more than I do." / "And it goes alone.") · the map (of everywhere it could go, the pet
-//   picks the lighthouse on the far cliff: 50 minutes one way, when the square is 5) · the walk (it does not look
-//   back) · the wait (meanwhile I watched an empty room, for 140 minutes) · the lighthouse (which says everything
-//   three times, counts ships, and dreams of going for a walk: it can't, so the pet tells it about its own, three
-//   times) · home ("I'm home. I'm home. I'm home." It's catching; the memory and what the trip gave) · again (next,
-//   the desert; outing no. 2 today: "I'm the one house-sitting.") · the end card.
-// The spot, its minutes and numbers, the route, the signboard's words and the memory's feeling are the game's own
+//   picks the lighthouse on the far cliff: 50 minutes one way, when the square is 5) · the reviews (the spot's three,
+//   by the cast; Cuckoo gives 3 stars because it says everything three times, and the pet reads that as a bargain) ·
+//   go (the button, and the way drawn) · the walk (it does not look back) · the wait (meanwhile I watched an empty
+//   room, for 140 minutes) · the lighthouse (which says everything three times, counts ships, and dreams of going
+//   for a walk: it can't, so the pet tells it about its own, three times) · home ("I'm home. I'm home. I'm home."
+//   It's catching; what the trip gave) · the memory (the card that goes into おもいで: the snapshot, 5 stars, and the
+//   line the pet wrote; then the other memory of the same afternoon, mine: a room, 1 star, "nothing happened") ·
+//   again (next, the desert; outing no. 2 today: "I'm the one house-sitting.") · the end card.
+// The spot, its minutes and numbers, its reviews, the route, the signboard's words and the memory are the game's own
 // (public/map/spots.js, trip.js, roads.js; the lighthouse as public/cast.js has it: 48,211 ships so far, and it would
 // love to go for a walk). Nothing here is a screenshot: the map is the game's own ground and buildings, redrawn simply.
 // Rendered by scripts/make-map-promo.mjs; plays in preview.html?show=map-promo.
@@ -16,6 +19,7 @@ import { synth, renderSfx, speech, note } from "../sound.js";
 import { WORLD, ROADS } from "../map/roads.js";
 import { SPOTS, CATEGORIES, spotOf } from "../map/spots.js";
 import { termsOf, routeOf } from "../map/trip.js";
+import { MOCHI } from "./feed.js";
 
 const BPM = 144;
 const BEAT = 60 / BPM;
@@ -35,7 +39,9 @@ export const TERMS = termsOf(SPOT);
 export const TOTAL = TERMS.walkMin * 2 + TERMS.stayMin;
 export const LEAVE = 13 * 60; // it sets off at 13:00
 export const SHIPS = 48211; // how many ships the lighthouse has counted (public/cast.js); the pet spots one more
-const FEEL = SPOT.events.find((event) => event.id === "walk").feel; // what the pet writes about it afterwards
+export const EVENT = SPOT.events.find((event) => event.id === "walk"); // what happens there, and what the pet writes about it
+export const REVIEWS = SPOT.reviews; // the three on the spot's card; the last is the one that complains
+const CRITIC = REVIEWS.at(-1);
 const clockOf = (minutes) => `${Math.floor(minutes / 60)}:${String(Math.round(minutes) % 60).padStart(2, "0")}`;
 const HOME_AT = clockOf(LEAVE + TOTAL);
 const signed = (n) => (n < 0 ? `−${-n}` : `+${n}`);
@@ -48,12 +54,15 @@ export const TEXT = {
     walk: `かたみち ${TERMS.walkMin}ふん`, stay: `あそぶ ${TERMS.stayMin}ふん`, tummy: `おなか ${signed(TERMS.fullness)}`, mood: `ごきげん ${signed(TERMS.gives.happiness)}`,
     total: `ぜんぶで ${TOTAL}ふん · ${HOME_AT}ごろ かえるよ`, go: "しゅっぱつ！",
     want: "とうだいが いい！", far: `かたみち ${TERMS.walkMin}ふん。`, near: `ひろばなら ${termsOf(NEAR).walkMin}ふん。`,
+    reviews: `クチコミ（${REVIEWS.length}けん）`, critic: CRITIC.ja, bargain: "3かいも きける！ おとく！", notBargain: "おとくでは ない。",
     bye: "いってきます！", noLook: "ふりかえらない。",
     signOut: "おでかけちゅう", signTime: `${HOME_AT}ごろ かえるね`,
     meanwhile: "そのころ わたしは", stare: "からっぽの へやを\nみていた。", stareLong: `${TOTAL}ふん。`, me: "わたし",
     welcome: "いらっしゃい。", ship: "ふね！", count: `${SHIPS + 1}そうめ`,
     dream: "とうだいの ゆめ：\nさんぽ。", cant: "あるけない。", tell: "さんぽの はなし、\nして あげる！", again: "もう 1かい。", told: "3かい はなした。",
-    back: "ただいま。", caught: "うつってる。", memory: "おもいで", feel: FEEL.ja,
+    back: "ただいま。", caught: "うつってる。",
+    newMemory: "おもいでが 1つ ふえたよ", memory: "おもいで", did: EVENT.did.ja, feel: EVENT.feel.ja,
+    mine: "わたしの おもいで", myRoom: "うちの へや", myDid: "へやを みていた。", myFeel: `${TOTAL}ふん。なにも おきなかった。`,
     next: "つぎは さばく！", second: "きょう 2かいめ。", seeOff: "…いってらっしゃい。", punch: "るすばんは\nわたし。",
     newApp: "あたらしい アプリ「マップ」", name: "キャラっち", url: "charatchi.web.app", free: "無料・登録なしで すぐ遊べる",
   },
@@ -64,12 +73,15 @@ export const TEXT = {
     walk: `One way ${TERMS.walkMin} min`, stay: `Play ${TERMS.stayMin} min`, tummy: `Tummy ${signed(TERMS.fullness)}`, mood: `Mood ${signed(TERMS.gives.happiness)}`,
     total: `${TOTAL} min in all · home around ${HOME_AT}`, go: "Off we go!",
     want: "The lighthouse!", far: `${TERMS.walkMin} min. One way.`, near: `The square is ${termsOf(NEAR).walkMin}.`,
+    reviews: `Reviews (${REVIEWS.length})`, critic: CRITIC.en, bargain: "3 times? What a bargain!", notBargain: "It is not a bargain.",
     bye: "I'm off!", noLook: "It did not look back.",
     signOut: "Out for a walk", signTime: `Back around ${HOME_AT}`,
     meanwhile: "Meanwhile, I", stare: "watched\nan empty room.", stareLong: `For ${TOTAL} minutes.`, me: "Me",
     welcome: "Welcome.", ship: "A ship!", count: `No. ${(SHIPS + 1).toLocaleString("en-US")}`,
     dream: "Lighthouse's dream:\na walk.", cant: "It can't walk.", tell: "I'll tell you all\nabout my walk!", again: "Once more.", told: "Told it three times.",
-    back: "I'm home.", caught: "It's catching.", memory: "Memory", feel: FEEL.en,
+    back: "I'm home.", caught: "It's catching.",
+    newMemory: "One new memory", memory: "Memory", did: EVENT.did.en, feel: EVENT.feel.en,
+    mine: "My memory", myRoom: "My room", myDid: "Watched a room.", myFeel: `${TOTAL} minutes. Nothing happened.`,
     next: "Next: the desert!", second: "Outing no. 2 today.", seeOff: "...Have fun.", punch: "I'm the one\nhouse-sitting.",
     newApp: "New app: the Map", name: "Charatchi", url: "charatchi.web.app", free: "Free, no sign-up, play now",
   },
@@ -77,11 +89,14 @@ export const TEXT = {
 
 const CUTS = [
   { card: "hook", beats: 6 },
-  { card: "pick", beats: 14 },
+  { card: "pick", beats: 11 },
+  { card: "reviews", beats: 10 },
+  { card: "go", beats: 4 },
   { card: "walk", beats: 6 },
   { card: "wait", beats: 10 },
   { card: "there", beats: 18 },
-  { card: "back", beats: 12 },
+  { card: "back", beats: 7 },
+  { card: "memory", beats: 16 },
   { card: "again", beats: 10 },
   { card: "end", beats: 8 },
 ];
@@ -124,6 +139,56 @@ function wrapped(g, str, size, max, weight = 800) {
     else lines[lines.length - 1] = next;
   }
   return lines.join("\n");
+}
+
+/** One star of a score: gold when it is given (`k` is how far it has popped in), pale when it is not. */
+function scoreStar(g, x, y, r, k = 1) {
+  const shape = (size) => {
+    g.c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const d = i % 2 ? size * 0.46 : size;
+      g.c[i ? "lineTo" : "moveTo"](x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    g.c.closePath();
+  };
+  shape(r);
+  g.paint("#eadfd3", null, 0);
+  if (k <= 0) return;
+  shape(r * k);
+  g.paint("#f5b62e", "#b9791a", 1.5);
+}
+
+/** The first `p` (0 to 1) of `lines`, letter by letter, as if it were being written. */
+function written(lines, p) {
+  let left = Math.round(lines.join("").length * clamp(p));
+  return lines.map((line) => {
+    const cut = line.slice(0, left);
+    left -= cut.length;
+    return cut;
+  });
+}
+
+/**
+ * A card of おもいで, drawn from the middle of its top edge: the snapshot (`picture` draws it, `tall` high), whose
+ * memory it is, the place, its stars, what happened, and how it felt (written out as far as `shown`).
+ */
+function memoryCard(g, { label, name, did, feel, stars, picture, tall = 318, shown = 1, starAt = () => 1 }) {
+  const lines = wrapped(g, feel, 22, 424).split("\n");
+  const base = 24 + tall;
+  g.rr(-236, 0, 472, base + 150 + lines.length * 33, 30, PAPER, INK, 5);
+  g.c.save();
+  g.c.beginPath();
+  g.c.roundRect(-212, 24, 424, tall, 20);
+  g.c.clip();
+  picture();
+  g.c.restore();
+  g.rr(-212, 24, 424, tall, 20, null, INK, 4);
+  g.chip(label, -198, 56, { size: 19, fill: "#f1eafc" });
+  g.text(name, -212, base + 36, 29, { align: "left", max: 424 });
+  for (let i = 0; i < 5; i++) scoreStar(g, -196 + i * 34, base + 76, 15, i < stars ? starAt(i) : 0);
+  g.text(did, -212, base + 112, 19, { align: "left", fill: SOFT, weight: 800, max: 424 });
+  written(lines, shown).forEach((line, i) => g.text(line, -212, base + 152 + i * 33, 22, { align: "left", weight: 800, max: 424 }));
 }
 
 /** The one who stays at home, peeking over the bottom of the screen: two eyes, and where they look. */
@@ -317,6 +382,35 @@ function sheet(g, T, k, pressed = false) {
 
 // ------------------------------------------------------------------ the cards
 
+const GO_FROM = 10.6; // where the "go" card picks the choosing up again, once the reviews are read
+
+/**
+ * Choosing where to go, on the map. It is two cards with the reviews between them: "pick" (the town, the far cliff,
+ * the spot's card and what the one at home thinks of its numbers) and, `going`, "go" (the button, and the way drawn).
+ */
+function choosing(g, b, T, lang, going) {
+  // the whole town, then all the way out to the far cliff
+  let cam = between(WHOLE, CLOSE, ease.inOut(seg(b, 1.6, 4.4)));
+  if (b >= 11.6) cam = between(CLOSE, TRIP, ease.out(seg(b, 11.6, 12.6)));
+  const chosen = b >= 4.8;
+  townMap(g, cam, T, lang, { goal: chosen ? SPOT.id : null, boing: chosen ? Math.sin(seg(b, 4.8, 5.4) * Math.PI) : 0, route: seg(b, 12.4, 13.7), walker: b >= 12.4 ? 0 : null, b });
+  searchBar(g, T, pop(b, 0.2, 0.4));
+  g.telop(T.pick, W / 2, 158, 44, { fill: "#fff", scale: slam(b, 0.4) * (1 - seg(b, 4.2, 4.5)), max: W - 40 });
+  const [lx, ly] = onMap(cam, SPOT.at);
+  tap(g, lx, ly - 30, seg(b, 4.6, 5.3));
+  // the card comes up, and the pet's mind is made up
+  const up = seg(b, 5.4, 6.2) * (1 - seg(b, 11.5, 12.1));
+  sheet(g, T, up, going && b >= 10.9 && b < 11.5);
+  if (up > 0) {
+    const peek = ease.back(seg(b, 6.2, 6.9)) * (1 - seg(b, 11.4, 11.7));
+    g.image("pet/excited", 92, lerp(700, 486 - hop(b, 0) * 10, peek), 150);
+    g.bubble(T.want, 118, 398, { size: 25, scale: pop(b, 6.9, 0.4) * (1 - seg(b, 9.4, 9.6)), side: 1, max: 250 });
+  }
+  if (going) return tap(g, W / 2 + 40, 566 + 350, seg(b, 10.9, 11.6));
+  retort(g, T.far, 372, 190, slam(b, 8), { size: 31, wide: 310, rot: 0.05 });
+  retort(g, T.near, 178, 268, slam(b, 9.6), { size: 29, wide: 300, rot: -0.05 });
+}
+
 export const CARDS = {
   hook(g, b, t, T) {
     g.rays(W / 2, 470, { turn: t * 0.4, a: "#dff3ff", b: "#c9e8fb" });
@@ -338,28 +432,45 @@ export const CARDS = {
     retort(g, T.hookSub, W / 2, 520, pop(b, 2.8, 0.5), { size: 34, wide: 400, rot: -0.04 });
   },
 
-  pick(g, b, t, T, lang) {
-    // the whole town, then all the way out to the far cliff
-    let cam = between(WHOLE, CLOSE, ease.inOut(seg(b, 1.6, 4.4)));
-    if (b >= 11.6) cam = between(CLOSE, TRIP, ease.out(seg(b, 11.6, 12.6)));
-    const chosen = b >= 4.8;
-    townMap(g, cam, T, lang, { goal: chosen ? SPOT.id : null, boing: chosen ? Math.sin(seg(b, 4.8, 5.4) * Math.PI) : 0, route: seg(b, 12.4, 13.7), walker: b >= 12.4 ? 0 : null, b });
-    searchBar(g, T, pop(b, 0.2, 0.4));
-    g.telop(T.pick, W / 2, 158, 44, { fill: "#fff", scale: slam(b, 0.4) * (1 - seg(b, 4.2, 4.5)), max: W - 40 });
-    const [lx, ly] = onMap(cam, SPOT.at);
-    tap(g, lx, ly - 30, seg(b, 4.6, 5.3));
-    // the card comes up, and the pet's mind is made up
-    const up = seg(b, 5.4, 6.2) * (1 - seg(b, 11.5, 12.1));
-    sheet(g, T, up, b >= 10.9 && b < 11.5);
-    if (up > 0) {
-      const peek = ease.back(seg(b, 6.2, 6.9)) * (1 - seg(b, 11.4, 11.7));
-      g.image("pet/excited", 92, lerp(700, 486 - hop(b, 0) * 10, peek), 150);
-      g.bubble(T.want, 118, 398, { size: 25, scale: pop(b, 6.9, 0.4) * (1 - seg(b, 9.4, 9.6)), side: 1, max: 250 });
-    }
-    retort(g, T.far, 372, 190, slam(b, 8) * (1 - seg(b, 11.4, 11.6)), { size: 31, wide: 310, rot: 0.05 });
-    retort(g, T.near, 178, 268, slam(b, 9.6) * (1 - seg(b, 11.4, 11.6)), { size: 29, wide: 300, rot: -0.05 });
-    tap(g, W / 2 + 40, 566 + 350, seg(b, 10.9, 11.6));
+  pick: (g, b, t, T, lang) => choosing(g, b, T, lang, false),
+
+  reviews(g, b, t, T, lang) {
+    g.fill("#cfe6f3");
+    g.dots("rgba(255,255,255,0.45)", 44, 5, t * 14);
+    // the spot's card, pulled up to what everybody says about it
+    const top = lerp(566, 70, ease.out(seg(b, 0, 0.6)));
+    g.rr(-8, top, W + 16, H, 36, PAPER, INK, 5);
+    g.rr(W / 2 - 30, top + 13, 60, 7, 4, "#e6d5c8", null, 0);
+    g.c.save();
+    g.c.beginPath();
+    g.c.roundRect(26, top + 36, 96, 72, 14);
+    g.c.clip();
+    g.image("photo", 74, top + 72, 72);
+    g.c.restore();
+    g.rr(26, top + 36, 96, 72, 14, null, INK, 4);
+    g.text(T.spot, 138, top + 56, 27, { align: "left", max: 376 });
+    g.text(T.reviews, 138, top + 92, 19, { align: "left", fill: SOFT, weight: 800, max: 376 });
+    REVIEWS.forEach((review, i) => {
+      const k = pop(b, 0.8 + i * 1.6, 0.4);
+      if (k <= 0) return;
+      const marked = review === CRITIC && b >= 5.4; // the one the pet is reading
+      g.at(W / 2, top + 218 + i * 196, { scale: k * (marked ? 1 + 0.03 * Math.sin(seg(b, 5.4, 6) * Math.PI) : 1) }, () => {
+        g.rr(-248, -90, 496, 180, 26, marked ? "#fff3c4" : "#fff", INK, marked ? 5 : 4);
+        g.oval(-192, 4, 46, 46, "#f1e6dc", null, 0);
+        g.mochi(review.by, "idle", -192, 52, 96);
+        g.text(MOCHI[review.by][lang], -132, -58, 22, { align: "left", max: 210 });
+        for (let j = 0; j < 5; j++) scoreStar(g, 104 + j * 30, -58, 13, j < review.stars ? 1 : 0);
+        g.text(wrapped(g, review[lang], 25, 360), -132, 18, 25, { align: "left", weight: 800, max: 360, leading: 1.4 });
+      });
+    });
+    // the pet reads the complaint its own way
+    g.image("pet/curious", 92, lerp(1100, 896, ease.back(seg(b, 0.4, 1.2))) - hop(b * 0.5, 0) * 5, 140);
+    g.bubble(T.bargain, 118, 836, { size: 25, scale: pop(b, 6.2, 0.4), side: 1, max: 400 });
+    retort(g, T.notBargain, 366, 902, slam(b, 7.8), { size: 29, wide: 320, rot: 0.04 });
   },
+
+  go: (g, b, t, T, lang) => choosing(g, b + GO_FROM, T, lang, true),
+
 
   walk(g, b, t, T, lang) {
     const p = seg(b, 0, 6) * 0.62;
@@ -432,34 +543,54 @@ export const CARDS = {
 
   back(g, b, t, T) {
     room(g, t, { ajar: 1 - seg(b, 1.4, 2) });
-    g.chip(HOME_AT, 26, 120, { size: 24, scale: b < 4.4 ? 1 : 0 });
+    g.chip(HOME_AT, 26, 120, { size: 24 });
     const x = lerp(560, 300, ease.out(seg(b, 0.2, 1.2)));
     g.oval(x, 838, 70, 13, "rgba(90,58,44,0.16)", null, 0);
     g.image(b >= 5 ? "pet/proud" : "pet/happy", x, 735 - hop(b, 0) * (b < 4 ? 12 : 5), 210);
     if (b >= 1 && b < 4.2) g.bubble(thrice(T.back, b, 1, 0.5), 296, 618, { size: 26, scale: pop(b, 1, 0.3), side: -1, max: 250 });
     retort(g, T.caught, 158, 240, slam(b, 3) * (1 - seg(b, 4.2, 4.4)), { size: 34, wide: 290, rot: -0.05 });
-    // the memory of the trip comes down, with what the trip gave
-    const down = ease.back(seg(b, 4.4, 5.3));
-    if (down > 0) {
-      g.at(W / 2, lerp(-400, 84, down), {}, () => {
-        g.rr(-236, 0, 472, 372, 30, PAPER, INK, 5);
-        g.c.save();
-        g.c.beginPath();
-        g.c.roundRect(-212, 24, 200, 150, 18);
-        g.c.clip();
-        g.image("photo", -112, 99, 150);
-        g.image("pet/happy", -112, 138, 62);
-        g.c.restore();
-        g.rr(-212, 24, 200, 150, 18, null, INK, 4);
-        g.chip(T.memory, 8, 46, { size: 18, fill: "#f1eafc" });
-        g.text(T.spot, 8, 98, 27, { align: "left", max: 214 });
-        for (let i = 0; i < 5; i++) g.star(22 + i * 30, 146, 13, "#f2b33d", { scale: pop(b, 5.4 + i * 0.12, 0.3) });
-        g.text(wrapped(g, T.feel, 21, 420), -212, 268, 21, { align: "left", weight: 800, max: 424, leading: 1.5 });
-      });
-    }
-    g.chip(T.mood, W / 2 - 8, 496, { size: 23, fill: "#e2f5ea", align: "right", scale: pop(b, 7, 0.4) });
-    g.chip(T.tummy, W / 2 + 8, 496, { size: 23, fill: "#fde6ec", scale: pop(b, 7.4, 0.4) });
+    // what the trip gave
+    g.chip(T.mood, W / 2 - 8, 496, { size: 23, fill: "#e2f5ea", align: "right", scale: pop(b, 4.6, 0.4) });
+    g.chip(T.tummy, W / 2 + 8, 496, { size: 23, fill: "#fde6ec", scale: pop(b, 5, 0.4) });
     me(g, T, { look: 0.3, glad: b >= 1.2 && b < 3, wide: b >= 3 && b < 4.4 });
+  },
+
+  memory(g, b, t, T) {
+    g.fill("#efe6fb");
+    g.dots("rgba(255,255,255,0.55)", 44, 5, t * 16);
+    g.telop(T.newMemory, W / 2, 76, 40, { fill: "#fff", scale: slam(b, 0.2) * (1 - seg(b, 9.8, 10.1)), max: W - 40 });
+    // the pet, proud of what it wrote; it is off again before the other card lands
+    g.image("pet/proud", 440, lerp(1100, 858, ease.back(seg(b, 1.2, 2))) - hop(b, 0) * 6 + ease.in(seg(b, 10, 10.8)) * 280, 170);
+    // its memory of the day, as it goes into おもいで: the snapshot, the stars it gave, and its line, being written.
+    // Then it is put aside, small, for the other memory of the same afternoon.
+    const aside = ease.inOut(seg(b, 10, 10.7));
+    g.at(lerp(W / 2, 128, aside), lerp(lerp(-700, 130, ease.back(seg(b, 0.5, 1.4))), 56, aside), { scale: lerp(1, 0.44, aside), rot: -0.05 * aside }, () =>
+      memoryCard(g, {
+        label: T.memory, name: T.spot, did: T.did, feel: T.feel, stars: EVENT.stars, shown: seg(b, 2.6, 6), starAt: (i) => pop(b, 1.8 + i * 0.14, 0.3),
+        picture: () => {
+          g.image("photo", 0, 24 + 159, 318);
+          g.image("pet/happy", 0, 24 + 318 * (SPOT.stand[1] / 100) - 62, 124);
+        },
+      }));
+    // mine: a room, and one star
+    const mine = slam(b, 10.8);
+    if (mine > 0) {
+      g.at(300, 286, { scale: mine * 0.96, rot: 0.03 }, () =>
+        memoryCard(g, {
+          label: T.mine, name: T.myRoom, did: T.myDid, feel: T.myFeel, stars: 1, tall: 250, starAt: () => pop(b, 11.8, 0.3),
+          picture: () => {
+            g.rr(-212, 24, 424, 250, 0, "#fdf3df", null, 0);
+            for (let y = 44; y < 220; y += 44) for (let x = (y / 44) % 2 ? -190 : -212; x < 220; x += 44) g.oval(x, y, 4, 4, "rgba(244,190,160,0.4)", null, 0);
+            g.rr(-180, 54, 88, 98, 12, "#9fd3f5", INK, 4);
+            g.line(-136, 54, -136, 152, INK, 3);
+            g.line(-180, 103, -92, 103, INK, 3);
+            g.rr(-216, 216, 432, 62, 0, "#f4cfa6", INK, 4);
+            g.oval(64, 252, 124, 16, "#f9dbe4", INK, 3);
+            signboard(g, 64, 262, T, 0.74);
+          },
+        }));
+    }
+    me(g, T, { rise: seg(b, 11.2, 12), look: -0.2, blink: frac(b / 2.3) > 0.9 });
   },
 
   again(g, b, t, T) {
@@ -544,23 +675,30 @@ const horn = (beats) => shifted(tone("tri", note("D2"), note("D2"), BAND_BEAT * 
 const CARD_MUSIC = {
   hook: (beats) => band(beats, { chords: ["D", "G"], drums: "k.c.k.cc", bassStyle: "octave", bass: 0.42, arp: 0.08, arpStyle: "pluck", scale: MELODY, melody: ["7-7-9-b-", "a_9_7___"], wave: "p25", lead: 0.22 }),
   pick: (beats) => band(beats, { chords: ["D", "Bm", "G", "A7"], drums: "k.hsk.hs", bassStyle: "octave", bass: 0.42, arp: 0.07, scale: MELODY, melody: MOTIF, wave: "p25", lead: 0.22 }),
+  reviews: (beats) => band(beats, { chords: ["Em", "A7", "D"], drums: "c..c.c..", bassStyle: "walk", bass: 0.36, arp: 0.09, arpStyle: "pluck", scale: MELODY, melody: ["1-4-2-5-", "4-6-5-8-", "7___9___"], wave: "tri", lead: 0.24 }),
+  go: (beats) => band(beats, { chords: ["A7"], drums: "kkhskkss", bassStyle: "octave", bass: 0.45, arp: 0.08, scale: MELODY, melody: ["4-5-6-8-"], wave: "p25", lead: 0.22 }),
   walk: (beats) => band(beats, { chords: ["G", "A7"], drums: "k.s.k.ss", bass: 0.45, arp: 0.09, arpStyle: "strum", scale: MELODY, melody: ["4-5-7-5-", "7-8-9___"], wave: "p50", lead: 0.2 }),
   wait: (beats) => band(beats, { chords: ["Bm", "G"], drums: "c...c...", bassStyle: "root", bass: 0.32, arp: 0.09, arpStyle: "pad", scale: MELODY, melody: ["9___7___", "5___4___"], wave: "soft", lead: 0.22 }),
   there: (beats) => band(beats, { chords: ["G", "Em", "C", "D7", "G", "D7"], meter: 6, drums: "k.h.h.", bassStyle: "root", bass: 0.4, arp: 0.1, arpStyle: "waltz", scale: WALTZ, melody: ["0_2_4_", "4_2_1_", "3_5_7_", "6___4_", "7_5_4_", "2___0_"], wave: "p12", lead: 0.22 }),
   back: (beats) => band(beats, { chords: ["D", "G", "A7", "D"], drums: "k.hsk.hs", bassStyle: "octave", bass: 0.42, arp: 0.1, arpStyle: "strum", scale: MELODY, melody: ["0-2-4-7-", "9_8_7___", "5-7-9-b-", "a_9_7___"], wave: "p50", lead: 0.22 }),
+  memory: (beats) => band(beats, { chords: ["D", "G", "A7", "Bm"], drums: "........", bassStyle: "root", bass: 0.3, arp: 0.11, arpStyle: "pluck", scale: MELODY, melody: ["7_4_2_0_", "5_7_9___", "8_6_4___", "2_______"], wave: "soft", lead: 0.26 }),
   again: (beats) => band(beats, { chords: ["Bm", "A7", "G", "A7"], drums: "kkhskkhs", bassStyle: "octave", bass: 0.45, arp: 0.08, scale: MELODY, melody: ["4-4-5-7-", "6-4-2___", "3-5-7-5-", "6_8_9___"], wave: "p25", lead: 0.22 }),
   end: (beats) => [...band(beats - 1, { chords: ["G", "A7"], drums: "k.c.k.cc", bassStyle: "octave", bass: 0.42, arp: 0.08, arpStyle: "pluck", scale: MELODY, melody: ["5-7-9-7-", "8_6_7___"], wave: "p25", lead: 0.22 }), ...lastChord(beats - 1, ["D3", "F#3", "A3", "D4"]), ...horn(beats - 1)],
 };
-const said = (str, pitch = note("A4")) => ({ say: str, pitch });
+const said = (str, pitch = note("A4"), step = 0.06) => ({ say: str, pitch, step });
 const LOW = note("C4"); // the one at home says its retorts low and flat
 const TOWER = note("D4"); // and the lighthouse speaks slowly, from high up
+const NEWS = note("F#3"); // Cuckoo reads its review as it reads the news
 const CARD_CUES = {
   hook: (T) => [[0.2, "bighit", 0.7], [1, "bighit", 0.7], [1.1, said(T.hookBig, LOW), 0.5], [1.6, "steps", 0.5], [2.8, "bighit", 0.5], [2.9, said(T.hookSub, LOW), 0.45]],
-  pick: (T) => [[0.2, "open", 0.5], [0.4, "bighit", 0.5], [1.6, "swish", 0.4], [4.6, "select", 0.6], [4.8, "pon", 0.6], [5.4, "swish", 0.4], [6.9, said(T.want), 0.5], [8, "bighit", 0.6], [8.1, said(T.far, LOW), 0.45], [9.6, "bighit", 0.6], [9.7, said(T.near, LOW), 0.45], [10.9, "select", 0.6], [11.3, "go", 0.5], [12.4, "star", 0.4]],
+  pick: (T) => [[0.2, "open", 0.5], [0.4, "bighit", 0.5], [1.6, "swish", 0.4], [4.6, "select", 0.6], [4.8, "pon", 0.6], [5.4, "swish", 0.4], [6.9, said(T.want), 0.5], [8, "bighit", 0.6], [8.1, said(T.far, LOW), 0.45], [9.6, "bighit", 0.6], [9.7, said(T.near, LOW), 0.45]],
+  reviews: (T) => [[0.1, "swish", 0.4], [0.8, "pon", 0.45], [2.4, "pon", 0.45], [4, "pon", 0.5], [4.2, said(T.critic, NEWS, 0.035), 0.4], [6.2, said(T.bargain), 0.5], [7.8, "bighit", 0.6], [7.9, said(T.notBargain, LOW), 0.45]],
+  go: () => [[10.9 - GO_FROM, "select", 0.6], [11.3 - GO_FROM, "go", 0.5], [12.4 - GO_FROM, "star", 0.4]],
   walk: (T) => [[0.5, said(T.bye), 0.5], [0.4, "steps", 0.5], [2, "steps", 0.4], [3, "bighit", 0.6], [3.1, said(T.noLook, LOW), 0.45], [4.4, "steps", 0.35]],
   wait: (T) => [[0.3, "thud", 0.5], [0.6, "bighit", 0.5], ...[0, 1, 2, 3, 4].map((i) => [1.5 + i * 1.5, "count", 0.22]), [3.4, "bighit", 0.6], [3.5, said(T.stare, LOW), 0.45], [6.2, "bighit", 0.8], [6.3, said(T.stareLong, LOW), 0.5]],
   there: (T) => [...[0, 1, 2].map((i) => [0.8 + i * 0.6, said(T.welcome, TOWER), 0.42]), [0.8, "hello", 0.4], [4.4, said(T.ship), 0.5], [5, "count", 0.5], [5.1, "star", 0.5], [7.2, "bighit", 0.5], [9, "bighit", 0.6], [9.1, said(T.cant, LOW), 0.45], [10.4, said(T.tell), 0.45], ...[0, 1, 2].map((i) => [12 + i * 0.6, said(T.again, TOWER), 0.42]), [14.4, "bighit", 0.7], [14.5, said(T.told, LOW), 0.45]],
-  back: (T) => [[0.2, "knock", 0.5], ...[0, 1, 2].map((i) => [1 + i * 0.5, said(T.back), 0.45]), [3, "bighit", 0.6], [3.1, said(T.caught, LOW), 0.5], [4.4, "swish", 0.45], [5.2, "pon", 0.5], [5.5, "star", 0.5], [7, "good", 0.5], [7.4, "pat", 0.4]],
+  back: (T) => [[0.2, "knock", 0.5], ...[0, 1, 2].map((i) => [1 + i * 0.5, said(T.back), 0.45]), [3, "bighit", 0.6], [3.1, said(T.caught, LOW), 0.5], [4.6, "good", 0.5], [5, "pat", 0.4]],
+  memory: (T) => [[0.2, "bighit", 0.5], [0.5, "swish", 0.45], [1.3, "pon", 0.5], [1.8, "star", 0.5], [2.6, said(T.feel, note("A4"), 0.028), 0.36], [10, "swish", 0.4], [10.8, "bighit", 0.7], [10.9, said(`${T.myDid} ${T.myFeel}`, LOW), 0.45], [11.8, "count", 0.5]],
   again: (T) => [[0.6, said(T.next), 0.5], [0.6, "good", 0.4], [3, "bighit", 0.5], [4, "steps", 0.6], [4.8, said(T.seeOff, LOW), 0.45], [5.6, "thud", 0.6], [7, "bighit", 0.9], [7.1, said(T.punch, LOW), 0.55]],
   end: () => [[0.2, "bighit", 0.6], [0.8, "pon", 0.5], [1.5, "hello", 0.5]],
 };
@@ -578,7 +716,7 @@ function soundtrack(lang = "ja", rate = 44100) {
     for (const [when, what, volume] of CARD_CUES[c.card](T)) {
       const at = c.from + when * BEAT;
       if (typeof what === "string") mix(renderSfx(what, rate), at, volume);
-      else mix(synth(speech(what.say.replace(/\n/g, " "), { pitch: what.pitch, step: 0.06 }), rate), at, volume);
+      else mix(synth(speech(what.say.replace(/\n/g, " "), { pitch: what.pitch, step: what.step }), rate), at, volume);
     }
   }
   const end = Math.round(0.6 * rate);
@@ -596,6 +734,7 @@ const IMAGES = {
   ...Object.fromEntries(PLACES.map((place) => [`lm/${place.id}`, `assets/map/lm/${place.id}.svg`])),
   ...Object.fromEntries(PLACES.filter((place) => place.friend).map((place) => [`${place.friend}/idle`, `fighters/${place.friend}/idle.webp`])),
   "lighthouse/win": "fighters/lighthouse/win.webp",
+  ...Object.fromEntries(REVIEWS.map((review) => [`${review.by}/idle`, `fighters/${review.by}/idle.webp`])),
 };
 const tidy = (seconds) => Math.round(seconds * 1000) / 1000;
 

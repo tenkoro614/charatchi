@@ -82,8 +82,8 @@ export const SPOTS = Object.freeze([
       N("すべりだい、きょうは なんかい すべれるかな。", "I wonder how many times I can slide today."),
     ],
     events: [
-      E("swing", N("ブランコに のった。", "Rode the swing."), N("そらまで とんで いきそうで、おなかが ふわっと した！", "It felt like flying up to the sky, and my tummy went all floaty!"), N("ブランコで そらまで とんだ きぶん！", "On the swing I felt like I flew to the sky!"), 5),
-      E("slide", N("すべりだいを 11かい すべった。", "Went down the slide 11 times."), N("11かいめが いちばん はやくて、わらいが とまらなかった。", "The 11th was the fastest and I couldn't stop laughing."), N("すべりだい、11かいも すべっちゃった！", "I went down the slide 11 times!"), 5),
+      E("swing", N("ブランコに のった。", "Rode the swing."), N("そらに とどきそう だったのに、ブランコが まいかい つれもどす。くやしくて わらった。", "I nearly touched the sky, but the swing fetched me back every time. So annoying I laughed."), N("ブランコで そらまで とんだ きぶん！", "On the swing I felt like I flew to the sky!"), 5),
+      E("slide", N("すべりだいを 11かい すべった。", "Went down the slide 11 times."), N("11かいめが いちばん はやかった。12かいめは かいだんに まけた。あしが ぷるぷるで ほこらしい。", "The 11th was the fastest. The 12th was won by the stairs. My legs are wobbly and proud."), N("すべりだい、11かいも すべっちゃった！", "I went down the slide 11 times!"), 5),
       E("sand", N("すなばで やまを つくって なまえを つけた。", "Built a hill in the sandpit and gave it a name."), N("やまに なまえを つけたら、おわかれが ちょっと さみしく なっちゃった。", "Once the hill had a name, saying goodbye made me a little sad."), N("すなの やまに なまえを つけたよ。ひみつ！", "I named a sand hill. The name's a secret!"), 4),
     ],
   }),
@@ -102,9 +102,9 @@ export const SPOTS = Object.freeze([
       N("ふんすいが あがる ところ、みてくる！", "I'm going to watch the fountain jump!"),
     ],
     events: [
-      E("splash", N("ふんすいが あがるのを まって、みずを あびた。", "Waited for the fountain and got splashed."), N("つめたくて びっくり したけど、もう 1かい あびたく なった。", "It was cold and made me jump, but I wanted one more splash."), N("ふんすいで びしょびしょ！ たのしかった〜", "Soaked by the fountain! So much fun!"), 5),
-      E("wish", N("ふんすいに ねがいごとを した。", "Made a wish at the fountain."), N("ねがいごとは ないしょ。でも きみの ことだよ。", "My wish is a secret. But it's about you."), N("ねがいごと してきたよ。ないしょ！", "I made a wish. It's a secret!"), 4),
-      E("bench", N("ベンチで ひなたぼっこを した。", "Sat in the sun on the bench."), N("ぽかぽかで、とけちゃいそうな くらい きもち よかった。", "So warm and cosy I thought I might melt."), N("ベンチで ぽかぽか してきたよ。", "I got all warm on the bench."), 4, "feather"),
+      E("splash", N("ふんすいが あがるのを まって、みずを あびた。", "Waited for the fountain and got splashed."), N("10ぷん まって、3びょうで びしょびしょ。まった かいが あった。もう 10ぷん まつ。", "Ten minutes of waiting, three seconds of soaking. Worth it. I'm waiting ten more."), N("ふんすいで びしょびしょ！ たのしかった〜", "Soaked by the fountain! So much fun!"), 5),
+      E("wish", N("ふんすいに ねがいごとを した。", "Made a wish at the fountain."), N("ねがいごとは ないしょ。でも きみの ことだよ。あと、おやつの ことも ちょっと。", "My wish is a secret. But it's about you. And a little bit about snacks."), N("ねがいごと してきたよ。ないしょ！", "I made a wish. It's a secret!"), 4),
+      E("bench", N("ベンチで ひなたぼっこを した。", "Sat in the sun on the bench."), N("ベンチは だれかの ひるねで まんいん。はしっこ 10センチの ひなたで、かった きぶん。", "The bench was full of somebody's nap. I got the last 10 centimetres of sun and felt like a winner."), N("ベンチで ぽかぽか してきたよ。", "I got all warm on the bench."), 4, "feather"),
     ],
   }),
 
@@ -124,8 +124,8 @@ export const SPOTS = Object.freeze([
       N("エスカレーター、きょうは のぼりかな、くだりかな。", "Will the escalator be going up or down today?"),
     ],
     events: [
-      E("escalator", N("エスカレーターで 3かい のぼって おりた。", "Rode the escalator up and down 3 times."), N("うごく かいだんって すごい。おりるのが もったいなかった。", "Moving stairs are amazing. It felt like a waste to get off."), N("エスカレーター、3かいも のっちゃった！", "I rode the escalator 3 times!"), 5),
-      E("hat", N("おおきすぎる ぼうしを かぶってみた。", "Tried on a hat far too big."), N("まえが なにも みえなくて、じぶんで わらっちゃった。", "I couldn't see a thing and made myself laugh."), N("ぼうしが おおきすぎて まっくら だったよ！", "The hat was so big it went all dark!"), 4),
+      E("escalator", N("エスカレーターで 3かい のぼって おりた。", "Rode the escalator up and down 3 times."), N("うごく かいだんって すごい。あるいて ないのに ついた。えらく なった きが した。", "Moving stairs are amazing. I arrived without walking. I felt very important."), N("エスカレーター、3かいも のっちゃった！", "I rode the escalator 3 times!"), 5),
+      E("hat", N("おおきすぎる ぼうしを かぶってみた。", "Tried on a hat far too big."), N("まえが まっくらで、かがみも みえなかった。にあってたと おもう ことに した。", "It went so dark I couldn't even see the mirror. I have decided it suited me."), N("ぼうしが おおきすぎて まっくら だったよ！", "The hat was so big it went all dark!"), 4),
       E("sample", N("ししょくを たべて、もう 1しゅう した。", "Had a free taste, then went round again."), N("2かいめも「はじめて です」って かおを した。どきどき した。", "The second time I made an 'it's my first time' face too. My heart was pounding."), N("ししょく、おいしかった〜。2かい たべたの ないしょね。", "The tasting was yummy. Don't tell: I had it twice."), 5, "sticker"),
     ],
   }, { fee: 2, gives: { happiness: 14, fullness: 10 } }),
@@ -144,8 +144,8 @@ export const SPOTS = Object.freeze([
       N("いい においが するから、ちょっと いってくる。", "It smells so good that I have to go and look."),
     ],
     events: [
-      E("bun", N("やきたての まるい パンを たべた。", "Ate a round bun fresh from the oven."), N("あつあつで ふわふわで、じぶんに にてるなって おもった。", "Hot and fluffy… I thought it looked a bit like me."), N("やきたての パン、ふわふわ だったよ〜", "The fresh bun was so fluffy!"), 5),
-      E("bell", N("ドアの ベルを ならして はいった。", "Rang the door bell on the way in."), N("ちりんって おとが うれしくて、もう 1かい はいりたく なった。", "The 'ting' made me so happy I wanted to come in again."), N("ちりんって ベルが なったよ！", "The bell went 'ting'!"), 4),
+      E("bun", N("やきたての まるい パンを たべた。", "Ate a round bun fresh from the oven."), N("あつあつ ふわふわで、じぶんに にてた。たべる まえに ちょっと あやまった。おいしかった。", "Hot, fluffy, and a lot like me. I said a little sorry before I ate it. Delicious."), N("やきたての パン、ふわふわ だったよ〜", "The fresh bun was so fluffy!"), 5),
+      E("bell", N("ドアの ベルを ならして はいった。", "Rang the door bell on the way in."), N("ちりんが うれしくて、いちど でて もう 1かい はいった。みられてた。てれた。", "The 'ting' made me so happy I went out and came in again. Somebody saw. I went all shy."), N("ちりんって ベルが なったよ！", "The bell went 'ting'!"), 4),
       E("window", N("まどの パンを かぞえたら 24こ あった。", "Counted the loaves in the window: 24."), N("かぞえて いる あいだに 1こ うれて、さいしょから かぞえなおした。", "One sold while I was counting, so I started again from one."), N("パンを かぞえてきたよ。23こ だった！", "I counted the bread. There were 23!"), 4),
     ],
   }, { fee: 1, gives: { happiness: 10, fullness: 12 } }),
@@ -166,8 +166,8 @@ export const SPOTS = Object.freeze([
       N("はすの はっぱ、きょうは なんまい かな。", "How many lily pads will there be today?"),
     ],
     events: [
-      E("frog", N("カエルに あいさつ した。", "Said hello to the frog."), N("3びょう あとに「ケロ」って いわれて、ともだちに なれた きが した。", "Three seconds later it said 'ribbit', and I felt we were friends."), N("カエルと ともだちに なったよ。ケロ！", "I made friends with the frog. Ribbit!"), 5),
-      E("face", N("みずに うつった じぶんの かおを みた。", "Looked at my own face in the water."), N("ゆらゆら ゆれる じぶんが おもしろくて、へんな かおを いっぱい した。", "My wobbly self was so funny that I pulled lots of silly faces."), N("いけに うつった かお、ぷるぷる だった！", "My face in the pond was all wobbly!"), 4),
+      E("frog", N("カエルに あいさつ した。", "Said hello to the frog."), N("3びょう あとに「ケロ」。まってる 3びょうが どきどき した。ともだちって まつ ことかも。", "Three seconds later: 'ribbit'. Those three seconds were thrilling. Maybe friendship is waiting."), N("カエルと ともだちに なったよ。ケロ！", "I made friends with the frog. Ribbit!"), 5),
+      E("face", N("みずに うつった じぶんの かおを みた。", "Looked at my own face in the water."), N("へんな かおを 9こ した。みずの なかの じぶんの ほうが じょうずで、ちょっと くやしい。", "I pulled 9 silly faces. The me in the water did them better, which stings a little."), N("いけに うつった かお、ぷるぷる だった！", "My face in the pond was all wobbly!"), 4),
       E("float", N("はっぱの よこで ぷかぷか うかんだ。", "Floated beside the lily pads."), N("なんにも しないで うかぶの、さいこうに ぜいたく だった。", "Floating and doing nothing at all felt like the greatest luxury."), N("ぷかぷか してきたよ。なんにも してない！", "I floated about. I did nothing at all!"), 4, "petal"),
     ],
   }),
@@ -186,9 +186,9 @@ export const SPOTS = Object.freeze([
       N("よつばの クローバー、さがしてくる。", "I'm going to look for a four-leaf clover."),
     ],
     events: [
-      E("roll", N("さかを ごろごろ ころがった。", "Rolled down the slope."), N("12かい まわって めが まわって、そらが ぐるぐる して おもしろかった。", "After 12 turns I was dizzy and the sky went round and round. So funny."), N("ごろごろ 12かいてん してきた！", "I rolled over 12 times!"), 5),
-      E("butterfly", N("ちょうちょを おいかけて、まけた。", "Chased a butterfly and lost."), N("まけたのに、ちょうちょが あたまに とまって くれて うれしかった。", "I lost, but then it landed on my head and I was so happy."), N("ちょうちょと かけっこ したよ。まけた！", "I raced a butterfly. I lost!"), 4),
-      E("clouds", N("ねころんで くもを みた。", "Lay down and watched the clouds."), N("おにぎりみたいな くもを みつけて、おなかが なっちゃった。", "I spotted a cloud shaped like a rice ball and my tummy rumbled."), N("おにぎりの くもを みつけたよ。", "I found a rice-ball cloud."), 4, "clover"),
+      E("roll", N("さかを ごろごろ ころがった。", "Rolled down the slope."), N("12かいで とまったのに、そらは まだ まわってた。まけた きが して わらっちゃった。", "I stopped after 12 turns, but the sky kept going. I felt beaten, and laughed."), N("ごろごろ 12かいてん してきた！", "I rolled over 12 times!"), 5),
+      E("butterfly", N("ちょうちょを おいかけて、まけた。", "Chased a butterfly and lost."), N("まけたのに、ちょうちょが あたまに とまった。どっちの かちか わからなくて うれしい。", "I lost, and then it landed on my head. I no longer know who won, and I love that."), N("ちょうちょと かけっこ したよ。まけた！", "I raced a butterfly. I lost!"), 4),
+      E("clouds", N("ねころんで くもを みた。", "Lay down and watched the clouds."), N("おにぎりの くもを みつけたら おなかが なった。くもが にげた きが する。ごめんね。", "I found a rice-ball cloud and my tummy rumbled. I think the cloud ran away. Sorry."), N("おにぎりの くもを みつけたよ。", "I found a rice-ball cloud."), 4, "clover"),
     ],
   }),
   S("flower-field", "nature", "fields", [200, 880], "fields2", 2, {
@@ -206,7 +206,7 @@ export const SPOTS = Object.freeze([
       N("きょうは はなの かんむり つくれるかな。", "Maybe I can make a flower crown today."),
     ],
     events: [
-      E("sneeze", N("はなの においを かいで、くしゃみを した。", "Sniffed a flower and sneezed."), N("くしゃみで はなびらが まって、じぶんで びっくり した。", "My sneeze sent petals flying and gave me a fright."), N("はくしょん！って はなびらが とんだよ。", "Achoo! And the petals flew."), 4, "petal"),
+      E("sneeze", N("はなの においを かいで、くしゃみを した。", "Sniffed a flower and sneezed."), N("くしゃみで はなびらが まった。きれいで もう 1かい したかったのに、でなかった。", "My sneeze made the petals fly. So pretty I wanted another go, but no sneeze would come."), N("はくしょん！って はなびらが とんだよ。", "Achoo! And the petals flew."), 4, "petal"),
       E("crown", N("はなの かんむりを つくった。", "Made a flower crown."), N("かぶったら えらく なった きが して、しずかに あるいた。", "Wearing it made me feel grand, so I walked very quietly."), N("はなの かんむり、つくってきたよ！", "I made a flower crown!"), 5),
       E("bee", N("ハチと ていねいに すれちがった。", "Passed a bee, very politely."), N("おたがい おじぎを した きが する。どきどき したけど うれしい。", "I think we bowed to each other. Scary, but nice."), N("ハチに「どうぞ」って みちを ゆずったよ。", "I said 'after you' to a bee."), 4),
     ],
@@ -226,8 +226,8 @@ export const SPOTS = Object.freeze([
       N("どんぐり、きょうは いくつ おちてるかな。", "How many acorns will have fallen today?"),
     ],
     events: [
-      E("hug", N("おおきな きに だきついた。", "Hugged the big tree."), N("うでが ぜんぜん たりなくて、きが わらった きが した。", "My arms were nowhere near long enough, and I think the tree laughed."), N("おおきな きを ぎゅーって してきたよ。", "I gave the big tree a squeeze."), 5),
-      E("bird", N("とりの こえを きいて、へんじを した。", "Heard a bird and answered it."), N("へんじが かえって きて、ひみつの はなしを した きぶん。", "The bird answered back, and it felt like sharing a secret."), N("とりと おはなし してきたよ。ぴぴ！", "I had a chat with a bird. Tweet!"), 4),
+      E("hug", N("おおきな きに だきついた。", "Hugged the big tree."), N("うでが 13にんぶん たりなかった。きが わらった きが して、こっちも わらった。", "I was 13 huggers short. I think the tree laughed, so I laughed too."), N("おおきな きを ぎゅーって してきたよ。", "I gave the big tree a squeeze."), 5),
+      E("bird", N("とりの こえを きいて、へんじを した。", "Heard a bird and answered it."), N("とりから へんじが きた。なにを やくそく したのか わからなくて、どきどき してる。", "The bird answered back. I have no idea what I just agreed to, and it's thrilling."), N("とりと おはなし してきたよ。ぴぴ！", "I had a chat with a bird. Tweet!"), 4),
       E("acorns", N("どんぐりを かぞえて、とちゅうで わからなく なった。", "Counted acorns and lost count."), N("37こ までは おぼえてる。そのあとは どんぐりが かった。", "I remember up to 37. After that the acorns won."), N("どんぐり 37こ… それとも 38こ？", "37 acorns… or was it 38?"), 4, "acorn"),
     ],
   }),
@@ -247,8 +247,8 @@ export const SPOTS = Object.freeze([
     ],
     events: [
       E("house", N("ぼうえんきょうで じぶんの おうちを みつけた。", "Found my own house through the telescope."), N("おうちが まめつぶ みたいで、きみも なかに いるんだって おもった。", "The house was as small as a bean, and I thought: you're in there."), N("おうちが ちいさく みえたよ。てを ふったの みえた？", "Our house looked tiny. Did you see me wave?"), 5),
-      E("shout", N("「やっほー」って さけんだ。", "Shouted 'yoo-hoo!'"), N("じぶんの こえが かえって きて、もう ひとり いる みたいで たのしかった。", "My own voice came back, as if there were two of me. So fun."), N("やっほーって いったら、やっほーって かえって きた！", "I shouted yoo-hoo and yoo-hoo came back!"), 4),
-      E("wind", N("かぜに とばされそうに なった。", "Was nearly blown away by the wind."), N("ふわって ういて こわかったけど、ちょっと とびたかった。", "I lifted off a little. Scary, but part of me wanted to fly."), N("かぜで ふわって ういたよ！ ほんとだよ！", "The wind lifted me up! It really did!"), 4, "pebble"),
+      E("shout", N("「やっほー」って さけんだ。", "Shouted 'yoo-hoo!'"), N("やっほーが かえって きた。じぶんの こえなのに ちょっと えらそうで、わらっちゃった。", "My yoo-hoo came back. It was my own voice, yet it sounded a bit bossy, and I laughed."), N("やっほーって いったら、やっほーって かえって きた！", "I shouted yoo-hoo and yoo-hoo came back!"), 4),
+      E("wind", N("かぜに とばされそうに なった。", "Was nearly blown away by the wind."), N("ふわって ういた。こわかったけど、3センチは とんだと おもう。じまん したい。", "I lifted off. Scary, but I'm sure I flew 3 centimetres. I want to brag."), N("かぜで ふわって ういたよ！ ほんとだよ！", "The wind lifted me up! It really did!"), 4, "pebble"),
     ],
   }),
   S("waterfall", "nature", "hills", [660, 180], "hill2", 2, {
@@ -268,7 +268,7 @@ export const SPOTS = Object.freeze([
     events: [
       E("rainbow", N("たきの にじを みた。", "Saw the rainbow at the waterfall."), N("にじを つかもうと したら てが ぬれた だけ だった。でも きれい。", "I tried to catch the rainbow and only got a wet hand. Still beautiful."), N("にじ、さわれなかった。でも みたよ！", "I couldn't touch the rainbow. But I saw it!"), 5),
       E("spray", N("しぶきを あびた。", "Stood in the spray."), N("つめたくて「ひゃー」って こえが でた。たきには きこえて ない。", "It was so cold I squeaked. The waterfall didn't hear."), N("しぶきで ひゃーって なったよ。", "The spray made me squeak."), 4, "pebble"),
-      E("sing", N("たきに むかって おおごえで うたった。", "Sang at the top of my voice at the waterfall."), N("だれにも きこえないから、おもいっきり うたえて すっきり した。", "Nobody could hear, so I sang with all my might and felt wonderful."), N("たきの まえで うたってきたよ。ないしょの うた。", "I sang by the waterfall. A secret song."), 5),
+      E("sing", N("たきに むかって おおごえで うたった。", "Sang at the top of my voice at the waterfall."), N("たきの おとで じぶんにも きこえなかった。たぶん じょうず だった。すっきり した。", "The falls were so loud that even I couldn't hear me. I was probably very good. I feel wonderful."), N("たきの まえで うたってきたよ。ないしょの うた。", "I sang by the waterfall. A secret song."), 5),
     ],
   }),
   S("beach", "nature", "seaside", [790, 600], "shore", 1, {
@@ -286,9 +286,9 @@ export const SPOTS = Object.freeze([
       N("かいがら、みつけたら みせるね。", "If I find a shell, I'll show you."),
     ],
     events: [
-      E("wave", N("なみに おいかけられた。", "Was chased by a wave."), N("にげても にげても おいかけて きて、わらいながら はしった。", "However far I ran it kept coming, and I ran along laughing."), N("なみと おにごっこ して、まけた！", "I played tag with the waves and lost!"), 5),
+      E("wave", N("なみに おいかけられた。", "Was chased by a wave."), N("8びょうに 1かい おいかけられて、ぜんぶ まけた。なみは つかれないのが ずるくて たのしい。", "Chased once every 8 seconds, and I lost every time. Waves never get tired: unfair, and fun."), N("なみと おにごっこ して、まけた！", "I played tag with the waves and lost!"), 5),
       E("castle", N("おもちの かたちの すなの おしろを つくった。", "Built a sandcastle shaped like a rice cake."), N("じぶんに そっくりに できて、なみに こわされる まえに おじぎ した。", "It looked just like me, so I bowed to it before the waves took it."), N("すなで じぶんを つくったよ。そっくり！", "I made myself out of sand. Spitting image!"), 5),
-      E("shell", N("かいがらを みみに あてた。", "Held a shell to my ear."), N("うみの おとが して、かいがらの なかにも うみが あるんだって おもった。", "I heard the sea, and thought: there's a sea inside the shell too."), N("かいがらから うみの おとが したよ。", "I heard the sea inside a shell."), 4, "shell"),
+      E("shell", N("かいがらを みみに あてた。", "Held a shell to my ear."), N("かいがらから うみの おと。となりに ほんものが あるのに、こっちの うみが すきに なった。", "I heard the sea in a shell. The real one was right there, and I still liked the shell's better."), N("かいがらから うみの おとが したよ。", "I heard the sea inside a shell."), 4, "shell"),
     ],
   }),
   S("pier", "nature", "seaside", [900, 480], "pier", 2, {
@@ -306,8 +306,8 @@ export const SPOTS = Object.freeze([
       N("うみの うえを あるいてくる！ おちないよ。", "I'm going to walk out over the sea! I won't fall in."),
     ],
     events: [
-      E("planks", N("いたを かぞえながら さきっぽまで あるいた。", "Walked to the end, counting the planks."), N("52まいめで うみが ぜんぶ じぶんの ものに なった きが した。", "At plank 52 it felt as if the whole sea was mine."), N("さんばしの いた、52まい あったよ！", "The pier has 52 planks!"), 4),
-      E("fish", N("いたの すきまから さかなを みた。", "Watched a fish through a gap in the planks."), N("さかなも こっちを みてて、しばらく みつめあった。", "The fish was looking back, and we stared at each other for a while."), N("さかなと めが あったよ。", "A fish and I locked eyes."), 4),
+      E("planks", N("いたを かぞえながら さきっぽまで あるいた。", "Walked to the end, counting the planks."), N("52まいめで うみが ぜんぶ じぶんの ものに なった きが した。かえりに 52まい かえした。", "At plank 52 the whole sea felt like mine. On the way back I returned it, plank by plank."), N("さんばしの いた、52まい あったよ！", "The pier has 52 planks!"), 4),
+      E("fish", N("いたの すきまから さかなを みた。", "Watched a fish through a gap in the planks."), N("さかなも こっちを みてた。さきに めを そらして まけた。いい しょうぶ だった。", "The fish stared back. I looked away first and lost. It was a good match."), N("さかなと めが あったよ。", "A fish and I locked eyes."), 4),
       E("boat", N("とおくの ふねに てを ふった。", "Waved at a boat far away."), N("ふねが ぼーって ならして くれて、へんじだと おもう ことに した。", "The boat hooted, and I decided that was its answer."), N("ふねに てを ふったら、ぼーって いったよ！", "I waved at a boat and it went 'hoot'!"), 5, "feather"),
     ],
   }),
@@ -328,7 +328,7 @@ export const SPOTS = Object.freeze([
       N("しずかに してくるから、しんぱい しないでね。", "I'll be quiet in there, so don't worry."),
     ],
     events: [
-      E("smallprint", N("ふくろうと さいごの ページの ちいさい じを よんだ。", "Read the small print on the last page with Owl."), N("じが ちいさくて めが まわったけど、ふたりで よむと わくわく した。", "The letters were so tiny my eyes spun, but reading it together was exciting."), N("ちいさい じ、ぜんぶ よんできたよ！", "I read all the small print!"), 4),
+      E("smallprint", N("ふくろうと さいごの ページの ちいさい じを よんだ。", "Read the small print on the last page with Owl."), N("ちいさい じを さいごまで よんだ。おちは なかった。ふくろうが まんぞく そうで、こっちも まんぞく。", "We read the small print to the very end. There was no twist. Owl was satisfied, so I was too."), N("ちいさい じ、ぜんぶ よんできたよ！", "I read all the small print!"), 4),
       E("find", N("ねむそうな ふくろうに ほんの ばしょを きいた。", "Asked a sleepy Owl where a book was."), N("はんぶん ねてるのに、すぐ ばしょが わかって かっこよかった。", "Half asleep, and it still knew at once. So cool."), N("ふくろう、ねながら ほんを みつけて くれたよ。", "Owl found the book in its sleep."), 5, "feather"),
       E("shh", N("むずかしい しつもんを したら「しーっ」と いわれた。", "Asked a hard question and got a 'shh'."), N("こたえの かわりの「しーっ」が、なんだか かっこよく きこえた。", "A 'shh' instead of an answer somehow sounded very wise."), N("「しーっ」って いわれちゃった！", "I got shushed!"), 4),
     ],
@@ -369,7 +369,7 @@ export const SPOTS = Object.freeze([
     ],
     events: [
       E("note", N("だまって りょうりを みて、メモを もらった。", "Watched the cooking in silence and was handed a note."), N("メモには「ひとつまみ」って かいて あって、たからものに したい。", "The note said 'one pinch'. I want to keep it for ever."), N("パンダから メモを もらったよ。「ひとつまみ」！", "Panda gave me a note. 'One pinch'!"), 5, "note"),
-      E("nap", N("てじゅん 2と 3の あいだで いっしょに ひるねを した。", "Napped together between step 2 and step 3."), N("ゆげの においの なかで ねるの、とっても しあわせ だった。", "Falling asleep in the smell of steam was pure happiness."), N("りょうりの とちゅうで おひるね してきた。", "I had a nap in the middle of the cooking."), 5),
+      E("nap", N("てじゅん 2と 3の あいだで いっしょに ひるねを した。", "Napped together between step 2 and step 3."), N("ゆげの においで ねた。おきたら てじゅん 3だった。ひるねも りょうりの うち みたい。しあわせ。", "I fell asleep in the smell of steam and woke at step 3. Napping is part of the recipe, it seems. Bliss."), N("りょうりの とちゅうで おひるね してきた。", "I had a nap in the middle of the cooking."), 5),
       E("nod", N("できた りょうりを たべたら、パンダが 1かい うなずいた。", "Ate what Panda made, and Panda nodded once."), N("うなずいて もらえて、むねが ぽかぽか した。おいしかった。", "That one nod made my chest go warm. It was delicious."), N("パンダが うなずいて くれたよ。1かい！", "Panda nodded at me. Once!"), 5),
     ],
   }, { gives: { happiness: 10, fullness: 10 } }),
@@ -388,9 +388,9 @@ export const SPOTS = Object.freeze([
       N("とうだいと ふねを かぞえてくるよ。", "I'm going to count ships with the lighthouse."),
     ],
     events: [
-      E("welcome", N("「いらっしゃい」を 3かい いって もらった。", "Was told 'welcome' three times."), N("3かいも かんげい されて、3ばい うれしかった。", "Welcomed three times, I was three times as happy."), N("いらっしゃい、いらっしゃい、いらっしゃいって！", "Welcome, welcome, welcome, it said!"), 5),
+      E("welcome", N("「いらっしゃい」を 3かい いって もらった。", "Was told 'welcome' three times."), N("3かい かんげい されて、3ばい うれしかった。おじぎも 3かい した。くびが つかれた。", "Welcomed three times, I was three times as happy. I bowed three times as well. My neck is tired."), N("いらっしゃい、いらっしゃい、いらっしゃいって！", "Welcome, welcome, welcome, it said!"), 5),
       E("ships", N("いっしょに ふねを かぞえた。", "Counted ships together."), N("4そう かぞえたら「ありがとう」も 3かい いわれて、てれちゃった。", "I counted 4, got thanked three times, and went all shy."), N("ふねを 4そう かぞえたよ。48215そうめ！", "I counted 4 ships. That makes 48,215!"), 5, "shell"),
-      E("walk", N("ここまでの さんぽの はなしを した。", "Told Lighthouse all about the walk here."), N("とうだいは あるけないから、かわりに いっぱい はなした。よろこんで くれた。", "Lighthouse can't go for walks, so I told it everything instead. It was so pleased."), N("さんぽの はなしを したら、3かい きかれたよ。", "I told it about my walk. It asked three times."), 5),
+      E("walk", N("ここまでの さんぽの はなしを した。", "Told Lighthouse all about the walk here."), N("とうだいは あるけないから、さんぽの はなしを 3かい した。3かいめは じぶんでも かんどう した。", "Lighthouse can't go for walks, so I told it about mine three times. By the third, even I was moved."), N("さんぽの はなしを したら、3かい きかれたよ。", "I told it about my walk. It asked three times."), 5),
     ],
   }),
   S("windmill", "friend", "fields", [120, 800], "fields3", 2, {
@@ -448,7 +448,7 @@ export const SPOTS = Object.freeze([
       N("いい においが するから、たべてくる！", "Something smells good, so I'm off to eat!"),
     ],
     events: [
-      E("open", N("しまって いたのに、きぶんで あけて くれた。", "It was closed, then it opened because it felt like it."), N("じぶんの ために あけて くれた みたいで、とくべつな きぶん。", "It felt as if it had opened just for me. So special."), N("やたい、きぶんで あけて くれたよ！", "The stall opened because it felt like it!"), 5),
+      E("open", N("しまって いたのに、きぶんで あけて くれた。", "It was closed, then it opened because it felt like it."), N("じぶんの ために あけて くれた きが した。「きぶんだ」って いわれた。それでも とくべつ。", "It felt as if it had opened just for me. 'I just felt like it,' it said. Still special."), N("やたい、きぶんで あけて くれたよ！", "The stall opened because it felt like it!"), 5),
       E("eatfirst", N("しゃしんを とる まえに たべた。", "Ate before taking any photo."), N("「のびる まえに くえ！」って いわれて いそいだら、あつあつで おいしかった。", "'Eat before the noodles go soft!' it said, so I hurried. Piping hot and delicious."), N("のびる まえに たべたよ。ほめられた！", "I ate before the noodles went soft. I got praised!"), 5),
       E("soup", N("スープの はなしを 3ぷん きいた。", "Listened to 3 minutes about soup."), N("3ぷん きっかりで はなしが おわって、めんも ちょうど できた。すごい。", "The talk ended at exactly 3 minutes, just as the noodles were done. Amazing."), N("スープの はなしは 3ぷん ちょうど だったよ。", "The soup talk took exactly 3 minutes."), 4),
     ],
@@ -490,7 +490,7 @@ export const SPOTS = Object.freeze([
     ],
     events: [
       E("mirage", N("オアシスが 3つ みえた。ほんものは 1つ だった。", "Saw three oases. Only one was real."), N("にせものに 2かい とびこんで、すなだらけで わらっちゃった。", "I jumped into two fake ones and laughed, covered in sand."), N("オアシス、3つ あったよ。2つは すな だった！", "There were three oases. Two were sand!"), 4),
-      E("shade", N("ヤシの かげで みずに あしを つけた。", "Dipped my feet in the water in the palm shade."), N("あつい ところの つめたい みずって、こんなに うれしいんだ。", "Cold water in a hot place: I never knew it felt this good."), N("あし、ひんやり してきたよ〜", "My feet are all cool now!"), 5, "pebble"),
+      E("shade", N("ヤシの かげで みずに あしを つけた。", "Dipped my feet in the water in the palm shade."), N("あつい ところの つめたい みずって すごい。あしが さきに よろこんで、あたまは あとから きた。", "Cold water in a hot place! My feet were delighted first. My head caught up a moment later."), N("あし、ひんやり してきたよ〜", "My feet are all cool now!"), 5, "pebble"),
       E("footprints", N("すなに あしあとを つけて あるいた。", "Walked along leaving footprints in the sand."), N("ふりかえると ぜんぶ かぜで きえて いて、ちょっと さみしくて おもしろかった。", "When I looked back the wind had taken them all. A bit sad, and funny."), N("あしあと、ぜんぶ きえちゃった。", "All my footprints blew away."), 4),
     ],
   }),
@@ -551,7 +551,7 @@ export const SPOTS = Object.freeze([
     ],
     events: [
       E("cone", N("ゆきの なかで アイスを たべた。ことし 1こめ だって。", "Ate ice cream in the snow. The first sold this year."), N("さむいのに おいしくて、ふるえながら にこにこ しちゃった。", "It was cold and delicious, and I grinned while shivering."), N("ア、アイス、お、おいしかった…ぶるぶる。", "The i-ice cream was g-good… brr."), 5),
-      E("plan", N("なつやすみの けいかくを いっしょに かんがえた。", "Helped plan the summer holiday."), N("うみの えを かいて わたしたら、すごく よろこんで くれて うれしかった。", "I drew the sea and handed it over. It was so pleased, and so was I."), N("なつやすみの けいかく、ことしも えんき だって。", "The summer holiday is postponed again this year."), 4, "note"),
+      E("plan", N("なつやすみの けいかくを いっしょに かんがえた。", "Helped plan the summer holiday."), N("うみの えを かいて わたした。「らいねん つかう」って。まいとし らいねん みたいで、すき。", "I drew the sea for it. 'I'll use it next year,' it said. With Snowman it is always next year. I like that."), N("なつやすみの けいかく、ことしも えんき だって。", "The summer holiday is postponed again this year."), 4, "note"),
       E("scarf", N("マフラーを まきなおして あげた。", "Re-tied its scarf for it."), N("「あったかい かんげいは にがて」って いわれて、そっと てを ふった。", "'I'm not good with warm welcomes,' it said, so I waved gently."), N("マフラー、きれいに まいて あげたよ。", "I tied the scarf nice and neat."), 4),
     ],
   }, { fee: 1, gives: { happiness: 12, fullness: 8 } }),
@@ -570,7 +570,7 @@ export const SPOTS = Object.freeze([
       N("こおりの うえで つるつる してくるね。", "I'm going to go slip-sliding on the ice."),
     ],
     events: [
-      E("spin", N("くるくる まわって、とまれなく なった。", "Spun round and round and could not stop."), N("めが まわったけど、せかいも いっしょに まわってて おもしろかった。", "I got dizzy, but the whole world spun with me and it was funny."), N("くるくる…まだ まわってる〜", "Round and round… I'm still spinning."), 5),
+      E("spin", N("くるくる まわって、とまれなく なった。", "Spun round and round and could not stop."), N("とまれなく なった。とまりかたは きいて なかった。くるくるの まま かえろうかと おもって わらった。", "I couldn't stop. Nobody had mentioned stopping. I thought about going home still spinning, and laughed."), N("くるくる…まだ まわってる〜", "Round and round… I'm still spinning."), 5),
       E("fall", N("3かい ころんで、4かいめで すべれた。", "Fell over three times and slid on the fourth go."), N("おしりは つめたかったけど、すべれた ときは とびあがるほど うれしかった。", "My bottom was cold, but when I finally slid I could have jumped for joy."), N("すべれたよ！ 4かいめで！", "I did it! On the fourth go!"), 5),
       E("belly", N("おなかで すべって みた。", "Tried sliding on my tummy."), N("すーっと どこまでも いけて、もちで よかったって おもった。", "I glided on and on, and felt glad to be a mochi."), N("おなかで すーっ！ て してきた。", "I went whoosh on my tummy!"), 5),
     ],
