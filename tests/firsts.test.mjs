@@ -140,3 +140,27 @@ test("the new words come in both languages, and no line is too long for the bubb
   // Help says how はなまる is earned, and the page shows the three new rows with drawn icons.
   assert.match(read("app.js"), /\[icon\("hanamaru"\), t\("help\.hanamaru"\)\],\n\s+\[icon\("map"\), t\("help\.map"\)\],\n\s+\[icon\("phone"\), t\("help\.apps"\)\],/);
 });
+
+test("the guide's bar lies over the app icons, clear of the one the guide points at", () => {
+  const html = read("index.html");
+  const css = read("styles.css");
+  const app = read("app.js");
+  const coach = read("coach.js");
+  // The bar is in the dock, over the icons; nothing of the guide sits between the meters and the pet's words.
+  const dock = html.slice(html.indexOf('<div class="dock">'));
+  assert.ok(dock.includes('id="coach-bar"') && dock.indexOf('id="coach-bar"') < dock.indexOf('id="actions"'));
+  assert.match(css, /\.dock \.coach-bar \{ position: absolute; left: 0; right: 0; top: 4px; z-index: 2; \}/);
+  assert.match(css, /\.action\.covered \{ visibility: hidden; \}/);
+  // It moves below whatever in the dock the finger is on, and the icons under it step aside.
+  assert.match(app, /const keep = showing \? dock\.querySelector\("\.coach-target"\) : null;/);
+  assert.match(app, /bar\.style\.top = `\$\{Math\.round\(keep\.getBoundingClientRect\(\)\.bottom - dock\.getBoundingClientRect\(\)\.top \+ 6\)\}px`;/);
+  assert.match(app, /icon\.classList\.toggle\("covered", Boolean\(box\) && overlap\(box, icon\.getBoundingClientRect\(\)\)\)/);
+  // Placed again whenever the bar, the finger, the message box or the icons change.
+  assert.match(app, /marked: placeBar,/);
+  assert.match(coach, /host\.marked\?\.\(\);/);
+  assert.ok((app.match(/placeBar\(\);/g) ?? []).length >= 4);
+  // The room the bar used to take above the pet goes to its words.
+  assert.match(css, /\.stage > \.bubble \{[^}]*var\(--char-size\) \* 0\.74 - 164px\)\); \}/);
+  // A reload on the last step: the map does not wait, as soon as the guide knows where it is.
+  assert.match(coach, /if \(step !== before\) host\.stepped\?\.\(\);/);
+});

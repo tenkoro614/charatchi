@@ -153,8 +153,9 @@ img { max-width: 100%; }
   border-right: 2.5px solid var(--cocoa); border-bottom: 2.5px solid var(--cocoa); transform: translateX(-50%) rotate(45deg);
 }
 .bubble p { margin: 0; font-size: 0.95rem; line-height: 1.45; min-height: 1.4em; max-height: 7.4em; overflow-y: auto; overflow-wrap: anywhere; }
-/* Never taller than the room above the pet's head: a long line scrolls instead of leaving the stage. */
-.stage > .bubble { display: flex; flex-direction: column; max-height: max(3.4em, calc(100% - var(--ground) - var(--char-size) * 0.74 - 190px)); }
+/* Never taller than the room above the pet's head: a long line scrolls instead of leaving the stage. The 164px are
+   the name, the meters and the hint under them (the guide's bar is no longer up there: it lies over the icons). */
+.stage > .bubble { display: flex; flex-direction: column; max-height: max(3.4em, calc(100% - var(--ground) - var(--char-size) * 0.74 - 164px)); }
 .stage > .bubble p { min-height: 1.4em; flex: 0 1 auto; }
 .bubble.thinking p::after { content: "…"; display: inline-block; animation: dots 1s steps(3) infinite; width: 1.2em; overflow: hidden; vertical-align: bottom; }
 @keyframes dots { from { width: 0; } to { width: 1.2em; } }
@@ -905,6 +906,10 @@ dialog.sheet.wide { width: min(940px, 100vw); }
 
 /* The guide: one control to press, pointed at by a finger, and the answers to what the pet asks */
 .coach-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px; padding: 7px 12px; border: 2.5px solid var(--cocoa); border-radius: 18px; background: rgba(255, 253, 248, 0.93); }
+/* It lies over the app icons, at the top of them unless that is where the guide is pointing (app.js placeBar moves
+   it below that icon); the icons under it step aside. */
+.dock .coach-bar { position: absolute; left: 0; right: 0; top: 4px; z-index: 2; }
+.action.covered { visibility: hidden; }
 .coach-steps { display: flex; gap: 5px; }
 .coach-steps span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cocoa); background: var(--paper); }
 .coach-steps span.on { background: var(--pink); }

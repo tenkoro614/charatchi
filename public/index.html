@@ -115,17 +115,19 @@
       </section>
 
 
-      <div class="coach-bar" id="coach-bar" hidden>
-        <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
-        <div class="coach-buttons" id="coach-buttons"></div>
-        <p class="coach-note" id="coach-note" hidden></p>
-        <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>
-      </div>
-
       <div class="stage-footer">
       </div>
 
       <div class="dock">
+        <!-- The guide's bar lies over the app icons (app.js placeBar): above the pet there is only room for its
+             words. It keeps clear of the icon the guide is pointing at. -->
+        <div class="coach-bar" id="coach-bar" hidden>
+          <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
+          <div class="coach-buttons" id="coach-buttons"></div>
+          <p class="coach-note" id="coach-note" hidden></p>
+          <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>
+        </div>
+
         <form class="chat-bar" id="chat-form" autocomplete="off">
           <button type="button" class="icon-btn small" id="chat-log-btn" data-i18n-attr="aria-label:chat.log"><span aria-hidden="true">💬</span></button>
           <input id="chat-input" maxlength="200" enterkeyhint="send" data-i18n-attr="placeholder:chat.placeholder;aria-label:chat.placeholder">

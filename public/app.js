@@ -1109,6 +1109,7 @@ function setTalking(on) {
   if (home.classList.contains("talking") === on) return;
   home.classList.toggle("talking", on);
   if (on) $("chat-input").focus({ preventScroll: true });
+  placeBar();
 }
 
 /** Stands the pet (and its hill) just above the app icons, however many rows of them there are. */
@@ -1120,6 +1121,7 @@ function watchIconHeight() {
     // 40px more than the icons: room for the hint, which sits right above them.
     const feet = home.getBoundingClientRect().bottom - icons.getBoundingClientRect().top + 40;
     home.style.setProperty("--feet", `${Math.round(feet)}px`);
+    placeBar();
   };
   new ResizeObserver(measure).observe(icons);
   addEventListener("resize", measure);
@@ -2016,7 +2018,25 @@ function renderSettings() {
 
 let barOwner = null; // "coach" | "ask"
 
-/** The strip under the stage: how far the introduction has got, and the answers to what the pet is asking. */
+/**
+ * Lays the guide's bar over the app icons, clear of the one the guide is pointing at (or of the message box, once
+ * おはなし is open); the icons under it step aside. Above the pet there is only room for its words.
+ */
+function placeBar() {
+  const bar = $("coach-bar");
+  const dock = bar.parentElement;
+  const overlap = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
+  bar.style.top = "";
+  const showing = !bar.hidden && Boolean(bar.offsetParent);
+  const keep = showing ? dock.querySelector(".coach-target") : null;
+  if (keep && overlap(bar.getBoundingClientRect(), keep.getBoundingClientRect())) {
+    bar.style.top = `${Math.round(keep.getBoundingClientRect().bottom - dock.getBoundingClientRect().top + 6)}px`;
+  }
+  const box = showing ? bar.getBoundingClientRect() : null;
+  for (const icon of $("actions").children) icon.classList.toggle("covered", Boolean(box) && overlap(box, icon.getBoundingClientRect()));
+}
+
+/** The guide's bar, over the app icons: how far the introduction has got, and the answers to what the pet is asking. */
 function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null, note = "" } = {}) {
   barOwner = owner;
   const steps = $("coach-steps");
@@ -2037,6 +2057,7 @@ function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null, note 
   skipBtn.onclick = skip;
   $("coach-bar").hidden = false;
   $("home").classList.add("coaching");
+  placeBar();
 }
 
 function hideBar(owner) {
@@ -2044,6 +2065,7 @@ function hideBar(owner) {
   barOwner = null;
   $("coach-bar").hidden = true;
   $("home").classList.remove("coaching");
+  placeBar();
 }
 
 const cheer = () => {
@@ -2112,6 +2134,7 @@ const coach = createCoach({
   cutscenePending: () => cutscenePlaying || cutsceneQueue.length > 0,
   signDown: () => !$("away").hidden && !$("away-buttons").hidden,
   stepped: () => state?.pet && renderFirsts(),
+  marked: placeBar,
 });
 
 // ------------------------------------------------------------------ evolution cutscene
