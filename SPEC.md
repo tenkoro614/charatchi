@@ -839,7 +839,7 @@ burst ✨💖🌟.
 
 ### 13.4 The first minutes, and what is met later
 This section of the original specification predates the guide. A player's first pet introduces itself
-(`public/coach.js`: pat, photo, game, a word, the first evolution, saving, notifications), and what the guide leaves
+(`public/coach.js`: pat, photo, game, a word, the first evolution, saving, notifications, its first outing), and what the guide leaves
 out is met afterwards, a little at a time (`server/firsts.mjs`, `public/app.js` `renderFirsts` / `speakOfFirsts`):
 the apps that wait during the guide and wear a NEW mark until first opened, the pet's line about はなまる, and its
 quick first outing on the map. The README's "The first minutes" describes all of it; `docs/map-spec.md` §6.1 and

@@ -161,13 +161,18 @@ export function syncTrips(state, t) {
 /**
  * The player calls the pet back (よびもどす). Before it arrived: it runs home at once and the trip did not happen
  * (no memory, the fee comes back, the outing leaves the calendar). After: it comes home at once as from any trip.
+ * Its first outing always counts, even called back before it arrived.
  * Returns the trip; the caller settles it (sim.mjs settleTrips) when it was reached.
  */
 export function callBack(state, t) {
   const trip = outTrip(state);
   if (!trip) throw new AppError("mapHome");
   trip.calledBack = true;
-  if (phaseOf(trip, t) === "going") {
+  if (phaseOf(trip, t) === "going" && firstOuting(state)) {
+    // Its first outing, which the guide tells the player to call back from: it ran so fast that it was there
+    // and back already. The outing counts whenever the call comes, so nobody has to wait for a first memory.
+    Object.assign(trip, { arriveAt: t, departAt: t, homeAt: t });
+  } else if (phaseOf(trip, t) === "going") {
     const wallet = walletOf(state);
     wallet.hanamaru = Math.min(RULES.shop.cap, wallet.hanamaru + trip.fee);
     Object.assign(trip, { reached: false, status: "home", homeAt: t, arriveAt: t, departAt: t, delta: { happiness: 0, fullness: 0, hanamaru: 0 } });

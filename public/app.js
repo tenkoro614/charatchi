@@ -702,8 +702,11 @@ function untilText(ms) {
 }
 
 /** The home screen with nothing over it and nothing going on: the pet may speak up or show its ticket. */
-const homeIsBare = () =>
-  !$("home").hidden && !busy && !cutscenePlaying && !coach.running() && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking");
+const roomIsBare = () =>
+  !$("home").hidden && !busy && !cutscenePlaying && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking");
+const homeIsBare = () => roomIsBare() && !coach.running();
+/** The guide's last step is the pet's first outing: there the map is the guide's own, not something that waits. */
+const outingStep = () => coach.step() === "outing";
 
 /** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
 const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop"];
@@ -730,14 +733,14 @@ function renderFirsts() {
   const guiding = guideOn();
   const fresh = state.firsts ?? [];
   for (const [app, id] of Object.entries(LATER_APPS)) {
-    $(id).classList.toggle("later", guiding);
+    $(id).classList.toggle("later", guiding && !(app === "map" && outingStep()));
     $(id).classList.toggle("is-new", !guiding && fresh.includes(app));
   }
 }
 
 /** A tap on an app that waits during the guide: the pet says so, then goes back to what it was asking for. */
-function notYet() {
-  if (!coach.running()) return false;
+function notYet(app) {
+  if (!coach.running() || (app === "map" && outingStep())) return false;
   say(t("coach.later"), { ms: 2400 });
   petView.react("happy", 1400);
   return true;
@@ -2014,7 +2017,7 @@ function renderSettings() {
 let barOwner = null; // "coach" | "ask"
 
 /** The strip under the stage: how far the introduction has got, and the answers to what the pet is asking. */
-function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null } = {}) {
+function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null, note = "" } = {}) {
   barOwner = owner;
   const steps = $("coach-steps");
   steps.hidden = !dots;
@@ -2027,6 +2030,8 @@ function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null } = {}
       return b;
     }),
   );
+  $("coach-note").textContent = note;
+  $("coach-note").hidden = !note;
   const skipBtn = $("coach-skip");
   skipBtn.hidden = !skip;
   skipBtn.onclick = skip;
@@ -2105,6 +2110,8 @@ const coach = createCoach({
   enablePush,
   saveWithGoogle,
   cutscenePending: () => cutscenePlaying || cutsceneQueue.length > 0,
+  signDown: () => !$("away").hidden && !$("away-buttons").hidden,
+  stepped: () => state?.pet && renderFirsts(),
 });
 
 // ------------------------------------------------------------------ evolution cutscene
@@ -2356,7 +2363,7 @@ function bindUi() {
   });
   $("map-btn").addEventListener("click", () => {
     if (!state?.pet || busy) return;
-    if (notYet()) return;
+    if (notYet("map")) return;
     lastInteraction = Date.now();
     meet("map");
     openMap();
@@ -2365,8 +2372,9 @@ function bindUi() {
     state: () => state,
     now: gameNow,
     form: () => shownForm ?? state.form,
-    bare: homeIsBare,
-    busy: () => busy || coach.running() || cutscenePlaying,
+    // The guide's last step is this very outing: there the pet may leave, and come home, while the guide runs.
+    bare: () => roomIsBare() && (!coach.running() || outingStep()),
+    busy: () => busy || (coach.running() && !outingStep()) || cutscenePlaying,
     say: (text, ms) => say(text, { ms }),
     react: (mood) => petView.react(mood, 3500),
     hop: () => motion("hop", 600),

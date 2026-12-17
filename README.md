@@ -65,24 +65,28 @@ is woken with a tap, asks for a name, then asks to be patted, fed a photo, and p
 evolve within a minute or so, while the player is still there (a job of kind `first`: one small Claude call for the
 plan, one fal image; no diary, and the room stays as it is). The photo is not used again that night. Only after the
 player has seen the evolution does the pet explain the nightly diary, ask a guest to save it with Google, and ask
-about notifications. A pet born during sleeping hours stays up for 40 minutes to meet its player. Where the guide has
+about notifications. The last thing it asks for is its first outing on the map (below). A pet born during sleeping hours stays up for 40 minutes to meet its player. Where the guide has
 got to is kept in the save (`intro`, moved on with `POST /api/intro`), so a reload picks up where it left off; pets
 created through the API without `intro: true`, and pets started over, skip it. Without `FAL_KEY` the pet says it will
 evolve tonight instead.
 
 The guide asks for one thing at a time, so everything else waits. While it runs, the apps it does not ask for
-(マップ, どうが, べんきょう, フリマ, よてい) are pale and answer a tap with "that's for later", and the icons wear no
-numbers. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
+(どうが, べんきょう, フリマ, よてい, and マップ until the last step) are pale and answer a tap with "that's for
+later", and the icons wear no numbers. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
 `state.met`; the page is told what is left in `firsts`, and reports with `POST /api/met`):
 
 - an app never opened wears a NEW mark, and on each later visit the pet brings up one of them, once a day;
 - the first はなまる earned after the guide makes the pet say what it is and where it is spent (help lists how it is
   earned);
-- the guide's last line asks to be sent out from the map before the player leaves, and the pet's **first outing is a
-  quick one**: it runs, so the whole trip takes a tenth of the usual time (5 to 14 minutes instead of 40 to 140) at
-  the same price, and a new player sees it come home with its memory in the same sitting. The route card says so,
-  and that the room will be empty and よびもどす calls it back. A pet kept up on its first night can go too, as long
-  as it is home before it falls asleep; a pet whose first evolution is on its way stays in until it has been seen.
+- the pet's **first outing is the guide's last step, and nobody has to wait for it**. The pet asks to go out and
+  points at the map; once it is out (the room is empty, most apps are locked), the guide's bar says that よびもどす
+  brings it straight home and points at that button. Called back at any moment, even before it has arrived, a first
+  outing counts in full: the memory, the review, the はなまる of a first visit. Waiting works as well: the pet
+  runs, so the whole trip takes a tenth of the usual time (5 to 14 minutes instead of 40 to 140) at the same price,
+  and it comes home by itself, also while the page is closed. Either way the guide ends when it is home and has told
+  of its outing, with a line saying that from now on it walks. A player who skips the guide gets the same quick
+  first outing later, without the pointing. A pet kept up on its first night can go too, as long as it is home
+  before it falls asleep; a pet whose first evolution is on its way stays in until it has been seen.
 
 A new pet has enough of everything else to try each app on its first day: おなか 45 (the farthest spot needs 20),
 4 はなまる (3 to start with and 1 for the day's visit; 12 of the 22 things at the フリマ cost 4 or less, and no

@@ -286,10 +286,6 @@ test("the first outing is a quick one: the pet runs, at the same price, and the 
 
   const state = fresh({ first: true });
   assert.equal(mapView(state, START).first, true);
-  // Called back before it arrives, the trip did not happen: the next one is still the first.
-  startTrip(state, START, "park");
-  callBack(state, START + 30_000);
-  assert.equal(mapView(state, now(state)).first, true);
   const before = { fullness: Math.round(state.pet.fullness), hanamaru: walletOf(state).hanamaru };
   const trip = startTrip(state, now(state), "park");
   assert.equal(trip.homeAt - trip.leaveAt, 7 * MINUTE);
@@ -439,6 +435,27 @@ test("the app can be closed for the whole trip: it still ends once, at its own t
 });
 
 // ---------------------------------------------------------------- calling it back
+
+test("its first outing counts even when it is called back before it arrives: nobody waits for a first memory", () => {
+  const state = fresh({ first: true, hanamaru: 5 });
+  const trip = startTrip(state, now(state), "park");
+  advance(state, now(state) + 20_000); // the guide points at よびもどす as soon as the pet is out
+  assert.equal(mapView(state, now(state)).first, true, "still its first outing while it is out");
+  callBack(state, now(state));
+  settleTrips(state, now(state));
+  assert.deepEqual([trip.status, trip.reached, trip.calledBack, trip.homeAt], ["home", true, true, now(state)]);
+  assert.ok(trip.event, "it was there: the visit has its event");
+  assert.equal(state.spots.park.n, 1);
+  assert.equal(activityCards(state).length, 1, "and its memory");
+  assert.equal(walletOf(state).hanamaru, 5 - trip.fee + RULES.shop.earn.spot);
+  assert.deepEqual([metOf(state).outing, mapView(state, now(state)).first], [true, false]);
+  // The next outing is like any other: called back before it arrives, it did not happen.
+  const next = startTrip(state, now(state), "fountain");
+  advance(state, next.arriveAt - MINUTE);
+  callBack(state, now(state));
+  settleTrips(state, now(state));
+  assert.deepEqual([next.reached, state.spots.fountain], [false, undefined]);
+});
 
 test("called back before it arrives: nothing happened, and the fee comes back", () => {
   const state = fresh({ hanamaru: 5 });

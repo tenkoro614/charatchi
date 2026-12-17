@@ -766,7 +766,8 @@ function spotPage(spot) {
   go.type = "button";
   go.disabled = Boolean(out) && !going;
   go.addEventListener("click", () => show({ page: going ? "trip" : "route", spot: spot.id }));
-  nodes.push(go, termMarks(spot));
+  // Before its first outing the pet runs: the card says the times of that trip, as the route after it does.
+  nodes.push(go, termMarks(spot, { pace: mapOf().first && !out ? paceOf(spot, { first: true }) : null }));
 
   nodes.push(el("p", "map-about", local(spot.about)));
   const hours = el("p", "map-hours");
@@ -935,7 +936,7 @@ function tripPage(out) {
   see.addEventListener("click", () => show({ page: "spot", spot: spot.id }));
   const buttons = el("div", "map-trip-buttons");
   buttons.append(see, call);
-  return [head, bar, el("p", "fineprint", t(phaseOf(out, now) === "going" ? "map.callBack.before" : "map.callBack.after")), buttons, error];
+  return [head, bar, el("p", "fineprint", t(phaseOf(out, now) === "going" && !mapOf().first ? "map.callBack.before" : "map.callBack.after")), buttons, error];
 }
 
 // ------------------------------------------------------------------ the sheet: which view

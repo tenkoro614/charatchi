@@ -34,7 +34,7 @@ export function cleanName(name) {
 export const tzOf = (state) => state.clock.tz;
 
 /** The steps of the first minutes with a new pet, in order (see public/intro.js). */
-export const INTRO_STEPS = Object.freeze(["pat", "feed", "play", "wait", "evolved", "save", "notify"]);
+export const INTRO_STEPS = Object.freeze(["pat", "feed", "play", "wait", "evolved", "save", "notify", "outing"]);
 
 /**
  * intro: the pet walks its new player through the first minutes. It starts a little hungry, stays up for a while if
