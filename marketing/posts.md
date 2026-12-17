@@ -73,7 +73,7 @@ https://charatchi.web.app/?ref=shorts-en
 
 Cover: the hook card at 0:02.
 
-## G. YouTube Shorts and TikTok — `map-promo-ja.mp4` / `map-promo-en.mp4` (links in PLAN.md)
+## G. YouTube Shorts and TikTok — `map-promo-ja.mp4` / `map-promo-en.mp4` (posted 2026-12-16; links in PLAN.md)
 
 Japanese title / caption:
 
