@@ -36,7 +36,7 @@ const N = (ja, en) => ({ ja, en });
 const V = (by, stars, ja, en) => ({ by, stars, ja, en });
 const E = (id, did, feel, back, stars, found = null) => ({ id, did, feel, back, stars, found });
 
-const OPENED = "2026-12-17";
+const OPENED = "2026-12-16";
 
 export const CATEGORIES = Object.freeze({
   nature: { name: N("けしき", "Scenery"), color: "#59b36b", icon: "leaf" },

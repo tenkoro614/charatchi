@@ -72,3 +72,30 @@ https://charatchi.web.app/?ref=shorts-en
 #charatchi #virtualpet #indiedev #shorts
 
 Cover: the hook card at 0:02.
+
+## G. YouTube Shorts and TikTok — `map-promo-ja.mp4` / `map-promo-en.mp4` (links in PLAN.md)
+
+Japanese title / caption:
+
+うちのペット、わたしより出かける（るすばんは わたし）
+
+あたらしいアプリ「マップ」で、ペットが ひとりで おでかけするようになりました。
+えらんだのは かたみち50ふんの とうだい。ひろばなら 5ふんなのに。
+そのあいだ わたしは 140ぷん、からっぽの へやを見ていました。
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#キャラっち #バーチャルペット #個人開発 #shorts
+
+English title / caption:
+
+My pet goes out more than I do
+
+The new Map lets my pet go on outings by itself. It picked the lighthouse: 50 minutes each way. The square is 5.
+I watched an empty room for 140 minutes. Then it left again.
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#charatchi #virtualpet #indiedev #shorts
+
+Cover: the hook card at 0:02.
