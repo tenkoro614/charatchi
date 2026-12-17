@@ -245,17 +245,11 @@ img { max-width: 100%; }
 .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cocoa); }
 
 /* Actions */
-/* The icons' pages: two rows of four apps, and せってい on a second page a swipe away (the row scrolls and snaps). */
-.actions {
-  display: flex; margin: -8px -6px 0; padding: 12px 0 4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
-  scrollbar-width: none; overscroll-behavior-x: contain;
-}
-.actions::-webkit-scrollbar { display: none; }
-.actions-page { flex: 0 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 16px 2px; padding: 0 6px; scroll-snap-align: start; scroll-snap-stop: always; }
-.page-dots { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
-.page-dots button { width: 9px; height: 9px; padding: 0; border: 2px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
-.page-dots button[aria-selected="true"] { background: var(--cocoa); }
-.home.talking .page-dots { visibility: hidden; }
+/* The icons: three rows of four places. The first row has two icons, in the two middle places. */
+.actions { display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 12px 2px; margin: -8px 0 0; padding: 12px 0 4px; }
+#talk-btn { grid-column: 2; }
+#watch-btn { grid-column: 1; } /* …and the second row starts at the left */
+@media (max-height: 720px) { .actions { gap: 8px 2px; } .actions .action { --tile: 54px; gap: 4px; } .actions .action-icon { font-size: 1.8rem; border-radius: 18px; } }
 #shop-btn .action-icon { background: #ffe9f0; }
 #settings-btn .action-icon { background: #eef0f3; }
 .action {

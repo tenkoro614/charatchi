@@ -716,22 +716,6 @@ function renderBadges() {
   }
 }
 
-/**
- * The icons' pages, as on a phone's home screen: the apps on the first, せってい on the second. A swipe changes the
- * page (the row scrolls and snaps); the dots under it say which one shows, and change it too.
- */
-function initPages() {
-  const pages = $("actions");
-  const dots = [...document.querySelectorAll("#page-dots button")];
-  const shown = () => Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
-  const mark = () => dots.forEach((dot, i) => dot.setAttribute("aria-selected", String(i === shown())));
-  pages.addEventListener("scroll", mark, { passive: true });
-  for (const dot of dots) {
-    dot.addEventListener("click", () => pages.scrollTo({ left: Number(dot.dataset.page) * pages.clientWidth, behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth" }));
-  }
-  mark();
-}
-
 /** よてい on the home screen: the icon shows today's date. */
 function renderPlans() {
   const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
@@ -2302,7 +2286,6 @@ function bindUi() {
     onState: (next) => apply(next),
     stale: () => (journalData = null), // an outing's memory is new
   });
-  initPages();
   initPlans({
     form: () => shownForm ?? state.form,
     name: () => state.pet.name,

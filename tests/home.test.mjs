@@ -10,7 +10,11 @@ test("every app has an icon on the home screen, and each is a button the guidanc
   const html = read("index.html");
   const grid = html.slice(html.indexOf('<nav class="actions"'), html.indexOf("</nav>"));
   const ids = [...grid.matchAll(/class="action" id="([a-z-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["talk-btn", "feed-btn", "plans-btn", "diary-btn", "watch-btn", "play-btn", "shop-btn", "study-btn", "map-btn", "settings-btn"]);
+  // Three rows: おはなし ごはん (in the middle) / どうが ゲーム マップ フリマ / べんきょう よてい おもいで せってい.
+  assert.deepEqual(ids, ["talk-btn", "feed-btn", "watch-btn", "play-btn", "map-btn", "shop-btn", "study-btn", "plans-btn", "diary-btn", "settings-btn"]);
+  assert.match(read("styles.css"), /\.actions \{[^}]*grid-template-columns: repeat\(4, 1fr\)/);
+  assert.match(read("styles.css"), /#talk-btn \{ grid-column: 2; \}\n#watch-btn \{ grid-column: 1; \}/, "the first row's two icons stand in the middle, and the next row starts at the left");
+  assert.ok(!html.includes("page-dots"), "one page: nothing to swipe to");
   assert.equal((grid.match(/class="action-icon"/g) ?? []).length, ids.length, "each app shows a drawn tile");
 });
 

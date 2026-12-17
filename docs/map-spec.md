@@ -236,7 +236,7 @@ That is all. Before `since` the spot does not exist on the map; from that day it
 
 ### 5.1 Opening
 
-- App icon **マップ** (`map-btn`: a drawn folded map with a pin; tile colour `#dff3e4`). **(default)** It is the first icon of the second page of the app grid, before せってい, and wears the "new" dot of `public/news.js` until first opened; later the dot returns whenever a new spot has opened.
+- App icon **マップ** (`map-btn`: a drawn folded map with a pin; tile colour `#dff3e4`). **(default)** It is the third icon of the second row of the app grid (どうが ゲーム マップ フリマ), and wears the "new" dot of `public/news.js` until first opened; later the dot returns whenever a new spot has opened.
 - It opens a full-height sheet, `<dialog class="sheet tall map" id="map-dialog">`, built by a new module `public/map.js`.
 - The map can be opened at any time, also while the pet sleeps (it is then drawn asleep at home with "Z z z", and no trip can start).
 
@@ -785,7 +785,7 @@ TripView = { id, to, cat, walkMin, fee, leaveAt, arriveAt, departAt, homeAt, not
 9. **Bedtime**: home by 21:00, an hour before bed, so each spot has its own last departure; 3 trips a day (§6.7).
 10. **Words**: stock lines of each spot, no AI call per trip (§1.1).
 11. **Shops**: the fee buys the visit (a taste, a ride), never a thing to keep (§4.5).
-12. **The icon** is first on the second page of the app grid (§5.1). **The push** shares the calendar's switch (§9).
+12. **The icon** is in the second row of the app grid, between ゲーム and フリマ (§5.1). **The push** shares the calendar's switch (§9).
 
 ## 18. Build order
 

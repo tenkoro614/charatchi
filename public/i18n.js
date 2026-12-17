@@ -111,9 +111,6 @@ const ja = {
   "chat.close": "アイコンに もどる",
   // おかいもの (public/shop.js, docs/shop-spec.md)
   "action.shop": "フリマ",
-  "pages.label": "ページ",
-  "pages.apps": "アプリ",
-  "pages.settings": "せってい",
   "diary.tab.things": "バッジ",
   "memories.filter.things": "バッジ",
   "memories.none.things": "まだ バッジが とどいていないよ。フリマで ちゅうもん してみてね。",
@@ -863,9 +860,6 @@ const en = {
   "chat.close": "Back to the icons",
   // The shop (public/shop.js, docs/shop-spec.md)
   "action.shop": "Market",
-  "pages.label": "Pages",
-  "pages.apps": "Apps",
-  "pages.settings": "Settings",
   "diary.tab.things": "Badges",
   "memories.filter.things": "Badges",
   "memories.none.things": "No badge has arrived yet. Try ordering one at the flea market.",

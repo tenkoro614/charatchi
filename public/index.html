@@ -132,27 +132,20 @@
           <button type="button" class="icon-btn small" id="chat-close" data-i18n-attr="aria-label:chat.close"><span aria-hidden="true">✕</span></button>
         </form>
 
-        <!-- The apps, as on a phone's home screen: two rows of four, and せってい on a second page a swipe away. -->
+        <!-- The apps, as on a phone's home screen, in three rows: おはなし and ごはん in the middle of the first,
+             then どうが ゲーム マップ フリマ, then べんきょう よてい おもいで せってい. -->
         <nav class="actions" id="actions">
-          <div class="actions-page" id="actions-page-1">
             <button type="button" class="action" id="talk-btn"><span class="action-icon" aria-hidden="true">💬</span><span data-i18n="action.talk">おはなし</span></button>
             <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span><span class="count" id="badge-feed" aria-hidden="true" hidden></span></button>
-            <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">よてい</span><span class="count" id="badge-plans" aria-hidden="true" hidden></span></button>
-            <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">おもいで</span><span class="count" id="badge-diary" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">どうが</span><span class="count" id="badge-watch" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">ゲーム</span><span class="count" id="badge-play" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="map-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><span data-i18n="action.map">マップ</span></button>
             <button type="button" class="action" id="shop-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg></span><span data-i18n="action.shop">おかいもの</span><span class="count" id="badge-shop" aria-hidden="true" hidden></span><span class="sale-tag" id="shop-sale-tag" data-i18n="shop.sale.tag" hidden>セール</span><span class="earned" id="shop-earned" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="count" id="badge-study" aria-hidden="true" hidden></span></button>
-          </div>
-          <div class="actions-page" id="actions-page-2">
-            <button type="button" class="action" id="map-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><span data-i18n="action.map">マップ</span></button>
+            <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">よてい</span><span class="count" id="badge-plans" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">おもいで</span><span class="count" id="badge-diary" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="settings-btn"><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
-          </div>
         </nav>
-        <div class="page-dots" id="page-dots" role="tablist" data-i18n-attr="aria-label:pages.label">
-          <button type="button" role="tab" aria-selected="true" data-page="0" data-i18n-attr="aria-label:pages.apps"></button>
-          <button type="button" role="tab" aria-selected="false" data-page="1" data-i18n-attr="aria-label:pages.settings"></button>
-        </div>
       </div>
     </main>
 
