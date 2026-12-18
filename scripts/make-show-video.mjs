@@ -20,7 +20,7 @@ const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Conte
 const WIDTH = 1080, HEIGHT = 1920, RATE = 44100;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 
 /** Serves public/ from this machine only, so the page can import the modules and load the pictures. */
 async function serve() {

@@ -99,3 +99,31 @@ https://charatchi.web.app/?ref=shorts-en
 #charatchi #virtualpet #indiedev #shorts
 
 Cover: the hook card at 0:02.
+
+## H. YouTube Shorts and TikTok — `henshin-promo-ja.mp4` / `henshin-promo-en.mp4` (not posted)
+
+Japanese title / caption:
+
+ペットに絵を食べさせたら、毎日いちごになった
+
+うちのペットは 絵を食べて へんしんします（じっさいは 寝ているあいだ。9時間）。
+ねこを あげたら ぼうしの ほうに。トースターを あげたら パンの みみが。まほうしょうじょを あげたら かみがた だけ。
+4日たっても いちご。かわいいので ゆるす。
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#キャラっち #バーチャルペット #個人開発 #shorts
+
+English title / caption:
+
+I fed my pet a magical girl. It took the hairdo.
+
+My pet eats pictures and transforms (really: it sleeps on it, for 9 hours).
+I fed it a cat in a strawberry hat. It became the hat. A toaster: toast ears. A magical girl: just the hairdo.
+Four days in, still a strawberry. It's cute, so I'll allow it.
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#charatchi #virtualpet #indiedev #shorts
+
+Cover: the last morning ("Just the hairdo.") at 0:34.
