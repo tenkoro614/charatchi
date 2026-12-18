@@ -45,6 +45,9 @@ let shownForm = null; // the form on screen: the old one until its evolution has
 let tapIndex = -1;
 let samplesLoaded = false;
 let samples = [];
+// The kinds of sample photo, in the order they are offered (scripts/generate-samples.mjs draws each in its own way).
+const SAMPLE_KINDS = ["real", "animal", "anime", "object", "unique"];
+let sampleKind = SAMPLE_KINDS[0];
 let feedPhoto = null;
 let selectedSample = null;
 let pendingStageReaction = null;
@@ -1220,8 +1223,29 @@ async function loadSamples() {
 function renderSamples() {
   const grid = $("sample-grid");
   $("feed-samples").hidden = !samples.length;
+  const kindOf = (s) => (SAMPLE_KINDS.includes(s.category) ? s.category : SAMPLE_KINDS[0]);
+  const kinds = SAMPLE_KINDS.filter((k) => samples.some((s) => kindOf(s) === k));
+  if (!kinds.includes(sampleKind)) sampleKind = kinds[0];
+  // One row of kinds over the row of pictures; with a single kind there is nothing to choose.
+  $("sample-kinds").hidden = kinds.length < 2;
+  $("sample-kinds").replaceChildren(
+    ...kinds.map((k) => {
+      const b = el("button", "", t(`feed.kind.${k}`));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(k === sampleKind));
+      b.addEventListener("click", () => {
+        if (k === sampleKind) return;
+        sampleKind = k;
+        play("select");
+        renderSamples();
+        grid.scrollLeft = 0;
+      });
+      return b;
+    }),
+  );
   grid.replaceChildren(
-    ...samples.map((s) => {
+    ...samples.filter((s) => kindOf(s) === sampleKind).map((s) => {
       const b = el("button", "sample");
       b.type = "button";
       b.dataset.id = s.id;
