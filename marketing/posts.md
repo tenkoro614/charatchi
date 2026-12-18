@@ -100,7 +100,7 @@ https://charatchi.web.app/?ref=shorts-en
 
 Cover: the hook card at 0:02.
 
-## H. YouTube Shorts and TikTok — `henshin-promo-ja.mp4` / `henshin-promo-en.mp4` (not posted)
+## H. YouTube Shorts and TikTok — `henshin-promo-ja.mp4` / `henshin-promo-en.mp4` (posted 2026-12-17; links in PLAN.md)
 
 Japanese title / caption:
 
@@ -126,4 +126,4 @@ https://charatchi.web.app/?ref=shorts-en
 
 #charatchi #virtualpet #indiedev #shorts
 
-Cover: the last morning ("Just the hairdo.") at 0:34.
+Cover: the hook card at 0:02.
