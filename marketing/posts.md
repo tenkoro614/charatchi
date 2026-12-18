@@ -128,7 +128,7 @@ https://charatchi.web.app/?ref=shorts-en
 
 Cover: the hook card at 0:02.
 
-## I. YouTube Shorts and TikTok — `show-cassette-game-ja.mp4` / `show-cassette-game-en.mp4` (not posted)
+## I. YouTube Shorts and TikTok — `show-cassette-game-ja.mp4` / `show-cassette-game-en.mp4` (posted 2026-12-18; links in PLAN.md)
 
 Japanese title / caption:
 
@@ -154,4 +154,6 @@ https://charatchi.web.app/?ref=shorts-en
 
 #relatable #retrogaming #charatchi #shorts
 
-Cover: the title card at 0:02.
+Cover: the title card at 0:02 (TikTok; YouTube picked its own frame).
+
+As posted: on YouTube the title got `【キャラっち】 #shorts` / `| Charatchi #shorts` and the hashtags `#バーチャルペット #個人開発` / `#virtualpet #indiedev` were added; on TikTok the caption is one paragraph with `charatchi.web.app` and the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev` (no `#あるある`, `#レトロゲーム`, `#relatable` or `#retrogaming` there).
