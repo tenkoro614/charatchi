@@ -127,3 +127,31 @@ https://charatchi.web.app/?ref=shorts-en
 #charatchi #virtualpet #indiedev #shorts
 
 Cover: the hook card at 0:02.
+
+## I. YouTube Shorts and TikTok — `show-cassette-game-ja.mp4` / `show-cassette-game-en.mp4` (not posted)
+
+Japanese title / caption:
+
+カセットゲームあるある（スイッチの はやさ、かえた？）
+
+つかない カセットに やったこと、ぜんぶ。
+スイッチを ゆっくり。フーッ。おいのり。ななめ 2ミリ。
+やっと ついたら、そうじきが くる。
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#あるある #レトロゲーム #キャラっち #shorts
+
+English title / caption:
+
+Things EVERY cassette gamer did
+
+Everything we did to a cassette that would not start.
+The switch, slowly. The breath. The prayer. Two millimetres to the left.
+And when it finally works, here comes the vacuum.
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#relatable #retrogaming #charatchi #shorts
+
+Cover: the title card at 0:02.

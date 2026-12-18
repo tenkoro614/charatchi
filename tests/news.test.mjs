@@ -96,12 +96,12 @@ test("the NEW marks go when a player tries the thing, for that player only; play
   // Only the totals are kept, and they are still there when the server starts again.
   const saved = JSON.parse(await fs.readFile(path.join(dataDir, "tally.json"), "utf8"));
   assert.deepEqual(saved, { games: { mochibaseball: 2, watch2048: 1 }, shows: { "rocket-wait": 3 } });
-  await loginApp({ dataDir, now: NOON_JST(2026, 12, 20) }, async (ctx) => {
+  await loginApp({ dataDir, now: NOON_JST(2027, 1, 1) }, async (ctx) => {
     const alice = await signIn(ctx, "alice");
     assert.equal((await ctx.get("/api/games", alice)).body.plays.mochibaseball, 2);
     const res = await ctx.post("/api/play", { game: "mochirace", result: RACE }, alice);
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.state.whatsNew, { games: [], shows: [], study: [] }, "two weeks on, nothing is new");
+    assert.deepEqual(res.body.state.whatsNew, { games: [], shows: [], study: [] }, "a month on, nothing is new");
     assert.equal((await ctx.get("/api/games", alice)).body.plays.mochirace, 1);
   });
 });

@@ -33,7 +33,7 @@ const P = (from, traits, job, hobby, loves, undoing, brief, line) => ({ from, tr
 const PEOPLE = {
   // ------------------------------------------------------------------ the ten fighters
   mochi: P("Japan; a plain white rice cake", ["earnest", "gullible", "a polite sore loser"],
-    "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Mochi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat, red randoseru).",
+    "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Mochi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat, red randoseru): the puddles and the pants, and the cassette game that would only start two millimetres crooked.",
     "Connecting unrelated facts with red string on a cork board (current theory: the moon is a very far mochi).",
     ["plain white rice", "the exact middle seat", "instruction manuals, read to the end"],
     "Any choice with more than two options.",
