@@ -23,7 +23,8 @@ const index = (name) => STEPS.indexOf(name);
  *   bar({ dots, filled, buttons, skip, note } | null), post(body) → state, apply(state),
  *   canNotify() → Promise<boolean>, enablePush(), saveWithGoogle() → "saved" | "switched" | "cancelled",
  *   cutscenePending(), signDown() (the pet is out and its signboard, with よびもどす, is showing),
- *   stepped() (the guide moved on: what waits and what does not may have changed)
+ *   stepped() (the guide moved on: what waits and what does not may have changed),
+ *   marked() (the finger moved: our bar must keep clear of what it points at)
  * }
  */
 export function createCoach(host) {
@@ -60,6 +61,7 @@ export function createCoach(host) {
       finger.textContent = node.classList.contains("action") ? "👉" : "☝";
       node.append(finger);
     }
+    host.marked?.();
   }
 
   function clear({ bubble = false } = {}) {

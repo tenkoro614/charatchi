@@ -72,7 +72,9 @@ evolve tonight instead.
 
 The guide asks for one thing at a time, so everything else waits. While it runs, the apps it does not ask for
 (どうが, べんきょう, フリマ, よてい, and マップ until the last step) are pale and answer a tap with "that's for
-later", and the icons wear no numbers. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
+later", and the icons wear no numbers. The guide's bar (how far it has got, the answer to what the pet asks, the way
+out) lies over the app icons, see-through, and slides clear of the one the guide is pointing at; the icons under it
+show through and wait: above the pet there is only room for its words. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
 `state.met`; the page is told what is left in `firsts`, and reports with `POST /api/met`):
 
 - an app never opened wears a NEW mark, and on each later visit the pet brings up one of them, once a day;
