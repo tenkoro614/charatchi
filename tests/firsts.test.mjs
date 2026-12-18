@@ -149,11 +149,14 @@ test("the guide's bar lies over the app icons, clear of the one the guide points
   // The bar is in the dock, over the icons; nothing of the guide sits between the meters and the pet's words.
   const dock = html.slice(html.indexOf('<div class="dock">'));
   assert.ok(dock.includes('id="coach-bar"') && dock.indexOf('id="coach-bar"') < dock.indexOf('id="actions"'));
-  assert.match(css, /\.dock \.coach-bar \{ position: absolute; left: 0; right: 0; top: 4px; z-index: 2; \}/);
-  assert.match(css, /\.action\.covered \{ visibility: hidden; \}/);
-  // It moves below whatever in the dock the finger is on, and the icons under it step aside.
+  // See-through, so the icons under it still show; they do not take a tap meant for the bar.
+  assert.match(css, /\.dock \.coach-bar \{ position: absolute; left: 0; right: 0; top: 4px; z-index: 2; background: rgba\(255, 253, 248, 0\.8\); transition: top 0\.3s ease; \}/);
+  assert.match(css, /\.action\.covered \{ pointer-events: none; \}/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.dock \.coach-bar \{ transition: none; \} \}/);
+  // It slides below whatever in the dock the finger is on. Its place is worked out, not measured mid-slide.
   assert.match(app, /const keep = showing \? dock\.querySelector\("\.coach-target"\) : null;/);
-  assert.match(app, /bar\.style\.top = `\$\{Math\.round\(keep\.getBoundingClientRect\(\)\.bottom - dock\.getBoundingClientRect\(\)\.top \+ 6\)\}px`;/);
+  assert.match(app, /if \(keep && overlap\(at\(top\), keep\.getBoundingClientRect\(\)\)\) top = Math\.round\(keep\.getBoundingClientRect\(\)\.bottom - from \+ 6\);/);
+  assert.match(app, /bar\.style\.top = `\$\{top\}px`;/);
   assert.match(app, /icon\.classList\.toggle\("covered", Boolean\(box\) && overlap\(box, icon\.getBoundingClientRect\(\)\)\)/);
   // Placed again whenever the bar, the finger, the message box or the icons change.
   assert.match(app, /marked: placeBar,/);

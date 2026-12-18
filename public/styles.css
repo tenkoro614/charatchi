@@ -905,10 +905,11 @@ dialog.sheet.wide { width: min(940px, 100vw); }
 
 /* The guide: one control to press, pointed at by a finger, and the answers to what the pet asks */
 .coach-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px; padding: 7px 12px; border: 2.5px solid var(--cocoa); border-radius: 18px; background: rgba(255, 253, 248, 0.93); }
-/* It lies over the app icons, at the top of them unless that is where the guide is pointing (app.js placeBar moves
-   it below that icon); the icons under it step aside. */
-.dock .coach-bar { position: absolute; left: 0; right: 0; top: 4px; z-index: 2; }
-.action.covered { visibility: hidden; }
+/* It lies over the app icons, at the top of them unless that is where the guide is pointing (app.js placeBar slides
+   it below that icon). The icons under it show through, and do not take a tap meant for the bar. */
+.dock .coach-bar { position: absolute; left: 0; right: 0; top: 4px; z-index: 2; background: rgba(255, 253, 248, 0.8); transition: top 0.3s ease; }
+.action.covered { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .dock .coach-bar { transition: none; } }
 .coach-steps { display: flex; gap: 5px; }
 .coach-steps span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cocoa); background: var(--paper); }
 .coach-steps span.on { background: var(--pink); }

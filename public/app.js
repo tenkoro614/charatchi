@@ -2020,19 +2020,21 @@ let barOwner = null; // "coach" | "ask"
 
 /**
  * Lays the guide's bar over the app icons, clear of the one the guide is pointing at (or of the message box, once
- * おはなし is open); the icons under it step aside. Above the pet there is only room for its words.
+ * おはなし is open); the icons under it show through, and wait. Above the pet there is only room for its words.
  */
 function placeBar() {
   const bar = $("coach-bar");
   const dock = bar.parentElement;
   const overlap = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
-  bar.style.top = "";
   const showing = !bar.hidden && Boolean(bar.offsetParent);
+  const from = dock.getBoundingClientRect().top;
+  // Worked out, not measured: the bar slides to its place (styles.css), so its box on screen is still on the way.
+  const at = (top) => ({ top: from + top, bottom: from + top + bar.offsetHeight });
   const keep = showing ? dock.querySelector(".coach-target") : null;
-  if (keep && overlap(bar.getBoundingClientRect(), keep.getBoundingClientRect())) {
-    bar.style.top = `${Math.round(keep.getBoundingClientRect().bottom - dock.getBoundingClientRect().top + 6)}px`;
-  }
-  const box = showing ? bar.getBoundingClientRect() : null;
+  let top = 4;
+  if (keep && overlap(at(top), keep.getBoundingClientRect())) top = Math.round(keep.getBoundingClientRect().bottom - from + 6);
+  bar.style.top = `${top}px`;
+  const box = showing ? at(top) : null;
   for (const icon of $("actions").children) icon.classList.toggle("covered", Boolean(box) && overlap(box, icon.getBoundingClientRect()));
 }
 
