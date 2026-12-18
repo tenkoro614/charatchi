@@ -633,6 +633,9 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 }
 .samples { display: grid; gap: 6px; }
 .samples-label { margin: 2px 0 0; font-weight: 800; font-size: 0.88rem; }
+.sample-kinds { display: flex; gap: 5px; overflow-x: auto; padding: 1px; scrollbar-width: none; }
+.sample-kinds button { flex: 1 0 auto; min-height: 32px; padding: 3px 10px; border: 2.5px solid var(--cocoa); border-radius: 999px; background: var(--paper); font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
+.sample-kinds button[aria-selected="true"] { background: var(--lilac); }
 .sample-grid {
   display: flex; gap: 8px; overflow-x: auto; padding: 2px 24px 8px 2px; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
   -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent); mask-image: linear-gradient(90deg, #000 84%, transparent);

@@ -15,7 +15,9 @@ npm test
 
 Node.js 22.9 or newer. The artwork (`public/assets/`) and sample photos (`public/samples/`) are committed, so there is
 nothing else to import. `npm run assets <zip or folder>` re-imports them from the replication kit or the original
-asset pack if you ever need to.
+asset pack if you ever need to. The sample photos, for feeding without a photo of your own, come in five kinds
+(real, animals and things in the app's own style, original chibi anime characters, and felt-and-paper oddities);
+`npm run samples` draws any that `scripts/generate-samples.mjs` lists and that are missing (each one is paid for).
 
 ## AI providers
 
