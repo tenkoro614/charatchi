@@ -23,8 +23,8 @@ const RIVAL = "rocket";
 
 // ------------------------------------------------------------------ what they wear
 
-/** The yellow school hat: a round crown and a brim all the way round. */
-const schoolHat = (g, { mid, top, head }) => {
+/** The yellow school hat: a round crown and a brim all the way round. (The other あるある episodes wear it too.) */
+export const schoolHat = (g, { mid, top, head }) => {
   const y = head.brim;
   const ry = Math.max(44, y - top + 14);
   g.oval(mid, y + 2, head.wide * 0.74, 12, "#ffcf33", INK, 4);
