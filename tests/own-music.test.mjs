@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 // Every new video gets music written for it: its own tune, key and ending, never another show's.
-const OWN = ["takoyaki-sore", "fox-kotoba", "owl-eigo", "shop-staff", "second-grade", "cassette-game"];
+const OWN = ["takoyaki-sore", "fox-kotoba", "owl-eigo", "shop-staff", "second-grade", "cassette-game", "somewhere-field"];
 
 for (const id of OWN) {
   test(`${id}: its music is its own, down to the last card`, async () => {
