@@ -157,3 +157,33 @@ https://charatchi.web.app/?ref=shorts-en
 Cover: the title card at 0:02 (TikTok; YouTube picked its own frame).
 
 As posted: on YouTube the title got `【キャラっち】 #shorts` / `| Charatchi #shorts` and the hashtags `#バーチャルペット #個人開発` / `#virtualpet #indiedev` were added; on TikTok the caption is one paragraph with `charatchi.web.app` and the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev` (no `#あるある`, `#レトロゲーム`, `#relatable` or `#retrogaming` there).
+
+## J. YouTube Shorts and TikTok — `show-somewhere-field-ja.mp4` / `show-somewhere-field-en.mp4` (posted 2026-12-18; links in PLAN.md)
+
+Japanese title / caption:
+
+あの はらっぱ、どこだっけ【キャラっち】 #shorts
+
+ちいさい ころ、ともだちと いった おおきな はらっぱ。
+ついて いった だけ だから、みちを おぼえてない。
+せかいで いちばん ひろかった。もう いけない。でも、あった。
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#あるある #ノスタルジー #キャラっち #バーチャルペット #個人開発
+
+English title / caption:
+
+That big field. Where was it? | Charatchi #shorts
+
+The big field we cycled to when we were small.
+I only followed, so I never learned the way.
+It was the biggest field in the world. We can't go back. But it was there.
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#relatable #nostalgia #charatchi #virtualpet #indiedev
+
+Cover: the title card at 0:03 (TikTok; YouTube picked its own frame).
+
+As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title, has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
