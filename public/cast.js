@@ -33,7 +33,7 @@ const P = (from, traits, job, hobby, loves, undoing, brief, line) => ({ from, tr
 const PEOPLE = {
   // ------------------------------------------------------------------ the ten fighters
   mochi: P("Japan; a plain white rice cake", ["earnest", "gullible", "a polite sore loser"],
-    "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Mochi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat, red randoseru): the puddles and the pants, and the cassette game that would only start two millimetres crooked.",
+    "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Mochi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat, red randoseru): the puddles and the pants, the cassette game that would only start two millimetres crooked, and the one afternoon in a field so big it had no end, which nobody can find again (on Mochi's cork board it is stamped UNSOLVED: Mochi remembers no river and three trees).",
     "Connecting unrelated facts with red string on a cork board (current theory: the moon is a very far mochi).",
     ["plain white rice", "the exact middle seat", "instruction manuals, read to the end"],
     "Any choice with more than two options.",
@@ -89,7 +89,7 @@ const PEOPLE = {
     N("よこくへんだけ 31ぽん つくった えいが かんとく。ほんぺんは まだ ない。", "A film director with 31 trailers and no film."),
     N("カミング・スーン！（えいがは まだ）", "Coming soon! (The film isn't.)")),
   pyramid: P("Egypt; a pyramid in the desert", ["ancient", "patient", "was 'there' for everything"],
-    "Narrator of Mochi Planet, a nature documentary, and a history and maths teacher. 4,500 years old; every lesson includes 'when I was young'.",
+    "Narrator of Mochi Planet, a nature documentary, and a history and maths teacher. 4,500 years old; every lesson includes 'when I was young'. Also teaches why memories change every time they are recalled, and ends that lesson on 'MY memory is perfect. ...Probably.'",
     "Collecting sand, one grain at a time, labelled by century.",
     ["triangles", "long silences", "a secret kept for 3,000 years or more"],
     "Anything described as 'new'. Also being called a cone.",
@@ -184,7 +184,7 @@ const PEOPLE = {
     N("かたあし ポーズ ひとすじの ヨガの せんせい。りょうあしで たつと ころぶ。", "A yoga teacher devoted to one pose. On two legs, it falls over."),
     N("かたあしで じゅうぶん。", "One leg is plenty.")),
   owl: P("an owl in the forest at dusk", ["looks wise", "is mostly just awake at night", "a nitpicker"],
-    "Night librarian. Everyone asks it for wisdom; it mostly knows where the book is. Teaches Owl's Night English from a huge open book (silent letters, plurals with no rule); a question it cannot answer gets 'shh'.",
+    "Night librarian. Everyone asks it for wisdom; it mostly knows where the book is. Teaches Owl's Night English from a huge open book (silent letters, plurals with no rule); a question it cannot answer gets 'shh'. Rings the 17:00 chime over the Somewhere Field that sends the children home: it is, in the small print, its own alarm clock.",
     "Reading terms and conditions to the end, and enjoying them.",
     ["small print", "moonlight", "a well-placed 'shh'"],
     "Mornings. And 'who?' jokes.",
@@ -256,14 +256,14 @@ const PEOPLE = {
     N("ふゆに アイスを うる ゆきだるま。なつやすみの けいかくを まいとし たてて、まいとし えんき。", "A snowman that sells ice cream in winter and postpones its summer holiday every year."),
     N("なつに あおうね！（あえない）", "See you in summer! (It won't.)")),
   sakura: P("Japan; a cherry branch in full bloom", ["lovely", "theatrical", "famous for two weeks a year"],
-    "Seasonal celebrity: works two weeks every spring and spends the other fifty giving interviews about it.",
+    "Seasonal celebrity: works two weeks every spring and spends the other fifty giving interviews about it. Weaves crowns of white clover, which wilt in three hours and so are 'even more fleeting than me'.",
     "Farewell speeches. It has given one every April and has come back every year.",
     ["picnics held underneath it", "a light breeze", "a good last scene"],
     "A strong wind. Also any plan after April.",
     N("1ねんに 2しゅうかん だけ はたらく スター。まいとし「さようなら」を いって、まいとし もどって くる。", "A star that works two weeks a year, says goodbye every April, and comes back every spring."),
     N("はかない わ〜。（らいねんも くる）", "How fleeting it all is. (Back next year.)")),
   sunflower: P("a sunflower in a summer field", ["sunny", "tall", "follows whatever is brightest"],
-    "Influencer who literally follows: it has turned to face the sun every day of its career and calls this 'trend research'.",
+    "Influencer who literally follows: it has turned to face the sun every day of its career and calls this 'trend research'. Finds four-leaf clovers, but only on cloudy days, when it is sulking at the ground anyway.",
     "Measuring itself against the fence (this week: 2.1 metres).",
     ["noon", "summer", "being looked up to"],
     "Cloudy days: it sulks facing the ground.",
@@ -327,7 +327,7 @@ const PEOPLE = {
  * usually that the two do not see it the same way.
  */
 export const BONDS = Object.freeze([
-  ["mochi", "rocket", "Childhood rival. Has never won an argument with Rocket and has never conceded one.", "Calls Mochi 'my slowest friend', and has waited for nobody else, ever."],
+  ["mochi", "rocket", "Childhood rival. Has never won an argument with Rocket and has never conceded one. Still keeps, dried on its desk, the clover crown Rocket wove it in three seconds in second grade.", "Calls Mochi 'my slowest friend', and has waited for nobody else, ever. Is sure the field had a river and one tree, and would rather not talk about the crown."],
   ["mochi", "cuckoo", "Sends a 'tip' to the newsroom every day. None has aired.", "Reads every tip from Mochi and files it under 'weather'."],
   ["rocket", "sloth", "The only one whose reply time Rocket respects, because it cannot be hurried.", "Likes Rocket. Will say so in about three weeks."],
   ["rocket", "pizza", "Watches Pizza's speedruns and comments 'could be faster'.", "Invites Rocket to lunch. Rocket leaves after four minutes; Pizza counts it as rude and as a record."],

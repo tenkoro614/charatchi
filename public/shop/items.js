@@ -21,7 +21,8 @@
 //              collapses, a poem, a match report, an old memory, a call from the DJ booth, a denied rumour, a
 //              confession, a sales pitch, terms and conditions, a postcard, a repainted sign, a review that dozes
 //              off, an apology, a list of tries, a countdown, a signal to all ships, a night log, a fortune slip,
-//              an instruction manual, a property listing, a bus announcement, a menu): a new item takes a form
+//              an instruction manual, a property listing, a bus announcement, a menu, an interview, a live stream,
+//              a timetable): a new item takes a form
 //              nobody has used. It holds every concrete fact that the item's reviews and feel lines rely on
 //   price      in はなまる, 2…8
 //   days       how long the delivery takes: 1, 2 or 3 days
@@ -47,6 +48,7 @@ const N = (ja, en) => ({ ja, en });
 const V = (by, stars, ja, en) => ({ by, stars, ja, en });
 
 const RELEASED = "2026-12-12";
+const FIELD_DAY = "2026-12-18"; // the day of the scene "somewhere-field"
 
 export const CATEGORIES = Object.freeze(["sky", "night", "creature", "water", "fun"]);
 
@@ -564,6 +566,79 @@ export const ITEMS = Object.freeze([
       V("fox", 4, "50この しまの ちずに、ぼくの おみくじが 1まい まざってた。「ちゅうきち」。にわを みろ、とは かいて ないよ。", "Among the 50 island maps was one of my fortune slips: 'pretty good luck'. It doesn't say 'look in the garden'."),
       V("lighthouse", 5, "まいばん いえまで てらして いる。にわも てらして いる。にわも。にわも。…きづいて くれると いいな。", "Every night I light the way home. I light the garden too. The garden. The garden. ...I hope it notices."),
       V("takoyaki", 4, "まつりの ちずを たのんだら、いった ことの ない まつりが 50こ のってた！ ぜんぶ いく。あつい うちに！", "I asked for a festival map, and it had 50 festivals I've never been to! I'm going to all of them. While they're hot!"),
+    ],
+  },
+  // ------------------------------------------------------------------ the field (2026-12-18)
+  // Three jobs from one place: the field of the episode "somewhere-field" (public/shows/), which is also a spot on
+  // the map (public/map/spots.js) and a lesson (public/study/fuzzy-memory.js). The crown, the clover and the chime
+  // are the three things everybody remembers about it.
+  {
+    id: "clover-crown-weaver",
+    category: "fun",
+    name: N("かんむりあみ", "Clover Crown Weaver"),
+    maker: "sakura",
+    blurb: N("インタビュー。「なぜ かんむりを？」「はらっぱの シロツメクサは、あんで 3じかんで しおれるの。わたしより はかない わ〜」「それで バッジを？」「ええ。かんむりは しおれても、バッジは のこる もの」（らいねんも あむ）", "An interview. 'Why crowns?' 'The white clover of the field wilts three hours after you weave it. Even more fleeting than me!' 'And so, a badge?' 'Yes. The crown wilts; the badge stays.' (It will weave again next year.)"),
+    price: 3,
+    mood: 18,
+    days: 1,
+    released: FIELD_DAY,
+    until: null,
+    icon: "shop/clover-crown-weaver",
+    feel: [
+      N("かんむりあみの バッジを つけたら、ゆびが むずむず。はやく シロツメクサを あみたい。", "With the crown weaver's badge on, my fingers itch. I want to weave some clover right now."),
+      N("ぼくの かんむりは ゆがんでる。でも だれかに あげたく なる かたち なんだ。", "My crowns come out wonky. But it's the kind of shape you want to give to somebody."),
+      N("しおれても いいんだ。あんだ ことは、ぼくが おぼえてる から。", "It's all right if it wilts. I'll remember that I made it."),
+    ],
+    reviews: [
+      V("mochi", 5, "2ねんせいの とき、3びょうで あんだ かんむりを もらった。3じかんで しおれた。いまも つくえに ある。", "In second grade I was given a crown woven in three seconds. It wilted in three hours. It is still on my desk."),
+      V("hedgehog", 4, "かぶったら とげに ささって とれない。3じかん たっても とれない。しおれても にあうって いわれた。", "I put one on and it stuck on my spines. Three hours later, still stuck. I'm told it suits me wilted."),
+      V("painter", 4, "しろと みどり だけ。ぜんぶ ぬりたいのを 3じかん がまん した。しおれた ちゃいろも、すき。", "Only white and green. I held back from painting it all for three hours. I like the wilted brown, too."),
+    ],
+  },
+  {
+    id: "four-leaf-finder",
+    category: "fun",
+    name: N("よつばさがし", "Four-Leaf Finder"),
+    maker: "sunflower",
+    blurb: N("ライブ はいしん ちゅう！ きょうは くもり。おひさま いない。したを むいて すねてたら…あ、よつば！ はらっぱの よつばは、うえを むいてると みつからない。はれの ひは ぼく、さがせない。だから バッジは きみに。", "Live now! Cloudy today. No sun. I was sulking at the ground and... oh, a four-leaf clover! In the field you never find one while looking up. On sunny days I can't search. So the badge is yours."),
+    price: 4,
+    mood: 22,
+    days: 2,
+    released: FIELD_DAY,
+    until: null,
+    icon: "shop/four-leaf-finder",
+    feel: [
+      N("よつばさがしの バッジを つけたら、したを むくのが たのしく なった。", "With the four-leaf finder's badge on, looking down became fun."),
+      N("みつからない ひも すき。さがしてる あいだ、ずっと わくわく してる から。", "I like the days I find none, too. The whole time I'm looking, I'm excited."),
+      N("くもりの ひが たのしみに なった。ひまわりもちさんと いっしょに さがすんだ。", "Now I look forward to cloudy days. I'm going to search with Sunflower."),
+    ],
+    reviews: [
+      V("windmill", 5, "したを むいた ひまわりの かおを はじめて ちゃんと みた。くもりの ひ だった。よつばより めずらしい。", "I saw Sunflower's face properly for the first time, looking down. It was a cloudy day. Rarer than a four-leaf clover."),
+      V("mushroom", 4, "くもりの ひは ぼくの ひ。その よつば、きのう までは なかったよ。", "Cloudy days are my days. That four-leaf clover wasn't there yesterday."),
+      V("sakura", 3, "くもりの ひ だけ はたらくの？ わたしは 1ねんに 2しゅうかん。いい しょうぶ ね。", "It works only on cloudy days? I work two weeks a year. A fair match."),
+    ],
+  },
+  {
+    id: "evening-chime-ringer",
+    category: "sky",
+    name: N("ゆうやけ チャイムがかり", "Evening Chime Ringer"),
+    maker: "owl",
+    blurb: N("じこくひょう。17じ00ふん：はらっぱの チャイムを ならす。17じ01ぷん：こどもが かえる。17じ02ふん：しずかに なる（シー）。17じ03ぷん：わたしの あさが はじまる。こまかい じで かくと、じぶんの めざまし なのです。", "Timetable. 17:00: ring the chime of the field. 17:01: the children go home. 17:02: quiet (shh). 17:03: my morning begins. In the small print: it is, in fact, my own alarm clock."),
+    price: 5,
+    mood: 25,
+    days: 2,
+    released: FIELD_DAY,
+    until: null,
+    icon: "shop/evening-chime-ringer",
+    feel: [
+      N("チャイムがかりの バッジを つけたら、ゆうがたが ぼくの でばんに なった。", "With the chime ringer's badge on, the evening became my turn."),
+      N("「また あした」って きこえると、むねが あったかく なる。ならして よかった。", "When I hear 'see you tomorrow', my chest goes warm. I'm glad I rang it."),
+      N("ゆうやけを みると、どこかの はらっぱの おとが する きが するんだ。", "When I see a sunset, I think I can hear a field somewhere."),
+    ],
+    reviews: [
+      V("cuckoo", 5, "17じ00ふん ちょうど。1ぷんも おくれない。2019ねんの わたしに きかせたい。", "17:00 exactly. Not one minute late. I wish my 2019 self could hear it."),
+      V("dj", 4, "まいしゅう「おとが おおきい」と てがみを くれる ひとが、まいにち チャイムを ならしてる。リミックス して いい？", "The one who writes me a noise complaint every week rings a chime every day. May I remix it?"),
+      V("pyramid", 3, "わしが わかい ころは、ゆうやけが チャイム だった。17じ という ものも なかった。", "When I was young, the sunset WAS the chime. There was no such thing as 17:00."),
     ],
   },
 ].map((item) => Object.freeze(item)));

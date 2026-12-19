@@ -211,6 +211,29 @@ export const SPOTS = Object.freeze([
       E("bee", N("ハチと ていねいに すれちがった。", "Passed a bee, very politely."), N("おたがい おじぎを した きが する。どきどき したけど うれしい。", "I think we bowed to each other. Scary, but nice."), N("ハチに「どうぞ」って みちを ゆずったよ。", "I said 'after you' to a bee."), 4),
     ],
   }),
+  // The field of the episode "somewhere-field" (public/shows/): the same grass, clover and evening chime. The lesson
+  // "fuzzy-memory" (public/study/) is about why nobody remembers the way, and three badges at the フリマ come from it.
+  S("somewhere-field", "nature", "fields", [52, 940], "far2", 2, {
+    name: N("どこかの はらっぱ", "The Somewhere Field"),
+    blurb: N("みちを おぼえられない、ひろい はらっぱ。", "A wide field whose way nobody can remember."),
+    about: N("はたけの ずっと さき。くさは せより たかく、はしっこは みえない。かえると なぜか みちを わすれる。かわが あるか、きが なんぼんかは、きく ひとで ちがう。", "Far past the fields. The grass is taller than you and no edge is in sight. Once home, you somehow forget the way. Whether there is a river, and how many trees, depends on who you ask."),
+    hours: N("ゆうがたの チャイムまで", "Until the evening chime"),
+    reviews: [
+      V("mochi", 4, "たしかに いった。しょうこは かんむり 1こ。ちょうさは つづく。", "I was definitely there. Evidence: one crown. The investigation continues."),
+      V("rocket", 3, "かわは ある。きは 1ぽん。しろもちは みとめない。", "There IS a river. ONE tree. Mochi will not admit it."),
+      V("mushroom", 5, "ひろびろ ワンルーム、かべ なし。ばしょは ごあんない できません。", "A spacious single room, no walls. I am unable to show you where it is."),
+    ],
+    leave: [
+      N("あの はらっぱ、きょうは みつかる きが する。いってくる！", "I think I can find that field today. Off I go!"),
+      N("みぎ、ひだり、みぎ…の はず。はらっぱに いってくるね。", "Right, left, right... I think. Off to the field."),
+    ],
+    events: [
+      E("tall", N("せより たかい くさを かきわけて、はらっぱに でた。", "Pushed through grass taller than me and came out into the field."), N("ぱっと ひらけて、こえが でなかった。ひろすぎて ぼくが ちいさく なった みたいで、うれしかった。", "It opened up all at once and I had no voice. It was so wide I felt tiny, and I was glad."), N("はらっぱ、あったよ！ ほんとに ひろかった！", "The field was there! It really was huge!"), 5),
+      E("crown", N("シロツメクサで かんむりを つくった。", "Made a crown out of white clover."), N("3びょうでは むりだった。でも ぼくが つくったから、ゆがんでても すき。", "Three seconds was impossible. But I made it myself, so I love it, wonky and all."), N("かんむり、つくれたよ。ちょっと ゆがんでる。", "I made a crown. It's a bit wonky."), 5, "clover"),
+      E("chime", N("ねころんで くもを みてたら、チャイムが なった。", "Was on my back watching clouds when the chime rang."), N("かえりたく なかった。でも かえる うちが あるのも うれしくて、むねが きゅっと した。", "I didn't want to leave. But having a home to go back to felt good too, and my chest went tight."), N("チャイムが なったから かえって きたよ。ただいま。", "The chime rang, so I came home. I'm back."), 4),
+      E("way", N("かえりみちで ふりかえったら、もう みちが わからなかった。", "Looked back on the way home and could no longer tell the road."), N("また いけるか わからなくて すこし こわい。でも きょう いった ことは、ぼくが おぼえてる。", "I'm a little scared I can't go again. But I will remember that I went today."), N("どうやって いったか、もう わすれちゃった。", "I've already forgotten how I got there."), 4, "leaf"),
+    ],
+  }, { since: "2026-12-18" }),
   S("big-tree", "nature", "forest", [215, 400], "forest1", 1, {
     name: N("のっぽの どんぐりの き", "The Tall Acorn Tree"),
     blurb: N("もりで いちばん おおきな き。", "The biggest tree in the forest."),

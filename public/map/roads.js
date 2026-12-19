@@ -41,6 +41,9 @@ export const ROADS = Object.freeze({
   fields1: R(380, 760, "south1"),
   fields2: R(240, 820, "fields1"),
   fields3: R(140, 760, "fields2"),
+  // …and on past the windmill: right, left, right, to a field nobody can find twice
+  far1: R(62, 812, "fields3"),
+  far2: R(118, 872, "far1"),
   // south-east: the desert
   desert1: R(660, 780, "southeast"),
   desert2: R(690, 845, "desert1"),

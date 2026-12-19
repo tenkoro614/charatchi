@@ -402,6 +402,63 @@ export const TOPICS = Object.freeze([
       ),
     ],
   },
+  // The lesson of the scene "somewhere-field": the episode (public/shows/somewhere-field.js) asks where the field was,
+  // the spot is on the map (public/map/spots.js), and this is why nobody can say.
+  {
+    id: "fuzzy-memory",
+    title: N("きおくの ふしぎ", "The Puzzle of Memory"),
+    summary: N("あの はらっぱは どこ？ きおくは ろくが じゃない。おもいだす たびに つくりなおす！", "Where was that field? A memory is no recording: you rebuild it every time!"),
+    subject: N("こころと からだ", "Mind and body"),
+    released: "2026-12-18",
+    teacher: "pyramid",
+    lesson: "fuzzy-memory",
+    about: "why childhood memories are fuzzy, told through a big field that Plain Mochi and Rocket Mochi went to as second graders and cannot find again: a memory is not a recording but is rebuilt every time it is recalled; each rebuild can change it as other people's words and other memories mix in, so two people can both be sure and still differ; a place feels bigger in memory because the child's own small body was the ruler; only what you paid attention to is kept (Mochi only followed Rocket, so the way is gone); the hippocampus, which stores places and events, is still growing in childhood, and almost nothing from before age 3 or 4 lasts; memories with strong feelings last best, so where it was fades but that it was fun stays",
+    passAt: 4,
+    reactions: [
+      R(1.5, "excited", "きおくの じゅぎょうだ！", "A class about memory!"),
+      R(6, "surprised", "ろくが じゃないの！？", "It's NOT a recording!?"),
+      R(10.5, "curious", "もういちど くみたてる…", "Put together again..."),
+      R(15, "surprised", "かわが ふえた！", "A river turned up!"),
+      R(19.5, "happy", "どっちも じしん まんまん", "Both of them are SO sure"),
+      R(24, "curious", "くさ、おなじ たかさ だ", "The grass is the same height"),
+      R(30, "worried", "みちが きえちゃった", "The road has gone"),
+      R(35, "curious", "かいば… うみの うま？", "Hippocampus... a sea horse?"),
+      R(40, "happy", "たのしかった ことは のこる！", "The fun part stays!"),
+      R(45, "proud", "ぼくの きおくは かんぺき…たぶん", "My memory is perfect... probably"),
+    ],
+    exam: [
+      Q(
+        N("きおくは どんな しくみ？", "How does a memory work?"),
+        [N("ビデオの ように そのまま しまって ある", "It is stored unchanged, like a video"), N("おもいだす たびに くみたてなおす", "It is put together again each time you recall it"), N("1かい おもいだすと きえる", "It disappears once you recall it")],
+        1,
+        N("きおくは ろくが じゃない。おもいだす たびに、あたまの 中で もういちど くみたてて いるよ。", "A memory is not a recording. Each time you remember, your mind puts it together again."),
+      ),
+      Q(
+        N("もちと ロケットの きおくが ちがったのは なぜ？", "Why did Mochi's and Rocket's memories differ?"),
+        [N("どちらかが うそを ついた から", "One of them was lying"), N("はらっぱが 2つ あった から", "There were two fields"), N("つくりなおす うちに すこしずつ かわった から", "They changed a little with every rebuild")],
+        2,
+        N("くみたてる たびに、人の はなしや ほかの きおくが まざる。じしんが あっても ちがう ことが あるよ。", "With every rebuild, other people's words and other memories mix in. You can be sure and still be wrong."),
+      ),
+      Q(
+        N("小さい ころの ばしょが ひろく おもえるのは なぜ？", "Why does a place from when you were small seem so big?"),
+        [N("じぶんの からだが 小さかった から", "Because your own body was small"), N("ばしょが あとで ちぢんだ から", "Because the place shrank later"), N("むかしは なんでも 大きかった から", "Because everything used to be bigger")],
+        0,
+        N("じぶんの からだを ものさしに するから、小さい ころに みた ばしょは ひろく おぼえて いるよ。", "Your own body is your ruler, so a place you saw when you were small is remembered as big."),
+      ),
+      Q(
+        N("ばしょや できごとを おぼえる、のうの ぶぶんは？", "Which part of the brain stores places and events?"),
+        [N("小脳（しょうのう）", "The cerebellum"), N("海馬（かいば）", "The hippocampus"), N("心臓（しんぞう）", "The heart")],
+        1,
+        N("海馬だよ。こどもの うちは まだ そだって いて、3〜4さい より まえの きおくは ほとんど のこらない。", "The hippocampus. In a child it is still growing, and almost nothing from before age 3 or 4 lasts."),
+      ),
+      Q(
+        N("ずっと わすれにくいのは どんな きおく？", "Which memories are the hardest to forget?"),
+        [N("なにも かんじなかった こと", "Things you felt nothing about"), N("ただ ついて いった みち", "A road you only followed"), N("きもちが 大きく うごいた こと", "Things that moved you strongly")],
+        2,
+        N("きもちが うごいた ことは のこりやすい。どこかは わすれても、たのしかった ことは のこるよ。", "What moves you is kept best. You may forget where it was, but that it was fun stays."),
+      ),
+    ],
+  },
 ]);
 
 export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));

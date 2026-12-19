@@ -367,5 +367,38 @@ D["ghost-lullaby"] = () => {
     + shine("M22 46q2-8 8-11", 2.6);
 };
 
+// 23 かんむりあみ — weaves crowns of white clover in the field (Sakura: more fleeting than anything, back every year)
+D["clover-crown-weaver"] = () => {
+  const flowers = Array.from({ length: 10 }, (_, i) => polar(48, 48, 30.5, -90 + i * 36));
+  return plate(scallop(48, 48, 37, 10, 1.1, -90), C.leaf) + face(circle(48, 48, 23), C.mintL, 2.2)
+    + flowers.map(([x, y]) => fillInk(circle(x, y, 6.6), C.white, 2.2)).join("")
+    + dots(flowers.map(([x, y]) => [x, y + 0.4]), C.pinkL, 2)
+    + fillInk(heart(48, 49.5, 9), C.pinkM, 2.4)
+    + shine("M30 22q4-5 10-6.6", 2.6);
+};
+
+// 24 よつばさがし — finds four-leaf clovers (Sunflower: only looks down on cloudy days)
+D["four-leaf-finder"] = () => {
+  const leaves = [[35, 33], [61, 33], [35, 59], [61, 59]].map(([x, y]) => circle(x, y, 15.5));
+  return tube("M50 60Q54 78 68 88", C.leaf, 4)
+    + blob(leaves, C.green)
+    + line("M48 46L37 35M48 46L59 35M48 46L37 57M48 46L59 57", 2, C.mintL)
+    + fillInk(circle(48, 46, 3.4), C.yellow, 2)
+    + sparkle(80, 18, 3.6) + sparkle(14, 74, 2.8, C.white)
+    + shine("M24 28q2-6 8-8.6", 2.6);
+};
+
+// 25 ゆうやけ チャイムがかり — rings the five o'clock chime over the field (Owl: it is its own alarm clock)
+D["evening-chime-ringer"] = () => {
+  const bell = "M33 58Q35 52 35 44Q35 28 48 28Q61 28 61 44Q61 52 63 58Q64 62 60 62H36Q32 62 33 58Z";
+  return plate(circle(48, 48, 38), C.terra) + face(circle(48, 48, 31), C.peach, 2.2)
+    + `<defs><clipPath id="dusk"><path d="${circle(48, 48, 29.6)}"/></clipPath></defs>`
+    + `<g clip-path="url(#dusk)"><path d="M10 64H86V86H10Z" fill="${C.terraL}" stroke="none"/><path d="${circle(48, 66, 17)}" fill="${C.sun}" stroke="none"/><path d="M10 68H86V86H10Z" fill="${C.tan}" stroke="none"/></g>`
+    + line("M48 22V28", 2.6) + fillInk(bell, C.gold, 2.8) + line("M38 54H58", 1.8, C.tanD)
+    + fillInk(circle(48, 65, 3.6), C.terra, 2.2)
+    + note(72, 40) + note(22, 44)
+    + shine("M24 34q3-8 10-11", 2.6);
+};
+
 for (const [id, draw] of Object.entries(D)) fs.writeFileSync(path.join(OUT, `${id}.svg`), svg(draw()));
 console.log("wrote", Object.keys(D).length, "badges to", OUT);
