@@ -89,8 +89,9 @@ test("the guide ends with the pet's first outing, and points at よびもどす 
   const coach = read("coach.js");
   const app = read("app.js");
   const i18n = read("i18n.js");
-  // The outing is the last step, here and on the server, and has the last dot.
-  assert.match(coach, /const STEPS = \[[^\]]*"notify", "outing"\];/);
+  // The outing is the last thing the pet asks the player to do, here and on the server, and has the last dot.
+  // (After it comes only the offer to put the game on the home screen: tests/pwa.test.mjs.)
+  assert.match(coach, /const STEPS = \[[^\]]*"notify", "outing", "install"\];/);
   assert.match(coach, /const DOTS = \[[^\]]*"evolved", "outing"\];/);
   assert.equal(INTRO_STEPS.at(-1), "outing");
   // Every way out of the steps before it leads there, as long as the outing is still ahead.
@@ -99,7 +100,7 @@ test("the guide ends with the pet's first outing, and points at よびもどす 
   // It points at the map, then at よびもどす once the signboard is down, and ends when the pet is home and has told of it.
   assert.match(coach, /target: "map-btn"/);
   assert.match(coach, /note: t\("coach\.outing\.out"\), target: "away-back"/);
-  assert.match(coach, /step === "outing" && !s\.pet\.away && !s\.map\?\.back && s\.map\?\.first === false\) return void finish\(\);/);
+  assert.match(coach, /step === "outing" && !s\.pet\.away && !s\.map\?\.back && s\.map\?\.first === false\) return void wrapUp\(\);/);
   // On that step the map does not wait, and the pet may leave and come home while the guide runs.
   assert.match(app, /if \(!coach\.running\(\) \|\| \(app === "map" && outingStep\(\)\)\) return false;/);
   assert.match(app, /classList\.toggle\("later", guiding && !\(app === "map" && outingStep\(\)\)\);/);

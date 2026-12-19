@@ -148,7 +148,9 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           the pitches, the bat on the ball, the field, and the pet's team, with no drawing)
           games/mochibottle.js (the bottle puzzle battle: screen, keyboard, buttons, touch) · games/bottle.js (its rules,
           the hard mochi and the pet's play, with no drawing)
-          push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
+          push.js (the notifications switch) · install.js (the offer to put the game on the home screen)
+          sw.js (service worker: shows notifications, and offline.html when there is no connection; the game
+          itself is never cached) · manifest.webmanifest (name, colours and icons of the installed app)
 tests/    sim, images, server (API with fake Claude/fal, login isolation), guest (guests, moving a pet to an
           account, the first evolution), plays (games as memories, and what the AI is told of them)
 public/shows/  stage.js (the drawing kit for animated episodes) · trip.js (what the episodes of "Pizza Mochi's World
@@ -171,6 +173,18 @@ who does not have the page open:
 Nothing is sent while the page is open on any of the player's devices. On iPhone and iPad the page must first be
 added to the Home Screen and opened from there. `CHARATCHI_PUSH=off` removes the feature; `VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` replace the keys the server makes for itself.
+
+## Installing it as an app (Android)
+
+The game is a web app that can be installed: `manifest.webmanifest` names it and lists its icons, and `sw.js` gives
+it a page of its own for when there is no connection. Chrome on Android (and the other browsers that offer
+installing) hand the page an install prompt, which `install.js` keeps. The pet asks for it once, as the very last
+thing of its introduction, after its first outing: 「ぼくを ホームがめんに おいて くれる？」. Whoever says "later"
+finds **Add to home screen** in Settings for as long as the browser offers it. Nothing is shown on iPhone and iPad,
+where Safari has no such prompt (Share → Add to Home Screen still works), or once the game is installed.
+
+Android cuts home-screen icons to the launcher's shape, so the manifest also lists "maskable" icons with the pet
+drawn smaller: `node scripts/make-pwa-icons.mjs` makes them from `public/assets/icon-512.png`.
 
 ## 2048 with Mochi
 
