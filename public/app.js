@@ -23,6 +23,7 @@ import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
 import { createCoach } from "./coach.js";
+import { initInstall, canInstall, install, onInstallChange } from "./install.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -231,6 +232,7 @@ const faceFx = (face) => FACE_FX[face] ?? ["hop", ["💗", "💕"]];
 // ------------------------------------------------------------------ boot + login
 
 async function boot() {
+  initInstall(); // first: the browser's offer to install can come at any moment
   watchIcons();
   applyStatic();
   initMotion();
@@ -2006,9 +2008,15 @@ async function toggleNotify() {
   renderNotify(problem);
 }
 
+/** "Add to home screen" shows only while the browser is offering it (install.js): not on iPhone, not once installed. */
+function renderInstall() {
+  $("install-btn").hidden = !state?.pet || !canInstall();
+}
+
 function renderSettings() {
   renderSound();
   renderNotify();
+  renderInstall();
   if (!state?.pet) return;
   if (authConfig.enabled && user) {
     if (!accountBlock) {
@@ -2157,6 +2165,8 @@ const coach = createCoach({
   canNotify: async () => (await pushStatus()) === "ready",
   enablePush,
   saveWithGoogle,
+  canInstall,
+  install,
   cutscenePending: () => cutscenePlaying || cutsceneQueue.length > 0,
   signDown: () => !$("away").hidden && !$("away-buttons").hidden,
   stepped: () => state?.pet && renderFirsts(),
@@ -2313,6 +2323,10 @@ function bindUi() {
     renderSound();
   });
   $("notify-btn").addEventListener("click", toggleNotify);
+  $("install-btn").addEventListener("click", async () => {
+    if ((await install()) === "accepted") toast(t("settings.installed"));
+  });
+  onInstallChange(renderInstall);
   $("plan-notify-btn").addEventListener("click", async () => {
     try {
       apply((await api("/api/push/plans", { on: state?.plans?.push === false })).state);
