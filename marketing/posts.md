@@ -187,3 +187,35 @@ https://charatchi.web.app/?ref=shorts-en
 Cover: the title card at 0:03 (TikTok; YouTube picked its own frame).
 
 As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title, has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
+
+## K. YouTube Shorts and TikTok — `show-train-watching-ja.mp4` / `show-train-watching-en.mp4` (posted 2026-12-19; links in PLAN.md)
+
+Japanese title / caption:
+
+でんしゃを 3じかん まった けっか【キャラっち】 #shorts
+
+でんしゃが だいすきな カッコーもちと、つきそいの コアラもち。
+3じかん まって、みられたのは 4びょう。
+「ねません」と いって、ドアが しまる まえに ねた。
+だから おうちに レールを 48ほん しいた。
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#あるある #でんしゃ #キャラっち #バーチャルペット #個人開発
+
+English title / caption:
+
+We waited 3 hours for a 4-second train | Charatchi #shorts
+
+Cuckoo Mochi loves trains. Koala Mochi came along with the bag.
+Three hours of waiting, four seconds of train.
+"I will not sleep." Asleep before the doors closed.
+So we laid 48 rails at home.
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#relatable #trains #charatchi #virtualpet #indiedev
+
+Cover: the title card at 0:01 (TikTok; YouTube picked its own frame). The title is only up for the first two seconds, so the cover was set by dragging the frame picker; TikTok lets a caption or cover be edited once a day, and that edit was used on both posts to move the cover from 0:02 to the title card.
+
+As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title as a sentence ("でんしゃを 3じかん まった けっか。" / "We waited 3 hours for a 4-second train."), has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
