@@ -71,7 +71,7 @@ export const FORM_CELLS = Object.freeze([
   "playing", "angry", "neutral",
 ]);
 
-export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight", "mochirace", "mochibaseball", "mochibottle"]);
+export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight", "mochirace", "mochibaseball", "mochibottle", "mochirail"]);
 /** The ten fighters of the mochifight game (the same list as in public/games/fight.js); they are the riders of mochirace and the players of mochibaseball too. */
 export const FIGHTERS = Object.freeze(["mochi", "rocket", "peacock", "pizza", "carnival", "panda", "cuckoo", "pinata", "pyramid", "balloon"]);
 

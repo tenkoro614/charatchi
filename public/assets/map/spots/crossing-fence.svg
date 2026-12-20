@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#e9f7ff"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#s)"/>
+<circle cx="150" cy="50" r="34" fill="#fff3b0" opacity=".5"/><circle cx="150" cy="50" r="20" fill="#fff6d2"/>
+<g fill="#fffdf8"><path d="M40 72a11 11 0 0 1 3-21 16 16 0 0 1 30-4 13 13 0 0 1 3 25z"/><path d="M226 46a8 8 0 0 1 2-15 12 12 0 0 1 22-3 9 9 0 0 1 3 18z"/></g>
+<!-- the sea, far off: the Mochi Line runs along the coast -->
+<path d="M0 112h400v30H0z" fill="#9fd6f5"/><path d="M0 118h400" stroke="#e9f6fd" stroke-width="2" stroke-dasharray="14 22"/>
+<path d="M0 138q90-20 200-8t200-12v40H0z" fill="#bfe6a4"/>
+<path d="M0 150h400v150H0z" fill="#a9dc8f"/>
+<!-- the road over the crossing -->
+<path d="M30 150h34l44 150H-14z" fill="#c9c2ba"/>
+<!-- the track on its bank, beyond the fence -->
+<path d="M0 150h400v34H0z" fill="#cdbfae"/><path d="M0 150h400M0 184h400" stroke="#5a3a2c" stroke-width="2.4"/>
+<g fill="#9b7a62" stroke="#5a3a2c" stroke-width="2"><rect x="6" y="153" width="9" height="28" rx="2"/><rect x="32" y="153" width="9" height="28" rx="2"/><rect x="58" y="153" width="9" height="28" rx="2"/><rect x="84" y="153" width="9" height="28" rx="2"/><rect x="110" y="153" width="9" height="28" rx="2"/><rect x="136" y="153" width="9" height="28" rx="2"/><rect x="162" y="153" width="9" height="28" rx="2"/><rect x="188" y="153" width="9" height="28" rx="2"/><rect x="214" y="153" width="9" height="28" rx="2"/><rect x="240" y="153" width="9" height="28" rx="2"/><rect x="266" y="153" width="9" height="28" rx="2"/><rect x="292" y="153" width="9" height="28" rx="2"/><rect x="318" y="153" width="9" height="28" rx="2"/><rect x="344" y="153" width="9" height="28" rx="2"/><rect x="370" y="153" width="9" height="28" rx="2"/><rect x="396" y="153" width="9" height="28" rx="2"/></g>
+<path d="M0 160h400M0 176h400" stroke="#5a3a2c" stroke-width="6.4"/><path d="M0 160h400M0 176h400" stroke="#d7dee8" stroke-width="2.6"/>
+<g stroke="#5a3a2c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<!-- the green train of the Mochi Line, already on its way out of the picture -->
+<rect x="282" y="82" width="140" height="11" rx="5" fill="#c9d2dd"/>
+<rect x="270" y="90" width="150" height="76" rx="13" fill="#9ee3c6"/>
+<path d="M272 138h130v9H272z" fill="#fff6dc" stroke-width="2"/>
+<rect x="281" y="101" width="24" height="28" rx="5" fill="#bfe6ff"/><rect x="318" y="101" width="28" height="28" rx="5" fill="#bfe6ff"/><rect x="358" y="101" width="28" height="28" rx="5" fill="#bfe6ff"/>
+<circle cx="279" cy="152" r="4.500" fill="#fff3c4" stroke-width="2.4"/>
+<circle cx="306" cy="170" r="9" fill="#aab4c2"/><circle cx="340" cy="170" r="9" fill="#aab4c2"/><circle cx="388" cy="170" r="9" fill="#aab4c2"/>
+<!-- the signal: its boards, its two lamps, its arm down -->
+<rect x="64" y="70" width="9" height="124" rx="3" fill="#ffd23f"/><path d="M64 96h9M64 122h9M64 148h9M64 174h9" stroke-width="5" stroke-linecap="butt"/>
+<path d="M44 58l49 28M93 58L44 86" fill="none" stroke-width="11"/><path d="M44 58l49 28M93 58L44 86" fill="none" stroke="#ffd23f" stroke-width="5.600"/>
+<rect x="46" y="96" width="45" height="16" rx="6" fill="#4a3a34"/><circle cx="57" cy="104" r="5" fill="#ff5a5a" stroke-width="2"/><circle cx="80" cy="104" r="5" fill="#7a2f33" stroke-width="2"/>
+<path d="M68 190H-6" fill="none" stroke-width="9"/><path d="M68 190H-6" fill="none" stroke="#ffd23f" stroke-width="4.400"/><path d="M52 190h-12M24 190H12" fill="none" stroke-width="4.400" stroke-linecap="butt"/>
+<!-- the fence you wait behind -->
+<g fill="#fffdf8"><rect x="100" y="198" width="320" height="9" rx="4"/><rect x="100" y="220" width="320" height="9" rx="4"/><rect x="112" y="188" width="10" height="50" rx="4"/><rect x="168" y="188" width="10" height="50" rx="4"/><rect x="224" y="188" width="10" height="50" rx="4"/><rect x="280" y="188" width="10" height="50" rx="4"/><rect x="336" y="188" width="10" height="50" rx="4"/><rect x="392" y="188" width="10" height="50" rx="4"/></g>
+<!-- the snail that lives on it -->
+<g transform="translate(318 190)" stroke-width="2.4"><path d="M-14 6q-6 0-6-6" fill="none"/><rect x="-16" y="2" width="30" height="7" rx="3.500" fill="#f2c9a0"/><circle cx="3" cy="-3" r="9" fill="#e08e5b"/><path d="M3-3m-4 0a4 4 0 1 0 4-4" fill="none" stroke-width="1.800"/></g>
+</g>
+<g fill="#8fd07a"><path d="M8 300l5-20l5 20z"/><path d="M24 300l5-14l5 14z"/><path d="M60 300l5-18l5 18z"/><path d="M96 300l5-12l5 12z"/><path d="M150 300l5-10l5 10z"/><path d="M248 300l5-10l5 10z"/><path d="M300 300l5-14l5 14z"/><path d="M338 300l5-20l5 20z"/><path d="M362 300l5-13l5 13z"/><path d="M384 300l5-22l5 22z"/></g>
+</svg>

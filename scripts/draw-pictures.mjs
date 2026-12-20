@@ -120,6 +120,26 @@ art.mochibottle = wrap(`${rays(196, 96, 12, "#dff3fc", "#cdeafa")}
   <path d="M106,52 q-2,-10 4,-14 q6,6 2,14 q-3,4 -6,0z" fill="#9fd4ff" ${fine}/>
   ${spark(282, 40, 8)}${spark(296, 110, 6)}${spark(24, 34, 7)}`);
 
+// Link the Rails: a loop of wooden toy rail on the floor, a little train coming out of its tunnel, and Mochi down low to watch.
+const railLoop = (stroke, width) => `<ellipse cx="204" cy="128" rx="98" ry="32" fill="none" stroke="${stroke}" stroke-width="${width}"/>`;
+const railWheel = (x) => `<circle cx="${x}" cy="0" r="7" fill="#fffdf8" ${fine}/><circle cx="${x}" cy="0" r="1.6" fill="${C}"/>`;
+art.mochirail = wrap(`${rays(200, 84, 14, "#d9f3e5", "#c9ecd9")}
+  <path d="M0,118 h320 v62 h-320z" fill="#f6dfba"/><path d="M0,118 h320" fill="none" ${thin}/>
+  ${railLoop(C, 19)}${railLoop("#f2c078", 11)}<ellipse cx="204" cy="128" rx="98" ry="32" fill="none" stroke="${C}" stroke-width="1.6" stroke-dasharray="2 9" opacity="0.55"/>
+  <path d="M254,112 v-22 a26,26 0 0 1 52,0 v22z" fill="#a9dfc4" ${S}/><path d="M266,112 v-20 a14,14 0 0 1 28,0 v20z" fill="#6f4a3a" ${fine}/>
+  <ellipse cx="216" cy="166" rx="62" ry="5" fill="${C}" opacity="0.16"/>
+  <g transform="translate(0 158)">
+    <path d="M150,-30 h34 v24 h-34z" fill="#a9dfc4" ${thin}/><circle cx="167" cy="-36" r="11" fill="#fffdf8" ${thin}/><circle cx="163" cy="-38" r="1.8" fill="${C}"/><circle cx="171" cy="-38" r="1.8" fill="${C}"/>
+    <path d="M184,-14 h10" fill="none" ${thin}/>
+    <path d="M194,-52 h30 v46 h-30z" fill="#ffe08a" ${thin}/><path d="M201,-44 h16 v14 h-16z" fill="#fffdf8" ${fine}/>
+    <path d="M224,-34 h38 q10,0 10,10 v18 h-48z" fill="#f59bb0" ${thin}/>
+    <path d="M250,-34 v-14 h12 v14" fill="#fffdf8" ${thin}/>
+    ${railWheel(160)}${railWheel(176)}${railWheel(206)}${railWheel(236)}${railWheel(258)}
+  </g>
+  <circle cx="246" cy="96" r="6" fill="#fffdf8" ${fine}/><circle cx="232" cy="78" r="9" fill="#fffdf8" ${fine}/>
+  ${mochi({ x: 62, y: 104, s: 0.86, r: 8, face: "wow", look: 1, arms: "down" })}
+  ${spark(24, 28, 7)}${spark(140, 36, 8)}${spark(300, 30, 6)}`);
+
 // Cat Teaser: Mochi with cat ears jumping after the fluffy teaser.
 art.nekojarashi = wrap(`${rays(220, 60, 14, "#e3d9fb", "#d6c9f7")}
   <path d="M0,152 q160,-22 320,0 v28 h-320z" fill="#c4b3ef"/>

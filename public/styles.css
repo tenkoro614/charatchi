@@ -399,6 +399,7 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .game-card[data-game="mochirace"] { --tint: #cfe8ff; }
 .game-card[data-game="mochibaseball"] { --tint: #d6f2dc; }
 .game-card[data-game="mochibottle"] { --tint: #dff3fc; }
+.game-card[data-game="mochirail"] { --tint: #d9f3e5; }
 .game-card[data-game="nekojarashi"] { --tint: #ece6fb; }
 .game-card[data-game="acchimuite"] { --tint: #ffe0c7; }
 .game-card[data-game="starcatch"] { --tint: #fff3a8; }
@@ -577,6 +578,10 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .game-buttons.bottle-pad .turn { background: #fff3a0; }
 .game-buttons.bottle-pad .drop { background: #fde1e8; }
 .touch .bottle-keys { display: none; }
+/* レールつなぎ: a level's button shows one to three stars; the key hints are for keyboards only */
+.game-buttons.rail-levels button .rail-stars { font-size: 1.1rem; line-height: 1.7; white-space: nowrap; }
+.rail-canvas { cursor: pointer; }
+.touch .rail-keys { display: none; }
 .game-score.hurry { background: #ffc9cf; animation: pulse 0.6s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.1); } }
 

@@ -22,7 +22,7 @@
 //              confession, a sales pitch, terms and conditions, a postcard, a repainted sign, a review that dozes
 //              off, an apology, a list of tries, a countdown, a signal to all ships, a night log, a fortune slip,
 //              an instruction manual, a property listing, a bus announcement, a menu, an interview, a live stream,
-//              a timetable): a new item takes a form
+//              a timetable, a point-and-call check, a forecast, a bill): a new item takes a form
 //              nobody has used. It holds every concrete fact that the item's reviews and feel lines rely on
 //   price      in はなまる, 2…8
 //   days       how long the delivery takes: 1, 2 or 3 days
@@ -49,6 +49,7 @@ const V = (by, stars, ja, en) => ({ by, stars, ja, en });
 
 const RELEASED = "2026-12-12";
 const FIELD_DAY = "2026-12-18"; // the day of the scene "somewhere-field"
+const TRAIN_DAY = "2026-12-20"; // the day of the scene "train-watching"
 
 export const CATEGORIES = Object.freeze(["sky", "night", "creature", "water", "fun"]);
 
@@ -639,6 +640,79 @@ export const ITEMS = Object.freeze([
       V("cuckoo", 5, "17じ00ふん ちょうど。1ぷんも おくれない。2019ねんの わたしに きかせたい。", "17:00 exactly. Not one minute late. I wish my 2019 self could hear it."),
       V("dj", 4, "まいしゅう「おとが おおきい」と てがみを くれる ひとが、まいにち チャイムを ならしてる。リミックス して いい？", "The one who writes me a noise complaint every week rings a chime every day. May I remix it?"),
       V("pyramid", 3, "わしが わかい ころは、ゆうやけが チャイム だった。17じ という ものも なかった。", "When I was young, the sunset WAS the chime. There was no such thing as 17:00."),
+    ],
+  },
+  // ------------------------------------------------------------------ the day at the crossing (2026-12-20)
+  // Three jobs from one day: the episode "train-watching" (public/shows/), whose fence is a spot on the map
+  // (public/map/spots.js, "crossing-fence"), whose lesson is why a train makes you sleepy (public/study/train-sleep.js)
+  // and whose toy rails are the game レールつなぎ. The crossing, the 10:42 and the 48 rails are what the day was made of.
+  {
+    id: "crossing-keeper",
+    category: "fun",
+    name: N("ふみきりばん", "Crossing Keeper"),
+    maker: "cactus",
+    blurb: N("ゆびさし かくにん。みぎ、よし。ひだり、よし。でんしゃが くるよ、みんな 1ぽ さがって。……みんな、じょうずに さがるね。ぼくの ときは いわなくても さがるのに。でんしゃが いったら、ハグ する？ …じょうだんだよ。（はんぶん）", "Point and call. Right: clear. Left: clear. Train coming, everybody one step back. ...How nicely you all step back. For me you do it without being asked. Once the train has gone: hug? ...I'm joking. (Half joking.)"),
+    price: 3,
+    mood: 18,
+    days: 1,
+    released: TRAIN_DAY,
+    until: null,
+    icon: "shop/crossing-keeper",
+    feel: [
+      N("ふみきりばんの バッジを つけたら、せすじが ぴん。みぎ、よし！ ひだり、よし！", "With the crossing keeper's badge on, my back goes straight. Right: clear! Left: clear!"),
+      N("「1ぽ さがって」って いうと、みんなを まもってる きが して、むねが あつく なる。", "When I say 'one step back', I feel I'm keeping everyone safe, and my chest goes warm."),
+      N("でんしゃが いったら、だれかと ぎゅっと したく なる。いっしょに まってた から。", "Once the train has gone, I want to hug somebody. We did wait together."),
+    ],
+    reviews: [
+      V("balloon", 5, "「1ぽ さがって」が、はじめて うれしかった。3メートル さがったよ。ジョークは かぜに のって きこえた。", "For once, 'one step back' was welcome. I took three metres. The joke reached me on the wind."),
+      V("koala", 3, "「ひだり、よし」で ねた。おきたら、でんしゃも ハグの おさそいも おわってた。ほし 3つ。", "Fell asleep at 'Left: clear'. When I woke, the train and the offer of a hug were both over. Three stars."),
+      V("ramen", 4, "でまえの とちゅうで 1ぽ さがった。でんしゃは すぐ いった。めんは のびて ない。よし！", "Took one step back in the middle of a delivery. The train was quick. The noodles did not go soft. Clear!"),
+    ],
+  },
+  {
+    id: "timetable-reader",
+    category: "fun",
+    name: N("じこくひょうよみ", "Timetable Reader"),
+    maker: "pretzel",
+    blurb: N("あしたの でんしゃ よほうです。くるでしょうか。それは…ひとことでは…いえます。10じ 42ふん。じこくひょうには むすびめが ありません。よんで いると、わたしの むすびめまで ほどけそうです。それは こまります。", "Tomorrow's train forecast. Will it come? That cannot be said in one... it can. 10:42. A timetable has no knots in it. Reading one, I feel my own knot coming loose. That would be a problem."),
+    price: 4,
+    mood: 22,
+    days: 2,
+    released: TRAIN_DAY,
+    until: null,
+    icon: "shop/timetable-reader",
+    feel: [
+      N("じこくひょうよみの バッジを つけたら、すうじが ぜんぶ やくそくに みえて、わくわく する。", "With the timetable reader's badge on, every number looks like a promise, and I'm thrilled."),
+      N("「10じ 42ふん」って こえに だすと、きもちが すっと まっすぐに なる。", "When I say '10:42' out loud, my feelings go straight and smooth."),
+      N("つぎの でんしゃが いつか わかる だけで、まつのが たのしく なるんだね。", "Just knowing when the next train is makes the waiting fun."),
+    ],
+    reviews: [
+      V("croissant", 4, "10じ 42ふんは「11じ ごろ」って いみ でしょ？ …ちがうの？ むすびめの ない じこくひょう、エレガントね。たぶんね。", "10:42 means 'around eleven', no? ...It doesn't? A timetable with no knots: how elegant. Perhaps."),
+      V("whale", 4, "うみの バスには じこくひょうが ないの。「10じ 42ふん」って いって みた。ひびいた。らいしゅうも きこえる かも。", "The sea's bus has no timetable. I tried saying '10:42'. It echoed. You may still hear it next week."),
+      V("sloth", 5, "あしたの よほうを、きょう きいた。はやいなあ。ぼくは あしたの あしたに よむね。", "I heard tomorrow's forecast today. So quick. I'll read mine the day after tomorrow."),
+    ],
+  },
+  {
+    id: "rail-layer",
+    category: "fun",
+    name: N("レールしき", "Rail Layer"),
+    maker: "sushi",
+    blurb: N("おかいけい です。おもちゃの レール 48ほん、しきちん：じか。なめらかさ：おさら 5まい。まわる ものには うるさいの。…ほんとうは、でんしゃが 1しゅう して もどって きたのが うれしくて、おだいを いただくのを わすれました。", "Your bill. Laying 48 toy rails: market price. Smoothness: five plates. I am particular about things that go round. ...In truth, I was so glad when the train came back round that I forgot to charge."),
+    price: 5,
+    mood: 25,
+    days: 1,
+    released: TRAIN_DAY,
+    until: null,
+    icon: "shop/rail-layer",
+    feel: [
+      N("レールしきの バッジを つけたら、ゆかが ぜんぶ せんろに みえて、うずうず する。", "With the rail layer's badge on, the whole floor looks like a railway and I can't sit still."),
+      N("カチッと つながる たびに、むねの なかも カチッと はまる かんじ。", "Every time two rails click together, something clicks into place in my chest too."),
+      N("でんしゃが 1しゅう して もどって くると、「おかえり」って いいたく なる。", "When the train comes back round, I want to say 'welcome home'."),
+    ],
+    reviews: [
+      V("takoyaki", 5, "レールの うえを ころがって みた。おさら 5まい、なっとく！ おだいを わすれた ぶん、ソース おおめに しとくね。", "I rolled along the rails. Five plates: agreed! Since you forgot to charge, the extra sauce is on me."),
+      V("windmill", 4, "まわる レール、だいすき。みぎまわりが いい。…いや、ひだりまわり かな。かぜむき しだい だね。", "Rails that go round: I love them. Clockwise is best. ...Or anticlockwise. Depends which way the wind blows."),
+      V("pyramid", 4, "わしが わかい ころは、レールも いしで、1ぽん はこぶのに 20ねん。48ほんを 1にちで？ はやいのう。", "When I was young, rails were stone too, and one took 20 years to carry. 48 in a day? How quick."),
     ],
   },
 ].map((item) => Object.freeze(item)));

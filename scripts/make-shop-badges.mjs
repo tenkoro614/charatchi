@@ -400,5 +400,40 @@ D["evening-chime-ringer"] = () => {
     + shine("M24 34q3-8 10-11", 2.6);
 };
 
+// 26 ふみきりばん — keeps the railway crossing (Cactus: asks everybody to step back, and would love a hug)
+D["crossing-keeper"] = () => {
+  const board = (deg) => `<g transform="rotate(${deg} 48 36)">${fillInk(rrect(18, 31, 60, 10, 3.4), C.gold, 2.6)}${line("M29 31v10M41 31v10M55 31v10M67 31v10", 3.6)}</g>`;
+  return plate(circle(48, 48, 38), C.blue) + face(circle(48, 48, 31), C.sky, 2.2)
+    + fillInk(rrect(44.5, 36, 7, 42, 2.6), C.gold, 2.6) + line("M44.5 62h7M44.5 72h7", 3.4)
+    + board(28) + board(-28)
+    + fillInk(rrect(30, 50, 36, 13, 5), "#4a3a34", 2.6)
+    + fillInk(circle(39, 56.5, 4), C.red, 1.6) + fillInk(circle(57, 56.5, 4), C.red, 1.6)
+    + dots([[38, 55.4], [56, 55.4]], C.white, 1.1)
+    + shine("M22 34q3-8 10-11", 2.6);
+};
+
+// 27 じこくひょうよみ — reads timetables (Pretzel: the one thing it can say in one word is a time)
+D["timetable-reader"] = () => {
+  const rows = [38, 47, 56, 65].map((y) => `M30 ${y}h8M44 ${y}h22`).join("");
+  return plate(rrect(14, 12, 68, 74, 12), C.mint) + face(rrect(21, 19, 54, 60, 7), C.cream, 2.2)
+    + `<path d="${rrect(21, 19, 54, 13, 7)}" fill="${C.leaf}" ${ink(2.2)}/>`
+    + line(rows, 2.4, C.tanD)
+    + `<path d="M26 43h46v8H26z" fill="${C.sun}" stroke="none"/>` + line("M30 47h8M44 47h22", 2.6)
+    + fillInk(circle(70, 70, 13), C.white, 2.6) + line("M70 62V70L76 73", 2.6) + dots([[70, 70]], C.ink, 1.6)
+    + shine("M22 30q1-7 7-9", 2.6);
+};
+
+// 28 レールしき — lays toy rails (Toro: rates a loop like a conveyor belt, in plates)
+D["rail-layer"] = () => {
+  const loop = "M22 50A26 17 0 1 1 74 50A26 17 0 1 1 22 50Z";
+  const joints = Array.from({ length: 10 }, (_, i) => { const a = rad(i * 36 + 18); const [ux, uy] = [Math.cos(a), Math.sin(a)]; return `M${P(48 + ux * 21.5, 50 + uy * 13)}L${P(48 + ux * 30.5, 50 + uy * 21)}`; }).join("");
+  return plate(scallop(48, 48, 37, 12, 1.08, -90), C.terra) + face(circle(48, 48, 29), C.peachL, 2.2)
+    + `<path d="${loop}" stroke="${C.ink}" stroke-width="12.4"/><path d="${loop}" stroke="${C.tan}" stroke-width="7.6"/>`
+    + line(joints, 1.6)
+    + `<g transform="translate(48 33)">${fillInk(rrect(-10, -8, 20, 12, 4), C.mint, 2.4)}${fillInk(rrect(-6, -13, 9, 7, 2.6), C.mint, 2.2)}<circle cx="-5" cy="5" r="2.6" fill="${C.tanD}" ${ink(1.6)}/><circle cx="5" cy="5" r="2.6" fill="${C.tanD}" ${ink(1.6)}/>${dots([[7, -2]], C.sun, 1.6)}</g>`
+    + star5(48, 52, 6.4, C.sun, 1.8)
+    + shine("M26 26q4-6 10-7.6", 2.6);
+};
+
 for (const [id, draw] of Object.entries(D)) fs.writeFileSync(path.join(OUT, `${id}.svg`), svg(draw()));
 console.log("wrote", Object.keys(D).length, "badges to", OUT);
