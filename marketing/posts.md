@@ -187,3 +187,37 @@ https://charatchi.web.app/?ref=shorts-en
 Cover: the title card at 0:03 (TikTok; YouTube picked its own frame).
 
 As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title, has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
+
+## L. YouTube Shorts and TikTok — `mochigram-promo-ja.mp4` / `mochigram-promo-en.mp4` (posted 2026-12-19; links in PLAN.md)
+
+(Section K is the train-watching episode's, in its own notes pull request.)
+
+Japanese title / caption:
+
+うちの ペットが SNSを はじめた けっか【キャラっち】 #shorts
+
+もちの せかいに SNS「もちグラム」が できた。
+みんな キラキラ。うちの ペットは ぜんぶ しんじた。
+そこで コメントらんを ひらくと…「はんがく」の シール。とけいは 20じ 3ぷん。
+しゃしん 30まい、つっこみ 180けん。
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#SNSあるある #キャラっち #バーチャルペット #個人開発
+
+English title / caption:
+
+My pet joined social media. So much for peace. | Charatchi #shorts
+
+The mochi got their own photo app, Mochigram.
+Everybody's life sparkles. My pet believed every post.
+So we opened the comments: a half-price sticker, and the clock says 20:03.
+30 photos, 180 comebacks.
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#socialmedia #relatable #charatchi #virtualpet #indiedev
+
+Cover: the title card at 0:01 (TikTok, set by dragging the frame picker; YouTube picked its own frame).
+
+As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title as a sentence, has `charatchi.web.app` in place of the link, and carries the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
