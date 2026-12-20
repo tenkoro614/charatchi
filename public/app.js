@@ -15,6 +15,7 @@ import { startMochibottle } from "./games/mochibottle.js";
 import { startMochirail } from "./games/mochirail.js";
 import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
+import { initSns, openSns } from "./sns.js";
 import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
 import { initInvite, renderInvite, planKept, acceptInvite } from "./invite.js";
 import { initShop, openShop, closeShop, renderShopHome, renderThings } from "./shop.js";
@@ -715,7 +716,7 @@ const homeIsBare = () => roomIsBare() && !coach.running();
 const outingStep = () => coach.step() === "outing";
 
 /** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
-const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop"];
+const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop", "sns"];
 function renderBadges() {
   const guiding = guideOn(); // one thing at a time: the numbers wait until the pet has finished asking
   for (const app of BADGE_APPS) {
@@ -730,7 +731,7 @@ function renderBadges() {
 const guideOn = () => Boolean(state?.intro && !state.intro.done);
 
 /** The apps the guide leaves out, by the name the server knows them by (server/sim.mjs FIRSTS) and their icon. */
-const LATER_APPS = { map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn" };
+const LATER_APPS = { map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn", sns: "sns-btn" };
 
 /**
  * During the guide those apps wait ("later"); after it, one the player has never opened wears a NEW mark.
@@ -915,7 +916,7 @@ function render() {
   const playBtn = $("play-btn");
   // What needs the pet is locked while it sleeps, and while it is out on the map (public/map.js).
   const gone = pet.asleep || pet.away;
-  for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn"), $("shop-btn")]) {
+  for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn"), $("shop-btn"), $("sns-btn")]) {
     btn.classList.toggle("locked", gone);
     btn.disabled = gone;
   }
@@ -2391,6 +2392,19 @@ function bindUi() {
     lastInteraction = Date.now();
     meet("study");
     openStudy();
+  });
+  // キラもち: the photo app of the mochi (sns.js)
+  $("sns-btn").addEventListener("click", () => {
+    if (!state?.pet || state.pet.asleep || busy) return;
+    if (notYet()) return;
+    lastInteraction = Date.now();
+    meet("sns");
+    openSns();
+  });
+  initSns({
+    form: () => shownForm ?? state.form,
+    sns: () => state.sns,
+    onChanged: (result) => apply(result.state),
   });
   initStudy({
     form: () => shownForm ?? state.form,

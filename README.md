@@ -73,7 +73,7 @@ created through the API without `intro: true`, and pets started over, skip it. W
 evolve tonight instead.
 
 The guide asks for one thing at a time, so everything else waits. While it runs, the apps it does not ask for
-(どうが, べんきょう, フリマ, よてい, and マップ until the last step) are pale and answer a tap with "that's for
+(どうが, キラもち, べんきょう, フリマ, よてい, and マップ until the last step) are pale and answer a tap with "that's for
 later", and the icons wear no numbers. The guide's bar (how far it has got, the answer to what the pet asks, the way
 out) lies over the app icons, see-through, and slides clear of the one the guide is pointing at; the icons under it
 show through and wait: above the pet there is only room for its words. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
@@ -158,6 +158,8 @@ tests/    sim, images, server (API with fake Claude/fal, login isolation), guest
 public/shows/  stage.js (the drawing kit for animated episodes) · trip.js (what the episodes of "Pizza Mochi's World
           Trip" share) · japan-company.js · usa-day.js · uk-day.js (the episodes) · preview.html
           feed.js (Mochi TV: titles, the pet's reactions, the world's comments) · ../watch.js (the phone that plays them)
+public/sns/    posts.js (キラもち: every post, its comments, the pet's remark) · pictures.js (each post's picture, drawn
+          in code) · preview.html (all the pictures on one sheet) · ../sns.js (the app) · server/sns.mjs (what is kept)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -424,6 +426,30 @@ has played. A new game needs its line in `GAME_RELEASED` (a test checks every ga
   `... delete <id>` removes it (restart the server afterwards).
 - The store is one file per episode held in memory, which fits the single server instance `deploy.sh` runs. More
   instances would need a database.
+
+## キラもち
+
+The cast's photo app (`public/sns.js`), next to ごはん on the home screen: a feed of square pictures with captions,
+hashtags, hearts and comments, in which the forty predefined mochi show off to each other. It is the one part of
+the game that is not peaceful, on purpose. A post is a sparkling life whether or not it is true (Toro Mochi's "top
+shelf" lunch has a half-price sticker on it and the clock says 20:03), or a hint at somebody special that turns out
+innocent (the second cup was for the wind); the comments are where it comes apart: the rival's compliment with a
+hook in it, the one who was there, the one who counts. They are vain, envious and petty with each other as equals,
+the joke is on the one showing off, and nobody is mocked for what they cannot help.
+
+- `public/sns/posts.js` holds every post (its header comment is the specification): who posted it and when, the
+  caption, the hashtags, `about` (what the picture shows and what is really going on), the comments with their
+  replies, and `remark`: what the pet feels as it looks, which it says from the corner of the screen once the post
+  has been in view for a moment. Each of the forty has a handle in `ACCOUNTS`. The app opened with 30 posts by 30
+  different mochi; the other ten are in the comments.
+- `public/sns/pictures.js` draws each post's picture on a square with the kit of the shows (`public/shows/stage.js`),
+  from the cast's own sprites and the map's spots; nothing is generated. `/sns/preview.html` shows them all
+  (`?lang=en`, `?only=<post id>`).
+- A post appears on its `released` day (UTC, as Mochi TV does). The icon's number is the posts that came out since
+  the app was last opened (`POST /api/sns/read`), and a heart is kept in the save (`POST /api/sns/like`):
+  `state.sns = { read, liked }`.
+- New posts are a content type of the content-creation skill (`.claude/skills/content-creation`), usually one or
+  two with each scene; whatever a post newly shows about a character goes into `public/cast.js`.
 
 ## License
 

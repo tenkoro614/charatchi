@@ -9,8 +9,9 @@ import { TOPIC_IDS } from "../public/study/topics.js";
 import { startApp, settle } from "./helpers.mjs";
 
 const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url), "utf8");
-const APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop"];
-const facts = (over = {}) => ({ played: {}, diaryKeys: [], plansToday: [], ...over });
+const APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop", "sns"];
+const NOW = Date.parse("2026-12-19T03:00:00Z");
+const facts = (over = {}) => ({ played: {}, diaryKeys: [], plansToday: [], now: NOW, ...over });
 const save = (over = {}) => ({ pet: { fullness: 80, happiness: 80 }, watched: {}, study: {}, diaryRead: "", ...over });
 
 test("every app tells its number through the same interface, and the page has a place for each", () => {
@@ -52,7 +53,7 @@ test("にっき counts the days not read yet, and よてい today's plans still 
 
 test("while the pet sleeps the locked apps wear nothing; the diary and the calendar keep theirs", () => {
   const counts = badgeCounts(save({ pet: { fullness: 0 } }), facts({ diaryKeys: ["2026-11-28"], plansToday: [{ status: "planned" }] }), { asleep: true });
-  assert.deepEqual(counts, { feed: 0, play: 0, watch: 0, study: 0, diary: 1, plans: 1, shop: 0 });
+  assert.deepEqual(counts, { feed: 0, play: 0, watch: 0, study: 0, diary: 1, plans: 1, shop: 0, sns: 0 });
 });
 
 test("the game sends the numbers with its state, and they move as the player plays and plans", async () => {

@@ -1,19 +1,20 @@
 ---
 name: content-creation
-description: Plan and build a connected set of new キャラっち (Charatchi) content from one input of the user's — a memory, a theme, a feeling, a thing kids do ("train watching", "that big field we can never find again", "cassette games"). One scene told across Mochi TV, the map, Study, the フリマ and sometimes a game, proposed first and built as one set. Use this whenever the user asks to add content, make a new episode, video, spot, lesson, badge or game, gives a topic and says "make a plan" / "プラン作って" / "add the content for …", or asks who should star in something — even when they name only one feature. Also holds the cast list and the rules for picking characters.
+description: Plan and build a connected set of new キャラっち (Charatchi) content from one input of the user's — a memory, a theme, a feeling, a thing kids do ("train watching", "that big field we can never find again", "cassette games"). One scene told across Mochi TV, the map, Study, the フリマ, キラもち (the cast's photo app) and sometimes a game, proposed first and built as one set. Use this whenever the user asks to add content, make a new episode, video, spot, lesson, badge, game or キラもち post (SNS post, comments), gives a topic and says "make a plan" / "プラン作って" / "add the content for …", or asks who should star in something — even when they name only one feature. Also holds the cast list and the rules for picking characters.
 ---
 
 # Content creation for キャラっち
 
 The user gives one input. You turn it into **one scene** and tell that scene in several places of the game at
-once, so that a player who watches the episode finds the same place on the map, the lesson that explains it and
-the badges of the jobs in it. The pieces are not separate tasks that happen to share a topic: each one points at
+once, so that a player who watches the episode finds the same place on the map, the lesson that explains it, the
+badges of the jobs in it, and the stars showing off about it on キラもち. The pieces are not separate tasks that happen to share a topic: each one points at
 the others.
 
 The order of work never changes, because the user wants to decide before anything is built:
 
 1. **Read** what exists: `node .claude/skills/content-creation/scripts/pick-cast.mjs --inventory` prints the
-   latest episodes, every channel, spot, lesson, badge and game, and who may still sell a badge. Look at
+   latest episodes, every channel, spot, lesson, badge and game, who may still sell a badge, and who has posted
+   least on キラもち. Look at
    `git branch -a` too: a scene on another branch is invisible to it.
 2. **Pick the characters** with the picker below.
 3. **Propose** the scene, short, and stop for the user's yes.
@@ -38,6 +39,11 @@ Write to the user in English (they asked for that). The content itself is always
 - **A place the map already has is not built twice.** If the scene happens at an existing spot, give that spot a
   new event (what can happen there) instead of a second spot, and say so in the proposal. That counts as the
   scene's map content.
+- **キラもち is the small piece that nearly always fits.** Whatever happened in the scene, somebody in it would
+  show off about it afterwards, and somebody else would have something to say under the post. One to three posts
+  with their comments cost little and tie the scene to the rest of the cast, so consider them for every scene;
+  they are still not compulsory. A request may also be for posts alone ("add five posts"): then the posts are
+  the whole job, and each is its own small idea.
 - Say which features you **skip and why**, in a line each. Skipping is normal.
 
 ## Picking the characters
@@ -78,6 +84,9 @@ free to be anyone. Then choose like this:
      columns). Any of the forty may teach; so far only the first ten have.
    - When fewer than three sellers are free and fit, propose fewer badges, or none, and tell the user why. Lifting
      the one-badge rule is the user's decision, not something to work around.
+   - On キラもち anybody may post and anybody may comment; a comment is a walk-on, not a part. Prefer posters who
+     have posted least (`--inventory`), and under each post put the ones who have a reason to be there: the
+     rival, the one who was there, the one who counts.
 6. **The channel follows the star.** Use a channel one of the stars already has when the scene suits its format
    (`--inventory` lists them); otherwise give the leading star a new channel. Do not put a scene on a channel only
    because that channel was used last.
@@ -106,6 +115,7 @@ Short enough to read in a minute. Nothing is built before the user says yes. Use
 | Map | … | … |
 | Study | … | … |
 | Flea market | three job badges: … | … |
+| キラもち | who posts what (the boast or the hint), and who says what under it | … |
 | Game | … or "skipped: nothing to play" | … |
 
 **Small parts:** <teacher>, <the badge sellers>, in a line.
@@ -139,6 +149,13 @@ These come from the user's corrections; each has a reason, so apply the reason w
 
 - **For young children, kind and safe.** Nobody is mocked for what they cannot help; nobody is mean. The humour
   may be dry, even cynical, but never at a child's expense.
+- **キラもち is the one place that is not peaceful, on purpose.** The user asked for it: sparkling lives whether
+  they are true or not, hints (におわせ), and under them a prickly, jealous world (ギスギス), not only a kind one.
+  There the cast may be vain, envious, petty and passive-aggressive with each other. It stays inside the rule
+  above because of how it is done: they are equals, the joke lands on the one showing off, the truth comes out in
+  the comments, and nobody is hurt, ganged up on, or mocked for what they cannot help. A hint at "somebody
+  special" always turns out innocent. `references/features.md` has the craft; outside キラもち the cast are as
+  kind as ever.
 - **Original only.** No copyrighted songs, characters or footage, and **no real brands** — not the name and not
   the look. Say the thing generically ("おもちゃの レール", a toy train set) and draw it in the game's own style.
   The game is public, and a brand in it is somebody else's property.
@@ -166,13 +183,14 @@ session.
   exist and carry the same release date).
 - Run the whole suite (`npm test`, in the background: it takes over two minutes) and fix what fails.
 - Open the game in the preview and look at every new piece at phone size, in both languages: the episode at the
-  top of Mochi TV with its NEW mark, the spot's card on the map, the lesson, the badges' listings, the game.
+  top of Mochi TV with its NEW mark, the spot's card on the map, the lesson, the badges' listings, the game, and
+  the new posts at the top of キラもち with their comments opened (their pictures alone: `/sns/preview.html`).
 - Render the episode (`node scripts/make-show-video.mjs <id> ja` and `… en`) and a frame sheet of it.
 
 ## Showing it, and what happens after
 
 Put the review material in `.claude/mockups/<scene-id>-review/` (never committed) and send it to the user: the
-rendered episode, frame sheets, a picture of the spot, the lesson's frames, the badges. Say plainly what you
+rendered episode, frame sheets, a picture of the spot, the lesson's frames, the badges, the posts. Say plainly what you
 checked and what you did not (for example, sound by ear).
 
 Then open a pull request and show its link. Changes reach `main` only through a pull request, and each of these

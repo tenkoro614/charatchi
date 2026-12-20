@@ -6,6 +6,8 @@
 // new about a character, add it here in the same change, so the next piece of content agrees with it.
 //
 // The badges they list at the フリマ are in its catalogue (public/shop/items.js: `maker`, `blurb`, `reviews`): keep the two in step.
+// Everybody has an account on キラもち, the photo app where they show off to each other (public/sns/posts.js: `ACCOUNTS`
+// and every post). That is where they are vain, envious and petty with one another; what they are is still this file.
 //
 // Every character is told the same way (`profileOf(id)`):
 //   {
@@ -34,7 +36,7 @@ const PEOPLE = {
   // ------------------------------------------------------------------ the ten fighters
   mochi: P("Japan; a plain white rice cake", ["earnest", "gullible", "a polite sore loser"],
     "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Mochi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat, red randoseru): the puddles and the pants, the cassette game that would only start two millimetres crooked, and the one afternoon in a field so big it had no end, which nobody can find again (on Mochi's cork board it is stamped UNSOLVED: Mochi remembers no river and three trees).",
-    "Connecting unrelated facts with red string on a cork board (current theory: the moon is a very far mochi).",
+    "Connecting unrelated facts with red string on a cork board (current theory: the moon is a very far mochi). Its posts on キラもち get exactly 12 likes, every time, which it takes for somebody's plot.",
     ["plain white rice", "the exact middle seat", "instruction manuals, read to the end"],
     "Any choice with more than two options.",
     N("まじめで だまされやすい、ふつうの しろもち。「しんじつ」を おいかけるが、こたえは だいたい てんき。", "An earnest, gullible, perfectly plain mochi. It chases 'the truth'; the answer is usually the weather."),
@@ -250,14 +252,14 @@ const PEOPLE = {
     N("ハグ する？ …じょうだんだよ。（はんぶん）", "Hug? …I'm joking. (Half joking.)")),
   snowman: P("a snowman in a snowy garden", ["cool", "cheerful", "always planning for summer"],
     "Sells ice cream in winter, when nobody wants it, because summer is not an option. Sales last year: 3 cones.",
-    "Planning a beach holiday it has postponed every year of its life.",
+    "Planning a beach holiday it has postponed every year of its life. It has 14 beach brochures, a straw hat and a packed suitcase.",
     ["scarves", "carrots", "the freezer aisle"],
     "Spring. And a warm welcome.",
     N("ふゆに アイスを うる ゆきだるま。なつやすみの けいかくを まいとし たてて、まいとし えんき。", "A snowman that sells ice cream in winter and postpones its summer holiday every year."),
     N("なつに あおうね！（あえない）", "See you in summer! (It won't.)")),
   sakura: P("Japan; a cherry branch in full bloom", ["lovely", "theatrical", "famous for two weeks a year"],
     "Seasonal celebrity: works two weeks every spring and spends the other fifty giving interviews about it. Weaves crowns of white clover, which wilt in three hours and so are 'even more fleeting than me'.",
-    "Farewell speeches. It has given one every April and has come back every year.",
+    "Farewell speeches. It has given one every April and has come back every year. Each winter it announces on キラもち that next spring is its last (in 2026, for the 12th time; Owl keeps the record).",
     ["picnics held underneath it", "a light breeze", "a good last scene"],
     "A strong wind. Also any plan after April.",
     N("1ねんに 2しゅうかん だけ はたらく スター。まいとし「さようなら」を いって、まいとし もどって くる。", "A star that works two weeks a year, says goodbye every April, and comes back every spring."),
@@ -271,7 +273,7 @@ const PEOPLE = {
     N("おひさま どこ？ あ、いた！", "Where's the sun? Oh, there!")),
   mushroom: P("a red-capped mushroom on the forest floor", ["quiet", "deadpan", "turns up overnight, uninvited"],
     "Estate agent of the forest floor. Describes every rotting log as 'vintage, with character'.",
-    "Appearing somewhere new by morning and acting as if it had always been there.",
+    "Appearing somewhere new by morning and acting as if it had always been there. That includes the corner of other people's photos, wherever they were taken (Treasure's garden; the Moon).",
     ["rain", "shade", "a log of the right age"],
     "Direct sunlight. Also being called a vegetable.",
     N("もりの ふどうさんや。くさった きを「ヴィンテージ」と しょうかいする。あさ おきると そこに いる。", "The forest's estate agent, who calls a rotting log 'vintage' and simply appears overnight."),
@@ -383,6 +385,20 @@ export const BONDS = Object.freeze([
   ["volcano", "snowman", "Pen friends who can never visit.", "Every letter from Volcano arrives steamed open. Replies on ice."],
   ["sakura", "sunflower", "Seasonal rivals who have never met and share the same fans.", "Has heard spring is 'nice, but short'."],
   ["sunflower", "mushroom", "Wants sun every day.", "Wants rain every day. They are polite about the weather and never agree on it."],
+  // What they turned out to be to each other on キラもち (public/sns/posts.js)
+  ["rocket", "cuckoo", "Says seven minutes is a rounding error.", "Times Rocket's 'up at 4:00' posts to the minute. The last one was posted at 4:07."],
+  ["rocket", "volcano", "Was only trying to help, and was in a hurry.", "Gets one degree hotter before Rocket has finished typing 'calm down'."],
+  ["mochi", "pyramid", "Is sure the triangle is an arrow pointing at something.", "Calls Mochi 'child' and gives the answer every time: it is the weather."],
+  ["mochi", "sushi", "Says being plain is the hardest thing there is.", "Calls plain rice 'a life with nothing on top', and likes the post anyway."],
+  ["peacock", "penguin", "Keeps offering to lend it a feather (order now and get a second one).", "Declines, every time: colour is outside the dress code."],
+  ["penguin", "fox", "Answers the same way every time: it cannot fly, it does not fly.", "Asks, very sweetly, to see a photo of Penguin flying."],
+  ["pizza", "fox", "Leaves the room at the word 'pineapple'.", "Says 'pineapple' to Pizza whenever it wants the room."],
+  ["sushi", "owl", "Wishes Owl would not zoom in.", "Reads the half-price sticker and the clock in every photo Toro posts."],
+  ["mushroom", "owl", "Says the word is 'character'.", "Looks 'vintage' up in the dictionary for it: 'see: rotten'."],
+  ["astronaut", "mushroom", "Would very much like to know how it got to the Moon. And how it gets back.", "Was not there yesterday. Offers no further explanation."],
+  ["astronaut", "snowman", "Knows what it is to pack for a trip that does not happen.", "Fellow planner of journeys that cannot be made. Sends it the spare brochures."],
+  ["balloon", "lighthouse", "Would rather its sunrises were not watched from the cliff.", "Saw who was in the basket at sunrise (nobody), and told every ship, three times."],
+  ["wizard", "painter", "Will not let it near the night sky: it would come out brown.", "Wants to paint the night sky in all seven colours at once."],
 ]);
 
 /** The ids of everyone in the cast, in the order they are written above. */

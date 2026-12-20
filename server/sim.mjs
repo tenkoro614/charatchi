@@ -17,6 +17,7 @@ import { badgeCounts } from "./badges.mjs";
 import { syncOrders, pruneOrders, homeShop } from "./shop.mjs";
 import { syncTrips, pruneTrips, mapView, awayAt, awayUntil, unreadTrips } from "./map.mjs";
 import { FIRSTS, metOf } from "./firsts.mjs";
+import { snsView } from "./sns.mjs";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
@@ -765,10 +766,12 @@ export function publicState(state, realNow, providers) {
     shop,
     // マップ: the trip the pet is on, the one it just came home from, where it has been (map.mjs).
     map: mapView(state, now),
+    // キラもち: the day it was last opened and the posts the player gave a heart (sns.mjs).
+    sns: snsView(state),
     // The number each app's icon wears (badges.mjs).
     // The games this player has never played: their cards wear a red dot (public/app.js renderGameCards).
     unplayed: GAMES.filter((game) => !playedGames(state)[game]),
-    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes, trips: unreadTrips(state) }, { asleep: status === "asleep" || away }),
+    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes, trips: unreadTrips(state), now: realNow }, { asleep: status === "asleep" || away }),
     rules: {
       low: RULES.low,
       high: RULES.high,
