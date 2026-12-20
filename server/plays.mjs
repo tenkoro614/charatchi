@@ -17,6 +17,7 @@ export const GAME_NAMES = Object.freeze({
   mochirace: N("もちもちレース", "Mochi Race"),
   mochibaseball: N("もちもちベースボール", "Mochi Baseball"),
   mochibottle: N("もちもちボトル", "Mochi Bottle"),
+  mochirail: N("レールつなぎ", "Link the Rails"),
 });
 
 /** The ten mochi, named as in public/games/fight.js. */
@@ -126,6 +127,19 @@ function tell(e, who) {
         ? { outcome: "player", level, detail, result: N("きみの かち！ ぼくの びんが さきに いっぱいに なっちゃった。", `${S} won: my bottle filled up first.`) }
         : { outcome: "pet", level, detail, result: N("ぼくの かち！ きみの びんが さきに いっぱいに なったよ。", `I won: ${P.toLowerCase()} bottle filled up first.`) };
     }
+    case "mochirail": {
+      // A puzzle nobody loses: the player joined the toy rails, and the pet watched the train run.
+      const [n, k, sec] = [num(e.pieces), num(e.turns), num(e.time)];
+      return {
+        outcome: "team",
+        level: TEASER_LEVELS[e.level] ?? null,
+        result: N(`レールが ${n}こ つながって、でんしゃが えきまで はしったよ！`, `${S} linked ${n} rails and the train ran all the way to the station.`),
+        detail: N(
+          `きみが ${k}かい まわして、${sec}びょうで できた。ぼくは ゆかに ねそべって みてたよ。`,
+          `It took ${s} ${k} turn${k === 1 ? "" : "s"} and ${sec} second${sec === 1 ? "" : "s"}. I lay on the floor to watch it go by.`,
+        ),
+      };
+    }
     default: {
       // Star Catch, and anything older this file doesn't know: the score is all there is.
       const n = num(e.caught);
@@ -174,6 +188,9 @@ const FEELINGS = {
   mochibottle: {
     pet: N("かてた！ かちかちもちを どさっと おくるの、ちょっと わるい かおに なっちゃった。えへへ。", "I won! Sending you a pile of rock-hard mochi made me grin a slightly wicked grin. Hee hee."),
     player: N("ぼくの びんが ぎゅうぎゅうで くやしい〜！ もちなのに もちに まけるなんて。つぎは れんさで かえすぞ。", "My bottle got packed tight, and it stung! A mochi, beaten by mochi. Next time I'll answer with a chain."),
+  },
+  mochirail: {
+    team: N("レールが かちっと つながる たびに、むねが わくわく したよ。ゆかに ほっぺを つけて みる でんしゃ、ほんものみたいだったなあ。", "Every time a rail clicked into place, my heart skipped. With my cheek on the floor, the little train looked like a real one."),
   },
 };
 const feelingOf = (e, outcome) => (FEELINGS[e.game] ?? FEELINGS.starcatch)[outcome] ?? FEELINGS.starcatch.solo;
@@ -231,6 +248,7 @@ export function playRecord(events) {
     if (outcome === "player") row.playerBeatMe = (row.playerBeatMe ?? 0) + 1;
     else if (outcome === "pet") row.iBeatThePlayer = (row.iBeatThePlayer ?? 0) + 1;
     else if (outcome === "draw") row.draws = (row.draws ?? 0) + 1;
+    else if (e.game === "mochirail") row.longestCourse = Math.max(row.longestCourse ?? 0, num(e.pieces));
     else if (outcome === "team") row.bestTile = Math.max(row.bestTile ?? 0, num(e.best));
     else row.bestScore = Math.max(row.bestScore ?? 0, num(e.score));
     byGame.set(name, row);
@@ -303,6 +321,14 @@ export function describeGame(event, lang = "en") {
       playersScore: event.score,
       playersMochiPopped: event.popped,
       playersLongestChain: event.chain,
+    };
+  }
+  if (event.game === "mochirail") {
+    return {
+      game: `Link the Rails (a puzzle with a toy train set: wooden rail pieces lay on the floor of the room, and the player turned them one by one until the track joined the tunnel to the station; then the toy train ran the whole way while I lay on the floor to watch it go by), on ${{ easy: "easy", super: "super hard" }[event.level] ?? "hard"}`,
+      railsLinked: event.pieces,
+      turnsItTook: event.turns,
+      seconds: event.time,
     };
   }
   return { game: "Star Catch (catching falling stars)", score: event.score };

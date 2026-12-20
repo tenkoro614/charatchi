@@ -459,6 +459,69 @@ export const TOPICS = Object.freeze([
       ),
     ],
   },
+  // The lesson of the scene "train-watching" (でんしゃを みに いく ひ): in the episode (public/shows/train-watching.js)
+  // Cuckoo Mochi and Koala Mochi wait three hours at the crossing fence, a spot on the map (`crossing-fence`,
+  // public/map/spots.js), and when they ride at last Cuckoo, the child of the day, is asleep before the doors close.
+  // This is why (in class it is Koala who sleeps for science, and Cuckoo holds the stopwatch). The scene
+  // also has three badges (public/shop/items.js) and a game, `mochirail` (public/games/mochirail.js).
+  // Every fact below was checked against its source before it was written: Bayer et al. 2011 and Perrault et al.
+  // 2019 (Current Biology) for the rocking bed, Kompotis et al. 2019 (Current Biology) for the inner ear, Kimura et
+  // al. 2010 (Journal of Environment and Engineering) for the trains, and Traffic News 2018 for the rail joints.
+  {
+    id: "train-sleep",
+    title: N("電車（でんしゃ）で ねむく なる わけ", "Why Trains Make You Sleepy"),
+    summary: N("ガタン ゴトン… ぐう。ゆっくりの ゆれは ゆりかご みたい。のうの なみが そろう！", "Clickety-clack... zzz. Slow rocking works like a cradle: your brain's waves fall in step!"),
+    subject: N("こころと からだ", "Mind and body"),
+    released: "2026-12-20",
+    teacher: "dj",
+    lesson: "train-sleep",
+    about: "why a train makes you sleepy, taught by Disco Mochi (a DJ whose parties end at 20:00 so everyone sleeps enough) with Koala Mochi, its best sleeper, as the example and Cuckoo Mochi on the stopwatch (on the day the two went to watch trains it was Cuckoo who fell asleep before the doors closed): the train's clickety-clack (gatan-goton) is the wheels crossing the small gap at the joint between two rails, an even beat because standard rails are all one length (25 m in Japan); slow rocking helps people fall asleep: in a Swiss experiment twelve adults napped on a bed that swung over and back once every 4 seconds, and all of them fell asleep sooner than on the same bed kept still; the sleeping brain's slow waves fall in step with the rocking and sleep gets deeper; the sway is felt by the balance organs deep in the inner ear, which a study with mice showed are needed for rocking to help; and a university in Tokyo that counted sleeping passengers found the trains with the most sleepers were the ones that swayed slowly and gently, so a train may work like one big cradle",
+    passAt: 4,
+    reactions: [
+      R(1.5, "excited", "でんしゃの じゅぎょうだ！", "A class about trains!"),
+      R(6.5, "curious", "つなぎめの おと だったんだ", "So it was the joints all along"),
+      R(10, "happy", "ガタン ゴトン、すきな おと", "Clickety-clack. I love that sound"),
+      R(15, "curious", "ゆれる ベッド… ぼくも のりたい", "A rocking bed... I want a go"),
+      R(19.5, "surprised", "12人 みんな！？", "All twelve of them!?"),
+      R(25, "curious", "ぼくの のうも ゆれるのかな", "Does my brain sway along too?"),
+      R(32, "surprised", "みみの おくで かんじるの！？", "I feel it deep in my EARS!?"),
+      R(38.5, "happy", "コアラもち、もう ねてる", "Koala Mochi is asleep already"),
+      R(42, "sleepy", "ぼくも ねむく なって きた…", "Now I'm getting sleepy too..."),
+      R(47.5, "proud", "こんやは はやく ねるぞ", "Tonight I'm going to bed early"),
+    ],
+    exam: [
+      Q(
+        N("でんしゃの「ガタン ゴトン」は なんの おと？", "What makes a train's clickety-clack?"),
+        [N("しゃりんが レールの つなぎめを こえる おと", "The wheels crossing the joints between rails"), N("うんてんしさんが たたく たいこ", "A drum the driver beats"), N("えきの かねの おと", "A bell at the station")],
+        0,
+        N("レールと レールの つなぎめには 小さな すきまが あって、しゃりんが こえる たびに おとが するよ。", "There is a small gap where two rails meet, and the wheels click each time they cross it."),
+      ),
+      Q(
+        N("スイスの じっけんで、ベッドを ゆっくり ゆらすと どう なった？", "In the Swiss experiment, what happened when the bed rocked slowly?"),
+        [N("だれも ねむれなく なった", "Nobody could sleep"), N("みんな はやく ねむった", "Everyone fell asleep sooner"), N("なにも かわらなかった", "Nothing changed")],
+        1,
+        N("4びょうで 1おうふく ゆれる ベッドで ひるねを したら、おとな 12人 みんなが はやく ねむったよ。", "Napping on a bed that swung once every 4 seconds, all 12 grown-ups fell asleep sooner."),
+      ),
+      Q(
+        N("ゆられて ねむる とき、のうの なみは どう なる？", "When you are rocked to sleep, what do your brain's waves do?"),
+        [N("きえて しまう", "They disappear"), N("こまかく ばらばらに なる", "They break into tiny jitters"), N("ゆれに そろって ぐっすり ねむれる", "They fall in step with the rocking, and sleep gets deeper")],
+        2,
+        N("ねむりの ゆっくりした なみが ゆれに そろって、ふかい ねむりが ふえたよ。", "The slow waves of sleep fell in step with the rocking, and there was more deep sleep."),
+      ),
+      Q(
+        N("からだの どこで ゆれを かんじる？", "Which part of your body feels the rocking?"),
+        [N("耳（みみ）の おく", "Deep inside the ears"), N("はなの さき", "The tip of the nose"), N("かみの け", "The hair")],
+        0,
+        N("みみの おくに うごきを かんじる ところが あるよ。そこが はたらかない マウスは、ゆらしても ねむりが かわらなかった。", "Deep in the ear is a part that feels movement. Mice in which it does not work slept no differently when rocked."),
+      ),
+      Q(
+        N("東京（とうきょう）の だいがくが しらべたら、ねて いる 人が おおかったのは どんな でんしゃ？", "A university in Tokyo checked: which trains had the most sleeping passengers?"),
+        [N("ガタガタ はやく ゆれる でんしゃ", "Trains that shook fast"), N("いちばん あたらしい でんしゃ", "The newest trains"), N("ゆっくり なめらかに ゆれる でんしゃ", "Trains that swayed slowly and smoothly")],
+        2,
+        N("ねて いる 人の わりあいが 大きい でんしゃは、ゆれが ゆっくりで なめらか だったよ。", "The trains with the biggest share of sleeping passengers swayed slowly and smoothly."),
+      ),
+    ],
+  },
 ]);
 
 export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));

@@ -234,6 +234,30 @@ export const SPOTS = Object.freeze([
       E("way", N("かえりみちで ふりかえったら、もう みちが わからなかった。", "Looked back on the way home and could no longer tell the road."), N("また いけるか わからなくて すこし こわい。でも きょう いった ことは、ぼくが おぼえてる。", "I'm a little scared I can't go again. But I will remember that I went today."), N("どうやって いったか、もう わすれちゃった。", "I've already forgotten how I got there."), 4, "leaf"),
     ],
   }, { since: "2026-12-18" }),
+  // The fence of the episode "train-watching" (public/shows/): the crossing where Cuckoo and Koala waited three
+  // hours for 4 seconds of train. The lesson "train-sleep" (public/study/) is why the clickety-clack makes you
+  // sleepy, three badges at the フリマ come from it, and the toy rails they laid afterwards are the game レールつなぎ.
+  S("crossing-fence", "nature", "seaside", [764, 424], "coastnorth", 2, {
+    name: N("ふみきりの フェンス", "The Crossing Fence"),
+    blurb: N("でんしゃを まつ、ふみきりの フェンス。", "The fence at the crossing, for train-watching."),
+    about: N("うみべを はしる もちもち せんの ふみきり。フェンスの うしろで まつと、カンカン なって、みどりの でんしゃが 4びょうで とおる。フェンスには カタツムリが すんでいる。", "The crossing of the Mochi Line, which runs along the coast. Wait behind the fence: the bell rings and the green train goes by in 4 seconds. A snail lives on the fence."),
+    hours: N("つぎは 10じ 42ふん", "Next train: 10:42"),
+    reviews: [
+      V("cuckoo", 5, "10じ 42ふんの でんしゃが 10じ 42ふんに くる。かんぺき です。", "The 10:42 train comes at 10:42. Perfect."),
+      V("koala", 4, "フェンスの くい、もたれごこち よし。でんしゃは まだ みてない。", "The fence post is good to lean on. I have not seen the train yet."),
+      V("sloth", 5, "フェンスの カタツムリと かけっこ した。いい しょうぶ だった。", "Raced the snail on the fence. It was close."),
+    ],
+    leave: [
+      N("ふみきりで でんしゃを みてくるね。カンカン なるかな。", "Off to watch the train at the crossing. Will the bell ring?"),
+      N("でんしゃ、きょうは なんびょう みられるかな。いってきます！", "How many seconds of train today? Off I go!"),
+    ],
+    events: [
+      E("pass", N("カンカン なって、でんしゃが めの まえを とおった。", "The bell rang and the train went by right in front of me."), N("かぜが ぶわっと きて、4びょうで いっちゃった。みじかいのに、むねが まだ どきどき してる。", "A whoosh of wind, and in 4 seconds it was gone. So short, and my heart is still thumping."), N("でんしゃ みたよ！ 4びょう だった！", "I saw the train! It was 4 seconds!"), 5),
+      E("wait", N("フェンスに つかまって、でんしゃを ずっと まった。", "Held on to the fence and waited and waited for the train."), N("くもと カタツムリを みてた。なにも こないのに、わくわくが ちっとも へらなかった。", "I watched the clouds and the snail. Nothing came, and I never got one bit less excited."), N("いっぱい まったよ。まつのも たのしかった。", "I waited a long time. Waiting was fun too."), 4, "feather"),
+      E("wave", N("でんしゃに てを ふったら、うんてんしさんが ふりかえした。", "Waved at the train, and the driver waved back."), N("ぼくに ふって くれた！ いっしゅん だったけど、ともだちに なれた きが して うれしい。", "That wave was for ME! It was only a moment, but I feel we became friends, and I'm glad."), N("うんてんしさんが てを ふって くれたよ！", "The driver waved at me!"), 5),
+      E("doze", N("ガタン ゴトンを きいて いたら、うとうと した。", "Listened to the clickety-clack and nodded off."), N("おとが きもちよくて、まぶたが おもく なった。でんしゃの おとって、こもりうた みたい。", "The sound felt so nice that my eyelids went heavy. A train sounds like a lullaby."), N("ガタン ゴトンで ねむく なっちゃった。", "The clickety-clack made me sleepy."), 4, "note"),
+    ],
+  }, { since: "2026-12-20" }),
   S("big-tree", "nature", "forest", [215, 400], "forest1", 1, {
     name: N("のっぽの どんぐりの き", "The Tall Acorn Tree"),
     blurb: N("もりで いちばん おおきな き。", "The biggest tree in the forest."),

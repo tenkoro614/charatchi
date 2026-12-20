@@ -447,6 +447,18 @@ export function validatePlay(game, result) {
     }
     return { gain: clamp(12 + Math.min(8, Math.floor(popped / 4)) + 2 * Math.max(0, chain - 1) + (won ? prize : 0), 12, 35), summary: { level, won, score, popped, chain } };
   }
+  if (game === "mochirail") {
+    // A puzzle the player solved while the pet watched: the pieces of a toy train set, turned until the rails
+    // joined the tunnel to the station (public/games/rail.js). `pieces` is how many rails the toy train then ran
+    // over (the grid is 4 x 4, 5 x 5 or 5 x 6 squares, two of them the tunnel and the station), `turns` how many
+    // quarter turns it took and `time` how many seconds. It cannot be lost; a longer course on a harder level is
+    // worth more.
+    const { level, pieces, turns, time } = result;
+    const prize = { easy: 3, hard: 7, super: 12 }[level];
+    const most = { easy: 14, hard: 23, super: 28 }[level];
+    if (prize === undefined || !isInt(pieces, 2, most) || !isInt(turns, 1, 999) || !isInt(time, 1, 3599)) throw new AppError("invalid");
+    return { gain: clamp(12 + prize + Math.floor(pieces / 4), 12, 35), summary: { level, pieces, turns, time } };
+  }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");
   return { gain: clamp(12 + Math.floor(score / 2), 12, 35), summary: { score, caught } };

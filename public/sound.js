@@ -436,6 +436,22 @@ export const MUSIC = {
       ...["C5.", "G4", "C5", "E5.", "-."],
     ],
   }),
+  // Link the Rails: a little train clicking along its track.
+  mochirail: tune({
+    step: 0.16,
+    chords: ["C", "F", "C", "G", "Am", "F", "G", "C"],
+    beat: "kh.hkhsh",
+    lead: [
+      ...["E5", "G5", "E5", "C5", "E5.", "G5."],
+      ...["F5", "A4", "C5", "F5", "E5.", "C5."],
+      ...["E5", "E5", "G5", "E5", "C5.", "G4."],
+      ...["B4", "D5", "G5.", "D5", "B4", "-."],
+      ...["A4", "C5", "E5", "C5", "A4.", "E5."],
+      ...["F5.", "E5", "D5", "C5", "A4", "C5."],
+      ...["D5", "G4", "B4", "D5", "G5", "D5", "B4."],
+      ...["C5.", "E5", "G5", "C5.", "-."],
+    ],
+  }),
   // Acchi-muite-hoi: a cheeky back-and-forth.
   acchimuite: tune({
     step: 0.18,

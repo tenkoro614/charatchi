@@ -148,6 +148,8 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           the pitches, the bat on the ball, the field, and the pet's team, with no drawing)
           games/mochibottle.js (the bottle puzzle battle: screen, keyboard, buttons, touch) · games/bottle.js (its rules,
           the hard mochi and the pet's play, with no drawing)
+          games/mochirail.js (the toy-rail puzzle: screen, touch, mouse, keyboard) · games/rail.js (its rules: the
+          pieces, the puzzles of three levels, the joined track and the hint, with no drawing)
           push.js (the notifications switch) · install.js (the offer to put the game on the home screen)
           sw.js (service worker: shows notifications, and offline.html when there is no connection; the game
           itself is never cached) · manifest.webmanifest (name, colours and icons of the installed app)
@@ -268,6 +270,20 @@ at every place its pair could go and takes the best, slipping more often on an e
 a pair ahead and drops at once. Both bottles get the same pairs. The server checks a result (`validatePlay`): the
 level, who won, and a score that the mochi popped could have earned. Winning is worth more happiness on a harder
 level. The game, its pieces and its music are this game's own.
+
+## Link the Rails
+
+Link the Rails (レールつなぎ) is a puzzle with a toy train set: wooden rails lie on the rug, turned the wrong way, and
+a tap turns one a quarter. Join the tunnel to the station by any track and the train runs the whole way while the
+pet lies down low to watch. It cannot be lost.
+
+- Three levels (easy 4×4, hard 5×5, super hard 5×6 with bridges, where the track crosses itself). Every puzzle is
+  made from a seed and can be solved; spare rails that lead nowhere fill the other squares.
+- After a while without a turn, one rail that is out of place rocks, as a hint.
+- Touch or mouse on the rug; on a keyboard the arrow keys move and Space or Enter turns.
+
+The rules are in `public/games/rail.js`, with no drawing, so the tests make and solve hundreds of puzzles. It came
+out with the episode about watching trains (`public/shows/train-watching.js`), whose toy rails these are.
 
 ## Games as memories
 

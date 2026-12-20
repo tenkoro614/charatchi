@@ -51,8 +51,8 @@ test("a game or an episode is new for three days from the day it came out, until
   assert.equal(isRecent("2026-12-05", from + 3 * DAY - 1), true);
   assert.equal(isRecent("2026-12-05", from + 3 * DAY), false);
   const now = NOON_JST(2026, 12, 6);
-  assert.deepEqual(whatsNew({}, now).games, ["mochirace", "mochibaseball", "mochibottle"]);
-  assert.deepEqual(whatsNew({ played: { mochibaseball: 1 } }, now).games, ["mochirace", "mochibottle"]);
+  assert.deepEqual(whatsNew({}, now).games, ["mochirace", "mochibaseball", "mochibottle", "mochirail"]);
+  assert.deepEqual(whatsNew({ played: { mochibaseball: 1 } }, now).games, ["mochirace", "mochibottle", "mochirail"]);
   const shows = whatsNew({}, now).shows;
   assert.ok(shows.includes("rocket-wait") && shows.includes("japan-company"));
   assert.ok(!whatsNew({}, NOON_JST(2026, 12, 9)).shows.includes("japan-company"), "out on the 5th, new no more on the 8th");
@@ -67,15 +67,15 @@ test("the NEW marks go when a player tries the thing, for that player only; play
     const bob = await signIn(ctx, "bob");
     let mine = (await ctx.post("/api/pet", { name: "アリスのペット" }, alice)).body.whatsNew;
     await ctx.post("/api/pet", { name: "ボブのペット" }, bob);
-    assert.deepEqual(mine.games, ["mochirace", "mochibaseball", "mochibottle"]);
+    assert.deepEqual(mine.games, ["mochirace", "mochibaseball", "mochibottle", "mochirail"]);
     assert.ok(mine.shows.includes("rocket-wait"));
 
     mine = (await ctx.post("/api/play", { game: "mochibaseball", result: BASEBALL }, alice)).body.state.whatsNew;
-    assert.deepEqual(mine.games, ["mochirace", "mochibottle"]);
+    assert.deepEqual(mine.games, ["mochirace", "mochibottle", "mochirail"]);
     mine = (await ctx.post("/api/watch", { show: "rocket-wait" }, alice)).body.state.whatsNew;
     assert.ok(!mine.shows.includes("rocket-wait"));
     const bobs = (await ctx.post("/api/play", { game: "watch2048", result: PUZZLE }, bob)).body.state.whatsNew;
-    assert.deepEqual(bobs.games, ["mochirace", "mochibaseball", "mochibottle"], "Bob has not tried them");
+    assert.deepEqual(bobs.games, ["mochirace", "mochibaseball", "mochibottle", "mochirail"], "Bob has not tried them");
     assert.ok(bobs.shows.includes("rocket-wait"));
 
     await ctx.post("/api/play", { game: "mochibaseball", result: BASEBALL }, bob);
@@ -123,7 +123,7 @@ test("an older save without state.played still knows which games the player has 
   await loginApp({ dataDir, now: NOON_JST(2026, 12, 6) + 60_000 }, async (ctx) => {
     const alice = await signIn(ctx, "alice");
     const news = (await ctx.get("/api/state", alice)).body.whatsNew;
-    assert.deepEqual(news.games, ["mochibaseball", "mochibottle"], "mochirace was played: worked out from the day's events");
+    assert.deepEqual(news.games, ["mochibaseball", "mochibottle", "mochirail"], "mochirace was played: worked out from the day's events");
   });
 });
 

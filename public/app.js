@@ -12,6 +12,7 @@ import { startMochifight } from "./games/mochifight.js";
 import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
 import { startMochibottle } from "./games/mochibottle.js";
+import { startMochirail } from "./games/mochirail.js";
 import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
 import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
@@ -1543,7 +1544,7 @@ function gameContext(signal) {
   };
 }
 
-const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight, mochirace: startMochirace, mochibaseball: startMochibaseball, mochibottle: startMochibottle };
+const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight, mochirace: startMochirace, mochibaseball: startMochibaseball, mochibottle: startMochibottle, mochirail: startMochirail };
 
 async function runGame(game) {
   gameAbort?.abort();
@@ -1598,6 +1599,7 @@ function showReward(game, result, before, response) {
   else if (game === "mochirace") line = t(result.place === 1 ? "react.mochirace.win" : petWon ? "react.mochirace.lose" : "react.mochirace.ahead");
   else if (game === "mochibaseball") line = t(result.won ? "react.mochibaseball.win" : petWon ? "react.mochibaseball.lose" : "react.mochibaseball.draw");
   else if (game === "mochibottle") line = t(result.won ? "react.mochibottle.win" : "react.mochibottle.lose");
+  else if (game === "mochirail") line = t(result.time <= 20 ? "react.mochirail.quick" : result.level === "super" ? "react.mochirail.big" : "react.mochirail.done", { n: result.pieces });
   else line = t(result.score >= 30 ? "react.starcatch.great" : "react.starcatch.ok", { n: result.score });
   pendingStageReaction = { mood, line };
 
