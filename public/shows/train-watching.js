@@ -19,12 +19,12 @@
 // we get sleepy on a train?" (public/study/train-sleep.js), the crossing keeper, the timetable reader and the rail
 // layer are badges at the フリマ, and the track they lay is the game レールつなぎ (public/games/mochirail.js).
 // The card for the game comes after the episode, and the game's own phone stops before it (makeShow: `feature`).
-// Its music is its own, at 120 BPM: a tune of five notes in G over wheels that go ga-tan, go-ton; a slow pluck
-// for the wait, a skip for the boarding that stops when Koala does, wooden claps for the rails, and the same tune
-// as a lullaby at the end.
+// Its music is its own, at 120 BPM, and it is a comedy: a shuffle in G over wheels that go ga-tan, go-ton; a clock
+// and a tiptoe for the wait, a polka for the boarding that stops when Koala does, a slide whistle and a snore
+// every time Koala drops off, rails that click up a scale, and the same tune on tiptoe at the end.
 //   node scripts/make-show-video.mjs train-watching ja
 import { W, H, INK, clamp, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
-import { hop, bob, within, frac, rec, shaken, jolt, ctaScene, band, shifted, tone, makeShow } from "./trip.js";
+import { hop, bob, within, frac, rec, shaken, jolt, ctaScene, band, shifted, makeShow } from "./trip.js";
 import { note } from "../sound.js";
 
 const HOST = "cuckoo";
@@ -57,7 +57,7 @@ const TEXT = {
     close: "ちかい…！", tooClose: "ちかすぎます。", clack: ["ガタン", "ゴトン"], lap: "1しゅう 3びょう。\nていこく です。", again: "（また ねた）",
     hush: "つぎは おやすみ。\nおやすみ です。", report: "ほんじつの きろく", r1: "まった：3じかん", r2: "みた：4びょう", r3: "のった：42ふん（ねてた）", r4: "よい いちにち でした",
     eight: "20じ ちょうど です…\n（こごえ）",
-    ctaLine: "でんしゃは 4びょう。もちは ずっと", next: "つぎ：しゅうでんまで ノーカット",
+    ctaLine: "でんしゃは 4びょう。ひるねは 42ふん", next: "つぎ：しゅうでんまで ノーカット",
   },
   en: {
     channel: "Cuckoo's Fixed Camera",
@@ -77,7 +77,7 @@ const TEXT = {
     close: "So close...!", tooClose: "Too close.", clack: ["clickety", "clack"], lap: "One lap: 3 seconds.\nOn time.", again: "(Asleep again)",
     hush: "Next stop: Goodnight.\nThis is Goodnight.", report: "TODAY'S REPORT", r1: "Waited: 3 hours", r2: "Watched: 4 seconds", r3: "Rode: 42 minutes (asleep)", r4: "A good day.",
     eight: "It is exactly 8 o'clock...\n(whispered)",
-    ctaLine: "Trains pass. A mochi stays", next: "Next: the last train. No cuts.",
+    ctaLine: "The train: 4 seconds. The nap: 42 minutes", next: "Next: the last train. No cuts.",
   },
 };
 
@@ -160,7 +160,7 @@ function signal(g, s, { ringing, down }) {
     });
   }
   g.rr(x - 50, 536, 100, 34, 10, "#3a302c", INK, 3.5);
-  const left = ringing && frac(s.b * 2) < 0.5;
+  const left = ringing && frac(s.b / 2) < 0.5; // a lamp a beat, in step with the bell
   [[-28, left], [28, ringing && !left]].forEach(([dx, on]) => {
     if (on) g.oval(x + dx, 553, 22, 22, "rgba(255,90,90,0.35)", null, 0);
     g.oval(x + dx, 553, 12, 12, on ? "#ff4b4b" : "#7a2f33", INK, 3);
@@ -257,7 +257,7 @@ const wait = {
           opts: within(b, TALK, BELL) ? {} : bob(b, 0, 0.03), // for three hours it does not move
         },
         koalaAsleep: asleep,
-        ringing: within(b, BELL, AFTER + 0.6),
+        ringing: within(b, BELL, AFTER),
         down: seg(b, BELL + 0.6, BELL + 1.8) - seg(b, AFTER + 0.4, AFTER + 1.4),
         wind: passing ? 1 : 0,
         snail: b > TALK ? seg(b, TALK, BELL + 6) : null,
@@ -278,7 +278,7 @@ const wait = {
     aside(g, T.hour1, W / 2, 330, b, TALK + 0.3, 7);
     aside(g, T.hour2, W / 2, 330, b, 7, 9.8);
     aside(g, T.hour3, W / 2, 330, b, 9.8, BELL - 0.2);
-    if (within(b, BELL, TRAIN)) g.telop(T.bell, W / 2, 330, 50, { fill: "#ff5a6e", scale: 1 + 0.06 * hop(b * 2), rot: Math.sin(b * Math.PI * 2) * 0.03 });
+    if (within(b, BELL, TRAIN)) g.telop(T.bell, W / 2, 330, 50, { fill: "#ff5a6e", scale: 1 + 0.08 * (1 - frac(b)), rot: Math.sin(b * Math.PI) * 0.03 });
     if (passing) {
       const n = Math.min(3, Math.floor((b - TRAIN) / 2));
       g.telop(T.count[n], W / 2, 300, 170, { fill: "#ffe14d", scale: slam(b, TRAIN + n * 2, 0.3) });
@@ -675,47 +675,126 @@ const night = {
 };
 
 // ------------------------------------------------------------------ the sound
-// Its own music, at 120 BPM: a tune of five notes in G (G A B D E), first as the three notes a platform plays
-// before a train, then one slow pluck an hour while they wait and nothing at all while the train goes by. It skips
-// when Koala boards and stops when Koala does; on the ride the drums are the wheels (ga-tan, go-ton) and the tune
-// sits on top; wooden claps lay the rails; and the evening has the ride's tune again, slowly, without the wheels.
+// Its own music, at 120 BPM, and played for laughs: a shuffle in G that hops like a station jingle, over wheels that
+// go ga-tan, go-ton in triplets. The wait tiptoes beside a clock, then runs through its three hours at double speed;
+// the train is a horn, four pairs of wheels (each when its axles cross the middle of the picture) and a rumble, and
+// what is left when it has gone is one small bell. Koala's sleep is a slide whistle down and a snore out of a
+// cartoon. The toy train comes at the lens to two low notes that hurry, and the evening is the same tune on tiptoe.
+// Everything below is written in beats of the show: `v` turns them into the band's own seconds.
 
-const G_FIVE = ["D4", "E4", "G4", "A4", "B4", "D5", "E5", "G5", "A5", "B5", "D6"];
-const WHEELS = "kk.hkk.h"; // ga-tan, go-ton
+const TUNE = ["D4", "E4", "F#4", "G4", "A4", "B4", "C5", "C#5", "D5", "E5", "F#5", "G5", "A5", "B5", "C6", "D6"]; // 0…f: G major, and a C# to lean on
 const B = 0.4; // a beat of the band in its own seconds (makeShow plays it at the show's tempo)
+const SHUFFLE = 1 / 3; // every second eighth waits for the third triplet, as the wheels do
 
-const kan = (at) => shifted([{ w: "tri", f: 698, t: 0, d: 0.13, v: 0.34 }, { w: "tri", f: 740, t: 0, d: 0.13, v: 0.3 }, { w: "p12", f: 1480, t: 0, d: 0.05, v: 0.06 }], at);
-const clack = (at, v = 0.3) => shifted([...tone("noise", 900, 300, 0.04, v), ...shifted(tone("noise", 700, 240, 0.05, v * 0.8), 0.22)], at);
-const CHIME = { voices: [{ w: "tri", f: note("D5"), t: 0, d: 0.22, v: 0.4, env: "soft" }, { w: "tri", f: note("B4"), t: 0.24, d: 0.34, v: 0.4, env: "soft" }] };
-const HISS = { voices: tone("noise", 6400, 2400, 0.5, 0.16) };
-const CLICK = { voices: [...tone("tri", 1300, 900, 0.03, 0.4), ...tone("noise", 3000, 1500, 0.02, 0.2)] };
-const WHOOSH = { voices: [...tone("noise", 300, 2600, NEAR * B * 0.9, 0.2), ...shifted(tone("noise", 2600, 500, 0.3, 0.3), NEAR * 0.9)] };
+/** One voice: `at` and `len` in beats. It decays unless `env` says "hold" or "soft". */
+const v = (w, f, f2, at, len, vol, env) => ({ w, f, f2, t: at * B, d: len * B, v: vol, ...(env ? { env } : {}) });
+/** The same voices `k` times as fast: three hours in a few seconds. */
+const sped = (voices, k) => voices.map((x) => ({ ...x, t: x.t / k, d: x.d / k }));
 
-/** The 4 seconds: the train itself, and its wheels over the joints. */
-function goingBy() {
-  const out = [...tone("noise", 500, 1500, 1 * B, 0.3), ...shifted(tone("noise", 1500, 1300, (PASS - 2) * B, 0.34), 1), ...shifted(tone("noise", 1300, 400, 1.4 * B, 0.3), PASS - 1)];
-  out.push({ w: "tri", f: 70, t: 0, d: PASS * B, v: 0.3, env: "soft" });
-  for (let i = 0; i < 7; i++) out.push(...clack(0.6 + i * 1.05, 0.34));
+/** One wheel over one joint: the thud, the clack, and the ring of the rail. */
+const thump = (at, f, vol) => [v("tri", f, f / 2, at, 0.16, vol), v("noise", 1300, 420, at, 0.12, vol * 0.7), v("tri", f * 3.5, f * 3, at, 0.06, vol * 0.35)];
+/** Two wheels, `gap` beats apart: ga-tan, or (`low`) go-ton. */
+const gatan = (at, vol = 0.5, low = false, gap = SHUFFLE) => [...thump(at, low ? 150 : 190, vol), ...thump(at + gap, low ? 125 : 160, vol * 0.8)];
+/** The wheels under a tune: ga-tan, two beats, go-ton, two beats, with a tick on the last triplet of every beat. */
+function wheels(beats, vol = 0.4) {
+  const out = [];
+  for (let b = 0; b < beats - 0.4; b += 2) out.push(...gatan(b, vol, (b / 2) % 2 === 1));
+  for (let b = 0; b < beats - 0.7; b++) out.push(v("noise", 9000, 9000, b + 2 * SHUFFLE, 0.05, 0.09));
+  return out;
+}
+/** A train's horn: two notes for `len` beats that sag at the end, as a horn does when it goes by. */
+const horn = (at, len, vol = 0.15) => [["p25", "G4", 1], ["p25", "B4", 1], ["tri", "G3", 1.6]].flatMap(([w, name, k]) => [v(w, note(name), note(name), at, len * 0.6, vol * k, "hold"), v(w, note(name), note(name) * 0.84, at + len * 0.6, len * 0.4, vol * k)]);
+/** The crossing's bell, once: two notes that do not agree. */
+const kan = (at, vol = 1) => [v("tri", 698, 698, at, 0.5, 0.3 * vol), v("tri", 740, 740, at, 0.5, 0.26 * vol), v("p12", 1396, 1396, at, 0.12, 0.05 * vol)];
+/** A noise that swells and dies away over `len` beats, as something big goes by. */
+const swell = (at, len, low, high, vol, steps = 10) => Array.from({ length: steps }, (_, i) => {
+  const f = (k) => lerp(low, high, Math.sin((Math.PI * k) / steps));
+  return v("noise", f(i), f(i + 1), at + (len * i) / steps, len / steps, vol * (0.45 + 0.55 * Math.sin((Math.PI * (i + 0.5)) / steps)), "hold");
+});
+/** The 4 seconds, from the beat the nose comes into the picture: every pair of wheels sounds as it crosses the middle. */
+const goingBy = () => [
+  ...horn(-1.5, 0.35), ...horn(-0.9, 1.9),
+  v("noise", 3000, 800, 0, 1, 0.14),
+  ...swell(0.1, PASS - 0.2, 220, 520, 0.12), v("noise", 520, 180, PASS - 1.6, 1.6, 0.16), // …and the last of it, going away
+  ...gatan(1.53, 0.8, false, 0.32), ...gatan(3.21, 0.8, true, 0.32), ...gatan(4.41, 0.8, false, 0.32), ...gatan(6.09, 0.8, true, 0.32),
+];
+
+/** A slide whistle from one note to another. */
+const whistle = (at, from, to, len = 0.8, vol = 0.22) => [v("soft", from, to, at, len, vol, "hold")];
+/** Koala asleep, as in a cartoon: a rattle in and a whistle out. Two beats. */
+const snore = (at, vol = 1) => [v("noise", 70, 115, at, 0.8, 0.24 * vol, "hold"), v("tri", 98, 123, at, 0.8, 0.3 * vol, "hold"), v("p12", 196, 246, at, 0.8, 0.04 * vol, "hold"), v("soft", 1250, 760, at + 1, 0.8, 0.2 * vol, "soft")];
+/** A spring let go. */
+const SPRING = [300, 520, 330, 470, 350, 430, 380];
+const boing = (at, vol = 0.4) => SPRING.slice(1).map((f, i) => v("tri", SPRING[i], f, at + i * 0.09, 0.09, vol * (1 - i / 8), "hold"));
+/** A clock: a tick, then a tock, `every` beats apart. */
+const ticktock = (from, to, every = 1, vol = 0.16) => Array.from({ length: Math.floor((to - from) / every + 1e-6) }, (_, i) => v("tri", i % 2 ? 880 : 1175, i % 2 ? 880 : 1175, from + i * every, 0.08, vol));
+/** On tiptoe: one plucked low note a beat. */
+const tiptoe = (from, to, names, vol = 0.4) => Array.from({ length: Math.floor(to - from + 1e-6) }, (_, i) => v("tri", note(names[i % names.length]), note(names[i % names.length]), from + i, 0.3, vol));
+/** A chord struck once: its lowest note on the bass, the rest on the squares. */
+const chord = (at, names, len, vol) => names.map((name, i) => v(i ? "p25" : "tri", note(name), note(name), at, len, i ? vol : vol * 2.4));
+/** The toy train's whistle: pi, po. */
+const toot = (at, vol = 0.2) => [["D6", 0, 0.2], ["B5", 0.3, 0.4]].flatMap(([name, dt, len]) => [v("tri", note(name), note(name), at + dt, len, vol, "hold"), v("p12", note(name) / 2, note(name) / 2, at + dt, len, vol * 0.25, "hold")]);
+/** How near the toy train is in `floor` at beat b: 1 at the lens, almost nothing on the far side of the loop. */
+const nearness = (b) => Math.max(0.16, ...RUNS.map((at) => { const z = (b - at) / NEAR; return z < 0 ? 0 : z <= 1 ? z * z : Math.max(0, 0.5 - (z - 1) * 0.8); }));
+/** The toy train on its wooden rails: kata, koto, four to the beat, as loud as `loud(b)` says it is near. */
+const rattle = (beats, loud) => Array.from({ length: Math.floor(beats * 4) }, (_, i) => {
+  const f = [620, 520, 440, 520][i % 4];
+  return [v("tri", f, f * 0.7, i / 4, 0.06, 0.34 * loud(i / 4)), v("noise", 2400, 1200, i / 4, 0.03, 0.12 * loud(i / 4))];
+}).flat();
+/** Two low notes a step apart that hurry: something is coming. For NEAR beats. */
+function stalk(at) {
+  const out = [];
+  for (let b = 0, gap = 0.5, i = 0; b < NEAR - 0.1; b += gap, gap = Math.max(0.14, gap * 0.9), i++) {
+    const name = i % 2 ? "F3" : "E3";
+    out.push(v("tri", note(name), note(name), at + b, gap * 0.8, 0.3 + 0.25 * (b / NEAR)), v("p12", note(name) * 2, note(name) * 2, at + b, gap * 0.6, 0.03 + 0.04 * (b / NEAR)));
+  }
   return out;
 }
 
+const CHIME = { voices: [{ w: "tri", f: note("D5"), t: 0, d: 0.22, v: 0.4, env: "soft" }, { w: "tri", f: note("B4"), t: 0.24, d: 0.34, v: 0.4, env: "soft" }] }; // a cuckoo, as it happens
+const HISS = { voices: [v("noise", 6400, 2400, 0, 1.25, 0.16)] };
+const CHIIN = { voices: [v("soft", 1976, 1976, 0, 3.2, 0.26, "soft"), v("soft", 3990, 3990, 0, 1.2, 0.06, "soft"), v("tri", 1976, 1976, 0, 0.05, 0.16)] }; // the small bell after a joke falls flat
+const TADA = { voices: [...chord(0, ["G3", "B4", "D5"], 0.22, 0.14), ...chord(0.3, ["G3", "D5", "G5", "B5"], 1, 0.15)] };
+const CHANCHAN = { voices: [...chord(0, ["D3", "F#4", "A4", "D5"], 0.3, 0.15), ...chord(0.5, ["G3", "G4", "B4", "G5"], 0.8, 0.16)] }; // chan-chan: and that was that
+const WAHWAH = { voices: [v("p25", note("B3"), note("A#3"), 0, 0.45, 0.18, "hold"), v("tri", note("B2"), note("A#2"), 0, 0.45, 0.4, "hold"), v("p25", note("A3"), note("G3"), 0.5, 1, 0.18), v("tri", note("A2"), note("G2"), 0.5, 1, 0.4)] };
+const BONK = { voices: [v("tri", 220, 80, 0, 0.3, 0.7), v("noise", 1600, 400, 0, 0.16, 0.4), ...boing(0.15, 0.36)] };
+const STAMP = { voices: [v("tri", 150, 70, 0, 0.4, 0.6), v("noise", 1400, 500, 0, 0.2, 0.35)] };
+const DEPARTURE = { voices: [v("soft", 147, 392, 0, 2, 0.16, "hold"), v("p12", 294, 784, 0, 2, 0.03, "hold"), ...gatan(0.5, 0.42, false, 0.5), ...gatan(1.4, 0.44, true, 0.38)] }; // the motor climbs, the wheels find their step
+const BRAKE = { voices: [v("p12", 2250, 2420, 0, 0.9, 0.035, "hold"), v("p12", 2420, 2380, 0.9, 0.3, 0.035)] };
+/** A rail clicks into the next one, each a note higher than the last. */
+const click = (i) => ({ voices: [v("tri", note(TUNE[3 + i]) * 2, note(TUNE[3 + i]) * 1.5, 0, 0.08, 0.4), v("noise", 3000, 1500, 0, 0.05, 0.2)] });
+
+const THEME = ["3-58b-8-", "9-869-b-", "c-a8a-c-", "b-878-b-"]; // over G, C, D7, G
+
 const MUSIC = {
-  open: () => band(4, { chords: ["G"], drums: "........", bass: 0.3, bassStyle: "root", arp: 0, scale: G_FIVE, melody: ["2-4-7___"], wave: "tri", lead: 0.36 }),
-  wait: () => [
-    // nothing under the talk; then a pluck an hour, the bell, the train, and one long note for "beautiful"
-    ...shifted(band(8, { chords: ["G", "Em"], drums: "........", bass: 0.22, bassStyle: "root", arp: 0.06, arpStyle: "pad", scale: G_FIVE, melody: ["2---4---", "5---4---"], wave: "tri", lead: 0.3 }), TALK),
-    ...Array.from({ length: Math.round((AFTER + 0.6 - BELL) * 2) }, (_, i) => kan(BELL + i * 0.5)).flat(),
-    ...shifted(goingBy(), TRAIN),
-    ...shifted(band(2.4, { chords: ["G"], drums: "........", bass: 0.3, bassStyle: "root", arp: 0.1, arpStyle: "pad", scale: G_FIVE, melody: ["7___"], wave: "soft", lead: 0.34 }), 27.6),
+  open: () => [
+    ...band(4, { chords: ["G"], drums: "k..hk.kh", bass: 0.4, bassStyle: "octave", arp: 0.07, arpStyle: "strum", scale: TUNE, melody: ["3-58b-db"], wave: "p25", lead: 0.22, swing: SHUFFLE }),
+    ...horn(2.6, 0.35, 0.1), ...horn(3.1, 0.8, 0.1),
   ],
-  board: () => band(NAP, { chords: ["G", "C", "D"], drums: "k.h.k.hh", bass: 0.4, bassStyle: "octave", arp: 0.07, arpStyle: "strum", scale: G_FIVE, melody: ["5-7-9-7-", "6-5-4-5-", "7-"], wave: "p25", lead: 0.22 }),
-  ride: () => band(ARRIVE, { chords: ["G", "Em", "C", "D"], drums: WHEELS, bass: 0.34, bassStyle: "walk", arp: 0.06, arpStyle: "pluck", scale: G_FIVE, melody: ["4-5-7_5-", "4-2-4___", "5-6-7-9-", "7_5_4___"], wave: "tri", lead: 0.3 }),
-  build: (beats) => band(beats, { chords: ["C", "G", "D", "G"], drums: "c.c.c.cc", bass: 0.36, bassStyle: "pulse", arp: 0.07, arpStyle: "pluck", scale: G_FIVE, melody: ["2-4-5-4-", "5-7-5-4-", "6-5-4-2-", "4_5_7___"], wave: "p25", lead: 0.2 }),
-  floor: (beats) => band(beats, { chords: ["Em", "C"], drums: WHEELS, bass: 0.3, bassStyle: "root", arp: 0.05, arpStyle: "pluck", scale: G_FIVE, melody: ["--------"], wave: "tri", lead: 0 }),
-  night: (beats) => band(beats, { chords: ["G", "C", "G"], drums: "........", bass: 0.24, bassStyle: "root", arp: 0.08, arpStyle: "pad", scale: G_FIVE, melody: ["4___5___", "7___5___", "4___2___"], wave: "soft", lead: 0.34 }),
+  wait: () => [
+    // on tiptoe beside a clock while they talk; then the three hours at double speed, and nothing at all before the bell
+    ...tiptoe(0, 4, ["G3", "D3", "G3", "D3"]), ...ticktock(0.5, 4.4),
+    ...ticktock(TALK + 0.1, BELL - 0.5, 0.25, 0.12),
+    ...shifted(sped(band(16, { chords: ["G", "C", "D7", "G"], drums: "........", bass: 0.36, bassStyle: "octave", arp: 0, scale: TUNE, melody: THEME, wave: "p25", lead: 0.2 }), 2), TALK + 0.1),
+    ...Array.from({ length: Math.floor(AFTER - BELL) + 1 }, (_, i) => kan(BELL + i, BELL + i < TRAIN ? 1 : 0.55)).flat(),
+    ...shifted(goingBy(), TRAIN),
+  ],
+  board: () => band(4, { chords: ["G"], drums: "k.s.k.ss", bass: 0.4, bassStyle: "octave", arp: 0.07, arpStyle: "strum", scale: TUNE, melody: ["8bdb8bd-"], wave: "p50", lead: 0.2 }),
+  ride: () => [
+    ...band(ARRIVE - 2, { chords: ["G", "C", "D7", "G"], drums: "........", bass: 0.36, bassStyle: "octave", arp: 0.06, arpStyle: "strum", scale: TUNE, melody: THEME, wave: "p25", lead: 0.22, swing: SHUFFLE }),
+    ...wheels(ARRIVE - 2), ...gatan(ARRIVE - 1.3, 0.3, true, 0.5), // …and it slows for the last stop
+  ],
+  build: (beats) => band(beats, { chords: ["G", "A7", "D7", "G"], drums: "c.cck.c.", bass: 0.36, bassStyle: "octave", arp: 0.06, arpStyle: "updown", scale: TUNE, melody: ["35354646", "47479b9b", "c-a8a-c-", "b-db"], wave: "p25", lead: 0.18 }),
+  floor: (beats) => [...rattle(beats, nearness), ...RUNS.flatMap((at) => stalk(at)), ...tiptoe(0, 1, ["G3"], 0.34), ...tiptoe(4, 7, ["G3", "D3", "E3"], 0.34), ...gatan(5, 0.3, false), ...gatan(5.9, 0.3, true), ...gatan(7.1, 0.3, false), ...gatan(8, 0.3, true)],
+  night: (beats) => [
+    ...band(beats, { chords: ["G", "Em", "G"], drums: "........", bass: 0, arp: 0, scale: TUNE, melody: ["3-5-678-", "--8-a-8-", "8-765-3-"], wave: "tri", lead: 0.26, swing: SHUFFLE }),
+    ...tiptoe(0, beats, ["G3", "D3", "E3", "B2"], 0.36), ...rattle(beats, () => 0.22),
+  ],
   cta: (beats) => [
-    ...band(beats - 1, { chords: ["G", "Em", "C", "D"], drums: WHEELS, bass: 0.4, bassStyle: "walk", arp: 0.07, arpStyle: "strum", scale: G_FIVE, melody: ["4-5-7_5-", "4-2-4___", "5-6-7-9-", "a_9_"], wave: "p50", lead: 0.24 }),
+    ...band(beats - 1, { chords: ["G", "D7"], drums: "........", bass: 0.4, bassStyle: "octave", arp: 0.07, arpStyle: "strum", scale: TUNE, melody: ["3-58b-8-", "c-a8a-"], wave: "p50", lead: 0.22, swing: SHUFFLE }),
+    ...wheels(beats - 1), ...horn(beats - 2.2, 0.35, 0.09),
     ...shifted([{ w: "p50", f: note("G5"), t: 0, d: 0.8, v: 0.24 }, { w: "p25", f: note("B4"), t: 0, d: 0.8, v: 0.2 }, { w: "tri", f: note("G2"), t: 0, d: 0.9, v: 0.6 }], beats - 1),
+    ...toot(beats - 0.6, 0.12),
   ],
 };
 
@@ -723,36 +802,37 @@ const CUES = {
   open: () => [[1, "pon", 0.4], [2.2, "select", 0.3]],
   wait: (T) => [
     [0.3, { say: T.plan, who: "host" }, 0.8], [2.1, { say: T.early, who: "local", slow: true }, 0.7], [3.2, { say: T.better, who: "host" }, 0.8],
-    [TALK + 0.3, "select", 0.3], [7, "night", 0.3], [9.8, "plop", 0.4],
+    [TALK + 0.3, "select", 0.3], [7, { voices: whistle(0, 1300, 380) }, 0.9], [8.2, { voices: snore(0) }, 0.8], [9.8, { voices: boing(0) }, 0.7], [10.8, { voices: snore(0) }, 0.8],
     ...T.count.map((_, i) => [TRAIN + i * 2, "count", 0.5]),
-    [AFTER + 0.6, { say: T.wake, who: "local", slow: true }, 0.7], [25.6, { say: T.gone, who: "host" }, 0.8], [27.6, { say: T.lovely, who: "host", slow: true }, 0.8], [28.2, "star", 0.3],
+    [AFTER + 0.1, CHIIN, 0.9], [AFTER + 0.6, { say: T.wake, who: "local", slow: true }, 0.7], [25.6, { say: T.gone, who: "host" }, 0.8],
+    [27.6, { say: T.lovely, who: "host", slow: true }, 0.8], [27.6, TADA, 0.8], [28.2, "star", 0.3], [28.9, CHANCHAN, 0.9],
   ],
   board: (T) => [
     [0.4, { say: T.aboard, who: "local" }, 0.9], [0, "hoi", 0.4], [1, "hoi", 0.4], [2.4, { say: T.seat, who: "local" }, 0.8], [3.4, "star", 0.4],
-    [NAP - 0.2, CHIME, 0.9], [NAP, "night", 0.35], [DOORS, HISS, 0.9], [DOORS + 1.3, "thud", 0.5], [6.6, "huh", 0.4],
-    [7.6, { say: T.off, who: "host", slow: true }, 0.6], [LEAVE, { voices: clack(0, 0.3) }, 0.8], [LEAVE + 1, { voices: clack(0, 0.34) }, 0.8],
+    [4.3, CHIME, 0.9], [NAP, { voices: whistle(0, 1500, 300, 0.9) }, 0.9], [DOORS, HISS, 0.9], [6, { voices: snore(0) }, 0.8], [DOORS + 1.3, "thud", 0.5], [6.6, "huh", 0.4],
+    [7.6, { say: T.off, who: "host", slow: true }, 0.6], [LEAVE, DEPARTURE, 0.9], [8.4, { voices: snore(0) }, 0.6],
   ],
   ride: (T) => [
-    [0.1, CHIME, 0.6], [0.3, { say: T.next1, who: "host" }, 0.8], [3, { say: T.five, who: "local", slow: true }, 0.6],
-    [4.4, CHIME, 0.6], [4.6, { say: T.next2, who: "host" }, 0.8], [5.6, "huh", 0.3],
-    [8.2, CHIME, 0.6], [8.4, { say: T.last, who: "host" }, 0.8], [ARRIVE, HISS, 0.8], [ARRIVE + 0.1, "open", 0.4],
-    [10.8, { say: T.already, who: "local", slow: true }, 0.8], [12.5, { say: T.took, who: "host" }, 0.8], [12.5, "pon", 0.3],
+    [0.1, CHIME, 0.6], [0.3, { say: T.next1, who: "host" }, 0.8], [1.8, { voices: snore(0) }, 0.6], [3, { say: T.five, who: "local", slow: true }, 0.6],
+    [4.4, CHIME, 0.6], [4.6, { say: T.next2, who: "host" }, 0.8], [5.6, "huh", 0.3], [6.2, { voices: snore(0) }, 0.6],
+    [8.2, CHIME, 0.6], [8.4, { say: T.last, who: "host" }, 0.8], [ARRIVE - 1.2, BRAKE, 0.9], [ARRIVE, HISS, 0.8], [ARRIVE + 0.1, "open", 0.4],
+    [10.8, { say: T.already, who: "local", slow: true }, 0.8], [12.5, { say: T.took, who: "host" }, 0.8], [13, WAHWAH, 0.8],
   ],
   build: (T) => [
-    [0.3, { say: T.build, who: "host" }, 0.8], ...Array.from({ length: 12 }, (_, i) => [LAID[0] + i * 0.62, CLICK, 0.6]),
+    [0.3, { say: T.build, who: "host" }, 0.8], ...Array.from({ length: 12 }, (_, i) => [LAID[0] + i * 0.62, click(i), 0.6]),
     [4.6, { say: T.long, who: "local", slow: true }, 0.7], [6.6, { say: T.longer, who: "host" }, 0.8],
-    [LINKED, "star", 0.6], [LINKED, "good", 0.5], [DEPART, { say: T.depart, who: "host" }, 0.9], [DEPART, "go", 0.5], [11.6, "huh", 0.3],
+    [LINKED, "star", 0.6], [LINKED, "good", 0.5], [DEPART, { say: T.depart, who: "host" }, 0.9], [DEPART + 0.1, { voices: toot(0) }, 0.9], [11.6, "huh", 0.3],
   ],
   floor: (T) => [
-    ...RUNS.map((at) => [at, WHOOSH, 0.9]), ...RUNS.map((at) => [at + NEAR, "swish", 0.6]),
-    [1.6, { say: T.close, who: "local" }, 0.9], [4.3, { say: T.tooClose, who: "host" }, 0.8], [DOZE, "night", 0.35],
-    [10.2, { say: T.lap, who: "host" }, 0.8], [10.8, "plop", 0.3],
+    ...RUNS.map((at) => [at, { voices: toot(0) }, 0.7]), ...RUNS.map((at, i) => [at + NEAR, BONK, i ? 0.6 : 0.9]),
+    [1.6, { say: T.close, who: "local" }, 0.9], [4.3, { say: T.tooClose, who: "host" }, 0.8], [DOZE, { voices: [...whistle(0, 1300, 380), ...snore(0.9)] }, 0.8],
+    [10.2, { say: T.lap, who: "host" }, 0.8], [11, CHANCHAN, 0.8],
   ],
   night: (T) => [
-    [HUSH, { say: T.hush, who: "host", slow: true }, 0.5], [REPORT[0], "open", 0.3], ...REPORT.slice(1).map((at) => [at, "select", 0.35]),
-    [SEAL, { voices: [...tone("tri", 150, 70, 0.16, 0.6), ...tone("noise", 1400, 500, 0.08, 0.35)] }, 0.9], [9.4, { say: T.eight, who: "host", slow: true }, 0.45],
+    [HUSH, { say: T.hush, who: "host", slow: true }, 0.5], [2.6, { voices: snore(0) }, 0.6], [REPORT[0], "open", 0.3], ...REPORT.slice(1).map((at) => [at, "select", 0.35]),
+    [SEAL, STAMP, 0.9], [9.4, CHIME, 0.35], [9.4, { say: T.eight, who: "host", slow: true }, 0.45], [10.2, { voices: snore(0) }, 0.7],
   ],
-  cta: () => [[0.1, "evolved", 0.4], [1.3, "pon", 0.5], [2.4, CHIME, 0.7]],
+  cta: () => [[0.1, "evolved", 0.4], [1.3, "pon", 0.5]],
 };
 
 export const show = makeShow({
