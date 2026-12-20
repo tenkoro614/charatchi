@@ -102,3 +102,17 @@ test("the trains: the stars do not teach or sell, and the small parts are others
   for (const id of [...sellers, topic.teacher, ...stars]) assert.ok(PROFILES[id], id);
   assert.equal(new Set(ITEMS.map((item) => item.maker)).size, ITEMS.length, "still one badge a seller");
 });
+
+test("the trains: one child, one grown-up, and nobody is cross", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../public/shows/train-watching.js", import.meta.url), "utf8");
+  // Cuckoo is the child (the yellow hat, drawn smaller) and Koala the grown-up with the bag, in every scene
+  assert.match(source, /const kid = .*schoolHat/);
+  assert.match(source, /const grownup = .*tote/);
+  assert.doesNotMatch(source, /g\.mochi\((HOST|GROWNUP), "/, "they are only ever drawn as the kid and the grown-up");
+  assert.doesNotMatch(source, /"attack"|"hurt"/, "no angry face and no tears: it is a happy day");
+  assert.match(PROFILES.cuckoo.job, /child/);
+  assert.match(PROFILES.koala.job, /grown-up/);
+  assert.match(JSON.stringify(episodeOf(ID).facts), /child of the day/);
+  for (const lang of ["ja", "en"]) for (const key of ["vow", "right", "stuck", "layer", "atLast"]) assert.ok(TEXT[lang][key], `${lang} ${key}`);
+});

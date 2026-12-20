@@ -461,7 +461,8 @@ export const TOPICS = Object.freeze([
   },
   // The lesson of the scene "train-watching" (でんしゃを みに いく ひ): in the episode (public/shows/train-watching.js)
   // Cuckoo Mochi and Koala Mochi wait three hours at the crossing fence, a spot on the map (`crossing-fence`,
-  // public/map/spots.js), and when they ride at last Koala is asleep before the doors close. This is why. The scene
+  // public/map/spots.js), and when they ride at last Cuckoo, the child of the day, is asleep before the doors close.
+  // This is why (in class it is Koala who sleeps for science, and Cuckoo holds the stopwatch). The scene
   // also has three badges (public/shop/items.js) and a game, `mochirail` (public/games/mochirail.js).
   // Every fact below was checked against its source before it was written: Bayer et al. 2011 and Perrault et al.
   // 2019 (Current Biology) for the rocking bed, Kompotis et al. 2019 (Current Biology) for the inner ear, Kimura et
@@ -474,7 +475,7 @@ export const TOPICS = Object.freeze([
     released: "2026-12-20",
     teacher: "dj",
     lesson: "train-sleep",
-    about: "why a train makes you sleepy, taught by Disco Mochi (a DJ whose parties end at 20:00 so everyone sleeps enough) with Koala Mochi as the example, who fell asleep before the doors closed on the day it went to watch trains with Cuckoo Mochi: the train's clickety-clack (gatan-goton) is the wheels crossing the small gap at the joint between two rails, an even beat because standard rails are all one length (25 m in Japan); slow rocking helps people fall asleep: in a Swiss experiment twelve adults napped on a bed that swung over and back once every 4 seconds, and all of them fell asleep sooner than on the same bed kept still; the sleeping brain's slow waves fall in step with the rocking and sleep gets deeper; the sway is felt by the balance organs deep in the inner ear, which a study with mice showed are needed for rocking to help; and a university in Tokyo that counted sleeping passengers found the trains with the most sleepers were the ones that swayed slowly and gently, so a train may work like one big cradle",
+    about: "why a train makes you sleepy, taught by Disco Mochi (a DJ whose parties end at 20:00 so everyone sleeps enough) with Koala Mochi, its best sleeper, as the example and Cuckoo Mochi on the stopwatch (on the day the two went to watch trains it was Cuckoo who fell asleep before the doors closed): the train's clickety-clack (gatan-goton) is the wheels crossing the small gap at the joint between two rails, an even beat because standard rails are all one length (25 m in Japan); slow rocking helps people fall asleep: in a Swiss experiment twelve adults napped on a bed that swung over and back once every 4 seconds, and all of them fell asleep sooner than on the same bed kept still; the sleeping brain's slow waves fall in step with the rocking and sleep gets deeper; the sway is felt by the balance organs deep in the inner ear, which a study with mice showed are needed for rocking to help; and a university in Tokyo that counted sleeping passengers found the trains with the most sleepers were the ones that swayed slowly and gently, so a train may work like one big cradle",
     passAt: 4,
     reactions: [
       R(1.5, "excited", "でんしゃの じゅぎょうだ！", "A class about trains!"),

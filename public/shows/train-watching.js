@@ -1,34 +1,37 @@
-// "The Day We Went to Watch the Trains" (でんしゃを みに いく ひ), on Cuckoo's Fixed Camera: Cuckoo Mochi, who reads
-// train timetables for pleasure and has not been late since 2019, and Koala Mochi, who sleeps 22 hours a day
-// (public/cast.js). Three fixed cameras and one day:
-//   1. CAM 1, the fence by the railway crossing. They are there at 7:42 for the 10:42 local ("Better than late").
-//      Three hours go by in a few seconds: Koala falls asleep on a fence post, a snail overtakes them. The bell,
-//      the gate, and the mint-green train of the Mochi Line goes by in 4 seconds, which the picture counts. Koala
-//      wakes up: "...Is it here?" Cuckoo: "It has gone. On time. ...Beautiful."
-//   2. CAM 2, on the train. Koala has never been so awake ("A ride! A ride!"), gives the seat five stars, and is
-//      asleep before the doors have closed.
-//   3. Cuckoo announces every stop, gravely, to nobody. At the last stop Koala wakes: "What a fast train."
-//      It took 42 minutes.
-//   4. CAM 3, the room at home. Watching is not enough: they lay a toy train set (おもちゃの レール, wooden rails;
-//      no brand is named or drawn) until it no longer fits in the shot, and the little train sets off.
-//   5. CAM 3 on the floor: the train comes straight at the lens. "So close...!" Clickety, clack; Koala is asleep
-//      again before the second lap.
-//   6. Evening. The train still goes round Koala. Cuckoo whispers "Next stop: Goodnight", and reads the day's
-//      report: waited 3 hours, watched 4 seconds, rode 42 minutes (asleep). A good day.
+// "The Day We Went to Watch the Trains" (でんしゃを みに いく ひ), on Cuckoo's Fixed Camera. It is a child's train
+// day, and who is who is plain to see: Cuckoo Mochi is the child (small, in a yellow hat: it reads timetables for
+// pleasure and has not been late since 2019), and Koala Mochi is the grown-up who comes along and carries the bag
+// (it sleeps 22 hours a day, and today it does not get to). Three fixed cameras and one day (public/cast.js):
+//   1. CAM 1, the fence by the railway crossing. Cuckoo has them there at 7:42 for the 10:42 local ("Better than
+//      late!"). Three hours go by in a few seconds: Cuckoo does not move, Koala dozes off on a fence post, a snail
+//      overtakes them. The bell, the gate, and the mint-green train of the Mochi Line goes by in 4 seconds, which
+//      the picture counts. Koala wakes up: "...Is it here?" Cuckoo: "It has gone! On time! ...Beautiful."
+//   2. CAM 2, on the train. Cuckoo has never been so excited ("A ride! A ride!"), promises to watch all of it
+//      and not to sleep, and is asleep before the doors have closed.
+//   3. Cuckoo announces every stop in its sleep, correctly. Koala, for once the one awake, cannot move. At the
+//      last stop Cuckoo wakes: "What a fast train." It took 42 minutes.
+//   4. CAM 3, the room at home. Watching is not enough: Koala lays a toy train set (おもちゃの レール, wooden rails;
+//      no brand is named or drawn) while Cuckoo asks for more, until it no longer fits in the shot.
+//   5. CAM 3 on the floor: the train comes straight at the lens. "So close...!" Clickety, clack; Cuckoo times one
+//      lap and is asleep again before the second.
+//   6. Evening. The train still goes round Cuckoo, tucked in. Koala whispers "Next stop: Goodnight" and the day's
+//      report: waited 3 hours, watched 4 seconds, rode 42 minutes (asleep). Then, at last, Koala may sleep too.
+// Nobody is cross with anybody: there is no angry face in it.
 // The same day is a spot on the map ("crossing-fence", public/map/spots.js), the lesson that follows is "Why do
 // we get sleepy on a train?" (public/study/train-sleep.js), the crossing keeper, the timetable reader and the rail
 // layer are badges at the フリマ, and the track they lay is the game レールつなぎ (public/games/mochirail.js).
 // The card for the game comes after the episode, and the game's own phone stops before it (makeShow: `feature`).
 // Its music is its own, at 120 BPM, and it is a comedy: a shuffle in G over wheels that go ga-tan, go-ton; a clock
-// and a tiptoe for the wait, a polka for the boarding that stops when Koala does, a slide whistle and a snore
-// every time Koala drops off, rails that click up a scale, and the same tune on tiptoe at the end.
+// and a tiptoe for the wait, a polka for the boarding that stops when Cuckoo does, a slide whistle and a snore
+// every time somebody drops off, rails that click up a scale, and the same tune on tiptoe at the end.
 //   node scripts/make-show-video.mjs train-watching ja
 import { W, H, INK, clamp, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
 import { hop, bob, within, frac, rec, shaken, jolt, ctaScene, band, shifted, makeShow } from "./trip.js";
 import { note } from "../sound.js";
+import { schoolHat } from "./second-grade.js";
 
-const HOST = "cuckoo";
-const SLEEPER = "koala";
+const HOST = "cuckoo"; // the child: the day is its idea
+const GROWNUP = "koala"; // the grown-up who comes along
 
 const RED = "#e23d4b";
 const MINT = "#9ee3c6"; // the train of the Mochi Line, and the toy one made after it
@@ -43,58 +46,68 @@ const TEXT = {
     channel: "カッコーの ていてん カメラ",
     title1: "でんしゃを", title2: "みに いく ひ", title3: "ていてん カメラ 3だい",
     cam1: "カメラ1：ふみきりの フェンス", cam2: "カメラ2：でんしゃの なか", cam3: "カメラ3：へや", cam3low: "カメラ3：ゆかの たかさ",
-    plan: "10じ 42ふんの\nでんしゃを みます。", early: "…はやくない？", better: "おくれるより\nいいです。",
+    plan: "10じ 42ふんの\nでんしゃを みます！", early: "…いま 7じ 42ふん\nだよ？", better: "おくれるより\nいいです！",
     hour1: "（1じかんめ）", hour2: "（2じかんめ：コアラもち、ねた）", hour3: "（3じかんめ：カタツムリに ぬかれた）",
     bell: "カン カン カン", count: ["1", "2", "3", "4"], four: "（4びょう）",
-    wake: "…きた？", gone: "いきました。\nていこく でした。", lovely: "…うつくしい。", tally: "（まった：3じかん　みた：4びょう）",
-    nowRide: "（こんどは のります）", aboard: "のる！ のる！\nのるよ！", seat: "この ざせき、\nほし 5つ。", doors: "ドアが しまります",
+    wake: "…きた？", gone: "いきました！\nていこく でした！", lovely: "…うつくしい。", tally: "（まった：3じかん　みた：4びょう）",
+    nowRide: "（こんどは のります）", aboard: "のる！ のる！\nのります！", vow: "ぜんぶ みます。\nねません。", doors: "ドアが しまります",
     slept: "（ドアが しまる まえに ねた）", off: "…しゅっぱつ\nしんこう。",
     line: "もちもち せん", from: "もちもち", stops: ["きなこ", "あんこ", "だいふく"],
-    next1: "つぎは きなこ。\nきなこ です。", five: "あと 5ふん…", next2: "つぎは あんこ。\nあんこ です。", nobody: "（だれも きいて いない）",
-    last: "しゅうてん、だいふく。\nだいふく です。", already: "…もう ついた？\nはやい でんしゃだね。", took: "42ふん でした。",
-    box: "おもちゃの レール", build: "みるだけでは\nたりません。", rails: "レール {n}ほん", long: "…ながくない？", longer: "ながい ほうが、\nながく みられます。",
+    next1: "つぎは きなこ…\nきなこ です…", sleepTalk: "（ねごと）", right: "…あってる。", next2: "つぎは あんこ…\nあんこ です…", stuck: "（コアラもち、うごけない）",
+    last: "しゅうてん だよ。\nだいふく だよ。", already: "…もう ついた？\nはやい でんしゃ ですね。", took: "42ふん だったよ。",
+    box: "おもちゃの レール", build: "みるだけでは\nたりません！", layer: "（しくのは コアラもち）", rails: "レール {n}ほん", long: "…ながくない？", longer: "ながい ほうが、\nながく みられます！",
     linked: "つながった！", depart: "しゅっぱつ\nしんこう！", noFit: "（カメラに はいりきらない）",
-    close: "ちかい…！", tooClose: "ちかすぎます。", clack: ["ガタン", "ゴトン"], lap: "1しゅう 3びょう。\nていこく です。", again: "（また ねた）",
+    close: "ちかい…！", tooClose: "ちかすぎるよ。", clack: ["ガタン", "ゴトン"], lap: "1しゅう 3びょう。\nていこく です。", again: "…また ねた。",
     hush: "つぎは おやすみ。\nおやすみ です。", report: "ほんじつの きろく", r1: "まった：3じかん", r2: "みた：4びょう", r3: "のった：42ふん（ねてた）", r4: "よい いちにち でした",
-    eight: "20じ ちょうど です…\n（こごえ）",
+    eight: "20じ ちょうど\nです…（ねごと）", atLast: "…やっと\nねられる。",
     ctaLine: "でんしゃは 4びょう。ひるねは 42ふん", next: "つぎ：しゅうでんまで ノーカット",
   },
   en: {
     channel: "Cuckoo's Fixed Camera",
     title1: "The Day We Went", title2: "to Watch\nthe Trains", title3: "3 fixed cameras",
     cam1: "CAM 1: the crossing fence", cam2: "CAM 2: on the train", cam3: "CAM 3: the room", cam3low: "CAM 3: floor level",
-    plan: "We are here for\nthe 10:42 train.", early: "...Isn't that early?", better: "Better than\nlate.",
+    plan: "We are here for\nthe 10:42 train!", early: "...It is 7:42,\nyou know?", better: "Better than\nlate!",
     hour1: "(Hour 1)", hour2: "(Hour 2: Koala Mochi is asleep)", hour3: "(Hour 3: overtaken by a snail)",
     bell: "DING DING DING", count: ["1", "2", "3", "4"], four: "(4 seconds)",
-    wake: "...Is it here?", gone: "It has gone.\nRight on time.", lovely: "...Beautiful.", tally: "(Waited: 3 hours. Watched: 4 seconds.)",
-    nowRide: "(Now, we ride)", aboard: "A ride! A ride!\nWe're riding!", seat: "This seat:\nfive stars.", doors: "Doors closing",
+    wake: "...Is it here?", gone: "It has gone!\nRight on time!", lovely: "...Beautiful.", tally: "(Waited: 3 hours. Watched: 4 seconds.)",
+    nowRide: "(Now, we ride)", aboard: "A ride! A ride!\nWe're riding!", vow: "I will watch it all.\nI will not sleep.", doors: "Doors closing",
     slept: "(Asleep before the doors closed)", off: "...All\naboard.",
     line: "Mochi Line", from: "Mochimochi", stops: ["Kinako", "Anko", "Daifuku"],
-    next1: "Next stop: Kinako.\nThis is Kinako.", five: "Five more minutes...", next2: "Next stop: Anko.\nThis is Anko.", nobody: "(Nobody is listening)",
-    last: "Last stop: Daifuku.\nThis is Daifuku.", already: "...Here already?\nWhat a fast train.", took: "It took 42 minutes.",
-    box: "TOY TRAIN SET", build: "Watching is\nnot enough.", rails: "{n} rails", long: "...Isn't that long?", longer: "A longer track means\nlonger watching.",
+    next1: "Next stop: Kinako...\nThis is Kinako...", sleepTalk: "(Talking in its sleep)", right: "...Correct.", next2: "Next stop: Anko...\nThis is Anko...", stuck: "(Koala Mochi cannot move)",
+    last: "Last stop, little one.\nThis is Daifuku.", already: "...Here already?\nWhat a fast train.", took: "It took 42 minutes.",
+    box: "TOY TRAIN SET", build: "Watching is\nnot enough!", layer: "(Koala Mochi does the laying)", rails: "{n} rails", long: "...Isn't that long?", longer: "A longer track means\nlonger watching!",
     linked: "It connects!", depart: "All\naboard!", noFit: "(Does not fit in the shot)",
-    close: "So close...!", tooClose: "Too close.", clack: ["clickety", "clack"], lap: "One lap: 3 seconds.\nOn time.", again: "(Asleep again)",
+    close: "So close...!", tooClose: "Too close, dear.", clack: ["clickety", "clack"], lap: "One lap: 3 seconds.\nOn time.", again: "...Asleep again.",
     hush: "Next stop: Goodnight.\nThis is Goodnight.", report: "TODAY'S REPORT", r1: "Waited: 3 hours", r2: "Watched: 4 seconds", r3: "Rode: 42 minutes (asleep)", r4: "A good day.",
-    eight: "It is exactly 8 o'clock...\n(whispered)",
+    eight: "It is exactly\n8 o'clock... (asleep)", atLast: "...At last,\nI can sleep.",
     ctaLine: "The train: 4 seconds. The nap: 42 minutes", next: "Next: the last train. No cuts.",
   },
 };
 
 // ------------------------------------------------------------------ who is in it
 
-const EYE = "#fcf6ef"; // the fur around Koala's eyes
-/** Koala asleep: its eyes shut, drawn over the open ones (they are at ±30 of its middle, 112 down its box). */
-const shut = (g, { mid }) => {
-  for (const dx of [-30, 29]) {
-    g.oval(mid + dx, 112, 12, 11, EYE, null, 0);
+/** Eyes shut, drawn over the open ones: `dxs` from the middle of its box, `y` down it, on a face of `colour`. */
+const shutEyes = (dxs, y, colour) => (g, { mid }) => {
+  for (const dx of dxs) {
+    g.oval(mid + dx, y, 12, 11, colour, null, 0);
     g.c.beginPath();
-    g.c.arc(mid + dx, 107, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+    g.c.arc(mid + dx, y - 5, 8, 0.15 * Math.PI, 0.85 * Math.PI);
     g.paint(null, INK, 3.5);
   }
 };
-/** Koala, awake or not. */
-const koala = (g, asleep, pose, x, y, h, opts = {}) => g.mochi(SLEEPER, asleep ? "idle" : pose, x, y, h, { ...opts, wear: asleep ? [shut] : null });
+const SHUT = { [HOST]: shutEyes([-27, 30], 115, "#faf4ee"), [GROWNUP]: shutEyes([-30, 29], 112, "#fcf6ef") };
+/** The grown-up's bag, over one shoulder: the flask, the snacks, a spare everything. */
+const tote = (g, { mid }) => {
+  g.line(mid - 44, 122, mid + 56, 176, INK, 9);
+  g.line(mid - 44, 122, mid + 56, 176, "#5b8fd6", 5);
+  g.rr(mid + 66, 150, 13, 24, 4, "#e8545f", INK, 3);
+  g.rr(mid + 34, 168, 54, 42, 10, "#7fb7e6", INK, 4);
+  g.line(mid + 40, 182, mid + 82, 182, INK, 2.5);
+};
+/** Cuckoo, the child: in its yellow hat, awake or not. It is drawn smaller than Koala wherever they stand together. */
+const kid = (g, asleep, pose, x, y, h, opts = {}) => g.mochi(HOST, asleep ? "idle" : pose, x, y, h, { ...opts, wear: asleep ? [SHUT[HOST], schoolHat] : [schoolHat] });
+/** Koala, the grown-up, with the bag; awake or not. */
+const grownup = (g, asleep, pose, x, y, h, opts = {}) => g.mochi(GROWNUP, asleep ? "idle" : pose, x, y, h, { ...opts, wear: asleep ? [SHUT[GROWNUP], tote] : [tote] });
 /** The z's that rise from somebody asleep. */
 function zzz(g, x, y, t, k = 1) {
   for (let i = 0; i < 3; i++) {
@@ -190,8 +203,8 @@ function crossing(g, s, { minutes, cuckoo, koalaAsleep, koalaPose = "idle", ring
   g.path([[14, 600], [92, 600], [150, H], [-40, H]]);
   g.paint("#c9c2ba", null, 0);
   // the two of them, behind the fence
-  g.mochi(HOST, cuckoo.pose, 286, 724 - (cuckoo.lift ?? 0), 212, { ...(cuckoo.opts ?? {}) });
-  koala(g, koalaAsleep, koalaPose, 446, 724, 212, koalaAsleep ? { rot: 0.14, sy: 0.97 + 0.02 * Math.sin(s.t * 2) } : bob(s.b, 0.5, 0.03));
+  kid(g, false, cuckoo.pose, 286, 724 - (cuckoo.lift ?? 0), 172, { ...(cuckoo.opts ?? {}) });
+  grownup(g, koalaAsleep, koalaPose, 446, 724, 226, koalaAsleep ? { rot: 0.14, sy: 0.97 + 0.02 * Math.sin(s.t * 2) } : bob(s.b, 0.5, 0.03));
   if (koalaAsleep) zzz(g, 512, 540, s.t, 1.2);
   for (const y of [652, 696]) g.rr(180, y - 6, W, 12, 5, PAPER, INK, 3.5);
   for (const x of POSTS) g.rr(x - 8, 626, 16, 108, 6, PAPER, INK, 3.5);
@@ -252,8 +265,8 @@ const wait = {
       crossing(g, s, {
         minutes,
         cuckoo: {
-          pose: lovely ? "win" : within(b, BELL, AFTER) ? "attack" : "idle",
-          lift: lovely ? hop(b * 2) * 8 : 0,
+          pose: lovely || within(b, BELL, AFTER) ? "win" : "idle", // the bell: it cannot keep its feet on the ground
+          lift: lovely ? hop(b * 2) * 8 : within(b, BELL, AFTER) ? hop(b) * 16 : 0,
           opts: within(b, TALK, BELL) ? {} : bob(b, 0, 0.03), // for three hours it does not move
         },
         koalaAsleep: asleep,
@@ -294,7 +307,7 @@ const wait = {
 // ------------------------------------------------------------------ CAM 2: on the train
 
 const DOORS = 5.2; // the doors begin to close
-const NAP = 4.6; // …and Koala is asleep before they do
+const NAP = 4.6; // …and Cuckoo is asleep before they do
 const LEAVE = 8; // the train moves
 const ARRIVE = 10.4; // in `ride`: it has stopped at the last stop
 const SIGNS = [[2.3, 0], [6.6, 1]]; // in `ride`: [the beat a station's sign goes by, which stop]
@@ -384,14 +397,14 @@ const board = {
     const far = ease.in(seg(b, LEAVE, 10)) * 120;
     const sway = b >= LEAVE ? Math.sin(b * Math.PI) * 0.012 : 0;
     carriage(g, s, { far, closed, sway, platform: true, board: [250 - far * 2, T.from] });
-    g.mochi(HOST, "idle", 122, 734, 224, bob(b, 0, 0.03));
-    koala(g, asleep, "win", 300, 734 - (asleep ? 0 : hop(b * 2) * 22), 224, asleep ? { rot: 0.1, sy: 0.97 + 0.02 * Math.sin(s.t * 2) } : {});
-    if (asleep) zzz(g, 372, 540, s.t, 1.2);
+    grownup(g, false, "idle", 122, 734, 232, bob(b, 0, 0.03));
+    kid(g, asleep, "win", 292, 734 - (asleep ? 0 : hop(b * 2) * 22), 184, asleep ? { rot: -0.12, sy: 0.97 + 0.02 * Math.sin(s.t * 2) } : {}); // asleep, it leans on Koala
+    if (asleep) zzz(g, 344, 566, s.t, 1.1);
     rec(g, s);
     stamp(g, 785 + seg(b, LEAVE, 10));
     aside(g, T.nowRide, 210, 204, b, 0.2, 2.4);
-    say(g, T.aboard, 300, 486, b, 0.4, 2.4, { size: 28 });
-    say(g, T.seat, 300, 500, b, 2.4, NAP);
+    say(g, T.aboard, 292, 506, b, 0.4, 2.4, { size: 28 });
+    say(g, T.vow, 292, 530, b, 2.4, NAP);
     if (within(b, DOORS - 0.8, 7.4)) g.chip(T.doors, 532, 318, { size: 19, align: "right", fill: "#ffd9e2", scale: pop(b, DOORS - 0.8, 0.3) });
     aside(g, T.slept, 210, 204, b, 6.6, 10);
     say(g, T.off, 122, 500, b, 7.6, 10, { side: -0.2 });
@@ -412,19 +425,20 @@ const ride = {
       g.at(-W / 2, -830, {}, () => {
         carriage(g, s, { far: 120 + run, closed: 1 - ease.inOut(seg(b, ARRIVE + 0.1, ARRIVE + 1)), sway, board: boardAt, platform: b > 9.6 });
         const rock = stopped ? 0 : Math.abs(Math.sin(b * Math.PI)) * 5;
-        g.mochi(HOST, within(b, 12.5, 14) ? "win" : "idle", 122, 734 - rock, 224, bob(b, 0, 0.02));
-        koala(g, !awake, "idle", 300, 734 - rock * 0.6, 224, awake ? bob(b, 0.5, 0.03) : { rot: 0.1 + sway * 3, sy: 0.97 + 0.02 * Math.sin(s.t * 2) });
-        if (!awake) zzz(g, 372, 540, s.t, 1.2);
+        grownup(g, false, "idle", 122, 734 - rock, 232, bob(b, 0, 0.02)); // awake the whole way: it dare not move
+        kid(g, !awake, "idle", 292, 734 - rock * 0.6, 184, awake ? bob(b, 0.5, 0.03) : { rot: -0.12 + sway * 3, sy: 0.97 + 0.02 * Math.sin(s.t * 2) });
+        if (!awake) zzz(g, 344, 566, s.t, 1.1);
       });
     });
     rec(g, s);
     stamp(g, 786 + Math.min(41, (b / ARRIVE) * 41));
-    say(g, T.next1, 122, 500, b, 0.3, 3, { side: -0.2 });
-    say(g, T.five, 300, 500, b, 3, 4.6, { size: 22 });
-    say(g, T.next2, 122, 500, b, 4.6, 7.4, { side: -0.2 });
-    aside(g, T.nobody, 210, 204, b, 5.6, 8.2);
-    say(g, T.last, 122, 500, b, 8.4, 10.8, { side: -0.2 });
-    say(g, T.already, 300, 500, b, 10.8, 12.5);
+    say(g, T.next1, 292, 530, b, 0.3, 3, { size: 22 });
+    aside(g, T.sleepTalk, 210, 204, b, 0.8, 3);
+    say(g, T.right, 122, 500, b, 3, 4.6, { side: -0.2 });
+    say(g, T.next2, 292, 530, b, 4.6, 7.4, { size: 22 });
+    aside(g, T.stuck, 210, 204, b, 5.6, 8.2);
+    say(g, T.last, 122, 500, b, 8.4, 10.8, { side: -0.2, size: 22 });
+    say(g, T.already, 292, 530, b, 10.8, 12.5);
     say(g, T.took, 122, 500, b, 12.5, 14, { side: -0.2 });
   },
 };
@@ -544,18 +558,20 @@ const build = {
       engine: b >= LINKED ? engineAt(running ? ease.in(seg(b, DEPART, DEPART + 1)) * 0.5 + Math.max(0, b - DEPART - 1) + 0.0 : 0) : null,
       between() {
         const busy = within(b, LAID[0], LAID[1]);
-        g.mochi(HOST, running ? "win" : busy ? "attack" : "idle", 452, 650 - (running ? hop(b * 2) * 8 : 0), 136, busy ? { flip: true, rot: Math.sin(b * Math.PI * 2) * 0.05 } : { flip: true });
-        koala(g, false, b >= LINKED ? "win" : "idle", 270, 744 - (within(b, LINKED, DEPART) ? hop(b * 2) * 8 : 0), 126, bob(b, 0.5, 0.03));
+        // Koala lays every rail; Cuckoo is in charge of wanting more
+        kid(g, false, running || busy ? "win" : "idle", 452, 650 - (running || busy ? hop(b * 2) * 8 : 0), 112, { flip: true });
+        grownup(g, false, within(b, LINKED, DEPART) ? "win" : "idle", 270, 744, 146, busy ? { rot: Math.sin(b * Math.PI * 2) * 0.05 } : bob(b, 0.5, 0.03));
       },
     });
     rec(g, s);
     stamp(g, 910 + seg(b, 0, 14) * 95);
-    say(g, T.build, 452, 508, b, 0.3, 2.6, { side: 0.3 });
+    say(g, T.build, 452, 524, b, 0.3, 2.6, { side: 0.3 });
+    aside(g, T.layer, W / 2, 300, b, 2.6, LINKED);
     if (b >= LAID[0]) g.chip(T.rails.replace("{n}", String(laid)), W / 2, 396, { size: 26, align: "center", fill: PAPER, scale: 1 + 0.05 * hop(b * 4) * (laid < PIECES ? 1 : 0) });
-    say(g, T.long, 270, 612, b, 4.6, 6.6, { size: 23 });
-    say(g, T.longer, 452, 508, b, 6.6, LINKED, { side: 0.3, size: 22 });
+    say(g, T.long, 270, 592, b, 4.6, 6.6, { size: 23 });
+    say(g, T.longer, 452, 524, b, 6.6, LINKED, { side: 0.3, size: 22 });
     if (within(b, LINKED, DEPART + 0.4)) g.telop(T.linked, W / 2, 300, 66, { fill: "#ffe14d", scale: slam(b, LINKED, 0.35) });
-    say(g, T.depart, 452, 508, b, DEPART, 12, { side: 0.3, size: 28 });
+    say(g, T.depart, 452, 524, b, DEPART, 12, { side: 0.3, size: 28 });
     aside(g, T.noFit, W / 2, 300, b, 11.6, 14);
   },
 };
@@ -564,7 +580,7 @@ const build = {
 
 const RUNS = [1, 7]; // the beats the train sets off towards the lens: a lap apart
 const NEAR = 3; // beats it takes to arrive
-const DOZE = 9; // Koala's eyes shut
+const DOZE = 9; // Cuckoo's eyes shut
 const VP = [270, 596]; // where the track comes from
 
 /** The toy engine from the front, its wheels on y = 0, 132 wide. */
@@ -612,16 +628,16 @@ const floor = {
       }
       if (z < 0.74) train();
       const lean = (side) => ({ rot: side * (0.1 - 0.012 * hit), ...bob(b, side > 0 ? 0.5 : 0, 0.03) });
-      g.mochi(HOST, within(b, RUNS[0] + NEAR, 6) ? "hurt" : "idle", 84, 884, 252, lean(1));
-      koala(g, asleep, within(b, RUNS[0], RUNS[0] + NEAR) ? "win" : "idle", 458, 884, 252, asleep ? { rot: -0.16, sy: 0.97 + 0.02 * Math.sin(s.t * 2) } : { ...lean(-1), flip: true });
-      if (asleep) zzz(g, 408, 640, s.t, 1.2);
+      kid(g, asleep, within(b, RUNS[0], RUNS[0] + NEAR) ? "win" : "idle", 88, 884, 204, asleep ? { rot: 0.16, sy: 0.97 + 0.02 * Math.sin(s.t * 2) } : lean(1));
+      grownup(g, false, "idle", 452, 884, 266, { ...lean(-1), flip: true });
+      if (asleep) zzz(g, 150, 690, s.t, 1.1);
       if (z >= 0.74) train();
     });
     if (z > 0.92 && z <= 1.3) g.flash(seg(z, 0.92, 1.1) * (1 - seg(z, 1.1, 1.3)), "#2b221e"); // it goes over the lens
     rec(g, s);
     stamp(g, 1050 + seg(b, 0, 12) * 6);
-    say(g, T.close, 458, 618, b, 1.6, 3.8, { side: 0.3, size: 30 });
-    say(g, T.tooClose, 84, 618, b, 4.3, 6.4, { side: -0.3 });
+    say(g, T.close, 88, 664, b, 1.6, 3.8, { side: -0.3, size: 30 });
+    say(g, T.tooClose, 452, 604, b, 4.3, 6.4, { side: 0.3 });
     T.clack.forEach((word, i) => {
       for (let n = 0; n < 2; n++) {
         const at = 5 + i * 0.9 + n * 2.1;
@@ -629,8 +645,8 @@ const floor = {
         if (p > 0 && p < 1) g.telop(word, 214 + i * 112, 520 - p * 50 - i * 26, 30, { fill: "#fffdf6", alpha: Math.sin(Math.PI * p), rot: (i ? 1 : -1) * 0.06 });
       }
     });
-    say(g, T.lap, 84, 618, b, 10.2, 12, { side: -0.3, size: 23 });
-    aside(g, T.again, 400, 520, b, 10.8, 12);
+    say(g, T.lap, 88, 664, b, 6.6, DOZE, { side: -0.3, size: 23 });
+    say(g, T.again, 452, 604, b, 10.2, 12, { side: 0.3 });
   },
 };
 
@@ -639,6 +655,7 @@ const floor = {
 const HUSH = 0.6;
 const REPORT = [4.2, 5, 6, 7]; // the board, then its three lines
 const SEAL = 8.4;
+const SPENT = 11.2; // Koala's own eyes shut
 
 const night = {
   id: "night", beats: 12, label: "cam3",
@@ -649,16 +666,18 @@ const night = {
       dusk: 1,
       engine: engineAt(b + 2),
       between() {
-        g.mochi(HOST, "idle", 452, 650, 136, { flip: true, ...bob(b, 0, 0.02) });
-        koala(g, true, "idle", 270, 748, 126, { sy: 0.97 + 0.02 * Math.sin(s.t * 2) });
-        g.rr(216, 700, 108, 52, 18, "#ffc2d1", INK, 4); // a blanket, tucked in
-        for (const [dx, dy] of [[-30, -8], [0, 6], [28, -6]]) g.oval(270 + dx, 728 + dy, 5, 5, PAPER, null, 0);
-        zzz(g, 312, 640, s.t, 0.9);
+        const spent = b >= SPENT; // …and then Koala may sleep too
+        grownup(g, spent, "idle", 452, 650, 150, spent ? { flip: true, rot: -0.08, sy: 0.97 + 0.02 * Math.sin(s.t * 2) } : { flip: true, ...bob(b, 0, 0.02) });
+        if (spent) zzz(g, 408, 520, s.t, 0.9);
+        kid(g, true, "idle", 270, 748, 112, { sy: 0.97 + 0.02 * Math.sin(s.t * 2) });
+        g.rr(222, 706, 96, 46, 16, "#ffc2d1", INK, 4); // a blanket, tucked in
+        for (const [dx, dy] of [[-26, -6], [0, 6], [24, -5]]) g.oval(270 + dx, 730 + dy, 5, 5, PAPER, null, 0);
+        zzz(g, 306, 664, s.t, 0.9);
       },
     });
     rec(g, s);
     stamp(g, b < 9.4 ? 1199 : 1200);
-    say(g, T.hush, 452, 508, b, HUSH, 4, { side: 0.3, size: 23 });
+    say(g, T.hush, 452, 496, b, HUSH, 4, { side: 0.3, size: 23 });
     // the day's report, read out as on the news
     g.at(200, 334, { scale: pop(b, REPORT[0], 0.4) }, () => {
       g.rr(-176, -92, 352, 184, 18, "rgba(255,253,246,0.96)", INK, 5);
@@ -670,7 +689,8 @@ const night = {
       g.rr(-140, -28, 280, 56, 12, "rgba(255,253,246,0.96)", RED, 6);
       g.text(T.r4, 0, 2, 24, { fill: RED, max: 256 });
     });
-    say(g, T.eight, 452, 508, b, 9.4, 12, { side: 0.3, size: 21 });
+    say(g, T.eight, 270, 632, b, 9.4, 10.6, { size: 20 });
+    say(g, T.atLast, 452, 496, b, 10.6, 12, { side: 0.3, size: 21 });
   },
 };
 
@@ -678,8 +698,8 @@ const night = {
 // Its own music, at 120 BPM, and played for laughs: a shuffle in G that hops like a station jingle, over wheels that
 // go ga-tan, go-ton in triplets. The wait tiptoes beside a clock, then runs through its three hours at double speed;
 // the train is a horn, four pairs of wheels (each when its axles cross the middle of the picture) and a rumble, and
-// what is left when it has gone is one small bell. Koala's sleep is a slide whistle down and a snore out of a
-// cartoon. The toy train comes at the lens to two low notes that hurry, and the evening is the same tune on tiptoe.
+// what is left when it has gone is one small bell. Falling asleep is a slide whistle down and a snore out of a
+// cartoon (a small one for Cuckoo). The toy train comes at the lens to two low notes that hurry, and the evening is the same tune on tiptoe.
 // Everything below is written in beats of the show: `v` turns them into the band's own seconds.
 
 const TUNE = ["D4", "E4", "F#4", "G4", "A4", "B4", "C5", "C#5", "D5", "E5", "F#5", "G5", "A5", "B5", "C6", "D6"]; // 0…f: G major, and a C# to lean on
@@ -721,8 +741,10 @@ const goingBy = () => [
 
 /** A slide whistle from one note to another. */
 const whistle = (at, from, to, len = 0.8, vol = 0.22) => [v("soft", from, to, at, len, vol, "hold")];
-/** Koala asleep, as in a cartoon: a rattle in and a whistle out. Two beats. */
-const snore = (at, vol = 1) => [v("noise", 70, 115, at, 0.8, 0.24 * vol, "hold"), v("tri", 98, 123, at, 0.8, 0.3 * vol, "hold"), v("p12", 196, 246, at, 0.8, 0.04 * vol, "hold"), v("soft", 1250, 760, at + 1, 0.8, 0.2 * vol, "soft")];
+/** Somebody asleep, as in a cartoon: a rattle in and a whistle out. Two beats; `k` is how small they are. */
+const snore = (at, vol = 1, k = 1) => [v("noise", 70 * k, 115 * k, at, 0.8, 0.24 * vol, "hold"), v("tri", 98 * k, 123 * k, at, 0.8, 0.3 * vol, "hold"), v("p12", 196 * k, 246 * k, at, 0.8, 0.04 * vol, "hold"), v("soft", 1250 * k, 760 * k, at + 1, 0.8, 0.2 * vol, "soft")];
+/** The same from somebody small. */
+const peep = (at, vol = 1) => snore(at, vol, 1.5);
 /** A spring let go. */
 const SPRING = [300, 520, 330, 470, 350, 430, 380];
 const boing = (at, vol = 0.4) => SPRING.slice(1).map((f, i) => v("tri", SPRING[i], f, at + i * 0.09, 0.09, vol * (1 - i / 8), "hold"));
@@ -808,15 +830,15 @@ const CUES = {
     [27.6, { say: T.lovely, who: "host", slow: true }, 0.8], [27.6, TADA, 0.8], [28.2, "star", 0.3], [28.9, CHANCHAN, 0.9],
   ],
   board: (T) => [
-    [0.4, { say: T.aboard, who: "local" }, 0.9], [0, "hoi", 0.4], [1, "hoi", 0.4], [2.4, { say: T.seat, who: "local" }, 0.8], [3.4, "star", 0.4],
-    [4.3, CHIME, 0.9], [NAP, { voices: whistle(0, 1500, 300, 0.9) }, 0.9], [DOORS, HISS, 0.9], [6, { voices: snore(0) }, 0.8], [DOORS + 1.3, "thud", 0.5], [6.6, "huh", 0.4],
-    [7.6, { say: T.off, who: "host", slow: true }, 0.6], [LEAVE, DEPARTURE, 0.9], [8.4, { voices: snore(0) }, 0.6],
+    [0.4, { say: T.aboard, who: "host" }, 0.9], [0, "hoi", 0.4], [1, "hoi", 0.4], [2.4, { say: T.vow, who: "host" }, 0.8],
+    [4.3, CHIME, 0.9], [NAP, { voices: whistle(0, 1500, 300, 0.9) }, 0.9], [DOORS, HISS, 0.9], [6, { voices: peep(0) }, 0.8], [DOORS + 1.3, "thud", 0.5], [6.6, "huh", 0.4],
+    [7.6, { say: T.off, who: "local", slow: true }, 0.6], [LEAVE, DEPARTURE, 0.9], [8.4, { voices: peep(0) }, 0.6],
   ],
   ride: (T) => [
-    [0.1, CHIME, 0.6], [0.3, { say: T.next1, who: "host" }, 0.8], [1.8, { voices: snore(0) }, 0.6], [3, { say: T.five, who: "local", slow: true }, 0.6],
-    [4.4, CHIME, 0.6], [4.6, { say: T.next2, who: "host" }, 0.8], [5.6, "huh", 0.3], [6.2, { voices: snore(0) }, 0.6],
-    [8.2, CHIME, 0.6], [8.4, { say: T.last, who: "host" }, 0.8], [ARRIVE - 1.2, BRAKE, 0.9], [ARRIVE, HISS, 0.8], [ARRIVE + 0.1, "open", 0.4],
-    [10.8, { say: T.already, who: "local", slow: true }, 0.8], [12.5, { say: T.took, who: "host" }, 0.8], [13, WAHWAH, 0.8],
+    [0.1, CHIME, 0.6], [0.3, { say: T.next1, who: "host", slow: true }, 0.7], [2, { voices: peep(0) }, 0.6], [3, { say: T.right, who: "local", slow: true }, 0.7],
+    [4.4, CHIME, 0.6], [4.6, { say: T.next2, who: "host", slow: true }, 0.7], [5.6, "huh", 0.3], [6.4, { voices: peep(0) }, 0.6],
+    [8.2, CHIME, 0.6], [8.4, { say: T.last, who: "local", slow: true }, 0.7], [ARRIVE - 1.2, BRAKE, 0.9], [ARRIVE, HISS, 0.8], [ARRIVE + 0.1, "open", 0.4],
+    [10.8, { say: T.already, who: "host" }, 0.8], [12.5, { say: T.took, who: "local" }, 0.8], [13, WAHWAH, 0.8],
   ],
   build: (T) => [
     [0.3, { say: T.build, who: "host" }, 0.8], ...Array.from({ length: 12 }, (_, i) => [LAID[0] + i * 0.62, click(i), 0.6]),
@@ -825,12 +847,13 @@ const CUES = {
   ],
   floor: (T) => [
     ...RUNS.map((at) => [at, { voices: toot(0) }, 0.7]), ...RUNS.map((at, i) => [at + NEAR, BONK, i ? 0.6 : 0.9]),
-    [1.6, { say: T.close, who: "local" }, 0.9], [4.3, { say: T.tooClose, who: "host" }, 0.8], [DOZE, { voices: [...whistle(0, 1300, 380), ...snore(0.9)] }, 0.8],
-    [10.2, { say: T.lap, who: "host" }, 0.8], [11, CHANCHAN, 0.8],
+    [1.6, { say: T.close, who: "host" }, 0.9], [4.3, { say: T.tooClose, who: "local" }, 0.8], [6.6, { say: T.lap, who: "host" }, 0.8],
+    [DOZE, { voices: [...whistle(0, 1300, 380), ...peep(0.9)] }, 0.8], [10.2, { say: T.again, who: "local", slow: true }, 0.7], [11, CHANCHAN, 0.8],
   ],
   night: (T) => [
-    [HUSH, { say: T.hush, who: "host", slow: true }, 0.5], [2.6, { voices: snore(0) }, 0.6], [REPORT[0], "open", 0.3], ...REPORT.slice(1).map((at) => [at, "select", 0.35]),
-    [SEAL, STAMP, 0.9], [9.4, CHIME, 0.35], [9.4, { say: T.eight, who: "host", slow: true }, 0.45], [10.2, { voices: snore(0) }, 0.7],
+    [HUSH, { say: T.hush, who: "local", slow: true }, 0.5], [2.6, { voices: peep(0) }, 0.6], [REPORT[0], "open", 0.3], ...REPORT.slice(1).map((at) => [at, "select", 0.35]),
+    [SEAL, STAMP, 0.9], [9.4, CHIME, 0.35], [9.4, { say: T.eight, who: "host", slow: true }, 0.45], [10.6, { say: T.atLast, who: "local", slow: true }, 0.5],
+    [SPENT - 0.3, { voices: whistle(0, 1100, 320, 0.6, 0.14) }, 0.8], [SPENT, { voices: snore(0) }, 0.6],
   ],
   cta: () => [[0.1, "evolved", 0.4], [1.3, "pon", 0.5]],
 };
@@ -839,11 +862,11 @@ export const show = makeShow({
   id: "train-watching",
   host: HOST,
   text: TEXT,
-  cast: [SLEEPER],
+  cast: [GROWNUP],
   scenes: [open, wait, board, ride, build, floor, night, ctaScene(8)],
   music: MUSIC,
   cues: CUES,
-  voices: { host: note("G4"), local: note("D4") },
+  voices: { host: note("B4"), local: note("C4") }, // the child pipes, the grown-up hums
   blink: 0.5,
   bar: RED,
   bpm: 120,

@@ -1,9 +1,10 @@
 // "Disco Mochi's Sleep Class: why does a train make you sleepy?" A lesson for the Study tab, made like an episode of
 // Mochi TV (public/shows/): every frame is a pure function of the time. It answers the question the episode
-// "train-watching" leaves open (Cuckoo Mochi and Koala Mochi wait three hours at the crossing for the 10:42 local of
-// the Mochi Line, and when they finally ride one Koala is asleep before the doors close); the fence they waited at is
-// a spot on the map (public/map/spots.js). Disco Mochi teaches, whose parties end at 20:00 sharp so that everyone
-// gets enough sleep; Koala is the example and Cuckoo holds the stopwatch.
+// "train-watching" leaves open (Cuckoo Mochi, the child of that day, waits three hours at the crossing with Koala Mochi
+// for the 10:42 local of the Mochi Line, and when they finally ride one it is asleep before the doors close); the
+// fence they waited at is a spot on the map (public/map/spots.js). Disco Mochi teaches, whose parties end at 20:00
+// sharp so that everyone gets enough sleep; in class the one who sleeps for science is Koala, its best pupil, and
+// Cuckoo, awake this time, holds the stopwatch.
 // Five things, one a scene, each with a board at the bottom that gives the word and one line of what it means, and
 // each checked against its source before it was written (the comment above the topic in topics.js names them):
 //   the "clickety-clack" is the wheels crossing the little gap where two rails meet, and standard rails are one
