@@ -15,11 +15,11 @@ const codeOf = (fn) => { try { fn(); } catch (error) { return error.code; } retu
 
 test("a new pet has met nothing; each thing is met once", () => {
   const state = createSave({ name: "モチ", realNow: START, tz: TZ, intro: true });
-  assert.deepEqual(publicState(state, START, {}).firsts, ["map", "watch", "study", "shop", "plans", "hanamaru"]);
+  assert.deepEqual(publicState(state, START, {}).firsts, ["map", "watch", "study", "shop", "plans", "sns", "hanamaru"]);
   markMet(state, "watch");
   markMet(state, "hanamaru");
   markMet(state, "watch");
-  assert.deepEqual(publicState(state, START, {}).firsts, ["map", "study", "shop", "plans"]);
+  assert.deepEqual(publicState(state, START, {}).firsts, ["map", "study", "shop", "plans", "sns"]);
   assert.equal(codeOf(() => markMet(state, "games")), "invalid");
   // The first outing is kept beside them, but it is the map's to mark and the page is not told of it here.
   markMet(state, "outing");
@@ -27,18 +27,20 @@ test("a new pet has met nothing; each thing is met once", () => {
   assert.ok(!FIRSTS.includes("outing"));
 });
 
-test("a save from before this was kept has met everything but the map, and that too once its pet has been out", () => {
+test("a save from before this was kept has met everything but the map (and もちグラム, which came later), and the map too once its pet has been out", () => {
   const state = createSave({ name: "モチ", realNow: START, tz: TZ });
   delete state.met;
-  assert.deepEqual(publicState(state, START, {}).firsts, ["map"]);
+  assert.deepEqual(publicState(state, START, {}).firsts, ["map", "sns"]);
   assert.equal(metOf(state).outing, false);
   assert.equal(state.met, undefined, "looking does not change the save");
   state.spots = { pond: { n: 1, event: "frog", stars: 4, dayKey: "2026-12-19" } };
-  assert.deepEqual(publicState(state, START, {}).firsts, []);
+  assert.deepEqual(publicState(state, START, {}).firsts, ["sns"]);
   assert.equal(metOf(state).outing, true);
   // Marking one thing keeps what the old save already knew.
   delete state.spots;
   markMet(state, "map");
+  assert.deepEqual(publicState(state, START, {}).firsts, ["sns"]);
+  markMet(state, "sns");
   assert.deepEqual(publicState(state, START, {}).firsts, []);
 });
 
@@ -64,7 +66,7 @@ test("the guide: the apps it leaves out answer a tap, the numbers wait, and its 
   const css = read("styles.css");
   const i18n = read("i18n.js");
   // Every app that is not part of the guide says "later" instead of doing nothing.
-  for (const id of ["map-btn", "shop-btn", "study-btn", "plans-btn"]) {
+  for (const id of ["map-btn", "shop-btn", "study-btn", "plans-btn", "sns-btn"]) {
     const from = app.indexOf(`$("${id}").addEventListener("click"`);
     assert.ok(from > 0, id);
     const handler = app.slice(from, from + 260);
@@ -72,7 +74,7 @@ test("the guide: the apps it leaves out answer a tap, the numbers wait, and its 
     assert.ok(!handler.includes("coach.running()"), `${id} does not go quiet during the guide`);
   }
   assert.match(app, /function openTv\([^)]*\) \{\n[^\n]*\n\s+if \(notYet\(\)\) return;/);
-  assert.match(app, /const LATER_APPS = \{ map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn" \};/);
+  assert.match(app, /const LATER_APPS = \{ map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn", sns: "sns-btn" \};/);
   assert.match(css, /\.action\.later \.action-icon \{ opacity: 0\.55; \}/);
   assert.match(css, /\.action\.is-new::before \{\s+content: "NEW";/);
   assert.match(app, /mark\.hidden = guiding \|\| n <= 0;/, "the icons' numbers wait for the guide to end");
@@ -127,7 +129,7 @@ test("the guide ends with the pet's first outing, and points at よびもどす 
 test("the new words come in both languages, and no line is too long for the bubble", () => {
   const i18n = read("i18n.js");
   const keys = [
-    "coach.later", "coach.done", "coach.notify", "coach.outing", "coach.outing.nudge", "coach.outing.out", "first.map", "first.watch", "first.study", "first.shop", "first.plans", "first.hanamaru",
+    "coach.later", "coach.done", "coach.notify", "coach.outing", "coach.outing.nudge", "coach.outing.out", "first.map", "first.watch", "first.study", "first.shop", "first.plans", "first.sns", "first.hanamaru",
     "help.hanamaru", "help.map", "help.apps", "map.no.tingly", "map.first.hint", "map.first.run", "plans.hello.first",
   ];
   for (const key of keys) {

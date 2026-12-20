@@ -329,7 +329,7 @@ async function order() {
   }
 }
 
-/** The order, packed in its box with the badge peeking out, hops up and flies into よてい, which wiggles as it lands. */
+/** The order, packed in its box with the badge peeking out, hops up and flies into カレンダー, which wiggles as it lands. */
 function flyBox(item, from) {
   const target = $("plans-btn");
   const to = (target.querySelector(".action-icon") || target).getBoundingClientRect();

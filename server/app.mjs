@@ -32,6 +32,7 @@ import { episodeOf } from "../public/shows/feed.js";
 import sharp from "sharp";
 import { cleanSubscription } from "./push.mjs";
 import { markMet, FIRSTS } from "./firsts.mjs";
+import { readSns, likePost } from "./sns.mjs";
 import { pushState, addDevice, removeDevice, collectNotices, wordNotice } from "./notify.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -615,7 +616,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { delta, first, enough, ...kept, state: view(player) });
       }
 
-      // よてい: the calendar (server/plans.mjs, public/plans.js).
+      // カレンダー: the calendar (server/plans.mjs, public/plans.js).
       case "GET /api/plans": {
         const state = requireState(player);
         return send(res, 200, plansView(state, state.sim.t, url.searchParams.get("from"), url.searchParams.get("to")));
@@ -789,6 +790,21 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         const state = requireState(player);
         markDiaryRead(state);
         readTrips(state, state.sim.t); // and the outings that came home (map.mjs)
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
+      }
+
+      // もちグラム (sns.mjs): opening it reads what is out; a heart on a post is kept, or taken off again.
+      case "POST /api/sns/read": {
+        const state = requireState(player);
+        readSns(state, now());
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
+      }
+
+      case "POST /api/sns/like": {
+        const state = requireState(player);
+        likePost(state, body.post, body.on !== false);
         await player.store.save(state);
         return send(res, 200, { state: view(player) });
       }

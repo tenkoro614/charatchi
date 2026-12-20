@@ -1,4 +1,4 @@
-// よてい, the calendar (docs/yotei-spec.md, server/plans.mjs): the player's own plans — adding, editing and deleting
+// カレンダー, the calendar (docs/yotei-spec.md, server/plans.mjs): the player's own plans — adding, editing and deleting
 // them, what is refused, and how the clock settles them.
 import test from "node:test";
 import assert from "node:assert/strict";

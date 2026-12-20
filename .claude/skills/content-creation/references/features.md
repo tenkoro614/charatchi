@@ -71,6 +71,69 @@ between the seller and the job, and **each character sells only one badge in the
 different characters, and nobody reviews more than three badges in all. Each blurb uses a form no other item has
 used (the file's comment lists the forms taken: add yours to that list).
 
+## もちグラム post
+
+もちグラム is the cast's photo app (`public/sns.js`): a feed of square pictures with captions, hashtags, hearts and
+comments. It is where the forty show off to each other, and the one part of the game that is not peaceful.
+
+| File | What goes in |
+|---|---|
+| `public/sns/posts.js` | One entry per post in `POSTS`, in the order they were posted: `id` (starts with the poster's id), `by`, `released`, `place`, `likes`, `caption`, `tags`, `about`, `comments` (`C(by, likes, ja, en, [R(by, ja, en), …])`), `remark` (the pet's, with a face). A character's handle is in `ACCOUNTS`. |
+| `public/sns/pictures.js` | `PICTURES["<post id>"]`: one small function that draws the picture on a 540 × 540 square with the kit at the top of the file. Words in it come through `t(ja, en)`. |
+| `public/cast.js` | What the post newly shows about its poster, and a bond for any two who turn out to be something to each other in a thread. |
+
+**What a post is.** A sparkling life, whether it is true or not. Three kinds, and a batch mixes them:
+
+- a **boast** (じまん): the numbers, the view, the lunch, the followers, the outfit;
+- a **hint** (におわせ): "never mind that there are two cups", "who I watched it with is a secret";
+- a **pose**: the character presenting its own undoing as a selling point ("takers: 0, so the wait is 0 minutes").
+
+**Only that character could have posted it.** Start from its `job`, `hobby`, third trait and `undoing` in
+`public/cast.js`, and from the numbers already written there (31 trailers, 212 sprinkles, 4:00). Test: hand the
+caption to another character unchanged. If it still works, it is not done.
+
+**The comments are where it comes apart**, and they are most of the fun. Two to five under a post, each by a
+different character in its own voice, and the poster only ever replies. Cast them from `BONDS` first:
+
+- the **rival**, who pays a compliment with a hook in it (Flamingo under Peacock: "all mops? That's a compliment");
+- the one who **was there** or knows the secret and says so, kindly or not (Takoyaki: "you were in my queue again");
+- the one who **counts** (Owl reads the small print, Cuckoo the minutes, Lighthouse saw it and says so three times);
+- the **innocent**, who gives the game away without meaning to (Hedgehog: "the new hat suits you, Fox Mochi!");
+- and one who is simply **kind or beside the point**, so the feed is not all needles. About one comment in three.
+
+Give the poster the last word where it has one ("Do not zoom in."). A reply is one line.
+
+**How prickly, and where it stops.** Mounting, backhanded praise, envy of somebody's likes, a subtweet, a feud
+carried from one post's comments into the next: all welcome, and a batch with none of it has missed the point.
+What keeps it fit for small children, and a test of each line:
+
+- The joke is on the one **showing off**, and it is about what they *did* (the sticker, the staging, the time
+  stamp), never what they cannot help (their shape, their season, what they are made of).
+- **Equals only.** A rival answers back; nobody is a victim. No more than two jabs under one post, and no pile-on.
+- **Nobody is hurt, and nothing is wished on anybody.** Envy is funny when it is petty ("One star. (Saved it.)").
+- A **hint at somebody special is always innocent** in the end (the second cup was for the wind).
+- The usual rules hold: no real brands or apps (the app is もちグラム, the tags are made up), no emoji, kana with
+  spaces and digits, natural English.
+
+**The picture shows the evidence.** Whatever the comments point at has to be *in* the picture and easy to see: the
+half-price sticker, the tail, the chest behind the digger. Write `about` first (what it shows, and what is really
+going on) and draw from it. Backdrops: draw one, or use a spot of the map with `spot(g, "<name>")`. A mochi is
+`g.mochi(id, pose, x, feetY, height)` with the poses `idle`, `win`, `attack`, `hurt`, `down`; hats, dark glasses
+and shut eyes are in the kit. Look at it with `/sns/preview.html?only=<post id>` (and `&lang=en`) at once: a picture
+is not done until it has been looked at.
+
+**The pet's `remark`** is what it feels as it looks: wanting the thing, doubting it, a little envy of its own, or
+not getting the joke. First person, one or two short sentences, never a summary of the post.
+
+**In a scene:** the stars post about the scene from their own side (the one who waited three hours posts the
+waiting; the one who slept through it posts a review of the fence post), on the scene's release date, with the
+scene's other characters underneath. A post may use the scene's spot as its backdrop and name it in `place`.
+
+- `--inventory` lists who has posted least and commented least: spread the posts.
+- A character keeps one handle. A second post by the same character continues its story (trailer number 32).
+- `tests/sns.test.mjs` keeps the catalogue's rules (both languages, no emoji, every picture's files exist). A
+  scene's own test should name its posts and check their release date.
+
 ## Game
 
 Only when the input has something to play. The pieces a game touches:
@@ -88,7 +151,8 @@ Make an original game in a familiar genre if that suits; never a copy of a parti
 
 ## Always
 
-- `public/cast.js`: whatever the scene newly shows about a character, and any new bond.
+- `public/cast.js`: whatever the scene newly shows about a character, and any new bond (a thread on もちグラム
+  that makes two characters something to each other counts).
 - `tests/<scene-id>.test.mjs`: the scene's own test.
 - Never commit `.claude/mockups/`, `.claude/worktrees/`, `data/`, `.session-secret`, or temporary entries in
   `.claude/launch.json`.

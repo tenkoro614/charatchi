@@ -53,7 +53,7 @@ test("a role makes a character rest, a walk-on does not", () => {
 
 test("the inventory shows what the game has, and who may still sell a badge", () => {
   const out = run("--inventory");
-  for (const part of ["MOCHI TV:", "CHANNELS", "MAP:", "STUDY:", "フリマ:", "GAMES:"]) assert.ok(out.includes(part), part);
+  for (const part of ["MOCHI TV:", "CHANNELS", "MAP:", "STUDY:", "フリマ:", "もちグラム:", "Posted least", "GAMES:"]) assert.ok(out.includes(part), part);
   for (const episode of FEED.slice(-3)) assert.ok(out.includes(episode.id));
   assert.ok(out.includes("somewhere-field") && out.includes("fuzzy-memory") && out.includes("four-leaf-finder") && out.includes("mochibottle"));
   const free = out.match(/Still free to sell \((\d+) of 40\): (.*)/);

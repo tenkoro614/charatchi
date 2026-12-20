@@ -254,9 +254,11 @@ img { max-width: 100%; }
 .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cocoa); }
 
 /* Actions */
-/* The icons: three rows of four places. The first row has two icons, in the two middle places. */
+/* The icons: three rows of four places. The first row has three icons, moved half a place along so that they
+   stand in the middle. */
 .actions { display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 12px 2px; margin: -8px 0 0; padding: 12px 0 4px; }
-#talk-btn { grid-column: 2; }
+#talk-btn { grid-column: 1; }
+#talk-btn, #feed-btn, #sns-btn { left: calc(50% + 1px); }
 #watch-btn { grid-column: 1; } /* …and the second row starts at the left */
 @media (max-height: 720px) { .actions { gap: 8px 2px; } .actions .action { --tile: 54px; gap: 4px; } .actions .action-icon { font-size: 1.8rem; border-radius: 18px; } }
 #shop-btn .action-icon { background: #ffe9f0; }
@@ -276,6 +278,7 @@ img { max-width: 100%; }
 #diary-btn .action-icon { background: #f1eafc; }
 #watch-btn .action-icon { background: #e3f1fb; }
 #study-btn .action-icon { background: #fde6ec; }
+#sns-btn .action-icon { background: #ffe3f4; }
 #plans-btn .action-icon { background: #fff2cf; }
 /* よてい: a calendar page with today's number on it. */
 .cal-page { position: relative; display: grid; place-items: end center; width: 34px; height: 36px; border: 2.5px solid var(--cocoa); border-radius: 8px; background: #fff; overflow: hidden; }
@@ -1125,6 +1128,57 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 @keyframes hanamaruIn { from { transform: rotate(-50deg) scale(2.6); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .study-hanamaru.big { animation: none; } }
 .study-result { position: relative; }
+
+/* もちグラム: the photo app of the mochi (public/sns.js). One feed in the study sheet's frame: the pet sits under it. */
+.sns .sheet-head h2 { display: flex; align-items: center; gap: 6px; }
+.sns .sheet-head h2 .ic { flex: none; width: 1.35em; height: 1.35em; }
+.sns-body { gap: 10px; padding: 0 0 8px; margin: 0 -16px; scroll-behavior: smooth; }
+.sns-tagline { margin: 0 16px; font-size: 0.78rem; font-weight: 800; color: var(--cocoa-soft); }
+.sns-faces { flex: none; display: flex; gap: 10px; padding: 4px 16px 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-bottom: 2px solid var(--cocoa-faint); }
+.sns-faces::-webkit-scrollbar { display: none; }
+.sns-face { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 62px; padding: 0; border: 0; background: none; font-weight: 800; color: var(--cocoa); }
+.sns-face span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6rem; }
+.sns-avatar { flex: none; width: 40px; height: 40px; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--cream); object-fit: contain; }
+.sns-avatar.small { width: 30px; height: 30px; border-width: 2px; }
+.sns-face .sns-avatar { width: 54px; height: 54px; border-color: var(--cocoa-faint); outline: 2px solid var(--paper); outline-offset: -5px; }
+.sns-face.new .sns-avatar { border-color: var(--pink); box-shadow: 0 0 0 2.5px var(--butter); }
+.sns-feed { display: flex; flex-direction: column; gap: 22px; }
+.sns-post { display: flex; flex-direction: column; gap: 8px; }
+.sns-by { display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+.sns-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.sns-who b { font-size: 0.9rem; }
+.sns-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.68rem; font-weight: 700; color: var(--cocoa-soft); }
+.sns-new { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.66rem; font-weight: 900; letter-spacing: 0.04em; }
+.sns-picture { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-block: 3px solid var(--cocoa); background: var(--cream); overflow: hidden; touch-action: manipulation; }
+.sns-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sns-photo:not([src]) { visibility: hidden; }
+.sns-burst { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }
+.sns-burst .ic { width: 34%; height: 34%; filter: drop-shadow(0 4px 0 rgba(90, 58, 44, 0.25)); }
+.sns-picture.hearted .sns-burst { animation: snsHeart 0.9s ease-out; }
+@keyframes snsHeart { 0% { opacity: 0; transform: scale(0.3); } 18% { opacity: 1; transform: scale(1.15); } 34% { transform: scale(0.95); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
+.sns-bar { display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 0.86rem; }
+.sns-like { display: grid; place-items: center; width: 38px; height: 38px; margin: -4px -4px -4px -6px; padding: 0; border: 0; background: none; }
+.sns-like .ic { width: 28px; height: 28px; }
+.sns-like[aria-pressed="true"] .ic { animation: watchPop 0.22s ease-out; }
+.sns-talk { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; color: var(--cocoa-soft); }
+.sns-talk .ic { width: 20px; height: 20px; }
+.sns-when { margin-left: auto; font-size: 0.72rem; font-weight: 700; color: var(--cocoa-soft); }
+.sns-caption { margin: 0; padding: 0 16px; font-size: 0.9rem; line-height: 1.5; }
+.sns-tag { display: inline-block; font-weight: 800; color: #4d7fb8; }
+.sns-comments { display: flex; flex-direction: column; gap: 8px; margin: 2px 16px 0; padding: 10px 10px; border-radius: 14px; background: var(--cream); list-style: none; }
+.sns-comment { display: flex; align-items: flex-start; gap: 8px; }
+.sns-comment[hidden] { display: none; }
+.sns-says { flex: 1; min-width: 0; }
+.sns-says p { margin: 0; font-size: 0.84rem; line-height: 1.45; }
+.sns-comment-likes { display: inline-flex; align-items: center; gap: 2px; font-size: 0.7rem; font-weight: 800; color: var(--cocoa-soft); }
+.sns-comment-likes .ic { width: 13px; height: 13px; }
+.sns-replies { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 0; padding: 0 0 0 8px; border-left: 3px solid var(--cocoa-faint); list-style: none; }
+.sns-comment.reply .sns-avatar { width: 24px; height: 24px; }
+.sns-more { align-self: flex-start; margin: 0 16px; padding: 4px 0; border: 0; background: none; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); text-decoration: underline; text-underline-offset: 3px; }
+.sns-end { margin: 4px 16px 12px; text-align: center; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); }
+.sns .study-pet { margin-top: 0; }
+[data-motion="reduce"] .sns-picture.hearted .sns-burst, [data-motion="reduce"] .sns-like[aria-pressed="true"] .ic { animation: none; }
+[data-motion="reduce"] .sns-body { scroll-behavior: auto; }
 
 /* No header: the gear sits beside the time; language, Turbo and How to play are inside Settings. */
 .clock { align-items: center; }

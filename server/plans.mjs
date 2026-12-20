@@ -1,4 +1,4 @@
-// よてい: the calendar (docs/yotei-spec.md). Plans are kept in the save as state.plans, oldest first. A plan belongs
+// カレンダー: the calendar (docs/yotei-spec.md). Plans are kept in the save as state.plans, oldest first. A plan belongs
 // to the player (they add, edit and delete it) or to the pet (it makes its own at diary time). Pure rules over the
 // save, like sim.mjs and notify.mjs; app.mjs has the routes. All days and times are in the player's time zone, on
 // the game clock.

@@ -3,12 +3,13 @@
 // Every app tells its number through ONE interface, so a new one is added here and nowhere else:
 //
 //   {
-//     app       the icon it sits on: "feed" | "play" | "watch" | "study" | "diary" | "plans" | "shop" (public/app.js BADGE_ICONS
+//     app       the icon it sits on: "feed" | "play" | "watch" | "study" | "diary" | "plans" | "shop" | "sns" (public/app.js BADGE_APPS
 //               says which button that is)
 //     awake     true: the number is hidden while the pet sleeps, as the app itself is locked then
 //     count     (state, facts) → a whole number, 0 or more. `facts` is what the game already worked out for this
 //               moment (server/sim.mjs badgeFacts): { played: { game: times }, diaryKeys: [the days whose diary can be
-//               read], plansToday: [today's plans, as the calendar shows them], boxes: [the shop's boxes waiting] }
+//               read], plansToday: [today's plans, as the calendar shows them], boxes: [the shop's boxes waiting],
+//               now: the real time (ms) }
 //   }
 //
 // What each one counts:
@@ -23,9 +24,11 @@
 //   plans   today's plans that are still ahead, the player's and the pet's alike; it falls as each one's time passes
 //           or it is kept, and is 0 again by bedtime
 //   shop    the boxes that have arrived and are waiting to be opened (shop.mjs)
+//   sns     the posts of もちグラム that came out since the app was last opened (sns.mjs)
 import { RULES, GAMES } from "./rules.mjs";
 import { SHOW_IDS } from "../public/shows/feed.js";
 import { TOPIC_IDS } from "../public/study/topics.js";
+import { unreadPosts } from "./sns.mjs";
 
 export const BADGES = Object.freeze([
   { app: "feed", awake: true, count: (state) => (state.pet.fullness < RULES.low ? 1 : 0) },
@@ -35,9 +38,10 @@ export const BADGES = Object.freeze([
   { app: "diary", awake: false, count: (state, { diaryKeys, trips }) => diaryKeys.filter((key) => key > (state.diaryRead ?? "")).length + (trips ?? 0) },
   { app: "plans", awake: false, count: (state, { plansToday }) => plansToday.filter((plan) => plan.status === "planned" && plan.kind !== "outing").length },
   { app: "shop", awake: true, count: (state, { boxes }) => boxes?.length ?? 0 },
+  { app: "sns", awake: true, count: (state, { now }) => unreadPosts(state, now) },
 ]);
 
-/** Every app's number: { feed, play, watch, study, diary, plans, shop }. */
+/** Every app's number: { feed, play, watch, study, diary, plans, shop, sns }. */
 export function badgeCounts(state, facts, { asleep = false } = {}) {
   return Object.fromEntries(BADGES.map((b) => [b.app, asleep && b.awake ? 0 : Math.max(0, Math.floor(b.count(state, facts)) || 0)]));
 }

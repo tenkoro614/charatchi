@@ -1,7 +1,7 @@
 // The pet's invitation (docs/yotei-spec.md §6). When the time of something the pet planned to do together has
 // come, a ticket slides up on the home screen: the pet hops and says its line, and the app the plan is about wears
 // a little ticket and bounces. いいよ！ opens that app; あとでね folds the ticket away (it can still be taken up
-// from the app or the calendar). When the plan is kept, the ticket comes back stamped and flies into よてい.
+// from the app or the calendar). When the plan is kept, the ticket comes back stamped and flies into カレンダー.
 // The server says which invitation is open (state.plans.invitation, server/plans.mjs).
 import { api } from "./api.js";
 import { t, local } from "./i18n.js";
