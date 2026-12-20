@@ -1,6 +1,6 @@
 ---
 name: content-creation
-description: Plan and build a connected set of new キャラっち (Charatchi) content from one input of the user's — a memory, a theme, a feeling, a thing kids do ("train watching", "that big field we can never find again", "cassette games"). One scene told across Mochi TV, the map, Study, the フリマ, もちグラム (the cast's photo app) and sometimes a game, proposed first and built as one set. Use this whenever the user asks to add content, make a new episode, video, spot, lesson, badge, game or もちグラム post (SNS post, comments), gives a topic and says "make a plan" / "プラン作って" / "add the content for …", or asks who should star in something — even when they name only one feature. Also holds the cast list and the rules for picking characters.
+description: Plan and build a connected set of new キャラっち (Charatchi) content from one input of the user's — a memory, a theme, a feeling, a thing kids do ("train watching", "that big field we can never find again", "cassette games"). One scene told across Mochi TV, the map, Study, the フリマ, もちグラム (Mochigram, the cast's photo app) and sometimes a game, proposed first and built as one set. Use this whenever the user asks to add content, make a new episode, video, spot, lesson, badge, game or もちグラム post (Mochigram, "SNS post", "add posts", comments under a post), gives a topic and says "make a plan" / "プラン作って" / "add the content for …", or asks who should star in something — even when they name only one feature. Also holds the cast list and the rules for picking characters.
 ---
 
 # Content creation for キャラっち
