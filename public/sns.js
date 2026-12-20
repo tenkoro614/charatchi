@@ -1,4 +1,4 @@
-// キラもち (Kiramochi): the photo app where the mochi of the world show off their sparkling lives
+// もちグラム (Mochigram): the photo app where the mochi of the world show off their sparkling lives
 // (public/sns/posts.js has every post, public/sns/pictures.js draws its picture). The sheet is one feed, newest
 // first: who posted and where, the picture, a heart, the caption and its hashtags, and the comments under it,
 // which is where the showing-off comes apart. The pet sits at the bottom and says how the post in view makes it feel.

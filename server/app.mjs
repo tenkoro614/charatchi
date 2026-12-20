@@ -616,7 +616,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { delta, first, enough, ...kept, state: view(player) });
       }
 
-      // よてい: the calendar (server/plans.mjs, public/plans.js).
+      // カレンダー: the calendar (server/plans.mjs, public/plans.js).
       case "GET /api/plans": {
         const state = requireState(player);
         return send(res, 200, plansView(state, state.sim.t, url.searchParams.get("from"), url.searchParams.get("to")));
@@ -794,7 +794,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { state: view(player) });
       }
 
-      // キラもち (sns.mjs): opening it reads what is out; a heart on a post is kept, or taken off again.
+      // もちグラム (sns.mjs): opening it reads what is out; a heart on a post is kept, or taken off again.
       case "POST /api/sns/read": {
         const state = requireState(player);
         readSns(state, now());

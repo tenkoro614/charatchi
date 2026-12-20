@@ -71,9 +71,9 @@ between the seller and the job, and **each character sells only one badge in the
 different characters, and nobody reviews more than three badges in all. Each blurb uses a form no other item has
 used (the file's comment lists the forms taken: add yours to that list).
 
-## キラもち post
+## もちグラム post
 
-キラもち is the cast's photo app (`public/sns.js`): a feed of square pictures with captions, hashtags, hearts and
+もちグラム is the cast's photo app (`public/sns.js`): a feed of square pictures with captions, hashtags, hearts and
 comments. It is where the forty show off to each other, and the one part of the game that is not peaceful.
 
 | File | What goes in |
@@ -112,7 +112,7 @@ What keeps it fit for small children, and a test of each line:
 - **Equals only.** A rival answers back; nobody is a victim. No more than two jabs under one post, and no pile-on.
 - **Nobody is hurt, and nothing is wished on anybody.** Envy is funny when it is petty ("One star. (Saved it.)").
 - A **hint at somebody special is always innocent** in the end (the second cup was for the wind).
-- The usual rules hold: no real brands or apps (the app is キラもち, the tags are made up), no emoji, kana with
+- The usual rules hold: no real brands or apps (the app is もちグラム, the tags are made up), no emoji, kana with
   spaces and digits, natural English.
 
 **The picture shows the evidence.** Whatever the comments point at has to be *in* the picture and easy to see: the
@@ -151,7 +151,7 @@ Make an original game in a familiar genre if that suits; never a copy of a parti
 
 ## Always
 
-- `public/cast.js`: whatever the scene newly shows about a character, and any new bond (a thread on キラもち
+- `public/cast.js`: whatever the scene newly shows about a character, and any new bond (a thread on もちグラム
   that makes two characters something to each other counts).
 - `tests/<scene-id>.test.mjs`: the scene's own test.
 - Never commit `.claude/mockups/`, `.claude/worktrees/`, `data/`, `.session-secret`, or temporary entries in

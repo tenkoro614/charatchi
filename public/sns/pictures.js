@@ -1,4 +1,4 @@
-// キラもち: the picture of every post (public/sns/posts.js), by the post's id. A picture is one small function that
+// もちグラム: the picture of every post (public/sns/posts.js), by the post's id. A picture is one small function that
 // draws on a 540 × 540 square with the pen of the shows (public/shows/stage.js): a backdrop (drawn here, or a spot of
 // the map), the mochi of the cast in one of their five pictures (idle, win, attack, hurt, down), and the one detail
 // the comments under the post are about (the half-price sticker, the tail, the second cup). That detail has to be

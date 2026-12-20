@@ -42,7 +42,7 @@ test("ゲーム, どうが and べんきょう count what has not been played, s
   assert.deepEqual([some.play, some.watch, some.study], [GAMES.length - 2, SHOW_IDS.length - 1, TOPIC_IDS.length - 1], "a failed exam still counts");
 });
 
-test("にっき counts the days not read yet, and よてい today's plans still ahead", () => {
+test("にっき counts the days not read yet, and カレンダー today's plans still ahead", () => {
   const diaryKeys = ["2026-11-26", "2026-11-27", "2026-11-28"];
   assert.equal(badgeCounts(save(), facts({ diaryKeys })).diary, 3);
   assert.equal(badgeCounts(save({ diaryRead: "2026-11-27" }), facts({ diaryKeys })).diary, 1);

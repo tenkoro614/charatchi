@@ -57,7 +57,7 @@ export function collectNotices(state, realNow) {
   const away = realNow - state.clock.seen > AWAY_MS;
   const notices = [];
 
-  // よてい: a reminder from the calendar (plans.mjs). Said once whether or not the player is here to be told.
+  // カレンダー: a reminder from the calendar (plans.mjs). Said once whether or not the player is here to be told.
   const plan = planNotice(state, state.sim.t, { send: away });
   if (plan) notices.push(plan);
   // おかいもの: a box arrived (shop.mjs). Said once.

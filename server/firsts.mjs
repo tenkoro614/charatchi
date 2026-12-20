@@ -17,7 +17,7 @@ export const FIRSTS = Object.freeze(["map", "watch", "study", "shop", "plans", "
 
 /**
  * What this player has met. A save from before this was kept has met everything but the map, and the map and the
- * first outing too if its pet has already been out. キラもち came later than the rest: nobody has met it until they
+ * first outing too if its pet has already been out. もちグラム came later than the rest: nobody has met it until they
  * open it, whatever their save says of the others.
  */
 export function metOf(state) {

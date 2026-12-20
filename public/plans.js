@@ -1,4 +1,4 @@
-// よてい: the calendar (docs/yotei-spec.md). A month to look at, the plans of the day that is picked, and a form to
+// カレンダー: the calendar (docs/yotei-spec.md). A month to look at, the plans of the day that is picked, and a form to
 // add one or change one. The server keeps the plans and settles them as the clock passes (server/plans.mjs,
 // GET /api/plans, POST /api/plans, /api/plans/edit, /api/plans/delete). The pet sits at the bottom and says what
 // it thinks.

@@ -27,7 +27,7 @@ test("a new pet has met nothing; each thing is met once", () => {
   assert.ok(!FIRSTS.includes("outing"));
 });
 
-test("a save from before this was kept has met everything but the map (and キラもち, which came later), and the map too once its pet has been out", () => {
+test("a save from before this was kept has met everything but the map (and もちグラム, which came later), and the map too once its pet has been out", () => {
   const state = createSave({ name: "モチ", realNow: START, tz: TZ });
   delete state.met;
   assert.deepEqual(publicState(state, START, {}).firsts, ["map", "sns"]);

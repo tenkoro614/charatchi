@@ -795,7 +795,7 @@ function speakOfFirsts() {
   replay($(LATER_APPS[app]), "attention-once");
 }
 
-/** よてい on the home screen: the icon shows today's date. */
+/** カレンダー on the home screen: the icon shows today's date. */
 function renderPlans() {
   const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
   $("plans-daynum").textContent = String(dayNum);
@@ -2393,7 +2393,7 @@ function bindUi() {
     meet("study");
     openStudy();
   });
-  // キラもち: the photo app of the mochi (sns.js)
+  // もちグラム: the photo app of the mochi (sns.js)
   $("sns-btn").addEventListener("click", () => {
     if (!state?.pet || state.pet.asleep || busy) return;
     if (notYet()) return;

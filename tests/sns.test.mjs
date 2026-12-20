@@ -1,4 +1,4 @@
-// キラもち (public/sns.js, public/sns/posts.js, public/sns/pictures.js, server/sns.mjs): the photo app where the
+// もちグラム (public/sns.js, public/sns/posts.js, public/sns/pictures.js, server/sns.mjs): the photo app where the
 // cast show off. The catalogue keeps its own rules, every post has a picture that can be drawn, and the save keeps
 // the day the app was last opened and the hearts given.
 import test from "node:test";
@@ -95,7 +95,7 @@ test("the words: both languages everywhere, kana with spaces for small readers, 
   for (const handle of Object.values(ACCOUNTS)) assert.doesNotMatch(handle, brands);
   // Everybody is called what Mochi TV calls them.
   const names = new Set(Object.values(MOCHI).map((name) => name.ja));
-  for (const post of POSTS) for (const [where, words] of wordsOf(post)) for (const [name] of words.ja.matchAll(/[ァ-ヶー]+もち|[ぁ-ん]{2,}もち/gu)) assert.ok(names.has(name) || name.endsWith("キラもち") || !/もち$/.test(name), `${post.id} ${where}: ${name}`);
+  for (const post of POSTS) for (const [where, words] of wordsOf(post)) for (const [name] of words.ja.matchAll(/[ァ-ヶー]+もち|[ぁ-ん]{2,}もち/gu)) assert.ok(names.has(name), `${post.id} ${where}: ${name}`);
 });
 
 test("it is not all peace: rivals turn up under each other's posts, and somebody always counts", () => {
@@ -195,8 +195,8 @@ test("the page: an icon with its number, a sheet with the pet in it, and words i
   const app = read("app.js");
   const i18n = read("i18n.js");
   for (const id of ["sns-btn", "badge-sns", "sns-dialog", "sns-title", "sns-close", "sns-body", "sns-char", "sns-bubble"]) assert.match(html, new RegExp(`id="${id}"`), id);
-  assert.match(html, /<use href="\/assets\/icons\.svg#kira"\/>/);
-  assert.match(read("assets/icons.svg"), /<symbol id="kira" /, "its icon is drawn");
+  assert.match(html, /<use href="\/assets\/icons\.svg#gram"\/>/);
+  assert.match(read("assets/icons.svg"), /<symbol id="gram" /, "its icon is drawn");
   const from = app.indexOf('$("sns-btn").addEventListener("click"');
   const handler = app.slice(from, from + 260);
   assert.match(handler, /state\.pet\.asleep \|\| busy\) return;\n\s+if \(notYet\(\)\) return;/, "it waits for the guide, and for the pet to be awake");

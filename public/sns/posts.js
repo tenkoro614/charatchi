@@ -1,4 +1,4 @@
-// キラもち (Kiramochi): the photo app where the mochi of the world show off their sparkling lives. Words only, no
+// もちグラム (Mochigram): the photo app where the mochi of the world show off their sparkling lives. Words only, no
 // drawing (the pictures are in public/sns/pictures.js, by the post's id), so the server reads this file too
 // (the number on the app's icon) and the tests check it.
 //

@@ -760,13 +760,13 @@ export function publicState(state, realNow, providers) {
       .map((j) => ({ id: j.id, kind: j.kind ?? "night", dayKey: j.dayKey, status: j.status, step: j.step, error: j.error ?? null })),
     events: state.events.slice(-20),
     chat: state.chat.slice(-40),
-    // よてい: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
+    // カレンダー: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
     plans: { ...plans, push: state.push?.plans !== false },
     // おかいもの: the wallet, the boxes waiting, what is on the way, what is worn, out, and beside the bed (shop.mjs).
     shop,
     // マップ: the trip the pet is on, the one it just came home from, where it has been (map.mjs).
     map: mapView(state, now),
-    // キラもち: the day it was last opened and the posts the player gave a heart (sns.mjs).
+    // もちグラム: the day it was last opened and the posts the player gave a heart (sns.mjs).
     sns: snsView(state),
     // The number each app's icon wears (badges.mjs).
     // The games this player has never played: their cards wear a red dot (public/app.js renderGameCards).

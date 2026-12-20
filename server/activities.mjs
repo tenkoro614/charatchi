@@ -182,7 +182,7 @@ const study = {
 
 // ---------------------------------------------------------------- the calendar
 
-// よてい (plans.mjs). The calendar has its own sheet, so it shows no cards among the memories (`memories: false`);
+// カレンダー (plans.mjs). The calendar has its own sheet, so it shows no cards among the memories (`memories: false`);
 // the pet knows what is planned, by whom, and may look forward to it or ask how it went.
 const plans = {
   id: "plans",

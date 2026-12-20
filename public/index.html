@@ -135,12 +135,12 @@
           <button type="button" class="icon-btn small" id="chat-close" data-i18n-attr="aria-label:chat.close"><span aria-hidden="true">✕</span></button>
         </form>
 
-        <!-- The apps, as on a phone's home screen, in three rows: おはなし ごはん キラもち in the middle of the first,
-             then どうが ゲーム マップ フリマ, then べんきょう よてい おもいで せってい. -->
+        <!-- The apps, as on a phone's home screen, in three rows: おはなし ごはん もちグラム in the middle of the first,
+             then どうが ゲーム マップ フリマ, then べんきょう カレンダー おもいで せってい. -->
         <nav class="actions" id="actions">
             <button type="button" class="action" id="talk-btn"><span class="action-icon" aria-hidden="true">💬</span><span data-i18n="action.talk">おはなし</span></button>
             <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span><span class="count" id="badge-feed" aria-hidden="true" hidden></span></button>
-            <button type="button" class="action" id="sns-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#kira"/></svg></span><span data-i18n="action.sns">キラもち</span><span class="count" id="badge-sns" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="sns-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#gram"/></svg></span><span data-i18n="action.sns">もちグラム</span><span class="count" id="badge-sns" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">どうが</span><span class="count" id="badge-watch" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">ゲーム</span><span class="count" id="badge-play" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="map-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><span data-i18n="action.map">マップ</span></button>
@@ -330,10 +330,10 @@
     <div class="fx-stage" id="study-fx"></div>
   </dialog>
 
-  <!-- キラもち: the photo app of the mochi (public/sns.js) -->
+  <!-- もちグラム: the photo app of the mochi (public/sns.js) -->
   <dialog class="sheet tall study sns" id="sns-dialog" aria-labelledby="sns-title">
     <div class="sheet-head">
-      <h2 id="sns-title"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#kira"/></svg> <span data-i18n="sns.title">キラもち</span></h2>
+      <h2 id="sns-title"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#gram"/></svg> <span data-i18n="sns.title">もちグラム</span></h2>
       <button type="button" class="icon-btn small" id="sns-close" data-i18n-attr="aria-label:common.close">✕</button>
     </div>
     <div class="study-body sns-body" id="sns-body"></div>
@@ -345,7 +345,7 @@
 
   <dialog class="sheet tall plans" id="plans-dialog" aria-labelledby="plans-title">
     <div class="sheet-head">
-      <h2 id="plans-title" data-i18n="plans.title">よてい</h2>
+      <h2 id="plans-title" data-i18n="plans.title">カレンダー</h2>
       <button type="button" class="icon-btn small" id="plans-close" data-i18n-attr="aria-label:common.close">✕</button>
     </div>
     <div class="plans-body">

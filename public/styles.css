@@ -1129,7 +1129,7 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 @media (prefers-reduced-motion: reduce) { .study-hanamaru.big { animation: none; } }
 .study-result { position: relative; }
 
-/* キラもち: the photo app of the mochi (public/sns.js). One feed in the study sheet's frame: the pet sits under it. */
+/* もちグラム: the photo app of the mochi (public/sns.js). One feed in the study sheet's frame: the pet sits under it. */
 .sns .sheet-head h2 { display: flex; align-items: center; gap: 6px; }
 .sns .sheet-head h2 .ic { flex: none; width: 1.35em; height: 1.35em; }
 .sns-body { gap: 10px; padding: 0 0 8px; margin: 0 -16px; scroll-behavior: smooth; }

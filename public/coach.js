@@ -1,7 +1,7 @@
 // The first minutes with a new pet. The pet itself asks for things, one at a time: pat me, feed me a photo,
 // play with me, talk to me. Its first photo makes it evolve while the player is still there, and only then
 // does it explain the nightly diary and ask a guest to save it with Google. The apps it does not ask for
-// (どうが, べんきょう, フリマ, よてい) wait until it is done, and it brings them up afterwards, a little at a
+// (どうが, もちグラム, べんきょう, フリマ, カレンダー) wait until it is done, and it brings them up afterwards, a little at a
 // time (public/app.js renderFirsts, speakOfFirsts). The last thing it asks for is its first outing on the map:
 // it points at the map, and once it is out, at よびもどす, so nobody has to wait for it (waiting works too).
 // With everything done, and only where the browser offers it (Android), it asks to be put on the home screen

@@ -24,7 +24,7 @@
 //   plans   today's plans that are still ahead, the player's and the pet's alike; it falls as each one's time passes
 //           or it is kept, and is 0 again by bedtime
 //   shop    the boxes that have arrived and are waiting to be opened (shop.mjs)
-//   sns     the posts of キラもち that came out since the app was last opened (sns.mjs)
+//   sns     the posts of もちグラム that came out since the app was last opened (sns.mjs)
 import { RULES, GAMES } from "./rules.mjs";
 import { SHOW_IDS } from "../public/shows/feed.js";
 import { TOPIC_IDS } from "../public/study/topics.js";

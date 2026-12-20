@@ -1,4 +1,4 @@
-// キラもち (Kiramochi): the photo app where the mochi of the world show off (public/sns/posts.js has every post).
+// もちグラム (Mochigram): the photo app where the mochi of the world show off (public/sns/posts.js has every post).
 // The posts are the same for everybody and nobody's likes are shared, so the save keeps only what this player did:
 //
 //   state.sns = {

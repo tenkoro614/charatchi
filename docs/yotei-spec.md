@@ -1,4 +1,4 @@
-# よてい (Calendar) — full specification
+# カレンダー (Calendar, first called よてい) — full specification
 
 Status: full spec, draft 3. Nothing is built yet. Sections marked **(default)** use my recommendation for a question the product owner has not answered; they are listed again in §16.
 
@@ -119,7 +119,7 @@ A plan's status changes only in these ways. `sync` is the existing per-request a
 
 ### 4.1 Home screen
 
-- New app icon **よてい** in `#actions`, after にっき, before せってい. Id `plans-btn`. Its tile shows a drawn calendar page with **today's day number** as live text in the tile (not an image). Tile colour `#fff2cf`.
+- New app icon **カレンダー** (called よてい at first) in `#actions`, after にっき, before せってい. Id `plans-btn`. Its tile shows a drawn calendar page with **today's day number** as live text in the tile (not an image). Tile colour `#fff2cf`.
 - A dot (`.dot`, as the にっき icon has) when a plan of today is still `planned` and its time is ahead.
 - A ticket badge when a pet invitation is open (§6.2). The badge wins over the dot.
 - Locked while the pet sleeps? **No** — the calendar can be opened at any time; only the pet's reactions are silent at night.
@@ -132,7 +132,7 @@ A plan's status changes only in these ways. `sync` is the existing per-request a
 
 `<dialog class="sheet tall plans" id="plans-dialog">`, opened by `plans-btn`, built by a new module `public/plans.js` (as `study.js` builds the study sheet).
 
-**Header:** title よてい, close button. No back button (one screen; forms are a nested sheet).
+**Header:** title カレンダー, close button. No back button (one screen; forms are a nested sheet).
 
 **Month grid**
 

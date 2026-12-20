@@ -8,7 +8,7 @@
 //   node .claude/skills/content-creation/scripts/pick-cast.mjs train sleepy    only who matches a word, same order
 //   node .claude/skills/content-creation/scripts/pick-cast.mjs --brief koala cuckoo   the full settings of the ones named
 //   node .claude/skills/content-creation/scripts/pick-cast.mjs --inventory     what the game already has, feature by feature
-//                                                                           (キラもち too: who has posted and commented least)
+//                                                                           (もちグラム too: who has posted and commented least)
 //   node .claude/skills/content-creation/scripts/pick-cast.mjs --list          the cast list as Markdown (references/cast.md)
 //
 // It does not choose for you: fit comes first, and only a writer can judge fit (SKILL.md, "Picking the characters").
@@ -113,10 +113,10 @@ if (args[0] === "--brief") {
   console.log(`  Still free to sell (${free.length} of ${CAST_IDS.length}): ${free.join(", ")}`);
   const full = CAST_IDS.filter((id) => usage[id].badgeReviews >= MAX_BADGE_REVIEWS);
   console.log(`  Cannot review another badge (${MAX_BADGE_REVIEWS} written): ${full.join(", ") || "nobody"}`);
-  // キラもち: who has posted, and who has had least to say. A comment is a walk-on: it makes nobody rest.
+  // もちグラム: who has posted, and who has had least to say. A comment is a walk-on: it makes nobody rest.
   const posted = Object.fromEntries(CAST_IDS.map((id) => [id, POSTS.filter((post) => post.by === id).length]));
   const said = Object.fromEntries(CAST_IDS.map((id) => [id, POSTS.reduce((n, post) => n + post.comments.filter((c) => c.by === id).length, 0)]));
-  console.log(`\nキラもち: ${POSTS.length} posts (each one is what only its poster would post; the comments are where it comes apart). The latest 5:`);
+  console.log(`\nもちグラム: ${POSTS.length} posts (each one is what only its poster would post; the comments are where it comes apart). The latest 5:`);
   for (const post of POSTS.slice(-5)) console.log(`  ${post.released}  ${post.id.padEnd(22)} by ${post.by.padEnd(10)} comments: ${post.comments.map((c) => c.by).join(", ")}`);
   const least = Math.min(...Object.values(posted));
   console.log(`  Posted least (${least} each): ${CAST_IDS.filter((id) => posted[id] === least).join(", ")}`);

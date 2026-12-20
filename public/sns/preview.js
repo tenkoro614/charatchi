@@ -1,4 +1,4 @@
-// Every picture of キラもち on one sheet (?lang=en for English, ?only=<post id> for one of them, big).
+// Every picture of もちグラム on one sheet (?lang=en for English, ?only=<post id> for one of them, big).
 import { POSTS } from "./posts.js";
 import { SIZE, paint, loadPictures } from "./pictures.js";
 
@@ -14,4 +14,4 @@ for (const post of posts) {
   figure.append(canvas, Object.assign(document.createElement("figcaption"), { textContent: `${post.id} — ${post.about}` }));
   document.getElementById("sheet").append(figure);
 }
-document.title = `Kiramochi pictures (${posts.length})`;
+document.title = `Mochigram pictures (${posts.length})`;

@@ -6,7 +6,7 @@
 // new about a character, add it here in the same change, so the next piece of content agrees with it.
 //
 // The badges they list at the フリマ are in its catalogue (public/shop/items.js: `maker`, `blurb`, `reviews`): keep the two in step.
-// Everybody has an account on キラもち, the photo app where they show off to each other (public/sns/posts.js: `ACCOUNTS`
+// Everybody has an account on もちグラム, the photo app where they show off to each other (public/sns/posts.js: `ACCOUNTS`
 // and every post). That is where they are vain, envious and petty with one another; what they are is still this file.
 //
 // Every character is told the same way (`profileOf(id)`):
@@ -36,7 +36,7 @@ const PEOPLE = {
   // ------------------------------------------------------------------ the ten fighters
   mochi: P("Japan; a plain white rice cake", ["earnest", "gullible", "a polite sore loser"],
     "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Mochi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat, red randoseru): the puddles and the pants, the cassette game that would only start two millimetres crooked, and the one afternoon in a field so big it had no end, which nobody can find again (on Mochi's cork board it is stamped UNSOLVED: Mochi remembers no river and three trees).",
-    "Connecting unrelated facts with red string on a cork board (current theory: the moon is a very far mochi). Its posts on キラもち get exactly 12 likes, every time, which it takes for somebody's plot.",
+    "Connecting unrelated facts with red string on a cork board (current theory: the moon is a very far mochi). Its posts on もちグラム get exactly 12 likes, every time, which it takes for somebody's plot.",
     ["plain white rice", "the exact middle seat", "instruction manuals, read to the end"],
     "Any choice with more than two options.",
     N("まじめで だまされやすい、ふつうの しろもち。「しんじつ」を おいかけるが、こたえは だいたい てんき。", "An earnest, gullible, perfectly plain mochi. It chases 'the truth'; the answer is usually the weather."),
@@ -259,7 +259,7 @@ const PEOPLE = {
     N("なつに あおうね！（あえない）", "See you in summer! (It won't.)")),
   sakura: P("Japan; a cherry branch in full bloom", ["lovely", "theatrical", "famous for two weeks a year"],
     "Seasonal celebrity: works two weeks every spring and spends the other fifty giving interviews about it. Weaves crowns of white clover, which wilt in three hours and so are 'even more fleeting than me'.",
-    "Farewell speeches. It has given one every April and has come back every year. Each winter it announces on キラもち that next spring is its last (in 2026, for the 12th time; Owl keeps the record).",
+    "Farewell speeches. It has given one every April and has come back every year. Each winter it announces on もちグラム that next spring is its last (in 2026, for the 12th time; Owl keeps the record).",
     ["picnics held underneath it", "a light breeze", "a good last scene"],
     "A strong wind. Also any plan after April.",
     N("1ねんに 2しゅうかん だけ はたらく スター。まいとし「さようなら」を いって、まいとし もどって くる。", "A star that works two weeks a year, says goodbye every April, and comes back every spring."),
@@ -385,7 +385,7 @@ export const BONDS = Object.freeze([
   ["volcano", "snowman", "Pen friends who can never visit.", "Every letter from Volcano arrives steamed open. Replies on ice."],
   ["sakura", "sunflower", "Seasonal rivals who have never met and share the same fans.", "Has heard spring is 'nice, but short'."],
   ["sunflower", "mushroom", "Wants sun every day.", "Wants rain every day. They are polite about the weather and never agree on it."],
-  // What they turned out to be to each other on キラもち (public/sns/posts.js)
+  // What they turned out to be to each other on もちグラム (public/sns/posts.js)
   ["rocket", "cuckoo", "Says seven minutes is a rounding error.", "Times Rocket's 'up at 4:00' posts to the minute. The last one was posted at 4:07."],
   ["rocket", "volcano", "Was only trying to help, and was in a hurry.", "Gets one degree hotter before Rocket has finished typing 'calm down'."],
   ["mochi", "pyramid", "Is sure the triangle is an arrow pointing at something.", "Calls Mochi 'child' and gives the answer every time: it is the weather."],

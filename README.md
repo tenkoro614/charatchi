@@ -73,7 +73,7 @@ created through the API without `intro: true`, and pets started over, skip it. W
 evolve tonight instead.
 
 The guide asks for one thing at a time, so everything else waits. While it runs, the apps it does not ask for
-(どうが, キラもち, べんきょう, フリマ, よてい, and マップ until the last step) are pale and answer a tap with "that's for
+(どうが, もちグラム, べんきょう, フリマ, カレンダー, and マップ until the last step) are pale and answer a tap with "that's for
 later", and the icons wear no numbers. The guide's bar (how far it has got, the answer to what the pet asks, the way
 out) lies over the app icons, see-through, and slides clear of the one the guide is pointing at; the icons under it
 show through and wait: above the pet there is only room for its words. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
@@ -158,7 +158,7 @@ tests/    sim, images, server (API with fake Claude/fal, login isolation), guest
 public/shows/  stage.js (the drawing kit for animated episodes) · trip.js (what the episodes of "Pizza Mochi's World
           Trip" share) · japan-company.js · usa-day.js · uk-day.js (the episodes) · preview.html
           feed.js (Mochi TV: titles, the pet's reactions, the world's comments) · ../watch.js (the phone that plays them)
-public/sns/    posts.js (キラもち: every post, its comments, the pet's remark) · pictures.js (each post's picture, drawn
+public/sns/    posts.js (もちグラム: every post, its comments, the pet's remark) · pictures.js (each post's picture, drawn
           in code) · preview.html (all the pictures on one sheet) · ../sns.js (the app) · server/sns.mjs (what is kept)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
@@ -427,7 +427,7 @@ has played. A new game needs its line in `GAME_RELEASED` (a test checks every ga
 - The store is one file per episode held in memory, which fits the single server instance `deploy.sh` runs. More
   instances would need a database.
 
-## キラもち
+## もちグラム
 
 The cast's photo app (`public/sns.js`), next to ごはん on the home screen: a feed of square pictures with captions,
 hashtags, hearts and comments, in which the forty predefined mochi show off to each other. It is the one part of
