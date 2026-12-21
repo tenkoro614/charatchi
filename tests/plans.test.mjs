@@ -168,7 +168,7 @@ test("a plan's reminder is pushed once, at its time or 30 minutes before, to a p
 
   // In words, per language, with the sheet a tap opens.
   const ja = wordNotice({ kind: "planSoon", title: "ピアノ", time: "18:00", early: true }, state, "ja").message;
-  assert.deepEqual([ja.title, ja.body, ja.tag, ja.open], ["モチより：もうすぐ よていだよ", "あと 30ぷんで「ピアノ」だよ。", "plan", "plans"]);
+  assert.deepEqual([ja.title, ja.body, ja.tag, ja.open], ["モチより：もうすぐ 予定だよ", "あと 30分で「ピアノ」だよ。", "plan", "plans"]);
   assert.match(wordNotice({ kind: "planSoon", title: "Piano", time: "18:00", early: false }, state, "en").message.body, /time for “Piano”/);
   assert.equal(wordNotice({ kind: "bored" }, state, "ja").message.open, undefined);
 
@@ -207,8 +207,8 @@ test("nothing is said at night: an early plan is announced the evening before, a
   state.sim.t = at(2026, 11, 29, 7, 1);
   assert.deepEqual(kinds(state, away), [{ kind: "planMorning", title: "えんそく", count: 2 }]);
   assert.deepEqual(kinds(state, away), [], "once a morning");
-  assert.equal(wordNotice({ kind: "planMorning", title: "えんそく", count: 2 }, state, "ja").message.body, "きょうは よていが 2つ あるよ。まずは「えんそく」。");
-  assert.equal(wordNotice({ kind: "planMorning", title: "えんそく", count: 1 }, state, "ja").message.body, "きょうは「えんそく」の ひ！");
+  assert.equal(wordNotice({ kind: "planMorning", title: "えんそく", count: 2 }, state, "ja").message.body, "今日は 予定が 2つ あるよ。まずは「えんそく」。");
+  assert.equal(wordNotice({ kind: "planMorning", title: "えんそく", count: 1 }, state, "ja").message.body, "今日は「えんそく」の 日！");
   state.sim.t = at(2026, 11, 30, 7, 1);
   assert.deepEqual(kinds(state, away), [], "a morning with nothing planned says nothing");
 });

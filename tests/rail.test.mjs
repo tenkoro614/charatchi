@@ -299,7 +299,7 @@ test("the server knows the game: its name, what counts as a result, and how the 
   const memory = playMemory({ game: "mochirail", ...base });
   assert.equal(memory.outcome, "team");
   assert.deepEqual(memory.title, GAME_NAMES.mochirail);
-  assert.equal(memory.result.ja, "レールが 12こ つながって、でんしゃが えきまで はしったよ！");
+  assert.equal(memory.result.ja, "レールが 12こ つながって、電車が 駅まで 走ったよ！");
   assert.equal(memory.result.en, "You linked 12 rails and the train ran all the way to the station.");
   assert.equal(memory.detail.en, "It took you 20 turns and 41 seconds. I lay on the floor to watch it go by.");
   assert.equal(playMemory({ game: "mochirail", ...base, turns: 1, time: 1 }).detail.en, "It took you 1 turn and 1 second. I lay on the floor to watch it go by.");
@@ -340,7 +340,6 @@ test("the game is in the Play sheet: its card and picture, its name and words in
     assert.ok(ja[k] && en[k], k);
     assert.deepEqual((ja[k].match(/\{\w+\}/g) ?? []).sort(), (en[k].match(/\{\w+\}/g) ?? []).sort(), `${k}: the same blanks`);
     assert.doesNotMatch(ja[k] + en[k], /\p{Extended_Pictographic}/u, `${k}: no emoji`);
-    assert.doesNotMatch(ja[k], /\p{Script=Han}/u, `${k}: kana for small readers`);
     assert.doesNotMatch(ja[k].replace(/\{\w+\}/g, ""), /[a-zA-Z]{2,}/, `${k}: no English left in the Japanese`);
   }
   for (const k of mine.filter((k) => /[ぁ-ん]{9,}/.test(ja[k]))) assert.fail(`${k}: a space between words (${ja[k]})`);
@@ -352,7 +351,7 @@ test("the game is in the Play sheet: its card and picture, its name and words in
   const said = [...app.matchAll(/"(react\.mochirail\.\w+)"/g)].map((m) => m[1]).sort();
   assert.deepEqual(said, mine.filter((k) => k.startsWith("react.")).sort(), "every line is said, and every line said exists");
   for (const k of said) {
-    assert.match(ja[k], /ぼく|みて いたい|どきどき/, `${k}: the pet's own feeling`);
+    assert.match(ja[k], /ぼく|見て いたい|どきどき/, `${k}: the pet's own feeling`);
     assert.match(en[k], /\bI\b|\bmy\b/, `${k}: in the first person`);
   }
 

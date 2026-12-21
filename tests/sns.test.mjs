@@ -69,7 +69,7 @@ test("every post is told the same way: a poster, a day, a caption, hashtags, com
   assert.equal(postOf("nope"), null);
 });
 
-test("the words: both languages everywhere, kana with spaces for small readers, no emoji, no real names", () => {
+test("the words: both languages everywhere, everyday kanji with spaces, no emoji, no real names", () => {
   const brands = /instagram|insta\b|tiktok|youtube|twitter|facebook|snapchat|threads|インスタ|ティックトック|ユーチューブ|ツイッター|プラレール/i;
   for (const post of POSTS) {
     for (const [where, words] of wordsOf(post)) {
@@ -79,8 +79,6 @@ test("the words: both languages everywhere, kana with spaces for small readers, 
         assert.doesNotMatch(text, /\p{Extended_Pictographic}/u, `${label}: no emoji`);
         assert.doesNotMatch(text, brands, `${label}: nothing real`);
       }
-      assert.doesNotMatch(words.ja, /\p{Script=Han}/u, `${label}: no kanji`);
-      assert.doesNotMatch(words.ja, /[一二三四五六七八九十]/u, `${label}: digits for numbers`);
       assert.doesNotMatch(words.en, /[\u3040-\u30ff]/u, `${label}: the English is English`);
     }
     // Hashtags: Japanese ones are words with spaces (the page closes them up), English ones a single word.

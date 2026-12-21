@@ -571,7 +571,7 @@ test("the player is told once that the pet is home, and not after calling it bac
   const notices = collectNotices(state, state.clock.seen + AWAY_MS + 1);
   assert.deepEqual(notices.map((n) => n.kind), ["tripBack"]);
   const { message } = wordNotice(notices[0], state, "ja");
-  assert.match(message.title, /モチが かえってきたよ/);
+  assert.match(message.title, /モチが 帰ってきたよ/);
   assert.match(message.body, /ぶらぶら こうえん/);
   assert.match(wordNotice(notices[0], state, "en").message.body, /Dilly-Dally Park/);
   assert.deepEqual(collectNotices(state, state.clock.seen + AWAY_MS + 2), []);

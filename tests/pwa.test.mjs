@@ -266,7 +266,7 @@ test("the pet asks to be put on the home screen as the very last thing of its in
     }
   }
   for (const key of ["coach.install", "coach.install.laterLine", "coach.installed"]) assert.ok([...dictionaries.ja[key]].length <= 60, `${key} fits the bubble`);
-  assert.match(dictionaries.ja["coach.install"], /ホームがめん/);
+  assert.match(dictionaries.ja["coach.install"], /ホーム画面/);
   assert.match(dictionaries.en["coach.install"], /home screen/);
 
   // The server does not know the step, which is why the page never sends it.

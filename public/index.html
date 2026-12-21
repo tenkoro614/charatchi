@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>キャラっち — おもいでを食べて そだつ、ふしぎな ともだち</title>
-  <meta name="description" content="写真（おもいで）をごはんにして育てる、ウェブのバーチャルペット。まいばん日記を書いて、ねているあいだに あなただけの すがたに しんかします。A virtual pet that eats your photo memories, writes a diary every night, and evolves while you sleep.">
+  <title>キャラっち — おもいでを食べて 育つ、ふしぎな 友だち</title>
+  <meta name="description" content="写真（おもいで）をごはんにして育てる、ウェブのバーチャルペット。毎晩日記を書いて、ねているあいだに あなただけの 姿に しんかします。A virtual pet that eats your photo memories, writes a diary every night, and evolves while you sleep.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="キャラっち Charatchi">
-  <meta property="og:title" content="キャラっち — おもいでを食べて そだつ、ふしぎな ともだち">
-  <meta property="og:description" content="写真をあげると「おもいで」を食べて、ねているあいだに あなただけの すがたに しんか。A little friend that grows by eating your photo memories.">
+  <meta property="og:title" content="キャラっち — おもいでを食べて 育つ、ふしぎな 友だち">
+  <meta property="og:description" content="写真をあげると「おもいで」を食べて、ねているあいだに あなただけの 姿に しんか。A little friend that grows by eating your photo memories.">
   <meta property="og:url" content="https://charatchi.web.app/">
   <meta property="og:image" content="https://charatchi.web.app/share.png">
   <meta property="og:image:width" content="1200">
@@ -68,7 +68,7 @@
       <div class="ticket parcel" id="parcel" role="group" aria-labelledby="parcel-from parcel-title" hidden>
         <span class="ticket-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#box"/></svg></span>
         <div class="ticket-text">
-          <small id="parcel-from" data-i18n="shop.arrived">にもつが とどいたよ！</small>
+          <small id="parcel-from" data-i18n="shop.arrived">荷物が 届いたよ！</small>
           <strong id="parcel-title"></strong>
         </div>
         <div class="ticket-buttons">
@@ -104,7 +104,7 @@
         </div>
         <div class="trip-snap" id="trip-snap" aria-hidden="true" hidden></div>
         <img class="stage-bedside" id="stage-bedside" alt="" hidden>
-        <button type="button" class="stage-box" id="stage-box" hidden><img src="/assets/shop/box.svg" alt=""><span class="stage-box-count" id="stage-box-count" hidden></span><span class="visually-hidden" data-i18n="shop.box.open">にもつを あける</span></button>
+        <button type="button" class="stage-box" id="stage-box" hidden><img src="/assets/shop/box.svg" alt=""><span class="stage-box-count" id="stage-box-count" hidden></span><span class="visually-hidden" data-i18n="shop.box.open">荷物を 開ける</span></button>
         <div class="unbox" id="unbox" aria-hidden="true" hidden><img id="unbox-item" alt=""><strong id="unbox-name"></strong></div>
         <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
       </section>
@@ -173,14 +173,14 @@
           </ul>
         </div>
         <form id="welcome-form" class="welcome-form">
-          <label for="welcome-name" data-i18n="welcome.name">なまえを つけてね</label>
+          <label for="welcome-name" data-i18n="welcome.name">名前を つけてね</label>
           <input id="welcome-name" maxlength="12" required>
           <div class="row">
             <button type="button" class="ghost-btn" id="welcome-cancel" data-i18n="common.cancel" hidden>キャンセル</button>
             <button type="submit" class="primary-btn" data-i18n="welcome.start">そだてはじめる</button>
           </div>
         </form>
-        <button type="button" class="link-btn" id="welcome-login" data-i18n="story.login" hidden>まえに あそんだ ことが ある？ Google で ログイン</button>
+        <button type="button" class="link-btn" id="welcome-login" data-i18n="story.login" hidden>前に 遊んだ ことが ある？ Google で ログイン</button>
         <p class="providers" id="welcome-providers"></p>
       </div>
     </section>
@@ -196,10 +196,10 @@
       <label class="photo-drop" id="photo-drop">
         <input type="file" id="feed-file" accept="image/*">
         <img id="feed-preview" alt="" hidden>
-        <span class="photo-drop-label" id="feed-choose"><span aria-hidden="true">📷</span><span data-i18n="feed.choose">写真を えらぶ</span></span>
+        <span class="photo-drop-label" id="feed-choose"><span aria-hidden="true">📷</span><span data-i18n="feed.choose">写真を 選ぶ</span></span>
       </label>
       <div class="samples" id="feed-samples" hidden>
-        <p class="samples-label" data-i18n="feed.samples">サンプル写真から えらぶ</p>
+        <p class="samples-label" data-i18n="feed.samples">サンプル写真から 選ぶ</p>
         <div class="sample-kinds" id="sample-kinds" role="tablist" data-i18n-attr="aria-label:feed.kinds"></div>
         <div class="sample-grid" id="sample-grid" role="group" data-i18n-attr="aria-label:feed.samples"></div>
       </div>
@@ -212,7 +212,7 @@
 
   <dialog class="sheet" id="play-dialog" aria-labelledby="play-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="play-title">なにして あそぶ？</h2>
+      <h2 id="play-title">何して 遊ぶ？</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <div class="game-picker" id="game-picker">
@@ -352,7 +352,7 @@
       <div class="plans-grid" id="plans-grid"></div>
       <h3 class="plans-day-title" id="plans-day-title"></h3>
       <div class="plans-list" id="plans-list"></div>
-      <button type="button" class="primary-btn wide" id="plans-add" data-i18n="plans.add">＋ よていを たす</button>
+      <button type="button" class="primary-btn wide" id="plans-add" data-i18n="plans.add">＋ 予定を 足す</button>
       <p class="fineprint" id="plans-add-note" hidden></p>
     </div>
     <div class="study-pet">
@@ -393,11 +393,11 @@
       <button type="button" class="icon-btn small" id="plan-close" data-i18n-attr="aria-label:common.close">✕</button>
     </div>
     <form id="plan-form" class="plan-form">
-      <label for="plan-title" data-i18n="plans.form.title">なにを する？</label>
+      <label for="plan-title" data-i18n="plans.form.title">何を する？</label>
       <input id="plan-title" maxlength="30" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plans.form.titleHint">
       <label for="plan-day" data-i18n="plans.form.day">いつ？</label>
       <input id="plan-day" type="date" required>
-      <label class="plan-switch"><input type="checkbox" id="plan-timed"><span data-i18n="plans.form.timeOn">じかんを きめる</span></label>
+      <label class="plan-switch"><input type="checkbox" id="plan-timed"><span data-i18n="plans.form.timeOn">時間を 決める</span></label>
       <select id="plan-time" data-i18n-attr="aria-label:plans.form.time" hidden></select>
       <span class="plan-label" id="plan-remind-label" data-i18n="plans.form.remind">おしらせ</span>
       <div class="plan-reminds" id="plan-reminds" role="group" aria-labelledby="plan-remind-label">
@@ -416,7 +416,7 @@
         <button type="submit" class="primary-btn" id="plan-save" data-i18n="plans.form.save">きめる</button>
       </div>
       <div class="plan-delete-ask" id="plan-delete-ask" hidden>
-        <span data-i18n="plans.form.deleteAsk">ほんとうに けす？</span>
+        <span data-i18n="plans.form.deleteAsk">本当に 消す？</span>
         <button type="button" class="ghost-btn" id="plan-delete-no" data-i18n="plans.form.cancel">やめる</button>
         <button type="button" class="danger-btn" id="plan-delete-yes" data-i18n="plans.form.delete">けす</button>
       </div>
@@ -507,7 +507,7 @@
 
   <dialog class="sheet tall" id="chat-dialog" aria-labelledby="chat-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="chat-title" data-i18n="chat.title">おしゃべりの きろく</h2>
+      <h2 id="chat-title" data-i18n="chat.title">おしゃべりの 記録</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <ol class="chat-log" id="chat-log"></ol>
@@ -526,7 +526,7 @@
       <button type="button" data-speed="360"><strong>×360</strong><span data-i18n="turbo.x360"></span></button>
       <button type="button" data-speed="1440"><strong>×1440</strong><span data-i18n="turbo.x1440"></span></button>
     </div>
-    <h3 data-i18n="turbo.jump">つぎの日へ とばす</h3>
+    <h3 data-i18n="turbo.jump">次の日へ 飛ばす</h3>
     <button type="button" class="primary-btn wide" id="jump-next-day" data-jump="nextDay"></button>
     <p class="fineprint" data-i18n="turbo.note"></p>
     <p class="error" id="turbo-error" role="alert" hidden></p>
@@ -545,14 +545,14 @@
     <button type="button" class="ghost-btn wide" id="notify-btn" aria-pressed="false" hidden></button>
     <button type="button" class="ghost-btn wide" id="plan-notify-btn" aria-pressed="true" hidden></button>
     <p class="fineprint" id="notify-hint" hidden></p>
-    <button type="button" class="ghost-btn wide" id="install-btn" data-i18n="settings.install" hidden>ホームがめんに おく</button>
+    <button type="button" class="ghost-btn wide" id="install-btn" data-i18n="settings.install" hidden>ホーム画面に 置く</button>
     <button type="button" class="ghost-btn wide turbo-btn" id="turbo-btn" hidden>
       <span aria-hidden="true">⚡</span><span data-i18n="turbo.title">ターボモード</span><span class="turbo-tag" id="turbo-tag" hidden></span>
     </button>
     <button type="button" class="ghost-btn wide" id="help-btn" hidden>
       <span aria-hidden="true">？</span><span data-i18n="help.title">あそびかた</span>
     </button>
-    <button type="button" class="danger-btn" id="reset-btn" data-i18n="settings.reset">さいしょから はじめる</button>
+    <button type="button" class="danger-btn" id="reset-btn" data-i18n="settings.reset">最初から 始める</button>
   </dialog>
 
   <dialog class="sheet" id="help-dialog" aria-labelledby="help-title">

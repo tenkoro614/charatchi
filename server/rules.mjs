@@ -86,7 +86,7 @@ export const ORIGINAL_FORM = Object.freeze({
   kind: "original",
   name: { ja: "もちもちモチ", en: "Mochi" },
   description: {
-    ja: "まっしろで もちもちの、はじまりのすがた。",
+    ja: "真っ白で もちもちの、始まりの姿。",
     en: "The very first form: soft, round, and white as fresh mochi.",
   },
   personality: null,
@@ -96,7 +96,7 @@ export const ORIGINAL_FORM = Object.freeze({
 /** The room the original form lives in (public/assets/room.svg). Every evolution redraws the room. */
 export const DEFAULT_ROOM = Object.freeze({
   description: {
-    ja: "クリームいろの かべの ちいさな へや。ピンクの カーテンの まど、ハートの え、はちうえと 本の たな、ピンクの まるい ラグ、みどりの クッション、きいろの ボールが あるよ。",
+    ja: "クリーム色の かべの 小さな 部屋。ピンクの カーテンの 窓、ハートの 絵、はちうえと 本の たな、ピンクの 丸い ラグ、緑の クッション、黄色の ボールが あるよ。",
     en: "A small cream-walled room with a pink-curtained window, a heart picture, a shelf with a potted plant and books, a round pink rug, a green cushion, and a yellow ball.",
   },
   visual:

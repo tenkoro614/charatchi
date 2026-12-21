@@ -80,12 +80,12 @@ test("the manju is one scene in five places, all out on the same day", () => {
   assert.equal(BOX, 12);
   assert.match(spot.about.ja, /まんじゅう 12こ/, "the box of the episode is the inn's souvenir");
   assert.match(TEXT.ja.souvenir, /12こ/);
-  assert.ok(spot.events.some((e) => /まんじゅうと めが あった/.test(e.did.ja)), "the pet meets a manju's eyes there too");
+  assert.ok(spot.events.some((e) => /まんじゅうと 目が 合った/.test(e.did.ja)), "the pet meets a manju's eyes there too");
   assert.match(topic.about, /manju/i, "the lesson starts from the manju");
-  assert.match(itemOf("manju-face-painter").blurb.ja, /だれも たべない/);
+  assert.match(itemOf("manju-face-painter").blurb.ja, /だれも 食べない/);
   assert.match(itemOf("thing-namer").reviews.find((r) => r.by === "donut").ja, new RegExp(TEXT.ja.nameIs), "the name of the episode is the namer's work");
-  assert.match(itemOf("sorry-sayer").blurb.ja, /めが あって/);
-  assert.match(postOf("pretzel-mascot").caption.ja, /マスコットに まんじゅうが えらばれました/);
+  assert.match(itemOf("sorry-sayer").blurb.ja, /目が 合って/);
+  assert.match(postOf("pretzel-mascot").caption.ja, /マスコットに まんじゅうが 選ばれました/);
   assert.deepEqual(NAME_DAYS, [2, 3, 5, 9, 12]);
   assert.match(JSON.stringify(episodeOf(ID).facts), /Day 9: it is voted the town's mascot/);
 });
@@ -112,7 +112,7 @@ test("the manju: on もちグラム the things with faces get the love, and nobo
     for (const c of post.comments) for (const r of c.replies) assert.equal(r.by, post.by, `${id}: only the poster replies`);
   }
   // Ramen breaks its own rule by posting; Lighthouse says it three times; Pretzel cannot say it in one word
-  assert.match(postOf("ramen-face-bowl").caption.ja, /かおを つくるな。のびる。/);
-  assert.equal(postOf("lighthouse-cone").caption.ja.match(/ひかって いる。/g).length, 3);
-  assert.match(postOf("pretzel-mascot").caption.ja, /ひとことでは いえません/);
+  assert.match(postOf("ramen-face-bowl").caption.ja, /顔を 作るな。のびる。/);
+  assert.equal(postOf("lighthouse-cone").caption.ja.match(/光って いる。/g).length, 3);
+  assert.match(postOf("pretzel-mascot").caption.ja, /一言では 言えません/);
 });
