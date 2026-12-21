@@ -27,12 +27,11 @@
 //   price      in はなまる, 2…8
 //   days       how long the delivery takes: 1, 2 or 3 days
 //   mood       what it adds to ごきげん, once, when its box is opened: 14…30, a little more for a pricier badge.
-//              Badges lift the mood; they do not feed: おなか is for ごはん only
 //   released   the day it came out: it wears NEW for a few days (public/news.js)
 //   until      null, or the last day a seasonal badge is in the shop (owned ones stay)
 //   icon       the drawing, a badge: public/assets/<icon>.svg (the box it arrives in is public/assets/shop/box.svg)
 //   feel       three stock lines: how the pet feels now that it wears the badge and gets to be this job, in the
-//              first person, like a line of its diary (a feeling, not a fact): cheerful, never a full tummy,
+//              first person, like a line of its diary (a feeling, not a fact): cheerful, never about eating,
 //              touching the blurb's story where that comes naturally
 //   reviews    the buyers' reviews: exactly three, by three different members of the cast, written in character.
 //              ALWAYS READ public/cast.js BEFORE WRITING ONE. The rule: a review is never by the item's seller, and

@@ -245,7 +245,7 @@ A short scene on the home screen (about 3 seconds, skippable by tapping):
 
 Then:
 
-- **Every badge** lifts ごきげん by its `mood` when its box is opened (capped at 100). Nothing from the market feeds the pet: おなか is for ごはん.
+- **Every badge** lifts ごきげん by its `mood` when its box is opened (capped at 100). ごきげん is the pet's only meter, so a badge and a photo from ごはん lift the same thing.
 - The badge is added to `state.things` and the pet **pins it on at once** (the badge it wore before comes off). The first time, a hint points at おもいで.
 - A memory card is written (§7.3) and the delivery's plan becomes `done` with its はなまる drawn on the calendar. Opening a delivery does **not** earn a はなまる (it would be money for spending money).
 

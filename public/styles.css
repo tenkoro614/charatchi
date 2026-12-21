@@ -1462,7 +1462,7 @@ dialog.sheet.plans[open] { display: flex; flex-direction: column; overflow: hidd
 /* The reviewers' faces are as small as the seller's. */
 .shop-review .shop-face { width: 30px; height: 30px; margin-top: 2px; }
 
-/* はなまる in the widget, after おなか and ごきげん, in the same style: icon, word, then the count (tap: the フリマ). */
+/* はなまる in the widget, after ごきげん, in the same style: icon, word, then the count (tap: the フリマ). */
 .meter-wallet { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .meter-wallet .wallet-n { min-width: 1.4em; font-size: 0.95rem; font-weight: 900; color: #d0607e; font-variant-numeric: tabular-nums; text-align: left; }
 .meter-wallet.bump .wallet-n { display: inline-block; animation: walletBump 0.5s ease; }
