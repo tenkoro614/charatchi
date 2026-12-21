@@ -21,6 +21,8 @@
 //     brief      { ja, en }: the whole character in one or two sentences
 //     catch      { ja, en }: a line it would say; its voice
 //     bonds      { [other id]: how this one sees the other }, both ways (BONDS below), at least two each
+//   What three or more are to each other (who envies whom, who cannot choose, who only wants to belong) is in
+//   CIRCLES below: what each shows, what it keeps to itself, who knows half and what the rumour says.
 //   }
 // The settings are in English for whoever writes the content; `brief` and `catch` are in both languages because the
 // content is. Rules: every character is unique (no two share a job or a hobby), the joke is concrete (a number, a
@@ -329,9 +331,9 @@ const PEOPLE = {
  * usually that the two do not see it the same way.
  */
 export const BONDS = Object.freeze([
-  ["mochi", "rocket", "Childhood rival. Has never won an argument with Rocket and has never conceded one. Still keeps, dried on its desk, the clover crown Rocket wove it in three seconds in second grade.", "Calls Mochi 'my slowest friend', and has waited for nobody else, ever. Is sure the field had a river and one tree, and would rather not talk about the crown."],
+  ["mochi", "rocket", "Childhood friend and rival. Tries twice as hard as Rocket and gets half as far; says 'that's amazing' and means it. Is a little envious all the same: of how easily Rocket does everything and, when Rocket stands up for it, of that kindness too. Would never let it show. Still keeps, dried on its desk, the clover crown Rocket wove it in three seconds in second grade.", "Calls Mochi 'my slowest friend', and has waited for nobody else, ever. Steps in whenever somebody teases Mochi and has forgotten it a minute later. No praise makes it happier than Mochi's, and it has no idea Mochi envies it. Is sure the field had a river and one tree, and would rather not talk about the crown."],
   ["mochi", "cuckoo", "Sends a 'tip' to the newsroom every day. None has aired.", "Reads every tip from Mochi and files it under 'weather'."],
-  ["rocket", "sloth", "The only one whose reply time Rocket respects, because it cannot be hurried.", "Likes Rocket. Will say so in about three weeks."],
+  ["rocket", "sloth", "The only one whose reply time Rocket respects, because it cannot be hurried.", "Likes Rocket. Will say so in about three weeks. Knows how well Rocket looks after Mochi; has no idea that Mochi envies Rocket."],
   ["rocket", "pizza", "Watches Pizza's speedruns and comments 'could be faster'.", "Invites Rocket to lunch. Rocket leaves after four minutes; Pizza counts it as rude and as a record."],
   ["rocket", "astronaut", "Has promised Moonlight a ride home 'next week' for three years.", "Still packs its bag every Sunday night, just in case."],
   ["rocket", "panda", "Sat through one whole episode of the Quiet Kitchen. Lists it among its achievements.", "Noticed Rocket sat still for eleven minutes. Nodded, once."],
@@ -354,7 +356,7 @@ export const BONDS = Object.freeze([
   ["balloon", "cactus", "Likes Cactus's jokes, and hears them from three metres.", "Would love to be friends. Has stopped offering the hug."],
   ["balloon", "windmill", "Trades wind forecasts with Windmill every morning.", "Wants the wind strong; Balloon wants it gentle. They agree to check again tomorrow."],
   ["balloon", "painter", "Has Rainbow paint the poster for every film.", "Every poster is a sunrise. Uses all seven colours anyway."],
-  ["sushi", "takoyaki", "Calls it 'street food' in public. Queues at the stall, in a hat, in private.", "Knows exactly who is under the hat. Gives it extra sauce."],
+  ["sushi", "takoyaki", "Calls it 'street food' in public. Queues at the stall, in a hat, in private.", "Knows exactly who is under the hat. Gives it extra sauce. Knows the proud one is lonely; has never heard how Mochi feels about any of it."],
   ["sushi", "whale", "Goes quiet whenever Whale is near, and will not say why.", "Only eats plankton, and has said so many times, softly."],
   ["croissant", "pretzel", "Bakery rivals: layers against knots.", "Finds Croissant charming and impossible to schedule."],
   ["donut", "snowman", "The calm friend it calls during an emergency, so several times a day.", "Listens, says 'that sounds manageable', and it always is."],
@@ -389,11 +391,12 @@ export const BONDS = Object.freeze([
   ["rocket", "cuckoo", "Says seven minutes is a rounding error.", "Times Rocket's 'up at 4:00' posts to the minute. The last one was posted at 4:07."],
   ["rocket", "volcano", "Was only trying to help, and was in a hurry.", "Gets one degree hotter before Rocket has finished typing 'calm down'."],
   ["mochi", "pyramid", "Is sure the triangle is an arrow pointing at something.", "Calls Mochi 'child' and gives the answer every time: it is the weather."],
-  ["mochi", "sushi", "Says being plain is the hardest thing there is.", "Calls plain rice 'a life with nothing on top', and likes the post anyway."],
+  ["mochi", "sushi", "Says being plain is the hardest thing there is. Does not dislike Toro; cannot work out why Toro picks on it and on nobody else.", "Calls plain rice 'a life with nothing on top', and likes the post anyway. The teasing is its way of knocking: it wants to be let into Mochi and Rocket's friendship, and would never say so."],
+  ["rocket", "sushi", "Says 'cut it out' when Toro teases Mochi, means nothing more by it, and has forgotten by lunch.", "Backs off without a word when Rocket steps in. Envies Mochi for having somebody who does that."],
   ["peacock", "penguin", "Keeps offering to lend it a feather (order now and get a second one).", "Declines, every time: colour is outside the dress code."],
   ["penguin", "fox", "Answers the same way every time: it cannot fly, it does not fly.", "Asks, very sweetly, to see a photo of Penguin flying."],
   ["pizza", "fox", "Leaves the room at the word 'pineapple'.", "Says 'pineapple' to Pizza whenever it wants the room."],
-  ["sushi", "owl", "Wishes Owl would not zoom in.", "Reads the half-price sticker and the clock in every photo Toro posts."],
+  ["sushi", "owl", "Wishes Owl would not zoom in.", "Reads the half-price sticker and the clock in every photo Toro posts. Has also seen why Toro teases Mochi, and what Mochi does not say to Rocket; wrote both down and has told nobody."],
   ["mushroom", "owl", "Says the word is 'character'.", "Looks 'vintage' up in the dictionary for it: 'see: rotten'."],
   ["astronaut", "mushroom", "Would very much like to know how it got to the Moon. And how it gets back.", "Was not there yesterday. Offers no further explanation."],
   ["astronaut", "snowman", "Knows what it is to pack for a trip that does not happen.", "Fellow planner of journeys that cannot be made. Sends it the spare brochures."],
@@ -407,6 +410,59 @@ export const BONDS = Object.freeze([
   ["lighthouse", "cactus", "Sees Cactus standing there with its sign, and says so, three times.", "Has no fans either. Is glad, at least, to be seen from the cliff."],
   ["pretzel", "volcano", "Finds Volcano's 'yet' the most complicated word in the forecast.", "Wants one word from Pretzel: food. Has not had it."],
 ]);
+
+const H = (from, to, shows, hides, when = null) => ({ from, to, when, shows, hides });
+
+/**
+ * Circles: what three (or more) of them are to each other, which no pair can say. A circle is told in rings, and in
+ * both languages, because it is written straight into content.
+ *   members   the ones it is about (ring 1). None of them says what it feels, and none of them is the villain.
+ *   idea      the whole circle in a sentence
+ *   hearts    who shows what to whom, and what it keeps to itself: { from, to, when, shows, hides }. `when` is the
+ *             moment, where the same two have more than one (null: day to day). The joke and the ache are both in
+ *             the gap between `shows` and `hides`, so content shows the first and only lets the second be guessed.
+ *   half      ring 2: a friend of ONE member, who therefore knows half of the truth: { id, via, knows, misses }
+ *   sees      the one who sees all of it, and says nothing: { id, how }
+ *   rumours   ring 3 and beyond: what those who know none of them have heard. Simple, confident and wrong.
+ *   irony     where the laughs come from, for whoever writes the next piece
+ * Teasing inside a circle is small (a remark, never a hurt), comes from wanting to belong, and is answered kindly.
+ * Envy here is うらやましい (I wish I were like that), never くやしい (I hate losing): it sits beside liking somebody.
+ */
+export const CIRCLES = Object.freeze([
+  {
+    id: "plain-fast-proud",
+    members: ["mochi", "rocket", "sushi"],
+    idea: N("近い 人 ほど、本当の 気持ちを 言えない。だれも 悪くない。", "The closer they are, the less they can say what they feel. Nobody is in the wrong."),
+    hearts: [
+      H("mochi", "rocket", N("「すごいね」と 素直に ほめる。", "Says 'that's amazing', and means it."), N("何でも できる ロケットが、少し だけ うらやましい。", "Is a little envious of how easily Rocket does everything.")),
+      H("rocket", "mochi", N("「でしょ！」と 喜ぶ。いつも 守る。", "Beams: 'I know, right!' Always stands up for Mochi."), N("しろもちに ほめられるのが 一番 うれしい。しろもちの 気持ちには 気づいて いない。", "No praise makes it happier than Mochi's. Has not noticed how Mochi feels.")),
+      H("sushi", "mochi", N("ちょっかいを 出す。", "Teases it."), N("2人の 仲間に 入りたい だけ。", "Only wants to be let into the two of them.")),
+      H("rocket", "sushi", N("「やめなよ」と 止める。", "Says 'cut it out'."), N("何も 思って いない。すぐ 忘れる。", "Thinks nothing of it, and forgets at once.")),
+      H("mochi", "rocket", N("「ありがとう」", "'Thank you.'"), N("うれしい。でも、人を 守れる ロケットが 少し うらやましい。絶対に 顔に 出さない。", "Is glad. And a little envious of Rocket, who can stand up for somebody. Never lets it show."), "when Rocket has stood up for it"),
+      H("sushi", "rocket", N("言い返さずに 引く。", "Backs off without a word."), N("守って もらえる しろもちが、うらやましい。", "Envies Mochi, who has somebody to stand up for it.")),
+      H("mochi", "sushi", N("こまった 顔を する。", "Looks troubled."), N("きらい では ない。なぜ 自分に だけ 言うのか、わからない。", "Does not dislike it. Cannot work out why it is the only one teased.")),
+    ],
+    half: [
+      { id: "takoyaki", via: "sushi", knows: N("トロが 本当は さびしがり屋だと 知って いる。", "Knows Toro is lonely underneath."), misses: N("しろもちの「うらやましい」は 知らない。", "Has no idea Mochi envies anybody.") },
+      { id: "sloth", via: "rocket", knows: N("ロケットが しろもちを 大事に して いると 知って いる。", "Knows how much Rocket cares for Mochi."), misses: N("しろもちの「うらやましい」は 知らない。", "Has no idea Mochi envies Rocket.") },
+    ],
+    sees: { id: "owl", how: N("全部 見えて いる、ただ 1人。何も 言わず、ノートに 書く だけ。", "The only one who sees all of it. Says nothing, and writes it in a notebook.") },
+    rumours: [
+      N("トロもちは、しろもちを いじめて いる らしい。", "They say Toro Mochi bullies Plain Mochi."),
+      N("ロケットもちは、しろもちの 親分 らしい。", "They say Rocket Mochi is Plain Mochi's boss."),
+      N("しろもちは、何も 気に して いない らしい。", "They say nothing ever bothers Plain Mochi."),
+    ],
+    irony: [
+      N("近い 人 ほど、気持ちを 言えない。", "The closer they are, the less they can say."),
+      N("遠い 人 ほど、自信を 持って まちがえる。", "The farther away they are, the more confidently they get it wrong."),
+      N("全部 わかって いる 人 だけが、だまって いる。", "The only one who understands everything keeps quiet."),
+      N("一番 うらやましがられて いる 人が、一番 何も 知らない。", "The one everybody envies knows the least."),
+    ],
+  },
+]);
+
+/** The circles a character is in: as a member, as a half-knower or as the one who sees. */
+export const circlesOf = (id) => CIRCLES.filter((c) => c.members.includes(id) || c.half.some((h) => h.id === id) || c.sees.id === id);
 
 /** The ids of everyone in the cast, in the order they are written above. */
 export const CAST_IDS = Object.freeze(Object.keys(PEOPLE));
@@ -436,6 +492,11 @@ export function castBrief(ids = CAST_IDS) {
         `  loves: ${p.loves.join("; ")}. Undoing: ${p.undoing}`,
         `  says: "${p.catch.en}" / 「${p.catch.ja}」`,
         ...Object.entries(p.bonds).filter(([other]) => ids.includes(other)).map(([other, how]) => `  with ${other}: ${how}`),
+        ...circlesOf(p.id).flatMap((c) => [
+          ...c.hearts.filter((h) => h.from === p.id && ids.includes(h.to)).map((h) => `  to ${h.to}${h.when ? ` (${h.when})` : ""}, shows: ${h.shows.en} Keeps to itself: ${h.hides.en}`),
+          ...c.half.filter((h) => h.id === p.id && c.members.some((m) => ids.includes(m))).map((h) => `  of ${c.members.join(", ")}: ${h.knows.en} ${h.misses.en}`),
+          ...(c.sees.id === p.id && c.members.some((m) => ids.includes(m)) ? [`  of ${c.members.join(", ")}: ${c.sees.how.en}`] : []),
+        ]),
       ].join("\n"),
     )
     .join("\n\n");
