@@ -435,5 +435,33 @@ D["rail-layer"] = () => {
     + shine("M26 26q4-6 10-7.6", 2.6);
 };
 
+// 29 まんじゅうの かおかき — paints the faces on manju (Chef: with tweezers, 14 tries for a mouth, and then nobody eats it)
+const bun = (cx, cy, r) => `M${P(cx - r, cy)}A${r1(r)} ${r1(r * 0.82)} 0 0 1 ${P(cx + r, cy)}Q${P(cx + r * 0.98, cy + r * 0.36)} ${P(cx + r * 0.9, cy + r * 0.4)}Q${P(cx, cy + r * 0.62)} ${P(cx - r * 0.9, cy + r * 0.4)}Q${P(cx - r * 0.98, cy + r * 0.36)} ${P(cx - r, cy)}Z`;
+D["manju-face-painter"] = () =>
+  plate(scallop(48, 48, 37, 10, 1.08, -90), C.pink) + face(circle(48, 48, 29), C.cream, 2.2)
+    + fillInk(bun(46, 54, 20), "#dba066", 2.8)
+    + dots([[39, 51], [53, 51]], C.ink, 2.2) + line("M42 57q4 3.4 8 0", 2.4)
+    + dots([[33.5, 56], [58.5, 56]], C.blush, 2.6)
+    + line("M70 20L55.4 47M76 26L56.6 48.6", 2.8) + line("M68 18L78 28", 3.4) // tweezers, coming in with the second eye
+    + shine("M24 34q3-8 10-11", 2.6);
+
+// 30 なまえ つけやさん — gives things names (Windmill: the name turns with the wind; the kettle is on its sixth)
+D["thing-namer"] = () =>
+  plate(rrect(12, 16, 72, 66, 14), C.blue) + face(rrect(19, 23, 58, 52, 9), C.sky, 2.2)
+    + fillInk("M32 62Q30 44 46 44T60 62Z", C.mint, 2.8) + line("M40 44q6-9 12 0", 2.6) + fillInk("M60 50l9-5v6l-8 4z", C.mint, 2.4) // the kettle
+    + dots([[42, 54], [50, 54]], C.ink, 1.8)
+    + `<g transform="rotate(-12 60 30)">${fillInk(rrect(42, 22, 36, 15, 4), C.sun, 2.6)}${line("M48 27h9M48 32h20", 2.2, C.tanD)}${line("M46 29.6h28", 2.6, C.red)}</g>` // a name tag, crossed out again
+    + line("M30 36q-2-4 1-8", 2.4, C.white)
+    + shine("M20 34q1-7 7-9", 2.6);
+
+// 31 ごめんね がかり — says sorry, and thank you, to food with a face (Gelato: met the biscuit's eyes and melted first)
+D["sorry-sayer"] = () =>
+  plate(circle(48, 48, 38), C.lav) + face(circle(48, 48, 31), C.lavL, 2.2)
+    + fillInk(circle(48, 52, 17), C.tan, 2.8)
+    + dots([[42, 49], [54, 49]], C.ink, 2.2) + line("M43 56q5 3.6 10 0", 2.4)
+    + dots([[37.6, 54], [58.4, 54]], C.blush, 2.4) + dots([[40, 61], [56, 61], [48, 41]], C.tanD, 1.4)
+    + fillInk("M48 20q4.6-5.4 8 -1.4q3 4 -8 11.4q-11-7.4-8-11.4q3.4-4 8 1.4Z", C.pink, 2.4) // a small heart over its head
+    + shine("M22 36q3-8 10-11", 2.6);
+
 for (const [id, draw] of Object.entries(D)) fs.writeFileSync(path.join(OUT, `${id}.svg`), svg(draw()));
 console.log("wrote", Object.keys(D).length, "badges to", OUT);

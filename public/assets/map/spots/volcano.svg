@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><path id="w" d="M0 0q-7-9 0-18t0-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g id="m"><path d="M-15 6a15 13 0 0 1 30 0q-15 6-30 0z" fill="#dba066"/><circle cx="-5" cy="1" r="1.6" fill="#5a3a2c" stroke="none"/><circle cx="5" cy="1" r="1.6" fill="#5a3a2c" stroke="none"/></g></defs>
+<rect width="400" height="300" fill="#ffe9d2"/>
+<!-- the mountain behind the inn, glowing a little at the top -->
+<path d="M70 150L176 28q24-16 48 0l106 122z" fill="#c9b8c9"/>
+<path d="M158 50l18-22q24-16 48 0l18 22q-14 10-28 0t-28 0-28 0z" fill="#ffb58a"/>
+<ellipse cx="200" cy="22" rx="34" ry="12" fill="#fff" opacity=".8"/><ellipse cx="226" cy="10" rx="22" ry="9" fill="#fff" opacity=".7"/>
+<path d="M0 150q100-16 200-6t200-6v70H0z" fill="#cfe8b4"/>
+<path d="M0 196q200-12 400 0v104H0z" fill="#f3dfc0"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- the inn -->
+<rect x="120" y="96" width="160" height="92" fill="#fff6e0"/>
+<path d="M102 100q98-52 196 0l-12 14H114z" fill="#b5654a"/>
+<rect x="150" y="124" width="100" height="64" fill="#8a5a3c"/>
+<path d="M146 124h108v34q-9 8-18 0t-18 0-18 0-18 0-18 0-18 0z" fill="#5b8fd6"/>
+<g stroke="#fff" stroke-width="3.5" fill="none"><ellipse cx="200" cy="150" rx="13" ry="5"/><path d="M193 142q-4-5 0-10M200 142q-4-6 0-12M207 142q-4-5 0-10"/></g>
+<!-- the bath, in front and to the left -->
+<ellipse cx="92" cy="232" rx="78" ry="26" fill="#b9b0a6"/>
+<ellipse cx="92" cy="230" rx="64" ry="18" fill="#a8dcf5"/>
+<path d="M56 228q10-5 20 0M100 234q10-5 20 0" fill="none" stroke="#fff" stroke-width="3"/>
+<!-- the Great Mochi, in stone -->
+<rect x="296" y="214" width="76" height="20" rx="5" fill="#b9b0a6"/>
+<path d="M300 214q-6-62 34-62t34 62z" fill="#d9d3cb"/>
+<circle cx="322" cy="186" r="2.6" fill="#5a3a2c"/><circle cx="346" cy="186" r="2.6" fill="#5a3a2c"/>
+<path d="M326 196q8 7 16 0" fill="none" stroke-width="3.5"/>
+<!-- the souvenir stand: boxes of buns that look back -->
+<rect x="292" y="104" width="92" height="40" rx="6" fill="#fff6e0"/>
+<g stroke-width="2.5"><use href="#m" x="316" y="124"/><use href="#m" x="352" y="124"/></g>
+<path d="M300 144v8M376 144v8"/>
+</g>
+<use href="#w" x="70" y="204"/><use href="#w" x="96" y="198"/><use href="#w" x="120" y="206"/>
+</svg>

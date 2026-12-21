@@ -850,6 +850,105 @@ export const PICTURES = {
     g.mochi("wizard", "win", 110, 530, 176);
     twinkles(g, 21, 7, { fill: "#ffe14d", x0: 250, y0: 20, y1: 160, size: 12 });
   },
+  // ---- the scene "face-manju": things with faces
+  "ramen-face-bowl": (g, t) => {
+    g.fill("#c98b5a");
+    for (let i = 0; i < 6; i++) g.line(0, 40 + i * 96, S, 40 + i * 96, "rgba(90,50,20,0.2)", 3);
+    // the bowl, from above
+    g.oval(262, 262, 214, 214, "#e8545f", INK, 5);
+    g.oval(262, 262, 186, 186, "#f3c877", INK, 4);
+    for (let i = 0; i < 9; i++) {
+      const c = g.c;
+      c.beginPath();
+      c.arc(262, 262 + (i - 4) * 4, 60 + i * 13, 0.2 + rnd(i) * 2, 2.2 + rnd(i + 4) * 3);
+      g.paint(null, "#f7e3a6", 5);
+    }
+    // the face somebody made: fishcake eyes, egg cheeks, a slice of pork that smiles
+    for (const x of [196, 328]) {
+      g.oval(x, 214, 40, 40, PAPER, INK, 4);
+      const c = g.c;
+      c.beginPath();
+      for (let a = 0; a < 11; a += 0.2) c.lineTo(x + Math.cos(a) * a * 2.6, 214 + Math.sin(a) * a * 2.6);
+      g.paint(null, "#ff7f9c", 5);
+    }
+    for (const x of [140, 384]) { g.oval(x, 300, 34, 26, PAPER, INK, 4); g.oval(x, 300, 15, 13, "#ffc23d", INK, 3); }
+    const c = g.c;
+    c.beginPath();
+    c.arc(262, 262, 96, 0.22 * Math.PI, 0.78 * Math.PI);
+    g.paint(null, INK, 30);
+    c.beginPath();
+    c.arc(262, 262, 96, 0.22 * Math.PI, 0.78 * Math.PI);
+    g.paint(null, "#d98c6a", 22);
+    for (const [x, y] of [[250, 122], [300, 132], [226, 140], [274, 398], [318, 150]]) g.oval(x, y, 7, 7, "#8fd19e", INK, 2.5);
+    steam(g, 150, 110, 70);
+    steam(g, 380, 96, 60);
+    g.chip(t("14まいめ", "Photo 14"), 22, 40, { size: 24, fill: "#ffe14d" });
+    g.mochi("ramen", "attack", 446, 548, 190, { flip: true });
+  },
+
+  "lighthouse-cone": (g, t) => {
+    spot(g, "lighthouse", 0.2);
+    // behind, at the edge: the one who has been lighting up every night
+    g.mochi("lighthouse", "idle", 476, 372, 150);
+    // in front: a cone with a face, a name, a birthday and fans
+    g.rr(150, 462, 170, 26, 8, "#ff8a3d", INK, 5);
+    g.path([[176, 464], [222, 250], [248, 250], [294, 464]]);
+    g.paint("#ff8a3d", INK, 5);
+    g.path([[193, 386], [201, 346], [269, 346], [277, 386]]);
+    g.paint(PAPER, INK, 4);
+    g.oval(218, 420, 6, 7, INK, null, 0);
+    g.oval(252, 420, 6, 7, INK, null, 0);
+    const c = g.c;
+    c.beginPath();
+    c.arc(235, 428, 13, 0.2 * Math.PI, 0.8 * Math.PI);
+    g.paint(null, INK, 4);
+    for (const x of [204, 266]) g.oval(x, 434, 9, 6, "rgba(255,120,130,0.6)", null, 0);
+    g.path([[214, 252], [235, 196], [256, 252]]);
+    g.paint("#ff8fa3", INK, 4);
+    g.oval(235, 194, 9, 9, "#ffe14d", INK, 3);
+    board(g, 104, 300, t("コンちゃん", "Coney"), { size: 26, fill: "#ffe14d", post: 190, rot: -0.05 });
+    // the fan letters
+    for (const [x, y, rot] of [[352, 486, -0.2], [392, 468, 0.15], [372, 446, -0.05]]) g.at(x, y, { rot }, () => {
+      g.rr(-34, -22, 68, 44, 5, PAPER, INK, 3.5);
+      g.heart(0, -1, 11, "#ff6b8b", 1);
+    });
+    twinkles(g, 4, 5, { fill: "#fff", x0: 130, x1: 330, y0: 180, y1: 330, size: 13 });
+  },
+
+  "pretzel-mascot": (g, t) => {
+    g.sky("#bfe1ff", "#e6f1ff", S);
+    g.dots("rgba(255,255,255,0.6)", 44, 5);
+    ground(g, 452, "#5b8fd6");
+    // the board that should show the weather
+    g.rr(150, 60, 366, 330, 16, PAPER, INK, 5);
+    g.line(333, 110, 333, 372, "#d9d2c6", 4);
+    g.text(t("たべもの", "FOOD"), 242, 96, 28, { max: 160 });
+    g.text(t("ともだち", "FRIEND"), 424, 96, 28, { max: 160 });
+    g.line(166, 122, 500, 122, INK, 4);
+    // the mascot, exactly on the line, and a tick that is half in each
+    g.oval(333, 300, 62, 9, "rgba(90,58,44,0.18)", null, 0);
+    dome(g, 333, 282, 66, 56, "#dba066", INK, 5);
+    g.oval(311, 262, 6, 7, INK, null, 0);
+    g.oval(355, 262, 6, 7, INK, null, 0);
+    const c = g.c;
+    c.beginPath();
+    c.arc(333, 266, 13, 0.2 * Math.PI, 0.8 * Math.PI);
+    g.paint(null, INK, 4);
+    g.path([[303, 226], [303, 194], [318, 212], [333, 188], [348, 212], [363, 194], [363, 226]]);
+    g.paint("#ffd34d", INK, 4);
+    g.path([[300, 346], [326, 368], [372, 324]], false);
+    g.paint(null, "#e8545f", 9);
+    g.text("?", 220, 250, 70, { fill: "#9aa7c7" });
+    g.text("?", 446, 250, 70, { fill: "#9aa7c7" });
+    // tomorrow, in the corner: all of it at once
+    g.rr(22, 60, 112, 150, 14, PAPER, INK, 4);
+    g.text(t("あす", "TOMORROW"), 78, 84, 18, { max: 96 });
+    sun(g, 58, 126, 16);
+    cloud(g, 86, 140, 0.5);
+    for (const x of [64, 84, 104]) g.line(x, 166, x - 6, 184, "#5b8fd6", 4);
+    g.mochi("pretzel", "idle", 84, 520, 200);
+    g.chip(t("ひとことでは いえません", "Not in one word"), 333, 420, { size: 22, fill: "#ffe14d", align: "center" });
+  },
 };
 
 // ------------------------------------------------------------------ drawing one

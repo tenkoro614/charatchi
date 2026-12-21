@@ -583,7 +583,7 @@ function buildLife() {
       sfx("plop");
     },
   });
-  thing("balloon", "life-balloon", [392, 150], 38, {
+  thing("balloon", "life-balloon", [366, 132], 38, {
     tap: (balloon) => {
       replay(balloon.firstChild, "lift");
       sfx("hoi");
