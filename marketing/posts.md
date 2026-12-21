@@ -221,3 +221,35 @@ https://charatchi.web.app/?ref=shorts-en
 Cover: the title card at 0:01 (TikTok, set by dragging the frame picker; YouTube picked its own frame).
 
 As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title as a sentence, has `charatchi.web.app` in place of the link, and carries the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
+
+## M. YouTube Shorts and TikTok — `show-face-manju-ja.mp4` / `show-face-manju-en.mp4` (posted 2026-12-20; links in PLAN.md)
+
+Japanese title / caption:
+
+まんじゅうと めが あって たべられない【キャラっち】 #shorts
+
+おみやげの まんじゅうに かおが ついていた。
+あたまから？ おしりから？ うしろを むかせる？ …ぜんぶ むり。
+なまえが ついて、たんじょうびが きて、まちの マスコットに なった。
+かおが ついたら、もう たべられない。
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#あるある #まんじゅう #キャラっち #バーチャルペット #個人開発
+
+English title / caption:
+
+The bun LOOKED at me. Now nobody can eat it. | Charatchi #shorts
+
+The souvenir buns have faces.
+Head first? Bottom first? Turn it round? None of it works.
+By day 2 it has a name. By day 9 it is the town's mascot.
+Give a thing a face and you can't eat it.
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#kawaii #relatable #charatchi #virtualpet #indiedev
+
+As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title, leaves out "Turn it round?", has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
+
+Cover: the box of 12 buns at 0:03, 「めが あった！！」 / "THEY LOOKED AT ME!!" (TikTok, set by dragging the frame picker; YouTube picked its own frame).
