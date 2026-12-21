@@ -69,7 +69,7 @@ test("a circle is three or more who know each other, told in both languages: wha
       if (h.when) both(h.when, "when");
       assert.doesNotMatch(h.hides.ja + h.hides.en, /くやし|嫉妬|hate|jealous/i, "envy sits beside liking somebody: うらやましい");
     }
-    // The chart in もちグラム (public/sns/chart.js) has room for three, one friend by each, and a few words an arrow.
+    // The chart in みんな (public/everyone/chart.js) has room for three, one friend by each, and a few words an arrow.
     assert.equal(c.members.length, 3, `${c.id}: the chart draws three`);
     assert.equal(new Set(c.half.map((h) => h.via)).size, c.half.length, `${c.id}: one half-knower by each member`);
     for (const a of c.members) for (const b of c.members) if (a !== b) {

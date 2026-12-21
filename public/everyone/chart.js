@@ -1,4 +1,4 @@
-// The relationship chart in もちグラム: who feels what about whom, for every circle of the cast (CIRCLES in
+// The relationship chart in みんな: who feels what about whom, for every circle of the cast (CIRCLES in
 // public/cast.js holds all the words; nothing about a character is written here). Two views of the same picture:
 // from outside, each arrow carries what one shows the other; the other view swaps the words for what it keeps to
 // itself. Around the three stand the friends who know half, and the one who sees everything. Below are the rumours,

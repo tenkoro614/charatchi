@@ -130,19 +130,20 @@
           <button type="button" class="icon-btn small" id="chat-close" data-i18n-attr="aria-label:chat.close"><span aria-hidden="true">✕</span></button>
         </form>
 
-        <!-- The apps, as on a phone's home screen, in three rows: おはなし ごはん もちグラム in the middle of the first,
-             then どうが ゲーム マップ フリマ, then べんきょう カレンダー おもいで せってい. -->
+        <!-- The apps, as on a phone's home screen, in three rows: おはなし しんか もちグラム カレンダー,
+             then どうが ゲーム マップ フリマ, then べんきょう おもいで みんな せってい. -->
         <nav class="actions" id="actions">
             <button type="button" class="action" id="talk-btn"><span class="action-icon" aria-hidden="true">💬</span><span data-i18n="action.talk">おはなし</span></button>
-            <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span><span class="count" id="badge-feed" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">しんか</span><span class="count" id="badge-feed" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="sns-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#gram"/></svg></span><span data-i18n="action.sns">もちグラム</span><span class="count" id="badge-sns" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">カレンダー</span><span class="count" id="badge-plans" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">どうが</span><span class="count" id="badge-watch" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">ゲーム</span><span class="count" id="badge-play" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="map-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><span data-i18n="action.map">マップ</span></button>
             <button type="button" class="action" id="shop-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg></span><span data-i18n="action.shop">おかいもの</span><span class="count" id="badge-shop" aria-hidden="true" hidden></span><span class="sale-tag" id="shop-sale-tag" data-i18n="shop.sale.tag" hidden>セール</span><span class="earned" id="shop-earned" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="count" id="badge-study" aria-hidden="true" hidden></span></button>
-            <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">よてい</span><span class="count" id="badge-plans" aria-hidden="true" hidden></span></button>
             <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">おもいで</span><span class="count" id="badge-diary" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="everyone-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#everyone"/></svg></span><span data-i18n="action.everyone">みんな</span></button>
             <button type="button" class="action" id="settings-btn"><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
         </nav>
       </div>
@@ -188,7 +189,7 @@
 
   <dialog class="sheet" id="feed-dialog" aria-labelledby="feed-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="feed-title" data-i18n="feed.title">おもいでを あげる</h2>
+      <h2 id="feed-title" data-i18n="feed.title">写真を あげて しんか</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <form id="feed-form" class="feed-form">
@@ -323,6 +324,20 @@
       <p class="watch-bubble" id="study-bubble" role="status" hidden></p>
     </div>
     <div class="fx-stage" id="study-fx"></div>
+  </dialog>
+
+  <!-- みんな: the forty mochi, and who feels what about whom (public/everyone.js) -->
+  <dialog class="sheet tall study sns" id="everyone-dialog" aria-labelledby="everyone-title">
+    <div class="sheet-head">
+      <button type="button" class="icon-btn small" id="everyone-back" data-i18n-attr="aria-label:everyone.back" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+      <h2 id="everyone-title"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#everyone"/></svg> <span data-i18n="action.everyone">みんな</span></h2>
+      <button type="button" class="icon-btn small" id="everyone-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="study-body sns-body" id="everyone-body"></div>
+    <div class="study-pet" id="everyone-pet">
+      <div class="study-char" id="everyone-char"></div>
+      <p class="watch-bubble" id="everyone-bubble" role="status" hidden></p>
+    </div>
   </dialog>
 
   <!-- もちグラム: the photo app of the mochi (public/sns.js) -->

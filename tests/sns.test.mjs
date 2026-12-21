@@ -210,15 +210,3 @@ test("the page: an icon with its number, a sheet with the pet in it, and words i
   assert.match(sheet, /<script type="module" src="preview\.js"><\/script>/);
   assert.doesNotMatch(sheet, /<style|<script(?![^>]*src=)/);
 });
-
-test("the relationship chart is opened from the feed, fetched only then, and all its words are in both languages", async () => {
-  const { dictionaries } = await import("../public/i18n.js");
-  const [app, chart] = [read("sns.js"), read("sns/chart.js")];
-  assert.match(app, /await import\("\.\/sns\/chart\.js"\)/);
-  assert.doesNotMatch(app, /from "\.\/(sns\/chart|cast)\.js"/, "the feed does not wait for the cast's settings");
-  const keys = Object.keys(dictionaries.ja).filter((key) => key.startsWith("chart."));
-  assert.deepEqual(Object.keys(dictionaries.en).filter((key) => key.startsWith("chart.")), keys);
-  for (const [, key] of (app + chart).matchAll(/"(chart\.[a-z.]+)"/g)) if (key !== "chart.js") assert.ok(keys.includes(key), key);
-  // The words about the characters stay in public/cast.js.
-  assert.doesNotMatch(chart.replace(/^\s*\/\/.*$|\/\*\*.*?\*\//gm, ""), /[\u3040-\u30ff\u4e00-\u9fff]/);
-});

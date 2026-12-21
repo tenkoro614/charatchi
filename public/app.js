@@ -16,6 +16,7 @@ import { startMochirail } from "./games/mochirail.js";
 import { initWatch, openWatch } from "./watch.js";
 import { initStudy, openStudy, closeStudy } from "./study.js";
 import { initSns, openSns } from "./sns.js";
+import { initEveryone, openEveryone } from "./everyone.js";
 import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
 import { initInvite, renderInvite, planKept, acceptInvite } from "./invite.js";
 import { initShop, openShop, closeShop, renderShopHome, renderThings } from "./shop.js";
@@ -731,7 +732,7 @@ function renderBadges() {
 const guideOn = () => Boolean(state?.intro && !state.intro.done);
 
 /** The apps the guide leaves out, by the name the server knows them by (server/sim.mjs FIRSTS) and their icon. */
-const LATER_APPS = { map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn", sns: "sns-btn" };
+const LATER_APPS = { map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn", sns: "sns-btn", everyone: "everyone-btn" };
 
 /**
  * During the guide those apps wait ("later"); after it, one the player has never opened wears a NEW mark.
@@ -1936,12 +1937,11 @@ async function turboAction(body, close = false) {
 function renderHelp() {
   const r = state?.rules ?? { decay: { happiness: 3 }, low: 30, high: 70, sleepHour: 22, wakeHour: 7 };
   const rows = [
-    ["🍙", t("help.feed")],
+    ["🍙", t("help.feed", { wake: r.wakeHour })],
     ["🎾", t("help.play", { n: r.decay.happiness })],
     ["😊", t("help.face", { low: r.low, high: r.high })],
     ["🌙", t("help.sleep", { sleep: r.sleepHour, wake: r.wakeHour })],
     ["📔", t("help.diary", { sleep: r.sleepHour })],
-    ["✨", t("help.evolve", { wake: r.wakeHour })],
     [icon("hanamaru"), t("help.hanamaru")],
     [icon("map"), t("help.map")],
     [icon("phone"), t("help.apps")],
@@ -2398,6 +2398,18 @@ function bindUi() {
     form: () => shownForm ?? state.form,
     sns: () => state.sns,
     onChanged: (result) => apply(result.state),
+  });
+  // みんな: the cast and who feels what about whom (everyone.js). It is there while the pet sleeps or is out, too.
+  $("everyone-btn").addEventListener("click", () => {
+    if (!state?.pet || busy) return;
+    if (notYet()) return;
+    lastInteraction = Date.now();
+    openEveryone();
+  });
+  initEveryone({
+    form: () => shownForm ?? state.form,
+    here: () => !state.pet.asleep && !state.pet.away,
+    onOpen: () => meet("everyone"), // from its icon or from a face in another app
   });
   initStudy({
     form: () => shownForm ?? state.form,

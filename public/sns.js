@@ -1,8 +1,8 @@
 // もちグラム (Mochigram): the photo app where the mochi of the world show off their sparkling lives
 // (public/sns/posts.js has every post, public/sns/pictures.js draws its picture). The sheet is one feed, newest
 // first: who posted and where, the picture, a heart, the caption and its hashtags, and the comments under it,
-// which is where the showing-off comes apart. A button above the feed swaps it for the chart of who feels what about
-// whom (public/sns/chart.js). The pet sits at the bottom and says how the post in view makes it feel.
+// which is where the showing-off comes apart. A face opens that mochi's page in みんな
+// (public/everyone.js). The pet sits at the bottom and says how the post in view makes it feel.
 // The server keeps only the day the app was last opened and the hearts given (server/sns.mjs).
 import { api } from "./api.js";
 import { t, pick, local, lang } from "./i18n.js";
@@ -10,6 +10,7 @@ import { CharacterView } from "./character.js";
 import { icon } from "./icons.js";
 import { el } from "./fx.js";
 import { MOCHI } from "./shows/feed.js";
+import { castLink } from "./everyone.js";
 import { ACCOUNTS, timeline, dayKey, commentCount } from "./sns/posts.js";
 import { paint, loadPictures } from "./sns/pictures.js";
 
@@ -117,7 +118,7 @@ function commentNode(comment, reply = false) {
     for (const one of comment.replies) replies.append(commentNode(one, true));
     says.append(replies);
   }
-  row.append(avatar(comment.by, "sns-avatar small"), says);
+  row.append(castLink(comment.by, avatar(comment.by, "sns-avatar small")), says);
   return row;
 }
 
@@ -158,7 +159,7 @@ function postNode(post, now) {
   const head = el("header", "sns-by");
   const who = el("div", "sns-who");
   who.append(el("b", "", nameOf(post.by)), el("small", "", [ACCOUNTS[post.by], post.place && local(post.place)].filter(Boolean).join(" ・ ")));
-  head.append(avatar(post.by, "sns-avatar"), who);
+  head.append(castLink(post.by, avatar(post.by, "sns-avatar")), who);
   if (fresh.has(post.id)) head.append(el("span", "sns-new", "NEW"));
 
   const frame = el("button", "sns-picture");
@@ -211,43 +212,6 @@ function postNode(post, now) {
   return node;
 }
 
-// ------------------------------------------------------------------ the chart
-
-/** The feed gives way to the chart; its back button brings the feed again. */
-async function showChart(posts, now) {
-  const { chartNode } = await import("./sns/chart.js"); // the cast's settings are only fetched when asked for
-  if (!open) return;
-  leaveFeed();
-  looking = null;
-  const head = el("div", "chart-head");
-  const back = el("button", "icon-btn small");
-  back.type = "button";
-  back.setAttribute("aria-label", t("chart.back"));
-  back.append(icon("arrow-left"));
-  head.append(back, el("h3", "", t("chart.title")));
-  back.addEventListener("click", () => {
-    render(posts, now);
-    $("sns-body").querySelector(".chart-open").focus({ preventScroll: true });
-  });
-  const flipped = (inside) => say(t(inside ? "chart.pet.inside" : "chart.pet.outside"), inside ? "surprised" : "curious");
-  $("sns-body").replaceChildren(head, chartNode(flipped));
-  $("sns-body").scrollTop = 0;
-  back.focus({ preventScroll: true });
-  say(t("chart.hint"), "curious");
-}
-
-function chartButton(posts, now) {
-  const button = el("button", "chart-open");
-  button.type = "button";
-  const words = el("span");
-  words.append(el("b", "", t("chart.open")), el("small", "", t("chart.open.sub")));
-  const faces = el("span", "chart-open-faces");
-  faces.append(...["mochi", "rocket", "sushi"].map((id) => avatar(id, "sns-avatar small")));
-  button.append(faces, words, icon("point-right"));
-  button.addEventListener("click", () => showChart(posts, now).catch(() => {}));
-  return button;
-}
-
 // ------------------------------------------------------------------ the feed
 
 function render(posts, now) {
@@ -290,7 +254,7 @@ function render(posts, now) {
     face.addEventListener("click", () => feed.querySelector(`[data-post="${post.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
     faces.append(face);
   }
-  body.replaceChildren(el("p", "sns-tagline", t("sns.tagline")), chartButton(posts, now), faces, feed);
+  body.replaceChildren(el("p", "sns-tagline", t("sns.tagline")), faces, feed);
   body.scrollTop = 0;
 }
 

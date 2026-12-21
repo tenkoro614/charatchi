@@ -422,7 +422,7 @@ const H = (from, to, shows, hides, { when = null, chip = null } = {}) => ({ from
  *             the moment, where the same two have more than one (null: day to day). The joke and the ache are both
  *             in the gap between `shows` and `hides`, so content shows the first and only lets the second be
  *             guessed. `chip` is { shows, hides } again in a word or two, for the arrows of the relationship chart
- *             in もちグラム (public/sns/chart.js), the one place that tells both: one for each direction.
+ *             in みんな (public/everyone/chart.js), the one place that tells both: one for each direction.
  *   half      ring 2: a friend of ONE member, who therefore knows half of the truth: { id, via, knows, misses }
  *   sees      the one who sees all of it, and says nothing: { id, how }
  *   rumours   ring 3 and beyond: what those who know none of them have heard. Simple, confident and wrong.

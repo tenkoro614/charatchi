@@ -10,6 +10,7 @@ import { icon } from "./icons.js";
 import { play as sfx } from "./sound.js";
 import { ITEMS, CATEGORIES, itemOf, priceOn } from "./shop/items.js";
 import { MOCHI } from "./shows/feed.js";
+import { castLink } from "./everyone.js";
 
 const $ = (id) => document.getElementById(id);
 const NEW_DAYS = 3;
@@ -222,7 +223,7 @@ function itemPage(item) {
   // Kept plain: the name and its stars, then the listing in the seller's own words (フリマ: the cast sell to each other).
   const comment = el("div", "shop-comment");
   const seller = el("div", "shop-seller");
-  seller.append(face(item.maker), el("small", "", t("shop.comment", { name: nameOf(item.maker) })));
+  seller.append(castLink(item.maker, face(item.maker)), el("small", "", t("shop.comment", { name: nameOf(item.maker) })));
   comment.append(seller, el("p", "", local(item.blurb)));
   top.append(hero, el("h3", "", local(item.name)), rating(item), comment);
   const facts = el("div", "shop-facts");
@@ -277,7 +278,7 @@ function itemPage(item) {
       head.append(el("strong", "", nameOf(review.by)), stars(review.stars));
       const words = el("div", "shop-review-body");
       words.append(head, el("p", "", local(review)));
-      row.append(face(review.by), words);
+      row.append(castLink(review.by, face(review.by)), words);
       list.append(row);
     }
     nodes.push(el("h3", "shop-h", t("shop.reviews", { n: item.reviews.length })), list);
