@@ -267,7 +267,7 @@ plans: array (0–2 items) of {
 **What the system prompt adds** (wording to be tuned; the rules are fixed):
 
 - You keep a little calendar of your own plans. Tonight you may add, change or cancel up to 2 of them, or none. Most nights change 0 or 1.
-- Choose only from the listed types. Prefer plans that grow out of today: a rematch of a game you lost, another try at an exam you did not pass, a `cheer` for something on the player's calendar, a `snack` when you were hungry today, a quiet `solo` plan after a busy day.
+- Choose only from the listed types. Prefer plans that grow out of today: a rematch of a game you lost, another try at an exam you did not pass, a `cheer` for something on the player's calendar, a `snack` after a day without a photo, a quiet `solo` plan after a busy day.
 - Cancel every plan listed in `asksToStop`, kindly, without blaming the player.
 - A plan you missed today may be moved (`change`) once; if you already moved it before, let it go (`cancel`).
 - Never plan anything that needs the player to go somewhere, buy something, or do anything outside this app. Never use a person's name or a real place from the player's plans in your own plan's title, except the player plan's own title inside a `cheer`.

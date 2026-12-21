@@ -1396,7 +1396,7 @@ async function onFeedSubmit(event) {
     burst(["😋", "✨", "💛"]);
     replay($("meter-happiness"), "bump");
     hideBubble();
-    showMemoryCard(result.memory);
+    showMemoryCard(result.memory, result.delta?.happiness);
   } catch (error) {
     stopMunching();
     busy = false;
@@ -1409,7 +1409,8 @@ async function onFeedSubmit(event) {
   }
 }
 
-function showMemoryCard(memory) {
+// `gain`: what the meter really rose by, which is less than the photo's own score when ごきげん was nearly full.
+function showMemoryCard(memory, gain = memory.nutrition) {
   const card = el("div", "memory-pop");
   card.setAttribute("role", "status");
   card.tabIndex = 0;
@@ -1420,7 +1421,7 @@ function showMemoryCard(memory) {
   const tags = el("div", "tags");
   tags.append(
     el("span", "tag", t("feed.flavor", { flavor: t(`flavor.${memory.flavor}`) })),
-    el("span", "tag gain", t("delta.happiness", { n: `+${memory.nutrition}` })),
+    el("span", "tag gain", t("delta.happiness", { n: gain > 0 ? `+${gain}` : t("reward.max") })),
   );
   const taste = local(memory.taste);
   info.append(el("small", "", t("feed.ate")), el("h3", "", local(memory.title)), tags, el("p", "", taste));
