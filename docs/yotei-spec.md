@@ -267,7 +267,7 @@ plans: array (0–2 items) of {
 **What the system prompt adds** (wording to be tuned; the rules are fixed):
 
 - You keep a little calendar of your own plans. Tonight you may add, change or cancel up to 2 of them, or none. Most nights change 0 or 1.
-- Choose only from the listed types. Prefer plans that grow out of today: a rematch of a game you lost, another try at an exam you did not pass, a `cheer` for something on the player's calendar, a `snack` when you were hungry today, a quiet `solo` plan after a busy day.
+- Choose only from the listed types. Prefer plans that grow out of today: a rematch of a game you lost, another try at an exam you did not pass, a `cheer` for something on the player's calendar, a `snack` after a day without a photo, a quiet `solo` plan after a busy day.
 - Cancel every plan listed in `asksToStop`, kindly, without blaming the player.
 - A plan you missed today may be moved (`change`) once; if you already moved it before, let it go (`cancel`).
 - Never plan anything that needs the player to go somewhere, buy something, or do anything outside this app. Never use a person's name or a real place from the player's plans in your own plan's title, except the player plan's own title inside a `cheer`.
@@ -345,7 +345,7 @@ English strings follow the same shape. All use the existing `WORDS` / `DELIVERY`
 3. Each notice is sent once: `plan.said.at` / `plan.said.morning` / `plan.invited` are set when it is collected, whether or not a push went out.
 4. A reminder more than 60 minutes late (server was down, save was not ticked) is not sent; it is only marked said.
 5. At most one calendar notice per tick. If several are due: an invitation first, then the earliest `planSoon`; the rest are marked said. `planMorning` already combines the day.
-6. Calendar notices are independent of the hungry/bored/diary notices and may be sent in the same tick as one of those.
+6. Calendar notices are independent of the bored/diary notices and may be sent in the same tick as one of those.
 7. Timing is as exact as the tick: about one minute after the half hour. This is why times are in 30-minute steps.
 
 ### 7.3 Tapping a notification

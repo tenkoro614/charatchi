@@ -13,7 +13,7 @@
 //   }
 //
 // What each one counts:
-//   feed    1 while おなか is under the "low" line of the rules (the pet is hungry), else 0
+//   feed    1 while ごきげん is under the "low" line of the rules (a photo would cheer the pet up), else 0
 //   play    the games the player has never played
 //   watch   the videos of Mochi TV that have never started playing (state.opened, POST /api/watch/start: a video
 //           counts as seen for the number the moment it starts, though the memory of it comes only at its half)
@@ -31,7 +31,7 @@ import { TOPIC_IDS } from "../public/study/topics.js";
 import { unreadPosts } from "./sns.mjs";
 
 export const BADGES = Object.freeze([
-  { app: "feed", awake: true, count: (state) => (state.pet.fullness < RULES.low ? 1 : 0) },
+  { app: "feed", awake: true, count: (state) => (state.pet.happiness < RULES.low ? 1 : 0) },
   { app: "play", awake: true, count: (state, { played }) => GAMES.filter((game) => !played[game]).length },
   { app: "watch", awake: true, count: (state) => SHOW_IDS.filter((id) => !state.watched?.[id] && !state.opened?.[id]).length },
   { app: "study", awake: true, count: (state) => TOPIC_IDS.filter((id) => !state.study?.[id]?.passed).length },

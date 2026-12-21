@@ -12,7 +12,7 @@
 //   Trip = { id, to (spot id), cat, walkMin, fee, leaveAt, arriveAt, departAt, homeAt, dayKey,
 //            status: "out" | "home", reached (false only when called back before arriving), calledBack,
 //            leave (index of the note's line), event (id, set when it ends reached), stars, form (the pet's form that
-//            day, for the snapshot), delta { happiness, fullness, hanamaru }, plan (its entry on the calendar),
+//            day, for the snapshot), delta { happiness, hanamaru }, plan (its entry on the calendar),
 //            seen (the ただいま scene was shown), said: { back } (the push was sent) }
 //
 // A trip is four times, fixed when it starts. While it is "out" the meters stand still (sim.mjs advance) and
@@ -76,8 +76,8 @@ export function canGo(state, t, spotId) {
   if (state.intro?.first === "queued") throw new AppError("mapTingly");
   const terms = termsOf(spot);
   const times = tripTimes(spot, t, { first: firstOuting(state) });
-  const fullness = Math.round(state.pet.fullness);
-  if (fullness < terms.need) throw new AppError("mapHungry", { extra: { short: terms.need - fullness } });
+  const mood = Math.round(state.pet.happiness);
+  if (mood < terms.need) throw new AppError("mapGlum", { extra: { short: terms.need - mood } });
   const wallet = walletOf(state);
   if (wallet.hanamaru < terms.fee) throw new AppError("mapShort", { extra: { short: terms.fee - wallet.hanamaru } });
   if (times.homeAt > lastHomeAt(state, t)) throw new AppError("mapLate");
@@ -117,20 +117,19 @@ const planOf = (state, trip) => (state.plans ?? []).find((plan) => plan.id === t
 function finish(state, trip, t) {
   const spot = spotOf(trip.to);
   const pet = state.pet;
-  const before = { happiness: Math.round(pet.happiness), fullness: Math.round(pet.fullness) };
+  const before = { happiness: Math.round(pet.happiness) };
   let hanamaru = 0;
   if (spot) {
     const terms = termsOf(spot);
     const n = visitsOf(state, spot.id);
     const event = spot.events[n % spot.events.length];
     pet.happiness = Math.min(100, Math.max(0, pet.happiness + terms.gives.happiness));
-    pet.fullness = Math.min(100, Math.max(0, pet.fullness + terms.fullness));
     if (n === 0) hanamaru = earn(state, "spot", t);
     if (firstOuting(state)) markMet(state, "outing");
     Object.assign(trip, { event: event.id, stars: event.stars });
     (state.spots ??= {})[spot.id] = { n: n + 1, event: event.id, stars: event.stars, dayKey: trip.dayKey };
   }
-  trip.delta = { happiness: Math.round(pet.happiness) - before.happiness, fullness: Math.round(pet.fullness) - before.fullness, hanamaru };
+  trip.delta = { happiness: Math.round(pet.happiness) - before.happiness, hanamaru };
   trip.status = "home";
   const plan = planOf(state, trip);
   if (plan) Object.assign(plan, { status: "done", doneAt: trip.homeAt });
@@ -175,7 +174,7 @@ export function callBack(state, t) {
   } else if (phaseOf(trip, t) === "going") {
     const wallet = walletOf(state);
     wallet.hanamaru = Math.min(RULES.shop.cap, wallet.hanamaru + trip.fee);
-    Object.assign(trip, { reached: false, status: "home", homeAt: t, arriveAt: t, departAt: t, delta: { happiness: 0, fullness: 0, hanamaru: 0 } });
+    Object.assign(trip, { reached: false, status: "home", homeAt: t, arriveAt: t, departAt: t, delta: { happiness: 0, hanamaru: 0 } });
     state.plans = (state.plans ?? []).filter((plan) => plan.id !== trip.plan);
   } else {
     Object.assign(trip, { homeAt: t, departAt: Math.min(trip.departAt, t) });

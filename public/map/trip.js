@@ -13,12 +13,12 @@ export const MAP_RULES = Object.freeze({
   stay: Object.freeze({ nature: 20, play: 30, shop: 30, friend: 40 }), // minutes at the spot, by category
   // What a spot costs and gives when it says nothing of its own, by category.
   terms: Object.freeze({
-    nature: Object.freeze({ fee: 0, happiness: 6, fullness: 0 }),
-    play: Object.freeze({ fee: 0, happiness: 8, fullness: 0 }),
-    friend: Object.freeze({ fee: 0, happiness: 10, fullness: 0 }),
-    shop: Object.freeze({ fee: 1, happiness: 10, fullness: 0 }),
+    nature: Object.freeze({ fee: 0, happiness: 6 }),
+    play: Object.freeze({ fee: 0, happiness: 8 }),
+    friend: Object.freeze({ fee: 0, happiness: 10 }),
+    shop: Object.freeze({ fee: 1, happiness: 10 }),
   }),
-  hungerPer5: 1, // おなか used per 5 minutes walked
+  moodPer5: 1, // ごきげん the pet must have for every 5 minutes it will walk
   farBonusPer: 10, // ごきげん +1 for every this many minutes of the walk one way
   feeMax: 3, // the most はなまる a spot may cost
   lastHome: Object.freeze([21, 0]), // the latest a trip may end: an hour before bed
@@ -63,21 +63,15 @@ export function walkMin(spot) {
  * What a trip to this spot needs and gives (§6.5), for the card, the server's check and the homecoming alike:
  *   walkMin, stayMin   the walk one way and the time there
  *   fee                はなまる paid at leaving
- *   uses               おなか the walk uses, both ways
- *   gives              { happiness, fullness }: what the visit gives (the far bonus is in `happiness`)
- *   fullness           what おなか comes home with: gives.fullness − uses
- *   need               おなか the pet must have to leave: exactly what the trip takes away, or 0 when it is fed more
+ *   gives              { happiness }: what the visit gives (the far bonus is in it)
+ *   need               ごきげん the pet must have to leave: the longer the walk, both ways, the more it must feel like
+ *                      going. The walk takes none of it away: an outing never leaves the pet less cheerful.
  */
 export function termsOf(spot) {
   const base = M.terms[spot.cat];
   const walk = walkMin(spot);
-  const uses = Math.round(((walk * 2) / 5) * M.hungerPer5);
-  const gives = {
-    happiness: (spot.gives?.happiness ?? base.happiness) + Math.floor(walk / M.farBonusPer),
-    fullness: spot.gives?.fullness ?? base.fullness,
-  };
-  const fullness = gives.fullness - uses;
-  return { walkMin: walk, stayMin: M.stay[spot.cat], fee: spot.fee ?? base.fee, uses, gives, fullness, need: Math.max(0, -fullness) };
+  const gives = { happiness: (spot.gives?.happiness ?? base.happiness) + Math.floor(walk / M.farBonusPer) };
+  return { walkMin: walk, stayMin: M.stay[spot.cat], fee: spot.fee ?? base.fee, gives, need: Math.round(((walk * 2) / 5) * M.moodPer5) };
 }
 
 /** How long the walk one way and the time there take: { walkMin, stayMin }. `first`: the pet's first outing, which it runs. */

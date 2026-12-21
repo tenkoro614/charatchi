@@ -8,11 +8,11 @@ export const RULES = Object.freeze({
   step: 10 * MINUTE,
   sleepHour: 22,
   wakeHour: 7,
-  decay: Object.freeze({ fullness: 4, happiness: 3 }),
+  decay: Object.freeze({ happiness: 3 }),
   low: 30,
   high: 70,
-  fullAt: 95,
-  startStats: Object.freeze({ fullness: 80, happiness: 80 }),
+  startStats: Object.freeze({ happiness: 80 }),
+  // A photo the pet eats lifts its ごきげん by its "nutrition": how much there was in the picture to enjoy.
   feed: Object.freeze({ minNutrition: 15, maxNutrition: 40, defaultNutrition: 20 }),
   chat: Object.freeze({ gain: 2, capPerHour: 10 }),
   pat: Object.freeze({ gain: 2, capPerHour: 10, cooldownMs: 1200 }),
@@ -20,8 +20,9 @@ export const RULES = Object.freeze({
   watch: Object.freeze({ gain: 12, capPerHour: 24 }),
   // Study (public/study/): a lesson watched to the end, an exam passed, or an exam only tried. Capped per hour too.
   study: Object.freeze({ lesson: 8, pass: 15, tried: 4, capPerHour: 30 }),
-  // A pet that walks its new player through the first minutes: a little hungry, and up for a while if born at night.
-  intro: Object.freeze({ fullness: 45, awakeMs: 40 * MINUTE }),
+  // A pet that walks its new player through the first minutes: not quite cheerful yet, so that its first photo shows,
+  // and up for a while if born at night.
+  intro: Object.freeze({ happiness: 45, awakeMs: 40 * MINUTE }),
   // Without an account: how much one guest may talk in a day (each line is a call to the AI).
   guest: Object.freeze({ chatsPerDay: 40, keepDays: 60 }),
   // カレンダー, the calendar (server/plans.mjs): how long a plan's words may be, how far ahead and how many.

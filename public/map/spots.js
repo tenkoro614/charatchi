@@ -16,7 +16,7 @@
 //             `stand` [% from the left, % from the top]: where its feet are, for the snapshot that becomes the memory)
 //   friend    the member of the cast who lives or works there, for cat "friend"; else null
 //   fee       optional: はなまる paid to go; else the category's (public/map/trip.js MAP_RULES.terms)
-//   gives     optional: { happiness, fullness } the visit gives; else the category's
+//   gives     optional: { happiness } the visit gives; else the category's
 //   reviews   exactly three, by three different members of the cast, in character.
 //             ALWAYS READ public/cast.js BEFORE WRITING ONE. A review reacts to a fact of THIS spot in that
 //             character's own voice; nobody reviews its own place; nobody writes more than nine in the whole map.
@@ -128,7 +128,7 @@ export const SPOTS = Object.freeze([
       E("hat", N("おおきすぎる ぼうしを かぶってみた。", "Tried on a hat far too big."), N("まえが まっくらで、かがみも みえなかった。にあってたと おもう ことに した。", "It went so dark I couldn't even see the mirror. I have decided it suited me."), N("ぼうしが おおきすぎて まっくら だったよ！", "The hat was so big it went all dark!"), 4),
       E("sample", N("ししょくを たべて、もう 1しゅう した。", "Had a free taste, then went round again."), N("2かいめも「はじめて です」って かおを した。どきどき した。", "The second time I made an 'it's my first time' face too. My heart was pounding."), N("ししょく、おいしかった〜。2かい たべたの ないしょね。", "The tasting was yummy. Don't tell: I had it twice."), 5, "sticker"),
     ],
-  }, { fee: 2, gives: { happiness: 14, fullness: 10 } }),
+  }, { fee: 2, gives: { happiness: 14 } }),
   S("bakery", "shop", "town", [428, 632], "home", 2, {
     name: N("もちふわ ベーカリー", "The Mochi-Soft Bakery"),
     blurb: N("やきたての においが する パンやさん。", "A bakery that smells of fresh bread."),
@@ -148,7 +148,7 @@ export const SPOTS = Object.freeze([
       E("bell", N("ドアの ベルを ならして はいった。", "Rang the door bell on the way in."), N("ちりんが うれしくて、いちど でて もう 1かい はいった。みられてた。てれた。", "The 'ting' made me so happy I went out and came in again. Somebody saw. I went all shy."), N("ちりんって ベルが なったよ！", "The bell went 'ting'!"), 4),
       E("window", N("まどの パンを かぞえたら 24こ あった。", "Counted the loaves in the window: 24."), N("かぞえて いる あいだに 1こ うれて、さいしょから かぞえなおした。", "One sold while I was counting, so I started again from one."), N("パンを かぞえてきたよ。23こ だった！", "I counted the bread. There were 23!"), 4),
     ],
-  }, { fee: 1, gives: { happiness: 10, fullness: 12 } }),
+  }, { fee: 1 }),
 
   // ---------------------------------------------------------------- scenery
   S("pond", "nature", "town", [560, 612], "southeast", 2, {
@@ -419,7 +419,7 @@ export const SPOTS = Object.freeze([
       E("nap", N("てじゅん 2と 3の あいだで いっしょに ひるねを した。", "Napped together between step 2 and step 3."), N("ゆげの においで ねた。おきたら てじゅん 3だった。ひるねも りょうりの うち みたい。しあわせ。", "I fell asleep in the smell of steam and woke at step 3. Napping is part of the recipe, it seems. Bliss."), N("りょうりの とちゅうで おひるね してきた。", "I had a nap in the middle of the cooking."), 5),
       E("nod", N("できた りょうりを たべたら、パンダが 1かい うなずいた。", "Ate what Panda made, and Panda nodded once."), N("うなずいて もらえて、むねが ぽかぽか した。おいしかった。", "That one nod made my chest go warm. It was delicious."), N("パンダが うなずいて くれたよ。1かい！", "Panda nodded at me. Once!"), 5),
     ],
-  }, { gives: { happiness: 10, fullness: 10 } }),
+  }),
   S("lighthouse", "friend", "seaside", [860, 150], "cliff", 1, {
     name: N("3かい とうだい", "The Three-Times Lighthouse"),
     blurb: N("おなじ ことを 3かい いう とうだい。", "The lighthouse that says everything three times."),
@@ -499,7 +499,7 @@ export const SPOTS = Object.freeze([
       E("eatfirst", N("しゃしんを とる まえに たべた。", "Ate before taking any photo."), N("「のびる まえに くえ！」って いわれて いそいだら、あつあつで おいしかった。", "'Eat before the noodles go soft!' it said, so I hurried. Piping hot and delicious."), N("のびる まえに たべたよ。ほめられた！", "I ate before the noodles went soft. I got praised!"), 5),
       E("soup", N("スープの はなしを 3ぷん きいた。", "Listened to 3 minutes about soup."), N("3ぷん きっかりで はなしが おわって、めんも ちょうど できた。すごい。", "The talk ended at exactly 3 minutes, just as the noodles were done. Amazing."), N("スープの はなしは 3ぷん ちょうど だったよ。", "The soup talk took exactly 3 minutes."), 4),
     ],
-  }, { fee: 1, gives: { happiness: 10, fullness: 15 } }),
+  }, { fee: 1, gives: { happiness: 12 } }),
   S("takoyaki", "friend", "town", [345, 568], "west1", 2, {
     name: N("まいにち おまつり やたい", "The Everyday Festival Stall"),
     blurb: N("あつあつ たこやきの おまつり やたい。", "A festival stall of piping-hot takoyaki."),
@@ -519,7 +519,7 @@ export const SPOTS = Object.freeze([
       E("globe", N("ちきゅうぎを まわすのを みた。「ソーレ！」", "Watched the globe spin. 'Sore!'"), N("だじゃれは すべったけど、ちきゅうぎが おちたのが おもしろかった。", "The pun flopped, but the globe falling off was so funny."), N("ソーレ！って ちきゅうぎを まわしてたよ。", "'Sore!' it shouted, and spun the globe."), 4),
       E("flakes", N("かつおぶしが ゆらゆら てを ふって いた。", "The bonito flakes were waving."), N("てを ふりかえしたら、もっと ゆれた きが して うれしかった。", "I waved back, and I think they waved harder. That made me happy."), N("かつおぶしに てを ふってきたよ。", "I waved at the bonito flakes."), 5),
     ],
-  }, { fee: 1, gives: { happiness: 10, fullness: 12 } }),
+  }, { fee: 1, gives: { happiness: 12 } }),
   // ---------------------------------------------------------------- the desert
   S("oasis", "nature", "desert", [775, 860], "desert2", 1, {
     name: N("ほんものの オアシス", "The Real Oasis"),
@@ -601,7 +601,7 @@ export const SPOTS = Object.freeze([
       E("plan", N("なつやすみの けいかくを いっしょに かんがえた。", "Helped plan the summer holiday."), N("うみの えを かいて わたした。「らいねん つかう」って。まいとし らいねん みたいで、すき。", "I drew the sea for it. 'I'll use it next year,' it said. With Snowman it is always next year. I like that."), N("なつやすみの けいかく、ことしも えんき だって。", "The summer holiday is postponed again this year."), 4, "note"),
       E("scarf", N("マフラーを まきなおして あげた。", "Re-tied its scarf for it."), N("「あったかい かんげいは にがて」って いわれて、そっと てを ふった。", "'I'm not good with warm welcomes,' it said, so I waved gently."), N("マフラー、きれいに まいて あげたよ。", "I tied the scarf nice and neat."), 4),
     ],
-  }, { fee: 1, gives: { happiness: 12, fullness: 8 } }),
+  }, { fee: 1, gives: { happiness: 12 } }),
   // The scene "face-manju" (the episode of that name, the lesson `faces-everywhere`, the badges manju-face-painter /
   // thing-namer / sorry-sayer): where the manju that nobody can eat comes from.
   S("volcano", "friend", "hills", [450, 180], "hotspring", 2, {
@@ -624,7 +624,7 @@ export const SPOTS = Object.freeze([
       E("statue", N("にわの おおもちさまに あいさつ した。", "Said hello to the Great Mochi in the garden."), N("いしなのに にこにこ してて、ぼくも にこにこ かえした。みまもられてる きが して、ほっと した。", "It is stone and it was smiling, so I smiled back. I felt looked after, and it was a relief."), N("おおもちさまに あいさつ してきたよ。", "I said hello to the Great Mochi."), 4, "pebble"),
       E("egg", N("かざんもちの あたまで ゆでた たまごを もらった。", "Was given an egg boiled on Volcano Mochi's head."), N("あつあつで おいしかった。「おこって ないよ」って いってたけど、たまごは かたゆで だった。", "Piping hot and delicious. 'I'm not angry,' it said, but the egg was hard-boiled."), N("ゆでたまご もらったよ。あつあつ！", "I got a boiled egg. Piping hot!"), 5),
     ],
-  }, { since: "2026-12-21", fee: 1, gives: { happiness: 12, fullness: 8 } }),
+  }, { since: "2026-12-21", fee: 1, gives: { happiness: 12 } }),
   S("rink", "play", "snow", [255, 150], "snow2", 1, {
     name: N("つるつる リンク", "Slippy-Slidey Rink"),
     blurb: N("つるつる すべる まんまるの こおり。", "A round sheet of ice to slide on."),

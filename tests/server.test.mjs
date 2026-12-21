@@ -29,7 +29,8 @@ test("create a pet; a second create needs reset", () =>
     assert.deepEqual((await ctx.get("/api/state")).body.pet, null);
     const state = await createPet(ctx, "  ぷにぷにぷにぷにぷにぷに長すぎ ");
     assert.equal(state.pet.name, "ぷにぷにぷにぷにぷにぷに");
-    assert.equal(state.pet.fullness, 80);
+    assert.equal(state.pet.happiness, 80);
+    assert.ok(!("fullness" in state.pet));
     assert.equal((await ctx.post("/api/pet", { name: "x" })).body.error, "petExists");
     assert.equal((await ctx.post("/api/pet", { name: "x", reset: true })).body.pet.name, "x");
   }));
@@ -54,19 +55,20 @@ test("security: cross-site origin, non-JSON, foreign Host, path traversal", () =
     assert.match(res.headers["content-security-policy"], /script-src 'self'/);
   }));
 
-test("feed stores a sanitized photo and applies nutrition", () =>
+test("feed stores a sanitized photo and lifts ごきげん by its nutrition, again and again", () =>
   withApp({}, async (ctx) => {
     await createPet(ctx);
     const { dataUrl } = await tinyJpegDataUrl({ exif: true });
     const res = await ctx.post("/api/feed", { image: dataUrl, caption: "ケーキ", lang: "ja" });
     assert.equal(res.status, 200, JSON.stringify(res.body));
     assert.equal(res.body.memory.nutrition, 40);
-    assert.equal(res.body.state.pet.fullness, 100); // 80 + 40, clamped
+    assert.equal(res.body.state.pet.happiness, 100); // 80 + 40, clamped
+    assert.deepEqual(res.body.delta, { happiness: 20 });
     const photo = await ctx.get(res.body.memory.image);
     assert.equal(photo.status, 200);
     assert.equal(photo.raw.includes("secret-gps-test"), false);
     assert.equal((await sharp(photo.raw).metadata()).format, "jpeg");
-    assert.equal((await ctx.post("/api/feed", { image: dataUrl })).body.error, "full");
+    assert.equal((await ctx.post("/api/feed", { image: dataUrl })).status, 200, "a cheerful pet still eats: a photo is never refused");
   }));
 
 test("chat and play", () =>
@@ -87,7 +89,7 @@ test("bedtime diary → locked while asleep → wakes up evolved with the new fo
   withApp({}, async (ctx) => {
     await createPet(ctx);
     const { dataUrl } = await tinyJpegDataUrl();
-    ctx.advance(3 * HOUR); // 12:00, fullness 68
+    ctx.advance(3 * HOUR); // 12:00
     assert.equal((await ctx.post("/api/feed", { image: dataUrl, lang: "en" })).status, 200);
     ctx.advance(10 * HOUR); // 22:00
     let res = await ctx.get("/api/state");
@@ -254,17 +256,17 @@ test("turbo: speed, skip ahead with frozen meters, and stops 20 s after the last
     ctx.advance(10_000); // 4 game hours
     res = await ctx.get("/api/state");
     assert.equal(res.body.clock.speed, 1440);
-    const fullness = res.body.pet.fullness;
+    const mood = res.body.pet.happiness;
     // no visits: the background tick does not count
     ctx.advance(60_000);
     ctx.app.tick();
     res = await ctx.get("/api/state");
     assert.equal(res.body.clock.speed, 1);
     // 20 s of turbo after the last visit = 8 game hours, then ×1
-    assert.equal(res.body.pet.fullness, fullness - 32);
+    assert.equal(res.body.pet.happiness, mood - 24);
     res = await ctx.post("/api/clock", { jump: "next" });
     assert.equal(res.body.pet.asleep, true);
-    assert.equal(res.body.pet.fullness, fullness - 32);
+    assert.equal(res.body.pet.happiness, mood - 24);
   }));
 
 test("turbo can be disabled", () =>
@@ -316,7 +318,7 @@ test("a v1 save is repaired on load", async () => {
   await withApp({ dataDir }, async (ctx) => {
     const res = await ctx.get("/api/state");
     assert.equal(res.body.pet.name, "古い");
-    assert.equal(res.body.pet.fullness, 80);
+    assert.equal(res.body.pet.happiness, 80);
   });
 });
 
@@ -578,7 +580,7 @@ test("back to normal speed after turbo put the pet to bed, it keeps the player's
     const res = await ctx.post("/api/clock", { speed: 1 });
     assert.equal(res.body.clock.speed, 1);
     assert.equal(res.body.pet.asleep, false);
-    assert.equal(res.body.pet.fullness, before.pet.fullness); // skipped like a turbo jump: nothing went hungry
+    assert.equal(res.body.pet.happiness, before.pet.happiness); // skipped like a turbo jump: its ごきげん did not drop
     const lead = res.body.gameNow - ctx.clock.t;
     assert.ok(lead >= 0 && lead % 86_400_000 < 1000, "the game clock reads the real hour"); // whole days ahead
   }));

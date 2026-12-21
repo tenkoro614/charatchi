@@ -148,7 +148,7 @@ test("the feed is newest first, shows nothing before its day, and counts what ca
 
 test("the save keeps the day it was opened and the hearts; the icon's number is what is new", () => {
   const today = Date.parse(`${FIRST_DAY}T03:00:00Z`);
-  const state = { pet: { fullness: 80, happiness: 80 } };
+  const state = { pet: { happiness: 80 } };
   assert.deepEqual(snsView(state), { read: "", liked: [] });
   assert.equal(unreadPosts(state, today), 30);
   const facts = { played: {}, diaryKeys: [], plansToday: [], now: today };

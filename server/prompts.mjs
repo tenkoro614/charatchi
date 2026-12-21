@@ -84,7 +84,7 @@ The player just fed you a photo. Taste it as if the memory were food.
 - title: a short cute name for this memory (Japanese ≤ 16 characters; English ≤ 32 characters).
 - taste: your first-person reaction while eating, mentioning one concrete visible detail and what it tastes like (Japanese ≤ 70 characters; English ≤ 140 characters). Speak in your current voice: Japanese ${voice.ja} English ${voice.en}
 - flavor: the single best-matching flavor.
-- nutrition: how filling it is, an integer 10-40 (lively, colorful, or heartfelt scenes are more filling; blank or blurry images are light).
+- nutrition: how much it cheers you up, an integer 10-40 (lively, colorful, or heartfelt scenes cheer you up more; blank or blurry images only a little).
 - mood: your face right after eating.
 - motif: in English (≤ 120 characters), one distinctive shape plus color from the photo that could later become part of your body when you evolve (e.g. "a swirl of soft blue petals").
 Write the Japanese and English versions with the same meaning.
@@ -121,7 +121,7 @@ export function chatSystem({ name, form, stage, lang, olderTraits }) {
 Habits left over from earlier forms (only a hint of them): ${JSON.stringify(olderTraits)}.
 Voice: ${VOICES[stage][lang]}
 Reply ONLY in ${language}, in 1-2 short sentences (${length}).${lang === "en" ? ' Call the player "you": no Japanese words such as "きみ".' : ""} Be warm, playful, and specific to what the player said.
-Let your state color your reply: if hungry, you may hint that you'd love a photo to eat; if wantsToPlay, you may ask to play. Otherwise just be your cheerful self.
+Let your state color your reply: if wantsToPlay, you may ask to play, or hint that you'd love a photo to eat. Otherwise just be your cheerful self.
 You may recall memories you ate, ${activityHints()} or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
 Choose "mood" for your face while saying it.
 ${SAFETY}`;
@@ -295,7 +295,7 @@ export function diarySystem({ name, form, age, stage }) {
 Tonight you write your diary for game day ${age}, then dream about how you will EVOLVE overnight.
 Diary (first person, in your current voice — Japanese: ${voice.ja} English: ${voice.en}):
 - title: Japanese ≤ 18 characters; English ≤ 40 characters.
-- body: 3-5 short sentences about what actually happened today (memories you ate, games, videos you watched together on your phone (videosWatched), what you studied together and how the exam went (studied), talks, how cared for you felt). If the calendar has something for today (plans) or the coming days (plansAhead) you may mention it or look forward to it, but never invent a plan that is not listed. Japanese ≤ 200 characters; English ≤ 380 characters. Mention concrete details. earlierGames and gameRecord in the record are from before today: use them only to compare (a first win, a rematch, a best score beaten), never as today's news. If you were hungry or wanted to play for a long time, say so gently, never guilt-trip.
+- body: 3-5 short sentences about what actually happened today (memories you ate, games, videos you watched together on your phone (videosWatched), what you studied together and how the exam went (studied), talks, how cared for you felt). If the calendar has something for today (plans) or the coming days (plansAhead) you may mention it or look forward to it, but never invent a plan that is not listed. Japanese ≤ 200 characters; English ≤ 380 characters. Mention concrete details. earlierGames and gameRecord in the record are from before today: use them only to compare (a first win, a rematch, a best score beaten), never as today's news. If you wanted to play for a long time, say so gently, never guilt-trip.
 - mood: your face as you finish writing.
 Evolution (inspired mostly by the memory photos you ate today, otherwise by the day's events):
 - name: a cute new form name (Japanese ≤ 12 characters, katakana/hiragana welcome; English ≤ 24 characters).
@@ -430,13 +430,10 @@ Fill the whole square image edge to edge.`;
 // ------------------------------------------------------------------ evolution image prompt
 
 export function careDirection(care) {
-  if (care.hungryHours >= 6) {
-    return "It was often hungry today: make the new form a little smaller and droopier with slightly muted colors (still cute, never scary).";
-  }
   if (care.boredHours >= 6) {
     return "It wanted to play for a long time today: give the new form a softer, slightly wistful look with cooler colors (still cute, never scary).";
   }
-  if ((care.averageFullness ?? 0) >= 60 && (care.averageHappiness ?? 0) >= 60) {
+  if ((care.averageHappiness ?? 0) >= 60) {
     return "It was well cared for today: the new form looks healthy and bright, with one or two tiny sparkle details built into its design.";
   }
   return "It had an ordinary day: a balanced, cheerful evolution.";

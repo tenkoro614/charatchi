@@ -36,9 +36,7 @@ export function personaContext(state, t, lang, { includeToday = true, stage, day
   if (includeToday) {
     const today = state.days[key];
     context.status = {
-      fullness: Math.round(pet.fullness),
       happiness: Math.round(pet.happiness),
-      hungry: pet.fullness < RULES.low,
       wantsToPlay: pet.happiness < RULES.low,
       time: hhmm(t, tz),
       dayOfLife: age,

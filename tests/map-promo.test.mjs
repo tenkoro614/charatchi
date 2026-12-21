@@ -35,7 +35,7 @@ test("the trip is the game's own: the lighthouse, its minutes, what it costs and
     assert.equal(T.blurb, SPOT.blurb[lang]);
     assert.ok(SPOT.events.some((event) => event.feel[lang] === T.feel), "the memory is one the game writes");
     for (const [words, n] of [[T.walk, TERMS.walkMin], [T.stay, TERMS.stayMin], [T.far, TERMS.walkMin], [T.near, termsOf(NEAR).walkMin], [T.stareLong, TOTAL], [T.total, TOTAL]]) assert.ok(words.includes(String(n)), words);
-    assert.ok(T.tummy.includes(String(-TERMS.fullness)) && T.mood.includes(String(TERMS.gives.happiness)));
+    assert.ok(T.mood.includes(String(TERMS.gives.happiness)) && !("tummy" in T));
     assert.ok(T.total.includes(home) && T.signTime.includes(home));
     assert.equal(T.signOut, dictionaries[lang]["map.sign.out"]);
     assert.equal(T.go, dictionaries[lang]["map.start"]);

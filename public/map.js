@@ -638,7 +638,7 @@ function chips() {
   $("map-chips").replaceChildren(...nodes);
 }
 
-/** What a trip changes, as small marks: the walk, おなか, ごきげん, はなまる. */
+/** What a trip changes, as small marks: the walk, ごきげん, はなまる. */
 function termMarks(spot, { full = false, pace = null } = {}) {
   const terms = { ...termsOf(spot), ...pace }; // `pace`: the times of this very trip, when they are not the usual ones
   const node = el("div", "map-terms");
@@ -650,7 +650,6 @@ function termMarks(spot, { full = false, pace = null } = {}) {
   const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
   mark("walk", t("map.term.walk"), t("map.min", { n: terms.walkMin }));
   if (full) mark("stay", t("map.term.stay"), t("map.min", { n: terms.stayMin }));
-  mark(terms.fullness < 0 ? "minus" : "plus", t("stat.fullness"), signed(terms.fullness));
   mark("plus", t("stat.happiness"), signed(terms.gives.happiness));
   const fee = el("span", `map-term ${terms.fee ? "minus" : "free"}`);
   fee.append(icon("hanamaru"), el("b", "", terms.fee ? `−${terms.fee}` : t("map.free")));
@@ -802,7 +801,7 @@ function whyNot(spot, now) {
   if (s.pet.asleep) return t("map.no.asleep");
   if (map.out) return t("map.no.out");
   if (s.intro?.first === "queued") return t("map.no.tingly");
-  if (s.pet.fullness < terms.need) return t("map.no.hungry", { n: terms.need - s.pet.fullness });
+  if (s.pet.happiness < terms.need) return t("map.no.mood", { n: terms.need - s.pet.happiness });
   if ((s.shop?.hanamaru ?? 0) < terms.fee) return t("map.no.short", { n: terms.fee - (s.shop?.hanamaru ?? 0) });
   if (tripTimes(spot, now, { first: Boolean(map.first) }).homeAt > map.lastHomeAt) return t("map.no.late");
   if (map.left <= 0) return t("map.no.tired");
@@ -1174,15 +1173,12 @@ async function homeScene(back) {
     host.toast(t("map.toast.memory"));
     const delta = back.delta ?? {};
     host.delta("happiness", delta.happiness);
-    await wait(450);
-    host.delta("fullness", delta.fullness);
     if (delta.hanamaru > 0) {
       await wait(450);
       host.delta("hanamaru", delta.hanamaru);
     }
     await wait(2600);
-    if ((state()?.pet?.fullness ?? 100) < (state()?.rules?.low ?? 30)) host.say(t("map.say.hungry"), 4200);
-    else host.say(t("map.say.review", { spot: local(spot.name) }), 4200);
+    host.say(t("map.say.review", { spot: local(spot.name) }), 4200);
   } finally {
     character.classList.remove("walk-in");
     played = back.id;

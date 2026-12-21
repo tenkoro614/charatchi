@@ -51,7 +51,7 @@ export const TEXT = {
     hookTop: "うちの ペット、", hookBig: "わたしより\nでかける。", hookSub: "しかも ひとりで。",
     search: "ばしょを さがす", pick: "きょうの おでかけさき", home: "おうち",
     spot: SPOT.name.ja, blurb: SPOT.blurb.ja,
-    walk: `かたみち ${TERMS.walkMin}ふん`, stay: `あそぶ ${TERMS.stayMin}ふん`, tummy: `おなか ${signed(TERMS.fullness)}`, mood: `ごきげん ${signed(TERMS.gives.happiness)}`,
+    walk: `かたみち ${TERMS.walkMin}ふん`, stay: `あそぶ ${TERMS.stayMin}ふん`, mood: `ごきげん ${signed(TERMS.gives.happiness)}`,
     total: `ぜんぶで ${TOTAL}ふん · ${HOME_AT}ごろ かえるよ`, go: "しゅっぱつ！",
     want: "とうだいが いい！", far: `かたみち ${TERMS.walkMin}ふん。`, near: `ひろばなら ${termsOf(NEAR).walkMin}ふん。`,
     reviews: `クチコミ（${REVIEWS.length}けん）`, critic: CRITIC.ja, bargain: "3かいも きける！ おとく！", notBargain: "おとくでは ない。",
@@ -70,7 +70,7 @@ export const TEXT = {
     hookTop: "My pet", hookBig: "goes out more\nthan I do.", hookSub: "And it goes alone.",
     search: "Find a place", pick: "Today's outing", home: "Home",
     spot: SPOT.name.en, blurb: SPOT.blurb.en,
-    walk: `One way ${TERMS.walkMin} min`, stay: `Play ${TERMS.stayMin} min`, tummy: `Tummy ${signed(TERMS.fullness)}`, mood: `Mood ${signed(TERMS.gives.happiness)}`,
+    walk: `One way ${TERMS.walkMin} min`, stay: `Play ${TERMS.stayMin} min`, mood: `Mood ${signed(TERMS.gives.happiness)}`,
     total: `${TOTAL} min in all · home around ${HOME_AT}`, go: "Off we go!",
     want: "The lighthouse!", far: `${TERMS.walkMin} min. One way.`, near: `The square is ${termsOf(NEAR).walkMin}.`,
     reviews: `Reviews (${REVIEWS.length})`, critic: CRITIC.en, bargain: "3 times? What a bargain!", notBargain: "It is not a bargain.",
@@ -366,7 +366,7 @@ function sheet(g, T, k, pressed = false) {
   g.rr(26, y + 40, 148, 111, 18, null, INK, 4);
   g.text(T.spot, 192, y + 72, 31, { align: "left", max: 322 });
   g.text(wrapped(g, T.blurb, 18, 322), 192, y + 120, 18, { align: "left", fill: SOFT, weight: 800, max: 322 });
-  const chips = [[T.walk, "#f1e6dc"], [T.stay, "#f1e6dc"], [T.tummy, "#fde6ec"], [T.mood, "#e2f5ea"]];
+  const chips = [[T.walk, "#f1e6dc"], [T.stay, "#f1e6dc"], [T.mood, "#e2f5ea"]];
   chips.forEach(([str, fill], i) => {
     const x = 26 + (i % 2) * 248;
     const cy = y + 186 + Math.floor(i / 2) * 50;
@@ -550,8 +550,7 @@ export const CARDS = {
     if (b >= 1 && b < 4.2) g.bubble(thrice(T.back, b, 1, 0.5), 296, 618, { size: 26, scale: pop(b, 1, 0.3), side: -1, max: 250 });
     retort(g, T.caught, 158, 240, slam(b, 3) * (1 - seg(b, 4.2, 4.4)), { size: 34, wide: 290, rot: -0.05 });
     // what the trip gave
-    g.chip(T.mood, W / 2 - 8, 496, { size: 23, fill: "#e2f5ea", align: "right", scale: pop(b, 4.6, 0.4) });
-    g.chip(T.tummy, W / 2 + 8, 496, { size: 23, fill: "#fde6ec", scale: pop(b, 5, 0.4) });
+    g.chip(T.mood, W / 2, 496, { size: 23, fill: "#e2f5ea", align: "center", scale: pop(b, 4.6, 0.4) });
     me(g, T, { look: 0.3, glad: b >= 1.2 && b < 3, wide: b >= 3 && b < 4.4 });
   },
 

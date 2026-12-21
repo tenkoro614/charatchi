@@ -48,7 +48,6 @@ export const SFX = {
     ...seq("p50", ["C5", "E5", "G5", "C6", "E6", "G6."], { step: 0.075, v: 0.42 }),
     ...seq("tri", ["C4", "-", "G4", "-", "C5."], { step: 0.075, v: 0.55 }),
   ],
-  full: [...seq("p50", ["E5", "C5"], { step: 0.11, v: 0.4 })],
   error: [...seq("p50", ["F#3", "C3."], { step: 0.13, v: 0.45, env: "hold" })],
   night: [...seq("tri", ["E5", "C5", "A4", "E4."], { step: 0.2, v: 0.7 })],
   morning: [

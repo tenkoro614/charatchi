@@ -602,7 +602,6 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .reward-row .label { text-align: left; }
 .reward-row .bar { height: 13px; border-radius: 999px; background: var(--cocoa-faint); border: 1.5px solid var(--cocoa); overflow: hidden; }
 .reward-row .bar span { display: block; height: 100%; border-radius: inherit; background: var(--pink); transition: width 1s cubic-bezier(.3, 1.2, .5, 1); }
-.reward-row.tummy .bar span { background: var(--mint-deep); }
 .reward-row .num { text-align: right; font-variant-numeric: tabular-nums; }
 .reward-row .num.up { color: #d14a72; }
 .reward-row .num.down { color: #4a73c9; }
@@ -627,7 +626,7 @@ dialog h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .memory-info p { margin: 2px 0 0; font-size: 0.84rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .memory-info .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .tag { padding: 1px 8px; border-radius: 999px; border: 2px solid var(--cocoa); background: var(--cream); font-size: 0.7rem; font-weight: 800; }
-.tag.tummy { background: #d9f3e5; }
+.tag.gain { background: #d9f3e5; }
 .memory-pop .gain {
   position: absolute; top: -16px; right: -10px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
   border: 3px solid #e0607e; background: #fff; color: #e0607e; font-weight: 900; font-size: 1.05rem; transform: rotate(12deg);

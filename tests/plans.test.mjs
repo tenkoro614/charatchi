@@ -170,7 +170,7 @@ test("a plan's reminder is pushed once, at its time or 30 minutes before, to a p
   const ja = wordNotice({ kind: "planSoon", title: "ピアノ", time: "18:00", early: true }, state, "ja").message;
   assert.deepEqual([ja.title, ja.body, ja.tag, ja.open], ["モチより：もうすぐ よていだよ", "あと 30ぷんで「ピアノ」だよ。", "plan", "plans"]);
   assert.match(wordNotice({ kind: "planSoon", title: "Piano", time: "18:00", early: false }, state, "en").message.body, /time for “Piano”/);
-  assert.equal(wordNotice({ kind: "hungry" }, state, "ja").message.open, undefined);
+  assert.equal(wordNotice({ kind: "bored" }, state, "ja").message.open, undefined);
 
   // While the page is open nothing is pushed, and it is not saved up for later.
   const here = saveWithDevice();
