@@ -272,7 +272,7 @@ export function tripCards(state) {
       return {
         id: `o-${trip.id}`, kind: "outings", at: trip.homeAt, dayKey: trip.dayKey, icon: "map", image: spot.photo, tone: "outing",
         title: spot.name, meta: spot.friend ? MOCHI[spot.friend] ?? null : CATEGORIES[spot.cat].name, note: event.feel,
-        facts: N(`${event.did.ja} ${stars(event.stars)} あるいて ${trip.walkMin}ふん。`, `${event.did.en} ${stars(event.stars)} A ${trip.walkMin}-minute walk.`),
+        facts: N(`${event.did.ja} ${stars(event.stars)} 歩いて ${trip.walkMin}分。`, `${event.did.en} ${stars(event.stars)} A ${trip.walkMin}-minute walk.`),
         spot: spot.id, found: event.found, friend: spot.friend, stars: event.stars, form: trip.form, stand: spot.stand,
       };
     })

@@ -173,7 +173,7 @@ export const PICTURES = {
     g.dots("rgba(255,255,255,0.55)", 44, 5);
     ground(g, 446, "#e9c9a8");
     // what it "did not mean" to get in the shot: the mops it bought from its own channel, unopened
-    for (const [x, y, w] of [[-18, 336, 132], [-6, 226, 118], [-22, 116, 122], [424, 336, 132], [430, 226, 120], [420, 116, 126]]) carton(g, x, y, w, 110, t("モップ", "MOP"), t("へんぴん ふか", "NO RETURNS"));
+    for (const [x, y, w] of [[-18, 336, 132], [-6, 226, 118], [-22, 116, 122], [424, 336, 132], [430, 226, 120], [420, 116, 126]]) carton(g, x, y, w, 110, t("モップ", "MOP"), t("返品 不可", "NO RETURNS"));
     sticker(g, 470, 92, 46, "×40", { fill: "#ff5a6e", color: "#fff", rot: 0.15, size: 24 });
     // the mirror that will not let it go
     g.rr(128, 34, 284, 436, 142, "#f2b632", INK, 5);
@@ -200,7 +200,7 @@ export const PICTURES = {
     g.at(118, 150, { rot: -0.04 }, () => {
       g.rr(-92, -104, 184, 208, 8, PAPER, INK, 4);
       g.text(t("やること", "TO DO"), 0, -74, 24);
-      [t("おきる", "Wake up"), t("とうこう", "Post"), ""].forEach((line, i) => {
+      [t("起きる", "Wake up"), t("とうこう", "Post"), ""].forEach((line, i) => {
         const y = -28 + i * 46;
         g.rr(-74, y - 13, 26, 26, 5, "#fff", INK, 3);
         if (line) {
@@ -228,7 +228,7 @@ export const PICTURES = {
     for (let y = 240; y < 500; y += 26) g.line(418, y, y % 52 ? 428 : 434, y, INK, 3);
     g.chip(t("2.1メートル", "2.1 m"), 429, 196, { size: 22, fill: "#ffe14d", align: "center" });
     g.mochi("sunflower", "win", 214, 506, 318);
-    g.chip(t("フォロワー 2まんにん", "20,000 followers"), 18, 42, { size: 22 });
+    g.chip(t("フォロワー 2万人", "20,000 followers"), 18, 42, { size: 22 });
     for (const [x, y, r] of [[70, 150, 14], [330, 120, 16], [40, 300, 11], [360, 250, 12]]) twinkle(g, x, y, r, "#fff", INK);
   },
 
@@ -244,9 +244,9 @@ export const PICTURES = {
       for (const x of [34, 70]) g.line(270 + side * (x - 270), 20, 270 + side * (x - 8 - 270), 500, "#8c2742", 4);
     }
     g.rr(74, 30, 392, 86, 14, PAPER, INK, 5);
-    g.text(t("さようなら こうえん", "FAREWELL SHOW"), 270, 74, 32, { fill: "#c2416a", max: 350 });
+    g.text(t("さようなら 公演", "FAREWELL SHOW"), 270, 74, 32, { fill: "#c2416a", max: 350 });
     // the sticker that gives the count away
-    sticker(g, 452, 128, 50, t("12かいめ", "No. 12"), { rot: 0.18, size: 19 });
+    sticker(g, 452, 128, 50, t("12回目", "No. 12"), { rot: 0.18, size: 19 });
     g.mochi("sakura", "win", 270, 486, 268);
     petals(g, 7, 24);
   },
@@ -273,7 +273,7 @@ export const PICTURES = {
     g.oval(388, 384, 18, 18, "#ffb0bf", INK, 3);
     twinkles(g, 5, 8, { fill: "#fff", stroke: INK, y0: 170, y1: 400, size: 15 });
     // bottom right: the sticker Owl Mochi zooms in on
-    sticker(g, 448, 456, 64, t("はんがく", "HALF\nPRICE"), { color: "#e8343f", rot: -0.18, size: 25 });
+    sticker(g, 448, 456, 64, t("半額", "HALF\nPRICE"), { color: "#e8343f", rot: -0.18, size: 25 });
   },
 
   "croissant-terrace": (g) => {
@@ -358,7 +358,7 @@ export const PICTURES = {
     }
     g.mochi("pinata", "win", 270, 436, 300);
     for (const [x, y, r] of [[96, 120, 16], [440, 130, 14], [84, 300, 12], [452, 290, 17], [120, 400, 11], [420, 400, 12], [150, 200, 10], [396, 210, 10]]) twinkle(g, x, y, r, "#fff", INK);
-    g.chip(t("よこくへん 31ぽんめ", "TRAILER No. 31"), 270, 52, { size: 26, fill: "#ffe14d", align: "center" });
+    g.chip(t("予告編 31本目", "TRAILER No. 31"), 270, 52, { size: 26, fill: "#ffe14d", align: "center" });
     g.telop(t("カミング・スーン", "COMING SOON"), 270, 478, 56, { max: 400 });
   },
 
@@ -389,7 +389,7 @@ export const PICTURES = {
     dome(g, 270, 86, 46, 62, "#ff3b4e", INK, 5);
     g.line(250, 48, 244, 68, "rgba(255,255,255,0.8)", 5);
     g.rr(212, 84, 116, 22, 8, "#5a5a68", INK, 4);
-    g.chip(t("きんきゅう じたい", "EMERGENCY"), 270, 142, { size: 26, fill: "#ffe14d", align: "center" });
+    g.chip(t("きんきゅう 事態", "EMERGENCY"), 270, 142, { size: 26, fill: "#ffe14d", align: "center" });
     g.mochi("donut", "hurt", 196, 512, 300);
     // the missing one, on its own cheek
     g.at(134, 382, { rot: -0.5 }, () => g.rr(-15, -6, 30, 12, 6, "#ffe14d", INK, 3));
@@ -418,7 +418,7 @@ export const PICTURES = {
     g.fill("#dff1fb");
     g.dots("rgba(255,255,255,0.7)", 40, 4);
     ground(g, 436, "#bfe3f5");
-    [t("きのう", "Yesterday"), t("きょう", "Today"), t("あした", "Tomorrow")].forEach((day, i) => {
+    [t("昨日", "Yesterday"), t("今日", "Today"), t("明日", "Tomorrow")].forEach((day, i) => {
       const x = 98 + i * 172;
       g.line(x, 60, x, 100, INK, 3);
       g.rr(x - 76, 92, 152, 256, 10, "#f2b632", INK, 5);
@@ -438,7 +438,7 @@ export const PICTURES = {
       const y = rnd(i * 2.9 + 2) * S;
       g.line(x, y, x - 6, y + 22, "rgba(255,255,255,0.75)", 3);
     }
-    board(g, 196, 262, t("かします", "TO LET"), { size: 30, post: 90 });
+    board(g, 196, 262, t("貸します", "TO LET"), { size: 30, post: 90 });
     // the property: "vintage", "with character"
     g.rr(60, 338, 336, 122, 58, "#9a6a45", INK, 5);
     g.oval(386, 399, 40, 59, "#d9b48a", INK, 5);
@@ -480,7 +480,7 @@ export const PICTURES = {
       c.roundRect(-172, -194, 344, 96, [22, 22, 0, 0]);
       g.paint("#e8545f", INK, 5);
       for (const x of [-90, 90]) g.rr(x - 8, -214, 16, 40, 8, "#b7aea6", INK, 4);
-      g.text(t("かようび", "TUESDAY"), 0, -142, 46, { fill: "#fff", max: 300 });
+      g.text(t("火曜日", "TUESDAY"), 0, -142, 46, { fill: "#fff", max: 300 });
       g.text("15", 0, 52, 214);
     });
     // what a taco is made of, coming down
@@ -582,7 +582,7 @@ export const PICTURES = {
       g.oval(x, 402, 11, 11, "#f2b632", INK, 3);
       g.oval(x, 490, 20, 7, "#f2b632", INK, 3);
     }
-    board(g, 404, 258, t("まち じかん\n0ふん", "WAIT:\n0 min"), { size: 26, post: 132, fill: "#ffe14d" });
+    board(g, 404, 258, t("待ち 時間\n0分", "WAIT:\n0 min"), { size: 26, post: 132, fill: "#ffe14d" });
     g.rr(125, 150, 14, 200, 4, "#b98a5e", INK, 4);
     board(g, 132, 100, t("フリー ハグ", "FREE HUGS"), { size: 36, color: "#e8545f" });
     for (const [x, len] of [[70, 16], [118, 26], [182, 12]]) g.rr(x, 136, 8, len, 4, "#e8545f", null, 0);
@@ -648,7 +648,7 @@ export const PICTURES = {
     g.path([[196, 92], [240, 118], [300, 86], [348, 112], [326, 150], [286, 130], [250, 156], [214, 132]]);
     g.paint("#ff9a5a", INK, 4);
     ground(g, 300, "#b9d99a");
-    board(g, 426, 196, t("「おちついて」\nきんし", "Do not say\n\"calm down\""), { size: 21, post: 130 });
+    board(g, 426, 196, t("「落ち着いて」\n禁止", "Do not say\n\"calm down\""), { size: 21, post: 130 });
     g.oval(270, 432, 240, 98, "#9be0e6", INK, 5);
     g.mochi("volcano", "idle", 270, 528, 250);
     // the water, up to its chin
@@ -663,7 +663,7 @@ export const PICTURES = {
     g.rr(48, 318, 26, 112, 13, PAPER, INK, 4);
     g.rr(56, 366, 10, 54, 5, "#e8343f", null, 0);
     g.oval(61, 428, 15, 15, "#e8343f", INK, 4);
-    g.chip(t("41ど", "41°C"), 86, 336, { size: 24 });
+    g.chip(t("41度", "41°C"), 86, 336, { size: 24 });
   },
 
   "windmill-opinion": (g, t) => {
@@ -672,7 +672,7 @@ export const PICTURES = {
     g.rr(273, 130, 14, 356, 4, "#b98a5e", INK, 4);
     g.path([[310, 142], [156, 142], [126, 170], [156, 198], [310, 198]]);
     g.paint(PAPER, INK, 4);
-    g.text(t("まいにち", "DAILY"), 224, 171, 26, { max: 130 });
+    g.text(t("毎日", "DAILY"), 224, 171, 26, { max: 130 });
     g.path([[250, 214], [404, 214], [434, 242], [404, 270], [250, 270]]);
     g.paint("#ffe14d", INK, 4);
     g.text(t("ひかえめに", "SPARINGLY"), 336, 243, 26, { max: 130 });
@@ -793,7 +793,7 @@ export const PICTURES = {
     specks(g, 14, 10, { fill: "rgba(255,244,214,0.6)", r: 3 });
     g.rr(0, 0, S, S, 0, null, "#f6ecd9", 44);
     g.rr(22, 22, S - 44, S - 44, 0, null, INK, 3);
-    g.chip(t("4500ねん まえ", "4,500 years ago"), 270, 490, { size: 22, fill: "#f6ecd9", align: "center" });
+    g.chip(t("4500年 前", "4,500 years ago"), 270, 490, { size: 22, fill: "#f6ecd9", align: "center" });
   },
 
   "mochi-plain": (g, t) => {
@@ -809,7 +809,7 @@ export const PICTURES = {
       g.path([[-12, -8], [0, 0], [-12, 8]], false);
       g.paint(null, "#9aa7c7", 3);
     });
-    g.chip(t("まんなか", "THE MIDDLE"), 288, 62, { size: 20 });
+    g.chip(t("真ん中", "THE MIDDLE"), 288, 62, { size: 20 });
     g.rr(234, 420, 72, 18, 6, "#eef2f7", INK, 4);
     bowl(g, 270, 330, 124, 100, "#eef2f7", INK, 5);
     dome(g, 270, 332, 104, 74, PAPER, INK, 5);
@@ -836,7 +836,7 @@ export const PICTURES = {
       for (let i = 0; i < 12; i++) g.oval(-100 + rnd(i * 2.3) * 200, -112 + rnd(i * 4.9) * 180, 2, 2, "#fff", null, 0);
       g.star(0, -40, 34);
       g.chip(t("ビスケット", "Biscuit"), 0, 30, { size: 20, align: "center" });
-      g.text(t("きのうの ぶん", "Yesterday's"), 0, 116, 26, { max: 226 });
+      g.text(t("昨日の 分", "Yesterday's"), 0, 116, 26, { max: 226 });
     });
     // today's, which comes tomorrow
     g.at(410, 300, { rot: 0.06 }, () => {
@@ -844,8 +844,8 @@ export const PICTURES = {
       c.setLineDash([12, 10]);
       g.rr(-104, -124, 208, 248, 8, "rgba(255,255,255,0.08)", PAPER, 4);
       c.setLineDash([]);
-      g.text(t("きょうの ぶん", "Today's"), 0, -22, 25, { fill: PAPER, max: 180 });
-      g.text(t("あした でます", "arrives tomorrow"), 0, 20, 22, { fill: "#ffe14d", max: 180 });
+      g.text(t("今日の 分", "Today's"), 0, -22, 25, { fill: PAPER, max: 180 });
+      g.text(t("明日 出ます", "arrives tomorrow"), 0, 20, 22, { fill: "#ffe14d", max: 180 });
     });
     g.mochi("wizard", "win", 110, 530, 176);
     twinkles(g, 21, 7, { fill: "#ffe14d", x0: 250, y0: 20, y1: 160, size: 12 });
@@ -882,7 +882,7 @@ export const PICTURES = {
     for (const [x, y] of [[250, 122], [300, 132], [226, 140], [274, 398], [318, 150]]) g.oval(x, y, 7, 7, "#8fd19e", INK, 2.5);
     steam(g, 150, 110, 70);
     steam(g, 380, 96, 60);
-    g.chip(t("14まいめ", "Photo 14"), 22, 40, { size: 24, fill: "#ffe14d" });
+    g.chip(t("14枚目", "Photo 14"), 22, 40, { size: 24, fill: "#ffe14d" });
     g.mochi("ramen", "attack", 446, 548, 190, { flip: true });
   },
 
@@ -922,8 +922,8 @@ export const PICTURES = {
     // the board that should show the weather
     g.rr(150, 60, 366, 330, 16, PAPER, INK, 5);
     g.line(333, 110, 333, 372, "#d9d2c6", 4);
-    g.text(t("たべもの", "FOOD"), 242, 96, 28, { max: 160 });
-    g.text(t("ともだち", "FRIEND"), 424, 96, 28, { max: 160 });
+    g.text(t("食べ物", "FOOD"), 242, 96, 28, { max: 160 });
+    g.text(t("友だち", "FRIEND"), 424, 96, 28, { max: 160 });
     g.line(166, 122, 500, 122, INK, 4);
     // the mascot, exactly on the line, and a tick that is half in each
     g.oval(333, 300, 62, 9, "rgba(90,58,44,0.18)", null, 0);
@@ -942,12 +942,12 @@ export const PICTURES = {
     g.text("?", 446, 250, 70, { fill: "#9aa7c7" });
     // tomorrow, in the corner: all of it at once
     g.rr(22, 60, 112, 150, 14, PAPER, INK, 4);
-    g.text(t("あす", "TOMORROW"), 78, 84, 18, { max: 96 });
+    g.text(t("明日", "TOMORROW"), 78, 84, 18, { max: 96 });
     sun(g, 58, 126, 16);
     cloud(g, 86, 140, 0.5);
     for (const x of [64, 84, 104]) g.line(x, 166, x - 6, 184, "#5b8fd6", 4);
     g.mochi("pretzel", "idle", 84, 520, 200);
-    g.chip(t("ひとことでは いえません", "Not in one word"), 333, 420, { size: 22, fill: "#ffe14d", align: "center" });
+    g.chip(t("一言では 言えません", "Not in one word"), 333, 420, { size: 22, fill: "#ffe14d", align: "center" });
   },
 };
 

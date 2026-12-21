@@ -102,7 +102,7 @@ const videos = {
   cards: (state) =>
     watchViews(state).map((w) => ({
       ...w, kind: "videos", icon: "phone", tone: "watch", meta: null,
-      facts: N(`${w.count}回 いっしょに みた`, `Watched together ×${w.count}`),
+      facts: N(`${w.count}回 いっしょに 見た`, `Watched together ×${w.count}`),
     })),
   // New episodes the pet watched with the player that day (public/shows/feed.js).
   ofDay: (state, day) => ({ videosWatched: day.events.filter((e) => e.type === "watch").map((e) => episodeOf(e.show)?.title.en).filter(Boolean) }),
@@ -123,17 +123,17 @@ const videos = {
 // How it felt to the pet, by how far it got with a topic: stock lines, as a game has before the pet writes its own.
 const STUDY_FEELINGS = {
   passed: [
-    N("テストに ごうかく！ いっしょに がんばったから、すごく うれしかった〜", "We passed the exam! We worked on it together, so I was really happy."),
-    N("はなまる もらえた！ むねが ぽかぽか して、じまん したく なっちゃった。", "I got a flower stamp! My chest went all warm and I wanted to show it off."),
-    N("ぜんぶ わかった とき、あたまが ぴかーんって した！ きみと いっしょで よかった。", "When it all clicked, my head went ping! I'm glad I studied it with you."),
+    N("テストに 合格！ いっしょに がんばったから、すごく うれしかった〜", "We passed the exam! We worked on it together, so I was really happy."),
+    N("はなまる もらえた！ 胸が ぽかぽか して、じまん したく なっちゃった。", "I got a flower stamp! My chest went all warm and I wanted to show it off."),
+    N("全部 分かった とき、頭が ぴかーんって した！ きみと いっしょで よかった。", "When it all clicked, my head went ping! I'm glad I studied it with you."),
   ],
   tried: [
-    N("テスト、むずかしかった…。くやしいから また いっしょに ちょうせん したいな。", "The exam was hard... It stung, so I want to try it again with you."),
-    N("あと ちょっと だったのに〜！ つぎこそ はなまる とりたい。", "So close! Next time I want that flower stamp."),
+    N("テスト、難しかった…。くやしいから また いっしょに ちょうせん したいな。", "The exam was hard... It stung, so I want to try it again with you."),
+    N("あと ちょっと だったのに〜！ 次こそ はなまる 取りたい。", "So close! Next time I want that flower stamp."),
   ],
   lesson: [
-    N("じゅぎょう、おもしろかった！ しらない ことが いっぱいで わくわくしたよ。", "The lesson was fun! So many things I didn't know, I got all excited."),
-    N("へぇ〜って なんかいも いっちゃった。もっと しりたく なったよ。", "I kept going 'whoa'. It made me want to know more."),
+    N("授業、おもしろかった！ 知らない ことが いっぱいで わくわくしたよ。", "The lesson was fun! So many things I didn't know, I got all excited."),
+    N("へぇ〜って 何回も 言っちゃった。もっと 知りたく なったよ。", "I kept going 'whoa'. It made me want to know more."),
   ],
 };
 
@@ -160,8 +160,8 @@ const study = {
         id: `s-${topic.id}`, kind: "study", at: p.last ?? p.at, dayKey: p.dayKey, icon: "book", tone: p.passed ? "player" : "study",
         title: topic.title, meta: topic.subject, note: studyFeeling(p),
         facts: join(
-          p.lessons ? N(`じゅぎょうを ${p.lessons}回 みた。`, `Watched the lesson ${p.lessons === 1 ? "once" : `${p.lessons} times`}.`) : null,
-          p.tries ? N(`テストは さいこう ${p.best}/${topic.exam.length}${p.passed ? "、ごうかく！" : "。"}`, `Best exam: ${p.best}/${topic.exam.length}${p.passed ? ", passed!" : "."}`) : null,
+          p.lessons ? N(`授業を ${p.lessons}回 見た。`, `Watched the lesson ${p.lessons === 1 ? "once" : `${p.lessons} times`}.`) : null,
+          p.tries ? N(`テストは 最高 ${p.best}/${topic.exam.length}${p.passed ? "、合格！" : "。"}`, `Best exam: ${p.best}/${topic.exam.length}${p.passed ? ", passed!" : "."}`) : null,
         ),
         topic: topic.id, lessons: p.lessons, tries: p.tries, best: p.best, passed: p.passed,
       }))

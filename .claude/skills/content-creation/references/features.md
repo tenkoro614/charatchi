@@ -55,7 +55,7 @@ The lesson teaches something **true** that the scene raises (why memories blur, 
 Check the facts against a reliable source before writing the lesson and the exam; a child will repeat them. The
 teacher is a member of the cast whose settings suit the subject, not one of the scene's stars. Any of the forty
 may teach (all have pictures in `public/fighters/`), although the file's comment still says "a fighter". Study
-titles use kanji with the reading in brackets, unlike the rest of the game: follow the existing titles.
+titles give a hard word's reading in brackets: follow the existing titles.
 
 ## フリマ badges
 
@@ -112,8 +112,8 @@ What keeps it fit for small children, and a test of each line:
 - **Equals only.** A rival answers back; nobody is a victim. No more than two jabs under one post, and no pile-on.
 - **Nobody is hurt, and nothing is wished on anybody.** Envy is funny when it is petty ("One star. (Saved it.)").
 - A **hint at somebody special is always innocent** in the end (the second cup was for the wind).
-- The usual rules hold: no real brands or apps (the app is もちグラム, the tags are made up), no emoji, kana with
-  spaces and digits, natural English.
+- The usual rules hold: no real brands or apps (the app is もちグラム, the tags are made up), no emoji, everyday kanji
+  with spaces and digits (hashtags stay kana), natural English.
 
 **The picture shows the evidence.** Whatever the comments point at has to be *in* the picture and easy to see: the
 half-price sticker, the tail, the chest behind the digger. Write `about` first (what it shows, and what is really

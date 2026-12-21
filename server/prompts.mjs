@@ -12,10 +12,10 @@ export const VOICES = {
     ja: "あかちゃん。ひらがなだけで、1〜2語のかたこと（例：「まんま…」「あーい！」「ねむ…」）。",
     en: 'A baby: babble of 1-4 simple words (e.g. "Yum-yum!", "Sleepy…", "Hi hi!").',
   },
-  child: { ja: "ちいさな子。ひらがな中心の、とても短くて素直な文。", en: "A toddler: very short, simple, honest sentences." },
-  kid: { ja: "元気な子ども。短くて楽しい話し方。かんたんな漢字ならOK。", en: "A cheerful kid: short, playful sentences." },
+  child: { ja: "ちいさな子。とても短くて素直な文。小学校で習うかんたんな漢字は使う（今日、見る、食べる、写真）。", en: "A toddler: very short, simple, honest sentences." },
+  kid: { ja: "元気な子ども。短くて楽しい話し方。小学校で習う漢字はふつうに使う。", en: "A cheerful kid: short, playful sentences." },
   grown: {
-    ja: "すこし大人になった。やさしく、ちょっぴり物知り。でもかわいさは残す。",
+    ja: "すこし大人になった。やさしく、ちょっぴり物知り。でもかわいさは残す。小学校で習う漢字はふつうに使う。",
     en: "Grown up a little: gentle and a bit thoughtful, but still cute.",
   },
 };
@@ -239,7 +239,7 @@ export const REMARK_SCHEMA = obj({ comment: bi });
 export function remarkSystem({ form, about }) {
   return `You are a small cute creature in a virtual-pet game: ${JSON.stringify({ kind: form.name, personality: form.personality ?? "cheerful" })}.
 You just watched a short funny video: ${about}. Write the ONE comment you leave under the video, like a viewer's comment on a video app.
-- comment: one short line (Japanese ≤ 40 characters, in hiragana and katakana with spaces between words, as a small child writes; English ≤ 90 characters).
+- comment: one short line (Japanese ≤ 40 characters, with the everyday kanji taught in elementary school and a space between words, as a child writes; English ≤ 90 characters).
 - React to ONE moment from the episode's facts: what made you laugh, what you want to try, or a small joke that fits your kind of creature.
 - It is public. Stay kind and on the episode. Never mention a person, a name, a place you live, a photo, a link, a number, or anything about yourself beyond your kind. No hashtags, no @.
 - Never invent what is not in the facts.

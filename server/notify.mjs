@@ -90,17 +90,17 @@ export function collectNotices(state, realNow) {
 
 const WORDS = {
   ja: {
-    evolved: (n, form) => [`${n}が しんかしたよ！`, form ? `あたらしい すがたは「${form}」。にっきも よんでみてね。` : "あたらしい すがたを 見にきてね。"],
-    diary: (n) => [`${n}が にっきを 書いたよ`, "きょうの できごとを よんでみてね。"],
-    bored: (n) => [`${n}が よんでいるよ`, "写真を あげるか、いっしょに あそんであげよう。"],
-    hello: (n) => ["つうちを オンにしたよ", `${n}が しんかしたり、さびしく なったら おしらせするね。`],
-    planSoon: (n, _f, p) => [`${n}より：もうすぐ よていだよ`, p.early ? `あと 30ぷんで「${p.title}」だよ。` : `「${p.title}」の じかん。いってらっしゃい！`],
-    planNight: (n, _f, p) => [`${n}より：よていの おしらせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。わすれないでね。`],
+    evolved: (n, form) => [`${n}が しんかしたよ！`, form ? `新しい 姿は「${form}」。にっきも 読んでみてね。` : "新しい 姿を 見に来てね。"],
+    diary: (n) => [`${n}が にっきを 書いたよ`, "今日の 出来事を 読んでみてね。"],
+    bored: (n) => [`${n}が 呼んでいるよ`, "写真を あげるか、いっしょに 遊んであげよう。"],
+    hello: (n) => ["通知を オンにしたよ", `${n}が しんかしたり、さびしく なったら お知らせするね。`],
+    planSoon: (n, _f, p) => [`${n}より：もうすぐ 予定だよ`, p.early ? `あと 30分で「${p.title}」だよ。` : `「${p.title}」の 時間。いってらっしゃい！`],
+    planNight: (n, _f, p) => [`${n}より：予定の お知らせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。忘れないでね。`],
     planCheer: (n, _f, p) => [`${n}が おうえんしてるよ`, p.line],
     planInvite: (n, _f, p) => [`${n}から おさそい`, p.line],
-    shopArrived: (n, _f, p) => [`${n}より：にもつが とどいたよ！`, `「${p.title}」が とどいたよ。いっしょに あけよう！`],
-    tripBack: (n, _f, p) => [`${n}が かえってきたよ`, `ただいま！ ${p.title}の おもいでが できたよ。`],
-    planMorning: (n, _f, p) => ["きょうの よてい", p.count > 1 ? `きょうは よていが ${p.count}つ あるよ。まずは「${p.title}」。` : `きょうは「${p.title}」の ひ！`],
+    shopArrived: (n, _f, p) => [`${n}より：荷物が 届いたよ！`, `「${p.title}」が 届いたよ。いっしょに 開けよう！`],
+    tripBack: (n, _f, p) => [`${n}が 帰ってきたよ`, `ただいま！ ${p.title}の おもいでが できたよ。`],
+    planMorning: (n, _f, p) => ["今日の 予定", p.count > 1 ? `今日は 予定が ${p.count}つ あるよ。まずは「${p.title}」。` : `今日は「${p.title}」の 日！`],
   },
   en: {
     evolved: (n, form) => [`${n} evolved!`, form ? `Meet ${form}. Its diary is ready to read, too.` : "Come and see its new form."],

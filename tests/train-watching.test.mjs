@@ -82,13 +82,13 @@ test("the trains are one scene in five places, all out on the same day", () => {
   assert.match(topic.about, /train/i);
   assert.match(JSON.stringify(topic), /ガタン/);
   assert.ok(spot.events.some((e) => /ガタン ゴトン/.test(e.did.ja)), "the pet can nod off at the fence");
-  assert.match(spot.about.ja, /4びょう/);
-  assert.match(spot.hours.ja, /10じ 42ふん/);
-  assert.match(itemOf("timetable-reader").blurb.ja, /10じ 42ふん/);
-  assert.match(itemOf("crossing-keeper").blurb.ja, /1ぽ さがって/);
+  assert.match(spot.about.ja, /4秒/);
+  assert.match(spot.hours.ja, /10時 42分/);
+  assert.match(itemOf("timetable-reader").blurb.ja, /10時 42分/);
+  assert.match(itemOf("crossing-keeper").blurb.ja, /1歩 下がって/);
   // the 48 rails of the room are the rail layer's 48, and the game is laying them
   assert.equal(PIECES, 48);
-  assert.match(itemOf("rail-layer").blurb.ja, /レール 48ほん/);
+  assert.match(itemOf("rail-layer").blurb.ja, /レール 48本/);
   assert.match(JSON.stringify(episodeOf(ID).facts), /48 rails/);
   assert.match(STRINGS.ja[`play.${GAME}`], /レール/);
 });

@@ -155,13 +155,13 @@ const planIcon = (plan) => (plan.type === "game" ? GAME_ICONS[plan.ref] ?? "ball
 const N = (ja, en) => ({ ja, en });
 /** What the pet says at each moment of a plan when its own words are missing (first person, like its diary). */
 export const STOCK_LINES = Object.freeze({
-  game: { why: N("もういっかい あそびたいな。", "I want to play again."), invite: N("いっしょに あそぼ！ まってたよ。", "Let's play! I've been waiting."), done: N("やった〜！ やくそく まもれたね。", "Yay! We kept our plan."), missed: N("きょうは あそべなかったな…", "We didn't get to play today…") },
-  study: { why: N("もっと わかるように なりたいな。", "I want to understand more."), invite: N("べんきょうの じかんだよ。いっしょに やろう！", "It's study time. Let's do it together!"), done: N("いっしょに がんばれて うれしい！", "I'm glad we worked on it together!"), missed: N("きょうは べんきょう できなかったな…", "We didn't study today…") },
-  video: { why: N("いっしょに みると たのしいから。", "It's more fun to watch together."), invite: N("どうがを みる じかん！ となりに きてね。", "Video time! Come sit with me."), done: N("いっしょに みられて たのしかった〜！", "Watching together was so fun!"), missed: N("ひとりで がまん したよ…", "I waited by myself…") },
-  snack: { why: N("おやつが たのしみ なんだ〜。", "I'm looking forward to a snack."), invite: N("ぐぅ〜… おやつの じかんだよ！", "Grumble… it's snack time!"), done: N("おいしかった〜！ しあわせ。", "That was yummy! I'm so happy."), missed: N("おやつ、たべそこねちゃった…", "I missed my snack…") },
-  talk: { why: N("きみに ききたい ことが あるんだ。", "There's something I want to ask you."), invite: N("ねえねえ、おはなし しよう？", "Hey, hey, can we talk?"), done: N("おはなし できて うれしかった！", "I'm happy we got to talk!"), missed: N("おはなし したかったな…", "I wanted to talk…") },
-  solo: { why: N("たまには のんびり したいな。", "Sometimes I like to take it easy."), invite: N("いまから じぶんの じかん だよ。", "It's my own little time now."), done: N("のんびり できたよ。", "I had a nice quiet time."), missed: N("できなかったな…", "It didn't happen…") },
-  cheer: { why: N("きみの だいじな 日だから。", "Because it's your big day."), invite: N("がんばってね！ ここで おうえん してるよ。", "Good luck! I'm cheering for you here."), done: N("おうえん、とどいたかな？", "I hope you heard me cheering."), missed: N("おうえん したかったな…", "I wanted to cheer…") },
+  game: { why: N("もう一回 遊びたいな。", "I want to play again."), invite: N("いっしょに 遊ぼ！ 待ってたよ。", "Let's play! I've been waiting."), done: N("やった〜！ 約束 守れたね。", "Yay! We kept our plan."), missed: N("今日は 遊べなかったな…", "We didn't get to play today…") },
+  study: { why: N("もっと 分かるように なりたいな。", "I want to understand more."), invite: N("べんきょうの 時間だよ。いっしょに やろう！", "It's study time. Let's do it together!"), done: N("いっしょに がんばれて うれしい！", "I'm glad we worked on it together!"), missed: N("今日は べんきょう できなかったな…", "We didn't study today…") },
+  video: { why: N("いっしょに 見ると 楽しいから。", "It's more fun to watch together."), invite: N("どうがを 見る 時間！ となりに 来てね。", "Video time! Come sit with me."), done: N("いっしょに 見られて 楽しかった〜！", "Watching together was so fun!"), missed: N("一人で がまん したよ…", "I waited by myself…") },
+  snack: { why: N("おやつが 楽しみ なんだ〜。", "I'm looking forward to a snack."), invite: N("ぐぅ〜… おやつの 時間だよ！", "Grumble… it's snack time!"), done: N("おいしかった〜！ 幸せ。", "That was yummy! I'm so happy."), missed: N("おやつ、食べそこねちゃった…", "I missed my snack…") },
+  talk: { why: N("きみに 聞きたい ことが あるんだ。", "There's something I want to ask you."), invite: N("ねえねえ、おはなし しよう？", "Hey, hey, can we talk?"), done: N("おはなし できて うれしかった！", "I'm happy we got to talk!"), missed: N("おはなし したかったな…", "I wanted to talk…") },
+  solo: { why: N("たまには のんびり したいな。", "Sometimes I like to take it easy."), invite: N("今から 自分の 時間 だよ。", "It's my own little time now."), done: N("のんびり できたよ。", "I had a nice quiet time."), missed: N("できなかったな…", "It didn't happen…") },
+  cheer: { why: N("きみの 大事な 日だから。", "Because it's your big day."), invite: N("がんばってね！ ここで おうえん してるよ。", "Good luck! I'm cheering for you here."), done: N("おうえん、届いたかな？", "I hope you heard me cheering."), missed: N("おうえん したかったな…", "I wanted to cheer…") },
 });
 
 /** 22:00 of a plan's day: an invitation is open until then. */

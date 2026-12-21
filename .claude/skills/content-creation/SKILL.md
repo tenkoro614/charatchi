@@ -161,8 +161,11 @@ These come from the user's corrections; each has a reason, so apply the reason w
   The game is public, and a brand in it is somebody else's property.
 - **Everything is drawn in the game's style** (flat, round, cocoa outlines), never photo-realistic.
 - **No Unicode emoji in new screens or strings.** Icons are drawn (`public/icons.js`).
-- **Japanese for small readers:** kana, with a space between words, and digits for numbers (「3じかん まった」).
-  Kanji only where the surrounding feature already uses it. English is natural English, not a gloss.
+- **Japanese that is easy to read:** everyday words in kanji, as in a book for a 9-year-old (「3時間 待った」),
+  because all-kana text is hard to read: the user asked for kanji. Only the kanji taught in elementary school; a
+  word that needs a harder one stays in kana (友だち, かわいい). Keep a space between words and digits for numbers.
+  Names stay as they are: the cast (〜もち), the apps (ごはん, もちグラム, おもいで…), ごきげん and はなまる. English is
+  natural English, not a gloss.
 - **The pet speaks in the first person, about how it felt.** Its notes, reactions and memories read like a diary
   line ("ぼくも まって みたい"), never like a summary of what happened.
 - **Every video has its own new music**, written for it. Never reuse another episode's tune or ending; a test

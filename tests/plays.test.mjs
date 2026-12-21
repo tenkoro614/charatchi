@@ -62,7 +62,7 @@ test("every game makes a memory with a title and a result in both languages", ()
 test("the summary says who won, by how much, and who played whom, in the pet's words", () => {
   const won = playMemory({ game: "mochibaseball", ...BASEBALL });
   assert.equal(won.outcome, "player");
-  assert.deepEqual(won.result, { ja: "4-0で きみの チームの かち！", en: "Your team won 4–0." });
+  assert.deepEqual(won.result, { ja: "4-0で きみの チームの 勝ち！", en: "Your team won 4–0." });
   assert.deepEqual(won.detail, {
     ja: "きみは ホームラン 1本！ キャプテンは きみが パンダもち、ぼくが ピザもち。",
     en: "You hit 1 home run. Your captain was Panda Mochi; mine was Pizza Mochi.",
@@ -78,7 +78,7 @@ test("the summary says who won, by how much, and who played whom, in the pet's w
 
   const fight = playMemory({ game: "mochifight", ...FIGHT });
   assert.equal(fight.outcome, "pet");
-  assert.equal(fight.result.ja, "2-1で ぼくの かち！");
+  assert.equal(fight.result.ja, "2-1で ぼくの 勝ち！");
   assert.equal(fight.detail.en, "You fought as Plain Mochi; I fought as Rocket Mochi.");
   assert.equal(playMemory({ game: "mochifight", ...FIGHT, rounds: 1, lost: 1 }).outcome, "draw");
 

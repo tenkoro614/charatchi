@@ -418,7 +418,7 @@ test("the server knows the game: its name, what counts as a result, and how the 
   assert.equal(won.outcome, "player");
   assert.deepEqual(won.level, { ja: "つよい", en: "Hard" });
   assert.equal(won.result.en, "You won: my bottle filled up first.");
-  assert.equal(won.result.ja, "きみの かち！ ぼくの びんが さきに いっぱいに なっちゃった。");
+  assert.equal(won.result.ja, "きみの 勝ち！ ぼくの びんが 先に いっぱいに なっちゃった。");
   assert.equal(won.detail.en, "You popped 8 mochi, with a best chain of 2.");
   const lost = playMemory({ game: "mochibottle", level: "easy", won: false, score: 40, popped: 4, chain: 1 });
   assert.equal(lost.outcome, "pet");
