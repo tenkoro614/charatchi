@@ -159,7 +159,7 @@ public/shows/  stage.js (the drawing kit for animated episodes) · trip.js (what
           Trip" share) · japan-company.js · usa-day.js · uk-day.js (the episodes) · preview.html
           feed.js (Mochi TV: titles, the pet's reactions, the world's comments) · ../watch.js (the phone that plays them)
 public/sns/    posts.js (もちグラム: every post, its comments, the pet's remark) · pictures.js (each post's picture, drawn
-          in code) · preview.html (all the pictures on one sheet) · ../sns.js (the app) · server/sns.mjs (what is kept)
+          in code) · chart.js (the relationship chart) · preview.html (all the pictures on one sheet) · ../sns.js (the app) · server/sns.mjs (what is kept)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -448,6 +448,10 @@ the joke is on the one showing off, and nobody is mocked for what they cannot he
 - A post appears on its `released` day (UTC, as Mochi TV does). The icon's number is the posts that came out since
   the app was last opened (`POST /api/sns/read`), and a heart is kept in the save (`POST /api/sns/like`):
   `state.sns = { read, liked }`.
+- The button above the feed opens the relationship chart (`public/sns/chart.js`): the members of each circle in
+  `public/cast.js` (`CIRCLES`) with an arrow each way. One view has what each shows the others, the other what it
+  keeps to itself, and there the rumours underneath turn out wrong. A tap on some words or a face tells more. The
+  chart holds no words about a character itself: a new circle of three in `CIRCLES` appears in it by itself.
 - New posts are a content type of the content-creation skill (`.claude/skills/content-creation`), usually one or
   two with each scene; whatever a post newly shows about a character goes into `public/cast.js`.
 

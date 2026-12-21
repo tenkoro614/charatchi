@@ -66,7 +66,20 @@ test("a circle is three or more who know each other, told in both languages: wha
       assert.ok(c.members.includes(h.from) && c.members.includes(h.to) && h.from !== h.to, `${c.id}: ${h.from} to ${h.to}`);
       both(h.shows, "shows"), both(h.hides, "hides");
       assert.notEqual(h.shows.ja, h.hides.ja);
+      if (h.when) both(h.when, "when");
       assert.doesNotMatch(h.hides.ja + h.hides.en, /くやし|嫉妬|hate|jealous/i, "envy sits beside liking somebody: うらやましい");
+    }
+    // The chart in もちグラム (public/sns/chart.js) has room for three, one friend by each, and a few words an arrow.
+    assert.equal(c.members.length, 3, `${c.id}: the chart draws three`);
+    assert.equal(new Set(c.half.map((h) => h.via)).size, c.half.length, `${c.id}: one half-knower by each member`);
+    for (const a of c.members) for (const b of c.members) if (a !== b) {
+      const chips = c.hearts.filter((h) => h.from === a && h.to === b && h.chip).map((h) => h.chip);
+      assert.equal(chips.length, 1, `${c.id}: one arrow from ${a} to ${b}`);
+      for (const words of [chips[0].shows, chips[0].hides]) {
+        both(words, "chip");
+        assert.ok(words.ja.length <= 11 && words.en.length <= 16, `${words.ja} / ${words.en} fits on the arrow`);
+        assert.doesNotMatch(words.ja + words.en, /くやし|嫉妬|hate|jealous/i);
+      }
     }
     // Ring 2 knows one member and half of the truth; the one who sees is outside the circle.
     for (const h of c.half) {

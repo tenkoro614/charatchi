@@ -411,16 +411,18 @@ export const BONDS = Object.freeze([
   ["pretzel", "volcano", "Finds Volcano's 'yet' the most complicated word in the forecast.", "Wants one word from Pretzel: food. Has not had it."],
 ]);
 
-const H = (from, to, shows, hides, when = null) => ({ from, to, when, shows, hides });
+const H = (from, to, shows, hides, { when = null, chip = null } = {}) => ({ from, to, when, shows, hides, chip });
 
 /**
  * Circles: what three (or more) of them are to each other, which no pair can say. A circle is told in rings, and in
  * both languages, because it is written straight into content.
  *   members   the ones it is about (ring 1). None of them says what it feels, and none of them is the villain.
  *   idea      the whole circle in a sentence
- *   hearts    who shows what to whom, and what it keeps to itself: { from, to, when, shows, hides }. `when` is the
- *             moment, where the same two have more than one (null: day to day). The joke and the ache are both in
- *             the gap between `shows` and `hides`, so content shows the first and only lets the second be guessed.
+ *   hearts    who shows what to whom, and what it keeps to itself: { from, to, when, shows, hides, chip }. `when` is
+ *             the moment, where the same two have more than one (null: day to day). The joke and the ache are both
+ *             in the gap between `shows` and `hides`, so content shows the first and only lets the second be
+ *             guessed. `chip` is { shows, hides } again in a word or two, for the arrows of the relationship chart
+ *             in もちグラム (public/sns/chart.js), the one place that tells both: one for each direction.
  *   half      ring 2: a friend of ONE member, who therefore knows half of the truth: { id, via, knows, misses }
  *   sees      the one who sees all of it, and says nothing: { id, how }
  *   rumours   ring 3 and beyond: what those who know none of them have heard. Simple, confident and wrong.
@@ -434,13 +436,13 @@ export const CIRCLES = Object.freeze([
     members: ["mochi", "rocket", "sushi"],
     idea: N("近い 人 ほど、本当の 気持ちを 言えない。だれも 悪くない。", "The closer they are, the less they can say what they feel. Nobody is in the wrong."),
     hearts: [
-      H("mochi", "rocket", N("「すごいね」と 素直に ほめる。", "Says 'that's amazing', and means it."), N("何でも できる ロケットが、少し だけ うらやましい。", "Is a little envious of how easily Rocket does everything.")),
-      H("rocket", "mochi", N("「でしょ！」と 喜ぶ。いつも 守る。", "Beams: 'I know, right!' Always stands up for Mochi."), N("しろもちに ほめられるのが 一番 うれしい。しろもちの 気持ちには 気づいて いない。", "No praise makes it happier than Mochi's. Has not noticed how Mochi feels.")),
-      H("sushi", "mochi", N("ちょっかいを 出す。", "Teases it."), N("2人の 仲間に 入りたい だけ。", "Only wants to be let into the two of them.")),
-      H("rocket", "sushi", N("「やめなよ」と 止める。", "Says 'cut it out'."), N("何も 思って いない。すぐ 忘れる。", "Thinks nothing of it, and forgets at once.")),
-      H("mochi", "rocket", N("「ありがとう」", "'Thank you.'"), N("うれしい。でも、人を 守れる ロケットが 少し うらやましい。絶対に 顔に 出さない。", "Is glad. And a little envious of Rocket, who can stand up for somebody. Never lets it show."), "when Rocket has stood up for it"),
-      H("sushi", "rocket", N("言い返さずに 引く。", "Backs off without a word."), N("守って もらえる しろもちが、うらやましい。", "Envies Mochi, who has somebody to stand up for it.")),
-      H("mochi", "sushi", N("こまった 顔を する。", "Looks troubled."), N("きらい では ない。なぜ 自分に だけ 言うのか、わからない。", "Does not dislike it. Cannot work out why it is the only one teased.")),
+      H("mochi", "rocket", N("「すごいね」と 素直に ほめる。", "Says 'that's amazing', and means it."), N("何でも できる ロケットが、少し だけ うらやましい。", "Is a little envious of how easily Rocket does everything."), { chip: { shows: N("「すごいね」", "“Amazing!”"), hides: N("ちょっと うらやましい", "a bit envious") } }),
+      H("rocket", "mochi", N("「でしょ！」と 喜ぶ。いつも 守る。", "Beams: 'I know, right!' Always stands up for Mochi."), N("しろもちに ほめられるのが 一番 うれしい。しろもちの 気持ちには 気づいて いない。", "No praise makes it happier than Mochi's. Has not noticed how Mochi feels."), { chip: { shows: N("「でしょ！」", "“I know, right!”"), hides: N("一番 うれしい", "so, so happy") } }),
+      H("sushi", "mochi", N("ちょっかいを 出す。", "Teases it."), N("2人の 仲間に 入りたい だけ。", "Only wants to be let into the two of them."), { chip: { shows: N("ちょっかい", "teases"), hides: N("仲間に 入りたい", "let me join in") } }),
+      H("rocket", "sushi", N("「やめなよ」と 止める。", "Says 'cut it out'."), N("何も 思って いない。すぐ 忘れる。", "Thinks nothing of it, and forgets at once."), { chip: { shows: N("「やめなよ」", "“Cut it out.”"), hides: N("もう 忘れた", "already forgot") } }),
+      H("mochi", "rocket", N("「ありがとう」", "'Thank you.'"), N("うれしい。でも、人を 守れる ロケットが 少し うらやましい。絶対に 顔に 出さない。", "Is glad. And a little envious of Rocket, who can stand up for somebody. Never lets it show."), { when: N("ロケットもちに 守って もらった とき", "when Rocket has stood up for it") }),
+      H("sushi", "rocket", N("言い返さずに 引く。", "Backs off without a word."), N("守って もらえる しろもちが、うらやましい。", "Envies Mochi, who has somebody to stand up for it."), { chip: { shows: N("だまって 引く", "backs off"), hides: N("しろもちが いいなあ", "lucky Mochi") } }),
+      H("mochi", "sushi", N("こまった 顔を する。", "Looks troubled."), N("きらい では ない。なぜ 自分に だけ 言うのか、わからない。", "Does not dislike it. Cannot work out why it is the only one teased."), { chip: { shows: N("こまった 顔", "troubled look"), hides: N("きらいじゃ ない", "I don't mind you") } }),
     ],
     half: [
       { id: "takoyaki", via: "sushi", knows: N("トロが 本当は さびしがり屋だと 知って いる。", "Knows Toro is lonely underneath."), misses: N("しろもちの「うらやましい」は 知らない。", "Has no idea Mochi envies anybody.") },
@@ -493,7 +495,7 @@ export function castBrief(ids = CAST_IDS) {
         `  says: "${p.catch.en}" / 「${p.catch.ja}」`,
         ...Object.entries(p.bonds).filter(([other]) => ids.includes(other)).map(([other, how]) => `  with ${other}: ${how}`),
         ...circlesOf(p.id).flatMap((c) => [
-          ...c.hearts.filter((h) => h.from === p.id && ids.includes(h.to)).map((h) => `  to ${h.to}${h.when ? ` (${h.when})` : ""}, shows: ${h.shows.en} Keeps to itself: ${h.hides.en}`),
+          ...c.hearts.filter((h) => h.from === p.id && ids.includes(h.to)).map((h) => `  to ${h.to}${h.when ? ` (${h.when.en})` : ""}, shows: ${h.shows.en} Keeps to itself: ${h.hides.en}`),
           ...c.half.filter((h) => h.id === p.id && c.members.some((m) => ids.includes(m))).map((h) => `  of ${c.members.join(", ")}: ${h.knows.en} ${h.misses.en}`),
           ...(c.sees.id === p.id && c.members.some((m) => ids.includes(m)) ? [`  of ${c.members.join(", ")}: ${c.sees.how.en}`] : []),
         ]),

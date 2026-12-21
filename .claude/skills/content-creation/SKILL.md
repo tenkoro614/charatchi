@@ -78,7 +78,9 @@ free to be anyone. Then choose like this:
    Three or more who know each other may be a **circle** (`CIRCLES` in `public/cast.js`; `--brief` prints it): what
    each shows the others, what it keeps to itself, who knows half and what the rumour says. Content shows what is
    shown and only lets the rest be guessed: nobody in a circle says what it feels, and nobody is the villain. The
-   envy there is うらやましい (wishing to be like a friend), never spite.
+   envy there is うらやましい (wishing to be like a friend), never spite. The one place that tells both sides is the
+   relationship chart in もちグラム, which draws every circle of three by itself: give each direction a `chip` (the
+   same in a word or two) and look at the chart in both languages.
 5. **Spread the small parts, inside the catalogues' limits.** The lesson's teacher, the badge sellers, the
    reviewers and the commenters under the video are other characters, each chosen because the part suits it;
    nobody holds more than two parts in one scene. The limits are hard, because tests enforce them:

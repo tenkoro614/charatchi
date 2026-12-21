@@ -1,7 +1,8 @@
 // もちグラム (Mochigram): the photo app where the mochi of the world show off their sparkling lives
 // (public/sns/posts.js has every post, public/sns/pictures.js draws its picture). The sheet is one feed, newest
 // first: who posted and where, the picture, a heart, the caption and its hashtags, and the comments under it,
-// which is where the showing-off comes apart. The pet sits at the bottom and says how the post in view makes it feel.
+// which is where the showing-off comes apart. A button above the feed swaps it for the chart of who feels what about
+// whom (public/sns/chart.js). The pet sits at the bottom and says how the post in view makes it feel.
 // The server keeps only the day the app was last opened and the hearts given (server/sns.mjs).
 import { api } from "./api.js";
 import { t, pick, local, lang } from "./i18n.js";
@@ -44,6 +45,13 @@ function say(text, face = null, ms = 4200) {
   void node.offsetWidth;
   node.classList.add("pop");
   bubbleTimer = setTimeout(() => (node.hidden = true), ms);
+}
+
+/** Stop watching the feed: it is going away. */
+function leaveFeed() {
+  clearTimeout(remarkTimer);
+  painter?.disconnect();
+  reader?.disconnect();
 }
 
 /** The pet looks at a post (or at none): once one has been in view for a moment it says what it feels, once. */
@@ -203,13 +211,49 @@ function postNode(post, now) {
   return node;
 }
 
+// ------------------------------------------------------------------ the chart
+
+/** The feed gives way to the chart; its back button brings the feed again. */
+async function showChart(posts, now) {
+  const { chartNode } = await import("./sns/chart.js"); // the cast's settings are only fetched when asked for
+  if (!open) return;
+  leaveFeed();
+  looking = null;
+  const head = el("div", "chart-head");
+  const back = el("button", "icon-btn small");
+  back.type = "button";
+  back.setAttribute("aria-label", t("chart.back"));
+  back.append(icon("arrow-left"));
+  head.append(back, el("h3", "", t("chart.title")));
+  back.addEventListener("click", () => {
+    render(posts, now);
+    $("sns-body").querySelector(".chart-open").focus({ preventScroll: true });
+  });
+  const flipped = (inside) => say(t(inside ? "chart.pet.inside" : "chart.pet.outside"), inside ? "surprised" : "curious");
+  $("sns-body").replaceChildren(head, chartNode(flipped));
+  $("sns-body").scrollTop = 0;
+  back.focus({ preventScroll: true });
+  say(t("chart.hint"), "curious");
+}
+
+function chartButton(posts, now) {
+  const button = el("button", "chart-open");
+  button.type = "button";
+  const words = el("span");
+  words.append(el("b", "", t("chart.open")), el("small", "", t("chart.open.sub")));
+  const faces = el("span", "chart-open-faces");
+  faces.append(...["mochi", "rocket", "sushi"].map((id) => avatar(id, "sns-avatar small")));
+  button.append(faces, words, icon("point-right"));
+  button.addEventListener("click", () => showChart(posts, now).catch(() => {}));
+  return button;
+}
+
 // ------------------------------------------------------------------ the feed
 
 function render(posts, now) {
   const body = $("sns-body");
   const byId = new Map(posts.map((post) => [post.id, post]));
-  painter?.disconnect();
-  reader?.disconnect();
+  leaveFeed();
   painter = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -246,7 +290,7 @@ function render(posts, now) {
     face.addEventListener("click", () => feed.querySelector(`[data-post="${post.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
     faces.append(face);
   }
-  body.replaceChildren(el("p", "sns-tagline", t("sns.tagline")), faces, feed);
+  body.replaceChildren(el("p", "sns-tagline", t("sns.tagline")), chartButton(posts, now), faces, feed);
   body.scrollTop = 0;
 }
 
@@ -254,9 +298,7 @@ function close() {
   if (!open) return;
   open = false;
   clearTimeout(bubbleTimer);
-  clearTimeout(remarkTimer);
-  painter?.disconnect();
-  reader?.disconnect();
+  leaveFeed();
   if ($("sns-dialog").open) $("sns-dialog").close();
 }
 
