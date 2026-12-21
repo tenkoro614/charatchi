@@ -75,6 +75,10 @@ free to be anyone. Then choose like this:
 4. **Cast a pair by contrast.** The joke is the gap between two characters (the punctual one and the one who is
    asleep). Read what they are to each other with `--brief`, which also says when two of them have no bond yet;
    then write one, from both sides, into `BONDS` in `public/cast.js` in the same change.
+   Three or more who know each other may be a **circle** (`CIRCLES` in `public/cast.js`; `--brief` prints it): what
+   each shows the others, what it keeps to itself, who knows half and what the rumour says. Content shows what is
+   shown and only lets the rest be guessed: nobody in a circle says what it feels, and nobody is the villain. The
+   envy there is うらやましい (wishing to be like a friend), never spite.
 5. **Spread the small parts, inside the catalogues' limits.** The lesson's teacher, the badge sellers, the
    reviewers and the commenters under the video are other characters, each chosen because the part suits it;
    nobody holds more than two parts in one scene. The limits are hard, because tests enforce them:
