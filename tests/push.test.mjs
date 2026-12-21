@@ -161,37 +161,38 @@ function petWithDevice() {
   return { state, start };
 }
 
-test("a hungry or bored pet calls once, only when the player is away and it is awake", () => {
+test("a pet whose ごきげん is low calls once, only when the player is away and it is awake", () => {
   const { state, start } = petWithDevice();
   const away = start + AWAY_MS + 1;
   assert.deepEqual(collectNotices(state, away), [], "nothing to say yet");
 
-  state.pet.fullness = RULES.low - 1;
+  state.pet.happiness = RULES.low - 1;
   assert.deepEqual(collectNotices(state, start + 1000), [], "the player is looking at it");
-  assert.deepEqual(collectNotices(state, away), [{ kind: "hungry" }], "it waits until they have gone");
+  assert.deepEqual(collectNotices(state, away), [{ kind: "bored" }], "it waits until they have gone");
   assert.deepEqual(collectNotices(state, away + HOUR), [], "said once");
 
-  state.pet.happiness = RULES.low - 1;
-  assert.deepEqual(collectNotices(state, away + 2 * HOUR), [{ kind: "bored" }]);
-
-  // Fed only a little: no second call until it has properly recovered and dipped again.
-  state.pet.fullness = RULES.low + REARM - 1;
+  // Cheered up only a little: no second call until it has properly recovered and dipped again.
+  state.pet.happiness = RULES.low + REARM - 1;
   collectNotices(state, away + 3 * HOUR);
-  state.pet.fullness = RULES.low - 1;
-  assert.deepEqual(collectNotices(state, away + 4 * HOUR), []);
-  state.pet.fullness = RULES.low + REARM;
-  state.pet.happiness = 80;
-  collectNotices(state, away + 5 * HOUR);
-  state.pet.fullness = RULES.low - 1;
   state.pet.happiness = RULES.low - 1;
-  assert.deepEqual(collectNotices(state, away + 6 * HOUR), [{ kind: "both" }], "both at once is one call");
+  assert.deepEqual(collectNotices(state, away + 4 * HOUR), []);
+  state.pet.happiness = RULES.low + REARM;
+  collectNotices(state, away + 5 * HOUR);
+  state.pet.happiness = RULES.low - 1;
+  assert.deepEqual(collectNotices(state, away + 6 * HOUR), [{ kind: "bored" }]);
+
+  // A save from when there was an おなか meter too: an empty one says nothing.
+  const old = petWithDevice();
+  old.state.pet.fullness = 0;
+  old.state.push.low = { fullness: false, happiness: false };
+  assert.deepEqual(collectNotices(old.state, old.start + AWAY_MS + 1), []);
 
   const asleep = petWithDevice();
-  asleep.state.pet.fullness = 0;
+  asleep.state.pet.happiness = 0;
   asleep.state.sim.t = at(2026, 11, 28, 23);
   assert.deepEqual(collectNotices(asleep.state, asleep.start + HOUR), [], "it does not call in its sleep");
   asleep.state.sim.t = at(2026, 11, 29, 7, 30);
-  assert.deepEqual(collectNotices(asleep.state, asleep.start + 2 * HOUR), [{ kind: "hungry" }]);
+  assert.deepEqual(collectNotices(asleep.state, asleep.start + 2 * HOUR), [{ kind: "bored" }]);
 });
 
 test("news is told once: an evolution covers its diary, and nothing is said about what the player watched", () => {
@@ -238,7 +239,11 @@ test("devices: the same one is updated, the oldest makes room, and notices are w
   assert.equal(en.message.title, "モチ evolved!");
   assert.match(en.message.body, /Sushi Mochi/);
   assert.ok(en.options.ttl >= 6 * 3600);
-  for (const kind of ["diary", "hungry", "bored", "both", "hello", "evolved"]) {
+  const care = wordNotice({ kind: "bored" }, state, "en");
+  assert.deepEqual([care.message.title, care.message.body], ["モチ is calling you", "Give it a photo, or play a game together."]);
+  assert.deepEqual(care.options, { ttl: 3 * 3600, topic: "care" });
+  assert.doesNotMatch(JSON.stringify(["ja", "en"].map((lang) => ["bored", "hello"].map((kind) => wordNotice({ kind }, state, lang).message))), /hungry|おなか/i);
+  for (const kind of ["diary", "bored", "hello", "evolved"]) {
     for (const lang of ["ja", "en"]) {
       const { message, options } = wordNotice({ kind }, state, lang);
       assert.ok(message.title && message.body && message.tag && options.ttl > 0, `${kind} ${lang}`);
@@ -304,34 +309,30 @@ test("without push set up the page is told so and the routes do not exist", () =
     assert.equal((await ctx.post("/api/push/subscribe", { subscription: browser().subscription })).status, 404);
   }));
 
-test("a player who is away hears that the pet is hungry, wrote its diary, and evolved; one who is looking does not", () =>
+test("a player who is away hears that the pet wrote its diary and evolved; one who is looking does not", () =>
   withApp({ now: Date.UTC(2026, 10, 28, 0, 0), config: CRON }, async (ctx) => {
     await ctx.post("/api/pet", { name: "モチ", tz: "Asia/Tokyo" }); // 09:00 in Tokyo
     await ctx.post("/api/push/subscribe", { subscription: browser().subscription, lang: "en" });
 
-    // The day passes with nobody there: by the evening it is hungry and says so once.
+    // The day passes with nobody there: its ごきげん has gone down (80 − 3 an hour), but not so far that it calls.
     ctx.clock.t = Date.UTC(2026, 10, 28, 12, 40); // 21:40 in Tokyo
     assert.deepEqual((await cron(ctx)).body, { players: 1, jobs: 0, unfinished: 0 });
-    assert.deepEqual(kinds(ctx), ["モチ is hungry"]);
-    assert.deepEqual(ctx.push.sent[0].options, { ttl: 3 * 3600, topic: "care" });
-    ctx.advance(5 * MINUTE);
-    await cron(ctx);
-    assert.deepEqual(kinds(ctx), ["モチ is hungry"]);
+    assert.deepEqual(kinds(ctx), []);
     const { dataUrl } = await tinyJpegDataUrl();
     assert.equal((await ctx.post("/api/feed", { image: dataUrl, lang: "en" })).status, 200);
 
     // Bedtime: the diary is written, but an evolving day keeps it until morning.
     ctx.clock.t = Date.UTC(2026, 10, 28, 13, 1); // 22:01 in Tokyo
     assert.equal((await cron(ctx)).body.jobs, 1);
-    assert.deepEqual(kinds(ctx), ["モチ is hungry"]);
+    assert.deepEqual(kinds(ctx), []);
 
     // Morning: one notice for the new form and its diary.
     ctx.clock.t = Date.UTC(2026, 10, 28, 22, 1); // 07:01 in Tokyo
     await cron(ctx);
-    assert.deepEqual(kinds(ctx).slice(1), ["モチ evolved!"]);
-    assert.match(ctx.push.sent[1].message.body, /^Meet .+\. Its diary/);
+    assert.deepEqual(kinds(ctx), ["モチ evolved!"]);
+    assert.match(ctx.push.sent[0].message.body, /^Meet .+\. Its diary/);
     await cron(ctx);
-    assert.equal(ctx.push.sent.length, 2);
+    assert.equal(ctx.push.sent.length, 1);
     const saved = JSON.parse(await fs.readFile(path.join(ctx.dataDir, "save.json"), "utf8"));
     assert.equal(saved.push.event, saved.seq, "what was said is saved, so a restart does not repeat it");
   }));
@@ -342,7 +343,7 @@ test("a day without photos: the diary is announced that night; a device the brow
     await ctx.post("/api/push/subscribe", { subscription: browser("https://fcm.googleapis.com/fcm/send/one").subscription });
     await ctx.post("/api/push/subscribe", { subscription: browser("https://web.push.apple.com/two").subscription, lang: "en" });
     await ctx.post("/api/pat", {});
-    ctx.clock.t = Date.UTC(2026, 10, 28, 13, 1); // 22:01 in Tokyo: never hungry (80 − 4 × 13 is under 30 only at 22:00... asleep)
+    ctx.clock.t = Date.UTC(2026, 10, 28, 13, 1); // 22:01 in Tokyo: 13 hours at 3 an hour leave its ごきげん well above the low line
     await cron(ctx);
     await settle(ctx);
     assert.deepEqual(kinds(ctx).sort(), ["モチ wrote in its diary", "モチが にっきを 書いたよ"].sort(), "each device in its own language");
@@ -356,10 +357,11 @@ test("a day without photos: the diary is announced that night; a device the brow
 
     // Later the push service says one device is gone.
     ctx.push.result = "gone";
-    ctx.clock.t = Date.UTC(2026, 10, 29, 12, 0); // 21:00 the next day, hungry and bored
+    ctx.clock.t = Date.UTC(2026, 10, 29, 12, 0); // 21:00 the next day: a second day alone, and its ごきげん is low
     await cron(ctx);
     assert.equal(ctx.push.sent.length, 4);
     assert.equal(ctx.push.sent.at(-1).message.tag, "care");
+    assert.ok(kinds(ctx).includes("モチ is calling you") || kinds(ctx).includes("モチが よんでいるよ"));
     assert.equal([...ctx.app.players.values()][0].state.push.subs.length, 0);
     await cron(ctx);
     assert.equal(ctx.push.sent.length, 4);

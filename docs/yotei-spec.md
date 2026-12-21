@@ -345,7 +345,7 @@ English strings follow the same shape. All use the existing `WORDS` / `DELIVERY`
 3. Each notice is sent once: `plan.said.at` / `plan.said.morning` / `plan.invited` are set when it is collected, whether or not a push went out.
 4. A reminder more than 60 minutes late (server was down, save was not ticked) is not sent; it is only marked said.
 5. At most one calendar notice per tick. If several are due: an invitation first, then the earliest `planSoon`; the rest are marked said. `planMorning` already combines the day.
-6. Calendar notices are independent of the hungry/bored/diary notices and may be sent in the same tick as one of those.
+6. Calendar notices are independent of the bored/diary notices and may be sent in the same tick as one of those.
 7. Timing is as exact as the tick: about one minute after the half hour. This is why times are in 30-minute steps.
 
 ### 7.3 Tapping a notification

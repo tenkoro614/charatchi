@@ -12,7 +12,7 @@ const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url
 const APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop", "sns"];
 const NOW = Date.parse("2026-12-19T03:00:00Z");
 const facts = (over = {}) => ({ played: {}, diaryKeys: [], plansToday: [], now: NOW, ...over });
-const save = (over = {}) => ({ pet: { fullness: 80, happiness: 80 }, watched: {}, study: {}, diaryRead: "", ...over });
+const save = (over = {}) => ({ pet: { happiness: 80 }, watched: {}, study: {}, diaryRead: "", ...over });
 
 test("every app tells its number through the same interface, and the page has a place for each", () => {
   assert.deepEqual(BADGES.map((b) => b.app), APPS);
@@ -23,10 +23,10 @@ test("every app tells its number through the same interface, and the page has a 
   assert.doesNotMatch(read("invite.js") + read("styles.css"), /ticket-badge/, "and so is the little ticket");
 });
 
-test("ごはん wears 1 only while おなか is under the low line", () => {
+test("ごはん wears 1 only while ごきげん is under the low line", () => {
   assert.equal(badgeCounts(save(), facts()).feed, 0);
-  assert.equal(badgeCounts(save({ pet: { fullness: RULES.low - 1 } }), facts()).feed, 1);
-  assert.equal(badgeCounts(save({ pet: { fullness: RULES.low } }), facts()).feed, 0);
+  assert.equal(badgeCounts(save({ pet: { happiness: RULES.low - 1 } }), facts()).feed, 1);
+  assert.equal(badgeCounts(save({ pet: { happiness: RULES.low } }), facts()).feed, 0);
 });
 
 test("ゲーム, どうが and べんきょう count what has not been played, seen or passed", () => {
@@ -52,7 +52,7 @@ test("にっき counts the days not read yet, and カレンダー today's plans 
 });
 
 test("while the pet sleeps the locked apps wear nothing; the diary and the calendar keep theirs", () => {
-  const counts = badgeCounts(save({ pet: { fullness: 0 } }), facts({ diaryKeys: ["2026-11-28"], plansToday: [{ status: "planned" }] }), { asleep: true });
+  const counts = badgeCounts(save({ pet: { happiness: 0 } }), facts({ diaryKeys: ["2026-11-28"], plansToday: [{ status: "planned" }] }), { asleep: true });
   assert.deepEqual(counts, { feed: 0, play: 0, watch: 0, study: 0, diary: 1, plans: 1, shop: 0, sns: 0 });
 });
 

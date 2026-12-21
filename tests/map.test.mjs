@@ -102,9 +102,10 @@ test("the catalogue: every spot has the same complete shape, in both languages, 
     const terms = termsOf(spot);
     assert.ok(Number.isInteger(terms.fee) && terms.fee >= 0 && terms.fee <= M.feeMax, `${spot.id}.fee`);
     if (spot.gives) {
-      assert.ok(spot.gives.happiness >= 4 && spot.gives.happiness <= 16 && spot.gives.fullness >= 0 && spot.gives.fullness <= 20, `${spot.id}.gives`);
+      assert.ok(spot.gives.happiness >= 4 && spot.gives.happiness <= 16, `${spot.id}.gives`);
+      assert.deepEqual(Object.keys(spot.gives), ["happiness"], `${spot.id}: a visit gives ごきげん and nothing else`);
     }
-    if (terms.fee > base.fee) assert.ok(spot.gives.happiness + spot.gives.fullness > base.happiness + base.fullness, `${spot.id}: a fee must buy something`);
+    if (terms.fee > base.fee) assert.ok(spot.gives.happiness > base.happiness, `${spot.id}: a fee must buy something`);
     if (spot.cat === "nature") assert.equal(terms.fee, 0, `${spot.id}: scenery is free`);
   }
   assert.equal(new Set(SPOTS.filter((s) => s.friend).map((s) => s.friend)).size, SPOTS.filter((s) => s.friend).length);
@@ -154,23 +155,27 @@ test("the roads are a tree that grows from home: one way to every spot", () => {
   assert.throws(() => routeOf({ id: "lost", at: [1, 1], road: "nowhere" }));
 });
 
-test("what a trip needs is exactly what it takes: a category's terms, a spot's own, the far bonus", () => {
+test("what a trip needs and gives: ごきげん to set out, a category's terms, a spot's own, the far bonus", () => {
   const park = termsOf(spotOf("park"));
-  assert.equal(park.uses, (park.walkMin * 2) / 5, "1 おなか for every 5 minutes walked, both ways");
-  assert.deepEqual([park.fee, park.gives.fullness, park.fullness, park.need], [0, 0, -park.uses, park.uses]);
+  assert.equal(park.need, (park.walkMin * 2) / 5, "1 ごきげん needed for every 5 minutes walked, both ways");
+  assert.deepEqual(Object.keys(park).sort(), ["fee", "gives", "need", "stayMin", "walkMin"], "no おなか anywhere in a trip's terms");
+  assert.deepEqual([park.fee, Object.keys(park.gives)], [0, ["happiness"]]);
   assert.equal(park.gives.happiness, M.terms.play.happiness + Math.floor(park.walkMin / 10));
   assert.equal(park.stayMin, M.stay.play);
-  // A spot that feeds more than the walk uses needs no おなか at all, and comes home fuller.
+  // A place with food is a place like any other: it needs the ごきげん for its walk too.
   const bakery = termsOf(spotOf("bakery"));
-  assert.deepEqual([bakery.fee, bakery.need], [1, 0]);
-  assert.ok(bakery.fullness > 0);
+  assert.deepEqual([bakery.fee, bakery.need], [1, Math.round((bakery.walkMin * 2) / 5)]);
   // A spot's own fee and gifts win over its category's.
   const mall = termsOf(spotOf("mall"));
   assert.equal(mall.fee, 2);
   assert.equal(mall.gives.happiness, 14 + Math.floor(mall.walkMin / 10));
   // A plain shop takes the category's.
   assert.deepEqual(termsOf({ id: "x", cat: "shop", at: [520, 470], road: "center" }).fee, M.terms.shop.fee);
-  for (const spot of SPOTS) assert.equal(termsOf(spot).need, Math.max(0, -termsOf(spot).fullness), spot.id);
+  // The farthest walk asks for a fifth of the meter at most, and no visit ever leaves the pet less cheerful.
+  for (const spot of SPOTS) {
+    const terms = termsOf(spot);
+    assert.ok(terms.need >= 1 && terms.need <= 20 && terms.gives.happiness > 0, spot.id);
+  }
 });
 
 test("a trip is four times; the phase and the place on the map follow from them", () => {
@@ -226,32 +231,37 @@ test("when the pet cannot leave, it says why", () => {
   assert.equal(go(fresh({ at: atDay("2026-12-01", 9, 0, TZ) })), "mapNoSpot", "a spot that has not opened yet");
   assert.equal(go(fresh({ at: atDay(DAY1, 23, 0, TZ) })), "mapAsleep");
   assert.equal(go(fresh({ at: atDay(DAY1, 6, 30, TZ) })), "mapAsleep");
-  // Hungry: おなか one under what the trip takes; exactly at it, it goes and comes home at 0.
-  const hungry = fresh();
-  const need = termsOf(spotOf("lighthouse")).need;
-  hungry.pet.fullness = need - 1;
-  assert.equal(go(hungry, "lighthouse"), "mapHungry");
-  hungry.pet.fullness = need;
-  assert.equal(go(hungry, "lighthouse"), null);
-  visit(hungry, "lighthouse");
-  assert.equal(Math.round(hungry.pet.fullness), 0);
-  // A starving pet may still go where it is fed.
-  const starving = fresh();
-  starving.pet.fullness = 0;
-  assert.equal(go(starving, "bakery"), null);
-  assert.equal(go(starving, "fountain"), "mapHungry");
+  // Not in the mood: ごきげん one under what the walk asks for. Exactly at it, it goes, and the walk takes none away.
+  const glum = fresh();
+  const far = termsOf(spotOf("lighthouse"));
+  glum.pet.happiness = far.need - 1;
+  assert.equal(go(glum, "lighthouse"), "mapGlum");
+  try {
+    canGo(glum, now(glum), "lighthouse");
+  } catch (error) {
+    assert.equal(error.extra.short, 1, "it says how much is missing");
+  }
+  glum.pet.happiness = far.need;
+  assert.equal(go(glum, "lighthouse"), null);
+  visit(glum, "lighthouse");
+  assert.equal(Math.round(glum.pet.happiness), far.need + far.gives.happiness);
+  // With none at all it goes nowhere, not even to where there is food.
+  const flat = fresh();
+  flat.pet.happiness = 0;
+  assert.equal(go(flat, "bakery"), "mapGlum");
+  assert.equal(go(flat, "fountain"), "mapGlum");
   // One はなまる short.
   assert.equal(go(fresh({ hanamaru: 1 }), "mall"), "mapShort");
   assert.equal(go(fresh({ hanamaru: 2 }), "mall"), null);
-  // ごきげん is never a reason to stay home.
-  const sad = fresh();
-  sad.pet.happiness = 0;
-  assert.equal(go(sad), null);
+  // An old save's おなか is never a reason to stay home.
+  const old = fresh();
+  old.pet.fullness = 0;
+  assert.equal(go(old, "lighthouse"), null);
   // Already out.
   const out = fresh();
   startTrip(out, now(out), "park");
   assert.equal(go(out, "fountain"), "mapOut");
-  for (const code of ["mapNoSpot", "mapAsleep", "mapOut", "mapHome", "mapHungry", "mapShort", "mapLate", "mapTired", "away"]) assert.ok(ERRORS[code][1] && ERRORS[code][2], code);
+  for (const code of ["mapNoSpot", "mapAsleep", "mapOut", "mapHome", "mapGlum", "mapShort", "mapLate", "mapTired", "away"]) assert.ok(ERRORS[code][1] && ERRORS[code][2], code);
 });
 
 test("bedtime: a trip must be home by 21:00, so a near spot stays possible later than a far one", () => {
@@ -286,13 +296,14 @@ test("the first outing is a quick one: the pet runs, at the same price, and the 
 
   const state = fresh({ first: true });
   assert.equal(mapView(state, START).first, true);
-  const before = { fullness: Math.round(state.pet.fullness), hanamaru: walletOf(state).hanamaru };
+  const before = { hanamaru: walletOf(state).hanamaru };
   const trip = startTrip(state, now(state), "park");
   assert.equal(trip.homeAt - trip.leaveAt, 7 * MINUTE);
   assert.equal(trip.walkMin, termsOf(spotOf("park")).walkMin, "the memory still says how far the park is");
   advance(state, trip.homeAt);
   // What it took and gave is what the park always takes and gives.
-  assert.equal(trip.delta.fullness, termsOf(spotOf("park")).fullness);
+  assert.equal(trip.delta.happiness, Math.min(termsOf(spotOf("park")).gives.happiness, 100 - 80));
+  assert.ok(!("fullness" in trip.delta));
   assert.equal(walletOf(state).hanamaru, before.hanamaru + RULES.shop.earn.spot);
   assert.equal(metOf(state).outing, true);
   assert.equal(mapView(state, now(state)).first, false);
@@ -322,7 +333,6 @@ test("three trips a day, and a fresh three the next morning", () => {
   assert.equal(mapView(state, now(state)).left, 0);
   assert.equal(codeOf(() => canGo(state, now(state), "fountain")), "mapTired");
   advance(state, atDay("2026-12-21", 9, 0, TZ));
-  state.pet.fullness = 80;
   assert.equal(mapView(state, now(state)).left, 3);
   assert.equal(codeOf(() => canGo(state, now(state), "fountain")), null);
 });
@@ -331,10 +341,10 @@ test("three trips a day, and a fresh three the next morning", () => {
 
 test("while the pet is out its meters do not move, and everything that needs it at home is refused", () => {
   const state = fresh();
-  const before = { fullness: state.pet.fullness, happiness: state.pet.happiness, hanamaru: walletOf(state).hanamaru };
+  const before = { happiness: state.pet.happiness, hanamaru: walletOf(state).hanamaru };
   const trip = startTrip(state, now(state), "beach");
   advance(state, trip.homeAt - MINUTE);
-  assert.deepEqual({ fullness: state.pet.fullness, happiness: state.pet.happiness, hanamaru: walletOf(state).hanamaru }, before);
+  assert.deepEqual({ happiness: state.pet.happiness, hanamaru: walletOf(state).hanamaru }, before);
   assert.equal(awayAt(state, now(state)), true);
   assert.equal(codeOf(() => applyPlay(state, now(state), "starcatch", { score: 3, caught: 3, missed: 0 })), "away");
   assert.equal(codeOf(() => applyPat(state, now(state), START + HOUR)), "away");
@@ -345,16 +355,16 @@ test("while the pet is out its meters do not move, and everything that needs it 
   advance(state, trip.homeAt);
   assert.equal(awayAt(state, now(state)), false);
   const terms = termsOf(spotOf("beach"));
-  assert.equal(state.pet.fullness, before.fullness + terms.fullness);
-  assert.equal(state.pet.happiness, Math.min(100, before.happiness + terms.gives.happiness));
+  const home = Math.min(100, before.happiness + terms.gives.happiness);
+  assert.equal(state.pet.happiness, home);
   // And from then on they fall again as on any day.
   advance(state, trip.homeAt + HOUR);
-  assert.equal(Math.round(state.pet.fullness * 100) / 100, before.fullness + terms.fullness - RULES.decay.fullness);
+  assert.equal(Math.round(state.pet.happiness * 100) / 100, home - RULES.decay.happiness);
 });
 
-test("a hungry pet does not call the player while it is out", () => {
+test("a pet whose ごきげん is low does not call the player while it is out", () => {
   const state = fresh();
-  state.pet.fullness = 26; // under the hungry line, and enough for the walk
+  state.pet.happiness = 26; // under the low line, and enough for the walk
   addDevice(state, { endpoint: "https://push.test/1", keys: {}, lang: "ja" });
   const trip = startTrip(state, now(state), "fountain");
   advance(state, trip.arriveAt);
@@ -370,7 +380,7 @@ test("coming home: the event of the visit, the meters, the first-visit はなま
   const spot = spotOf("park");
   const terms = termsOf(spot);
   assert.deepEqual([trip.status, trip.reached, trip.event, trip.stars], ["home", true, spot.events[0].id, spot.events[0].stars]);
-  assert.deepEqual(trip.delta, { happiness: terms.gives.happiness, fullness: terms.fullness, hanamaru: 1 });
+  assert.deepEqual(trip.delta, { happiness: terms.gives.happiness, hanamaru: 1 });
   assert.equal(walletOf(state).hanamaru, 6, "the first time at a spot earns one");
   assert.deepEqual(state.spots.park, { n: 1, event: spot.events[0].id, stars: spot.events[0].stars, dayKey: DAY1 });
   assert.equal(state.plans.find((p) => p.id === trip.plan).status, "done");
@@ -402,7 +412,6 @@ test("the events of a spot come in order, one per visit, then round again; the f
   const seen = [];
   for (let day = 0; day < 2; day += 1) {
     for (let i = 0; i < 2; i += 1) {
-      state.pet.fullness = 80;
       seen.push(visit(state, "fountain").event);
     }
     advance(state, atDay(`2026-12-${21 + day}`, 9, 0, TZ));
@@ -417,10 +426,9 @@ test("the events of a spot come in order, one per visit, then round again; the f
 test("the meters stay within 0–100 and はなまる within its cap", () => {
   const state = fresh({ hanamaru: RULES.shop.cap });
   state.pet.happiness = 98;
-  state.pet.fullness = 99;
   const trip = visit(state, "bakery");
-  assert.deepEqual([state.pet.happiness, state.pet.fullness, walletOf(state).hanamaru], [100, 100, RULES.shop.cap]);
-  assert.deepEqual(trip.delta, { happiness: 2, fullness: 1, hanamaru: 1 }, "the fee went out, the first visit came back in");
+  assert.deepEqual([state.pet.happiness, walletOf(state).hanamaru], [100, RULES.shop.cap]);
+  assert.deepEqual(trip.delta, { happiness: 2, hanamaru: 1 }, "the fee went out, the first visit came back in");
 });
 
 test("the app can be closed for the whole trip: it still ends once, at its own time", () => {
@@ -430,7 +438,7 @@ test("the app can be closed for the whole trip: it still ends once, at its own t
   advance(state, trip.homeAt + 3 * HOUR);
   assert.equal(trip.status, "home");
   // Three hours of an ordinary day passed after it came home, not before.
-  assert.equal(Math.round(state.pet.fullness * 100) / 100, 80 + terms.fullness - 3 * RULES.decay.fullness);
+  assert.equal(Math.round(state.pet.happiness * 100) / 100, Math.min(100, 80 + terms.gives.happiness) - 3 * RULES.decay.happiness);
   assert.equal(state.days[DAY1].events.filter((e) => e.type === "trip").length, 1);
 });
 
@@ -459,14 +467,14 @@ test("its first outing counts even when it is called back before it arrives: nob
 
 test("called back before it arrives: nothing happened, and the fee comes back", () => {
   const state = fresh({ hanamaru: 5 });
-  const before = { fullness: state.pet.fullness, happiness: state.pet.happiness };
+  const before = { happiness: state.pet.happiness };
   const trip = startTrip(state, now(state), "mall");
   advance(state, trip.arriveAt - MINUTE);
   callBack(state, now(state));
   settleTrips(state, now(state));
   assert.deepEqual([trip.status, trip.reached, trip.calledBack, trip.event], ["home", false, true, null]);
   assert.equal(walletOf(state).hanamaru, 5);
-  assert.deepEqual({ fullness: state.pet.fullness, happiness: state.pet.happiness }, before);
+  assert.deepEqual({ happiness: state.pet.happiness }, before);
   assert.equal(state.plans.some((p) => p.kind === "outing"), false, "the outing leaves the calendar");
   assert.equal(state.spots, undefined);
   assert.deepEqual(activityCards(state), []);
@@ -569,14 +577,12 @@ test("the player is told once that the pet is home, and not after calling it bac
   assert.deepEqual(collectNotices(state, state.clock.seen + AWAY_MS + 2), []);
   assert.equal(trip.said.back, true);
   // Called back: the player is there.
-  state.pet.fullness = 80;
   const second = startTrip(state, now(state), "park");
   advance(state, second.arriveAt + MINUTE);
   callBack(state, now(state));
   settleTrips(state, now(state));
   assert.equal(tripNotice(state, now(state)), null);
   // With the calendar's notices switched off, this one is off too.
-  state.pet.fullness = 80;
   state.push.plans = false;
   visit(state, "fountain");
   assert.equal(tripNotice(state, now(state)), null);

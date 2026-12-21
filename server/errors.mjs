@@ -28,7 +28,7 @@ export const ERRORS = Object.freeze({
   mapAsleep: [409, "ねているよ。あした いこうね。", "It's asleep. Let's go tomorrow."],
   mapOut: [409, "いまは おでかけちゅうだよ。", "It's already out."],
   mapHome: [409, "もう おうちに いるよ。", "It's already home."],
-  mapHungry: [409, "そこまで あるくには おなかが たりないよ… さきに ごはん たべたいな。", "I'm too hungry to walk that far… I'd like to eat first."],
+  mapGlum: [409, "そこまで あるく げんきが まだ ないよ… さきに あそぶか、しゃしんを たべたいな。", "I don't feel up to walking that far yet… Let's play, or a photo first?"],
   mapShort: [409, "はなまるが たりないよ。また こんど いこうね。", "Not enough hanamaru. Let's go another time."],
   mapLate: [409, "いまから いくと ねる じかんに まにあわないよ。あした いこう！", "If I went now I wouldn't be back by bedtime. Let's go tomorrow!"],
   mapTingly: [409, "いま からだが むずむず してるんだ… おでかけは もうすこし まってね。", "I feel all tingly right now… let's go out a little later."],
@@ -39,7 +39,6 @@ export const ERRORS = Object.freeze({
   petExists: [409, "すでにキャラクターがいます。", "A character already exists."],
   image: [400, "JPEG・PNG・WebP の写真を選んでね。", "Please choose a JPEG, PNG, or WebP photo."],
   imageSize: [413, "写真が大きすぎます（8MBまで）。", "That photo is too large (8 MB max)."],
-  full: [409, "おなかいっぱい！ またあとでね。", "I'm full! Maybe later."],
   cooldown: [429, "ちょっと待ってね。", "Just a moment."],
   sleeping: [409, "ねているよ… 7時に おきるまで まってね。", "It's sleeping… wait until it wakes up at 7:00."],
   noLlm: [

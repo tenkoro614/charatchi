@@ -92,7 +92,7 @@ show through and wait: above the pet there is only room for its words. Afterward
   first outing later, without the pointing. A pet kept up on its first night can go too, as long as it is home
   before it falls asleep; a pet whose first evolution is on its way stays in until it has been seen.
 
-A new pet has enough of everything else to try each app on its first day: おなか 45 (the farthest spot needs 20),
+A new pet has enough of everything else to try each app on its first day: ごきげん 45 (the farthest spot needs 20),
 4 はなまる (3 to start with and 1 for the day's visit; 12 of the 22 things at the フリマ cost 4 or less, and no
 spot costs more than 2), and nothing else is asked for.
 
@@ -126,7 +126,7 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
   the moment it finishes.
 - The session cookie is named `__session` because Firebase Hosting forwards no other cookie.
 - **Notifications** need no setup: the server makes its Web Push keys on first start and keeps them in the saves
-  folder (`.push-keys.json`). They are sent from the same scheduled tick, so "hungry" and "bored" can arrive up to
+  folder (`.push-keys.json`). They are sent from the same scheduled tick, so "bored" can arrive up to
   half an hour late.
 
 ## Layout
@@ -172,7 +172,7 @@ who does not have the page open:
 
 - when it has **evolved** (in the morning, one notice for the new form and its diary),
 - when it has **written its diary** on a day without an evolution (that night),
-- when it gets **hungry** or **bored** (a meter under 30; once per dip, never while it sleeps).
+- when it gets **bored** (ごきげん, its one meter, under 30; once per dip, never while it sleeps).
 
 Nothing is sent while the page is open on any of the player's devices. On iPhone and iPad the page must first be
 added to the Home Screen and opened from there. `CHARATCHI_PUSH=off` removes the feature; `VAPID_PUBLIC_KEY`,

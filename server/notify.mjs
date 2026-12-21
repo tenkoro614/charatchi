@@ -1,4 +1,4 @@
-// What the pet tells a player who is not looking: it evolved, it wrote its diary, it is hungry or bored.
+// What the pet tells a player who is not looking: it evolved, it wrote its diary, it is bored.
 // Pure rules over the save; app.mjs does the sending.
 import { RULES } from "./rules.mjs";
 import { isAsleep } from "./clock.mjs";
@@ -8,7 +8,7 @@ import { tripNotice, awayAt } from "./map.mjs";
 
 /** The page asks the server every 15 s while it is on screen; longer than this without a visit means "away". */
 export const AWAY_MS = 45_000;
-/** After a "hungry" or "bored" notice, the meter must climb this far above the low line before another is sent. */
+/** After a "bored" notice, the meter must climb this far above the low line before another is sent. */
 export const REARM = 10;
 export const MAX_DEVICES = 5;
 
@@ -16,7 +16,7 @@ const eventNumber = (id) => Number(String(id).replace(/\D/g, "")) || 0;
 
 /** The player's notification record in the save: their devices, and what has already been said. */
 export function pushState(state) {
-  state.push ??= { subs: [], event: state.seq, low: { fullness: false, happiness: false } };
+  state.push ??= { subs: [], event: state.seq, low: { happiness: false } };
   return state.push;
 }
 
@@ -31,7 +31,7 @@ export function addDevice(state, subscription) {
   if (!push.subs.length) {
     // Starting fresh: nothing that happened before now is news.
     push.event = state.seq;
-    push.low = { fullness: false, happiness: false };
+    push.low = { happiness: false };
   }
   push.subs.push(subscription);
   if (push.subs.length > MAX_DEVICES) push.subs.splice(0, push.subs.length - MAX_DEVICES);
@@ -46,10 +46,10 @@ export function removeDevice(state, endpoint) {
 }
 
 /**
- * The notices that are due now, each said once: { kind: "evolved" | "diary" | "hungry" | "bored" | "both" },
+ * The notices that are due now, each said once: { kind: "evolved" | "diary" | "bored" },
  * and one from the calendar: { kind: "planSoon" | "planNight" | "planMorning", title, … } (plans.mjs).
  * Nothing is sent while the player has the page open (they can see it), and that news is not saved up for later.
- * A hungry or bored pet waits until the player has gone before it calls.
+ * A bored pet waits until the player has gone before it calls.
  */
 export function collectNotices(state, realNow) {
   const push = state?.push;
@@ -78,15 +78,12 @@ export function collectNotices(state, realNow) {
   }
 
   const pet = state.pet;
-  for (const meter of ["fullness", "happiness"]) if (pet[meter] >= RULES.low + REARM) push.low[meter] = false;
+  if (pet.happiness >= RULES.low + REARM) push.low.happiness = false;
   if (away && !isAsleep(state.sim.t, state.clock.tz) && !awayAt(state, state.sim.t)) {
-    const hungry = pet.fullness < RULES.low && !push.low.fullness;
-    const bored = pet.happiness < RULES.low && !push.low.happiness;
-    if (hungry) push.low.fullness = true;
-    if (bored) push.low.happiness = true;
-    if (hungry && bored) notices.push({ kind: "both" });
-    else if (hungry) notices.push({ kind: "hungry" });
-    else if (bored) notices.push({ kind: "bored" });
+    if (pet.happiness < RULES.low && !push.low.happiness) {
+      push.low.happiness = true;
+      notices.push({ kind: "bored" });
+    }
   }
   return notices;
 }
@@ -95,10 +92,8 @@ const WORDS = {
   ja: {
     evolved: (n, form) => [`${n}が しんかしたよ！`, form ? `あたらしい すがたは「${form}」。にっきも よんでみてね。` : "あたらしい すがたを 見にきてね。"],
     diary: (n) => [`${n}が にっきを 書いたよ`, "きょうの できごとを よんでみてね。"],
-    hungry: (n) => [`${n}が おなかを すかせているよ`, "写真を たべさせてあげよう。"],
-    bored: (n) => [`${n}が たいくつしているよ`, "いっしょに あそんであげよう。"],
-    both: (n) => [`${n}が よんでいるよ`, "おなかも すいたし、あそびたいみたい。"],
-    hello: (n) => ["つうちを オンにしたよ", `${n}が しんかしたり、おなかが すいたら おしらせするね。`],
+    bored: (n) => [`${n}が よんでいるよ`, "写真を あげるか、いっしょに あそんであげよう。"],
+    hello: (n) => ["つうちを オンにしたよ", `${n}が しんかしたり、さびしく なったら おしらせするね。`],
     planSoon: (n, _f, p) => [`${n}より：もうすぐ よていだよ`, p.early ? `あと 30ぷんで「${p.title}」だよ。` : `「${p.title}」の じかん。いってらっしゃい！`],
     planNight: (n, _f, p) => [`${n}より：よていの おしらせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。わすれないでね。`],
     planCheer: (n, _f, p) => [`${n}が おうえんしてるよ`, p.line],
@@ -110,9 +105,7 @@ const WORDS = {
   en: {
     evolved: (n, form) => [`${n} evolved!`, form ? `Meet ${form}. Its diary is ready to read, too.` : "Come and see its new form."],
     diary: (n) => [`${n} wrote in its diary`, "Read what today was like."],
-    hungry: (n) => [`${n} is hungry`, "Feed it a photo."],
-    bored: (n) => [`${n} is bored`, "Play a game together."],
-    both: (n) => [`${n} is calling you`, "It is hungry and wants to play."],
+    bored: (n) => [`${n} is calling you`, "Give it a photo, or play a game together."],
     hello: (n) => ["Notifications are on", `${n} will tell you when it evolves, writes its diary, or needs you.`],
     planSoon: (n, _f, p) => [`${n}: almost time`, p.early ? `“${p.title}” is in 30 minutes.` : `It's time for “${p.title}”. Have fun!`],
     planNight: (n, _f, p) => [`${n}: a reminder`, `“${p.title}” is at ${p.time}. Don't forget!`],
@@ -128,9 +121,7 @@ const WORDS = {
 const DELIVERY = {
   evolved: { ttl: 12 * 3600, topic: "news" },
   diary: { ttl: 12 * 3600, topic: "news" },
-  hungry: { ttl: 3 * 3600, topic: "care" },
   bored: { ttl: 3 * 3600, topic: "care" },
-  both: { ttl: 3 * 3600, topic: "care" },
   hello: { ttl: 120 },
   planSoon: { ttl: 2 * 3600, topic: "plan" },
   planNight: { ttl: 6 * 3600, topic: "plan" },

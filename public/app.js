@@ -852,7 +852,7 @@ function renderMeter(id, value) {
   const filled = Math.ceil(value / 25);
   hearts.replaceChildren(...[0, 1, 2, 3].map((i) => (i < filled ? el("span", "", "♥") : el("span", "off", "♡"))));
   const bar = meter.querySelector(".meter-bar");
-  const label = t(id === "meter-fullness" ? "stat.fullness" : "stat.happiness");
+  const label = t("stat.happiness");
   bar.setAttribute("aria-valuenow", String(value));
   bar.setAttribute("aria-label", `${label} ${value}/100`);
   meter.querySelector(".meter-fill").style.width = `${value}%`;
@@ -897,7 +897,6 @@ function render() {
   $("character-label").textContent = `${pet.name} (${local(form.name)})`;
   $("day-label").textContent = t("day.label", { n: pet.age });
   renderClock();
-  renderMeter("meter-fullness", pet.fullness);
   renderMeter("meter-happiness", pet.happiness);
   $("stage").classList.toggle("asleep", pet.asleep);
   petView.setForm(form);
@@ -921,8 +920,9 @@ function render() {
     btn.disabled = gone;
   }
   if (gone) setTalking(false);
-  feedBtn.classList.toggle("attention", !gone && (pet.status === "hungry" || pet.status === "both"));
-  playBtn.classList.toggle("attention", !gone && (pet.status === "bored" || pet.status === "both"));
+  // A photo or a game: either cheers up a pet whose ごきげん is low.
+  feedBtn.classList.toggle("attention", !gone && pet.status === "bored");
+  playBtn.classList.toggle("attention", !gone && pet.status === "bored");
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
   renderBadges();
 
@@ -1322,13 +1322,6 @@ async function chooseSample(sample) {
 function openFeed() {
   if (!state?.pet || state.pet.asleep || busy) return;
   lastInteraction = Date.now();
-  if (state.pet.full) {
-    petView.react("proud", 2200);
-    motion("shake", 600);
-    play("full");
-    say(t("feed.full"), { ms: 2600 });
-    return;
-  }
   resetFeedForm();
   $("feed-coach").hidden = !coach.running();
   $("feed-dialog").showModal();
@@ -1401,7 +1394,7 @@ async function onFeedSubmit(event) {
     motion("hop", 600);
     play("yum");
     burst(["😋", "✨", "💛"]);
-    replay($("meter-fullness"), "bump");
+    replay($("meter-happiness"), "bump");
     hideBubble();
     showMemoryCard(result.memory);
   } catch (error) {
@@ -1427,7 +1420,7 @@ function showMemoryCard(memory) {
   const tags = el("div", "tags");
   tags.append(
     el("span", "tag", t("feed.flavor", { flavor: t(`flavor.${memory.flavor}`) })),
-    el("span", "tag tummy", t("delta.fullness", { n: `+${memory.nutrition}` })),
+    el("span", "tag gain", t("delta.happiness", { n: `+${memory.nutrition}` })),
   );
   const taste = local(memory.taste);
   info.append(el("small", "", t("feed.ate")), el("h3", "", local(memory.title)), tags, el("p", "", taste));
@@ -1628,7 +1621,6 @@ function showReward(game, result, before, response) {
     else if (to < 100) num.textContent = "+0";
   };
   addRow("mood", t("stat.happiness"), before.happiness, after.happiness);
-  if (after.fullness !== before.fullness) addRow("tummy", t("stat.fullness"), before.fullness, after.fullness);
   const buttons = el("div", "row");
   const again = el("button", "ghost-btn", t("play.again"));
   again.type = "button";
@@ -1941,9 +1933,9 @@ async function turboAction(body, close = false) {
 }
 
 function renderHelp() {
-  const r = state?.rules ?? { decay: { fullness: 4, happiness: 3 }, low: 30, high: 70, sleepHour: 22, wakeHour: 7 };
+  const r = state?.rules ?? { decay: { happiness: 3 }, low: 30, high: 70, sleepHour: 22, wakeHour: 7 };
   const rows = [
-    ["🍙", t("help.feed", { n: r.decay.fullness })],
+    ["🍙", t("help.feed")],
     ["🎾", t("help.play", { n: r.decay.happiness })],
     ["😊", t("help.face", { low: r.low, high: r.high })],
     ["🌙", t("help.sleep", { sleep: r.sleepHour, wake: r.wakeHour })],

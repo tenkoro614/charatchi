@@ -194,10 +194,11 @@ test("a guest who never signed in and stays away is forgotten; one who comes bac
 
 const introPet = async (ctx, headers) => (await ctx.post("/api/pet", { name: "モチ", intro: true }, headers)).body;
 
-test("a pet that introduces itself starts a little hungry and remembers how far it got", () =>
+test("a pet that introduces itself starts not quite cheerful and remembers how far it got", () =>
   withApp({}, async (ctx) => {
     const state = await introPet(ctx);
-    assert.equal(state.pet.fullness, RULES.intro.fullness);
+    assert.equal(state.pet.happiness, RULES.intro.happiness);
+    assert.ok(RULES.intro.happiness >= RULES.low && RULES.intro.happiness < RULES.startStats.happiness, "low enough that its first photo shows, never so low that it starts out sad");
     assert.deepEqual(state.intro, { step: "pat", done: false, first: null });
     assert.equal((await ctx.post("/api/intro", { step: "feed" })).body.intro.step, "feed");
     assert.equal((await ctx.post("/api/intro", { step: "nonsense" })).body.error, "invalid");

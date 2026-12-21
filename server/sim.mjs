@@ -38,7 +38,7 @@ export const tzOf = (state) => state.clock.tz;
 export const INTRO_STEPS = Object.freeze(["pat", "feed", "play", "wait", "evolved", "save", "notify", "outing"]);
 
 /**
- * intro: the pet walks its new player through the first minutes. It starts a little hungry, stays up for a while if
+ * intro: the pet walks its new player through the first minutes. It starts not quite cheerful, stays up for a while if
  * it is born at night, and its first photo makes it evolve within minutes instead of overnight.
  */
 export function createSave({ name, realNow, tz, intro = false }) {
@@ -54,8 +54,7 @@ export function createSave({ name, realNow, tz, intro = false }) {
       name: cleanName(name),
       bornAt: t,
       bornKey: dayKey(t, clock.tz),
-      fullness: intro ? RULES.intro.fullness : RULES.startStats.fullness,
-      happiness: RULES.startStats.happiness,
+      happiness: intro ? RULES.intro.happiness : RULES.startStats.happiness,
       formId: 0,
       pendingFormId: null,
       gains: { hour: null, chat: 0, pat: 0 },
@@ -103,7 +102,7 @@ export function ensureDay(state, key) {
       key,
       age: ageOn(state.pet.bornKey, key),
       events: [],
-      care: { minutes: 0, fullness: 0, happiness: 0, hungry: 0, bored: 0, pats: 0 },
+      care: { minutes: 0, happiness: 0, bored: 0, pats: 0 },
       closed: false,
       diaryStatus: "open",
       diary: null,
@@ -118,16 +117,12 @@ export function ensureDay(state, key) {
 
 export function petStatus(pet, t, tz) {
   if (isAsleep(t, tz) && !(pet.awakeUntil > t)) return "asleep";
-  const hungry = pet.fullness < RULES.low;
-  const bored = pet.happiness < RULES.low;
-  if (hungry && bored) return "both";
-  if (hungry) return "hungry";
-  if (bored) return "bored";
-  if (pet.fullness >= RULES.high && pet.happiness >= RULES.high) return "happy";
+  if (pet.happiness < RULES.low) return "bored";
+  if (pet.happiness >= RULES.high) return "happy";
   return "ok";
 }
 
-const BASE_MOOD = { asleep: "in-bed", both: "hungry", hungry: "hungry", bored: "sad", happy: "happy", ok: "neutral" };
+const BASE_MOOD = { asleep: "in-bed", bored: "sad", happy: "happy", ok: "neutral" };
 
 export function baseMood(status) {
   return BASE_MOOD[status] ?? "neutral";
@@ -144,7 +139,6 @@ export function currentForm(state) {
 // ---------------------------------------------------------------- simulation
 
 function clampMeters(pet) {
-  pet.fullness = clamp(pet.fullness, 0, 100);
   pet.happiness = clamp(pet.happiness, 0, 100);
 }
 
@@ -157,6 +151,7 @@ export function advance(state, target, { frozen = false } = {}) {
   const result = { closed: [], revealed: null };
   const pet = state.pet;
   state.diaryRead ??= diaryKeys(state).at(-1) ?? ""; // a save from before the diary counted what is unread: all read
+  delete pet.fullness; // a save from when the pet had an おなか meter as well: ごきげん is the only one now
   const tz = tzOf(state);
   while (state.sim.t < target) {
     const from = state.sim.t;
@@ -169,11 +164,8 @@ export function advance(state, target, { frozen = false } = {}) {
       const day = ensureDay(state, dayKey(from, tz));
       // Care tracking uses the meters at the start of the step.
       day.care.minutes += minutes;
-      day.care.fullness += pet.fullness * minutes;
       day.care.happiness += pet.happiness * minutes;
-      if (pet.fullness < RULES.low) day.care.hungry += minutes;
       if (pet.happiness < RULES.low) day.care.bored += minutes;
-      pet.fullness -= RULES.decay.fullness * hours;
       pet.happiness -= RULES.decay.happiness * hours;
       clampMeters(pet);
     }
@@ -319,9 +311,9 @@ function rollGainWindow(pet, t) {
   if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0, watch: 0, study: 0 };
 }
 
+/** A photo is never refused for the pet's sake: photos are what it grows from. */
 export function assertCanFeed(state, t) {
   assertAwake(state, t);
-  if (state.pet.fullness >= RULES.fullAt) throw new AppError("full");
 }
 
 export function clampNutrition(n) {
@@ -335,8 +327,8 @@ export function applyFeed(state, t, { memoryId, caption, taste }) {
   assertCanFeed(state, t);
   const pet = state.pet;
   const nutrition = clampNutrition(taste.nutrition);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
-  pet.fullness += nutrition;
+  const before = { happiness: pet.happiness };
+  pet.happiness += nutrition;
   clampMeters(pet);
   const key = liveDayKey(state, t);
   const memory = {
@@ -357,10 +349,7 @@ export function applyFeed(state, t, { memoryId, caption, taste }) {
 }
 
 function deltaOf(before, pet) {
-  return {
-    fullness: Math.round(pet.fullness) - Math.round(before.fullness),
-    happiness: Math.round(pet.happiness) - Math.round(before.happiness),
-  };
+  return { happiness: Math.round(pet.happiness) - Math.round(before.happiness) };
 }
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -469,7 +458,7 @@ export function applyPlay(state, t, game, result) {
   assertAwake(state, t);
   const { gain, summary } = validatePlay(game, result);
   const pet = state.pet;
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   pet.happiness += gain;
   clampMeters(pet);
   // The play is kept with its day: the diary reads it that night, and it stays as a memory (plays.mjs).
@@ -484,7 +473,7 @@ export function applyChat(state, t, { text, reply, mood }) {
   assertAwake(state, t);
   const pet = state.pet;
   rollGainWindow(pet, t);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   const gain = Math.min(RULES.chat.gain, RULES.chat.capPerHour - pet.gains.chat);
   if (gain > 0) {
     pet.gains.chat += gain;
@@ -510,7 +499,7 @@ export function applyPat(state, t, realNow) {
   if (realNow - pet.lastPatReal < RULES.pat.cooldownMs) throw new AppError("cooldown");
   pet.lastPatReal = realNow;
   rollGainWindow(pet, t);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   const gain = Math.min(RULES.pat.gain, RULES.pat.capPerHour - pet.gains.pat);
   if (gain > 0) {
     pet.gains.pat += gain;
@@ -537,7 +526,7 @@ export function applyWatch(state, t, show) {
   if (!episodeOf(show)) throw new AppError("invalid");
   const pet = state.pet;
   rollGainWindow(pet, t);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   const gain = Math.max(0, Math.min(RULES.watch.gain, RULES.watch.capPerHour - (pet.gains.watch ?? 0)));
   if (gain > 0) {
     pet.gains.watch = (pet.gains.watch ?? 0) + gain;
@@ -571,7 +560,7 @@ export function applyStudy(state, t, id, { lesson = false, answers = null } = {}
   const result = exam ? mark(topic, answers) : null;
   const pet = state.pet;
   rollGainWindow(pet, t);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   const wanted = exam ? (result.passed ? RULES.study.pass : RULES.study.tried) : RULES.study.lesson;
   const gain = Math.max(0, Math.min(wanted, RULES.study.capPerHour - (pet.gains.study ?? 0)));
   if (gain > 0) {
@@ -606,9 +595,7 @@ export function careSummary(day) {
   const c = day.care;
   const minutes = c.minutes || 0;
   return {
-    averageFullness: minutes ? Math.round(c.fullness / minutes) : null,
     averageHappiness: minutes ? Math.round(c.happiness / minutes) : null,
-    hungryHours: Math.round((c.hungry / 60) * 10) / 10,
     boredHours: Math.round((c.bored / 60) * 10) / 10,
     pats: c.pats,
   };
@@ -737,13 +724,11 @@ export function publicState(state, realNow, providers) {
       name: pet.name,
       age,
       stage: stageForAge(age),
-      fullness: Math.round(pet.fullness),
       happiness: Math.round(pet.happiness),
       asleep: status === "asleep",
       away,
       status,
       mood: baseMood(status),
-      full: pet.fullness >= RULES.fullAt,
       // Pats lift the mood only so far in one hour; after that the page has the pet say it has had plenty.
       pattedEnough: pet.gains?.hour === Math.floor(now / HOUR) && pet.gains.pat >= RULES.pat.capPerHour,
       watchedEnough: pet.gains?.hour === Math.floor(now / HOUR) && (pet.gains.watch ?? 0) >= RULES.watch.capPerHour,
@@ -775,7 +760,6 @@ export function publicState(state, realNow, providers) {
     rules: {
       low: RULES.low,
       high: RULES.high,
-      fullAt: RULES.fullAt,
       decay: { ...RULES.decay },
       sleepHour: RULES.sleepHour,
       wakeHour: RULES.wakeHour,
@@ -857,7 +841,7 @@ export function migrate(save, realNow) {
       key,
       age: 1,
       events: [],
-      care: { minutes: 0, fullness: 0, happiness: 0, hungry: 0, bored: 0, pats: 0 },
+      care: { minutes: 0, happiness: 0, bored: 0, pats: 0 },
       closed: true,
       closedAt: day.closedAt ?? now,
       diaryStatus: "done",

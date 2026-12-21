@@ -227,11 +227,9 @@ test("opening: the badge is pinned on at once and kept, the delivery is done, th
   assert.equal(codeOf(() => openOrder(state, now(state), order.id)), "shopGone");
   const next = deliver(state, "map-maker");
   state.pet.happiness = 90;
-  const hungry = state.pet.fullness;
   const second = openOrder(state, now(state), next.id);
   assert.equal(second.delta.happiness, 10);
   assert.equal(state.pet.happiness, 100, "it lifts the mood, never past the top");
-  assert.equal(state.pet.fullness, hungry, "a badge does not feed");
   assert.equal(homeShop(state, now(state)).worn, "map-maker", "the new badge replaces the one worn");
   assert.equal(state.things.length, 2);
 });
@@ -296,7 +294,7 @@ test("the arrival is announced once, and not an hour late", () => {
   assert.equal(shopNotice(state, now(state)), null);
   // Through the notices of the game, to a player who is away.
   const away = fresh();
-  away.push = { subs: [{ endpoint: "x" }], event: away.seq, low: { fullness: false, happiness: false } };
+  away.push = { subs: [{ endpoint: "x" }], event: away.seq, low: { happiness: false } };
   const third = placeOrder(away, now(away), "cloud-shepherd").order;
   advance(away, third.arriveAt + 60_000);
   away.clock.seen = 0;

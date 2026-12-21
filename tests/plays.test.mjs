@@ -151,7 +151,7 @@ test("the pet is asked for a diary-like line about the game, in its own voice, f
   assert.deepEqual(playNames({ game: "watch2048", score: 1, best: 2 }), { game: GAME_NAMES.watch2048 });
   const user = playUser({
     game: { game: "Mochi Baseball", winner: "the player" }, names: playNames({ game: "mochibaseball", ...BASEBALL }),
-    record: { game: "Mochi Baseball", played: 3, playerBeatMe: 3 }, recentNotes: ["I sulked."], status: { hungry: false },
+    record: { game: "Mochi Baseball", played: 3, playerBeatMe: 3 }, recentNotes: ["I sulked."], status: { wantsToPlay: false },
   });
   assert.match(user, /"playerBeatMe":3/);
   assert.match(user, /"myMochi":\{"ja":"ピザもち","en":"Pizza Mochi"\}/);

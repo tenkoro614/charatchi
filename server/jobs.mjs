@@ -148,7 +148,7 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
       photoCount: 1,
       visual: job.plan.visual,
       // A newborn that has just had its first meal: bright and well.
-      care: { hungryHours: 0, boredHours: 0, averageFullness: 80, averageHappiness: 80 },
+      care: { boredHours: 0, averageHappiness: 80 },
       stage,
     });
     const sheetPng = await fal.editImage({

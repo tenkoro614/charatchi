@@ -146,7 +146,7 @@ Spot = {
   friend,                   // a cast id for cat "friend", else null
 
   fee,                      // optional: はなまる paid to go; else the category's (§6.5)
-  gives: { happiness, fullness },   // optional: what the visit gives; else the category's (§6.5)
+  gives: { happiness },   // optional: what the visit gives; else the category's (§6.5)
 
   reviews: [ { by, stars, ja, en }, … ],   // exactly 3, by members of the cast (§4.4)
   leave:   [ { ja, en }, … ],              // ≥ 2: the note the pet leaves at home, ≤ 40 characters
@@ -225,7 +225,7 @@ That is all. Before `since` the spot does not exist on the map; from that day it
 - Every text exists in both languages and is within its length; no Unicode emoji.
 - Exactly 3 reviews, by 3 different members of `CAST_IDS`, none by the spot's own `friend`; nobody has more than nine in all; stars 2–5.
 - ≥ 2 `leave` lines and ≥ 3 events; event stars 3–5.
-- `fee` is 0–3; `gives.happiness` is 4–16 and `gives.fullness` 0–20; a spot with a fee gives more than a free one of its category.
+- `fee` is 0–3; `gives.happiness` is 4–16; a spot with a fee gives more than a free one of its category.
 - `friend` is set exactly for `cat: "friend"`, is in `CAST_IDS`, and no two spots share a friend.
 - Every `photo` and `found` has a file.
 - At most 100 spots.
@@ -291,7 +291,7 @@ Dragging the card up shows all of it; dragging it down or tapping the map goes b
 4. The sheet becomes a short card:
    - **おうち → こうえん**
    - three facts in a row: footprints **あるいて 15ふん** · a clock **むこうで 30ぷん** · a house **かえりは 16:40ごろ**;
-   - what it takes and gives (§6.5), in two short lines: **つかうもの: おなか 6** (and **はなまる 1** at a paid spot; **なし** when it takes nothing) and **かえったら: ごきげん +9** (and **おなか +10** where the pet is fed). おなか appears once: on the first line when the trip takes it, on the second when the trip gives it;
+   - what it takes and gives (§6.5), as small marks: the walk one way, **ごきげん +9**, and the fee (**はなまる −1**, or free);
    - if a plan of the pet's falls inside the trip (§8.2): a calendar line, **「おひるね」15:00 は おやすみに なるよ**;
    - the big button **しゅっぱつ！** and a small もどる.
 
@@ -341,7 +341,7 @@ Checked by `canGo(state, t, spotId)` on the server; the card shows the same reas
 |---|---|---|
 | `mapAsleep` | it is asleep | ねているよ。あした いこうね。 |
 | `mapOut` | it is already out | — (the map shows the trip instead) |
-| `mapHungry` | おなか is less than the trip takes (§6.5) | そこまで あるくには おなかが あと 4 たりないよ… さきに ごはん たべたいな。 (with a ごはん button) |
+| `mapGlum` | ごきげん is less than the walk asks for (§6.5) | そこまで あるくには ごきげんが あと 4 たりないよ… さきに あそぶか、しゃしんを たべたいな。 |
 | `mapShort` | there is not enough はなまる for the spot's fee | はなまるが あと 1つ たりないよ。また こんど いこうね。 |
 | `mapLate` | `homeAt` would be after `lastHome` (21:00) (§6.7) | いまから いくと ねる じかんに まにあわないよ。あした いこう！ |
 | `mapTired` | `perDay` trips were already reached today | きょうは もう たくさん あるいたよ。あしが ぱんぱん！ |
@@ -363,62 +363,59 @@ One button, on the map and on the sign. `POST /api/map/back`:
 
 ### 6.5 What a trip needs and gives
 
-Every spot has the same four terms, worked out by one function, `termsOf(spot)`, which the card, the server's check and the homecoming all use:
+Every spot has the same three terms, worked out by one function, `termsOf(spot)`, which the card, the server's check and the homecoming all use:
 
 | Term | What it is | Where it comes from |
 |---|---|---|
-| `uses` | おなか the walk uses | 1 for every 5 minutes walked, both ways |
-| `need` | おなか the pet must have to leave | exactly the おなか the trip takes away: `uses` − `gives.fullness`, or 0 when the spot feeds it more than the walk uses |
+| `need` | ごきげん the pet must have to leave | 1 for every 5 minutes walked, both ways: the longer the walk, the more it must feel like going |
 | `fee` | はなまる paid to go | the spot's `fee`, else its category's |
-| `gives` | ごきげん and おなか the visit gives | the spot's `gives`, else its category's; ごきげん gets +1 for every 10 minutes of the walk one way, because a far place feels bigger |
+| `gives` | ごきげん the visit gives | the spot's `gives`, else its category's; +1 for every 10 minutes of the walk one way, because a far place feels bigger |
+
+ごきげん is the pet's only meter (there is no おなか), and `need` is a threshold, not a price: the walk takes none of it away, so no outing ever leaves the pet less cheerful than it set out.
 
 **By category** (`MAP_RULES.terms`), used when a spot says nothing:
 
-| Category | `fee` | `gives.happiness` | `gives.fullness` |
-|---|---|---|---|
-| `nature` | 0 | 6 | 0 |
-| `play` | 0 | 8 | 0 |
-| `friend` | 0 | 10 | 0 |
-| `shop` | 1 | 10 | 0 |
+| Category | `fee` | `gives.happiness` |
+|---|---|---|
+| `nature` | 0 | 6 |
+| `play` | 0 | 8 |
+| `friend` | 0 | 10 |
+| `shop` | 1 | 10 |
 
-**A spot's own terms** follow three rules of thumb, so the whole map stays even:
+**A spot's own terms** follow two rules of thumb, so the whole map stays even:
 
 - Scenery and visiting a friend at home are always free.
-- A spot where the pet eats (a stall, a restaurant, the bakery; a friend who cooks) gives おなか +10 to +20. That is a snack, not a meal: ごはん still gives 15 to 40.
-- One はなまる buys about +10 おなか or +4 ごきげん on top of the category's. No spot costs more than 3.
+- One はなまる buys about +2 to +4 ごきげん on top of the category's (a friend's stall where the pet eats: 12 against 10). No spot costs more than 3.
 
 **When each thing happens:**
 
-| Moment | はなまる | おなか | ごきげん |
-|---|---|---|---|
-| Before しゅっぱつ！ | must have `fee` | must have `need` | no requirement |
-| Leaving | − `fee` | — | — |
-| While out (walking and at the spot) | — | **does not change** | **does not change** |
-| ただいま (a reached trip) | + 1 the first time at this spot | − `uses` + `gives.fullness` | + `gives.happiness` |
-| Called back before arriving | + `fee` (given back) | — | — |
+| Moment | はなまる | ごきげん |
+|---|---|---|
+| Before しゅっぱつ！ | must have `fee` | must have `need` |
+| Leaving | − `fee` | — |
+| While out (walking and at the spot) | — | **does not change** |
+| ただいま (a reached trip) | + 1 the first time at this spot | + `gives.happiness` |
+| Called back before arriving | + `fee` (given back) | — |
 
-- "Does not change" is literal: the decay step treats `away` like `asleep`, and nothing is added or taken until the pet is home. So the bars the player saw at しゅっぱつ！ are the bars at the door, and the result floats up in the ただいま scene where it can be seen.
-- Walking costs three times what resting would (12 an hour against 4), so sending the pet out is never a way to dodge hunger; time at the spot costs nothing.
+- "Does not change" is literal: the decay step treats `away` like `asleep`, and nothing is added until the pet is home. So the bar the player saw at しゅっぱつ！ is the bar at the door, and the result floats up in the ただいま scene where it can be seen.
 - **はじめて スタンプ**: the first time the pet reaches a spot, the player earns 1 はなまる (`RULES.shop.earn.spot`). Once per spot, so 100 in the whole map; a paid spot's first visit pays for itself.
-- **おなか works like a price**, the same way はなまる does: what the pet needs is what the trip takes. If it comes home with おなか −6, it needs 6 to go; if the spot leaves it fuller, it needs nothing. The card therefore shows one number, not two.
-- So the pet can never run out on the way (it cannot fall under 0), but it may come home hungry. Under the hungry line (30) its ただいま line ends with おなか ぺこぺこ〜, which invites ごはん.
-- A very hungry pet can still go somewhere it will be fed (the bakery, Ramen's stall), if there is はなまる for it.
-- Both meters are clamped to 0–100 and はなまる to its cap, as always.
+- A pet whose ごきげん is under `need` says so on the card, with how much is missing; a photo, a game, a chat or a pat brings it up.
+- The meter is clamped to 0–100 and はなまる to its cap, as always.
 
 **What that looks like** (walking times are examples; the real ones come from the map):
 
-| Spot | Walk, one way | Fee | Needs おなか | Comes home with |
+| Spot | Walk, one way | Fee | Needs ごきげん | Comes home with |
 |---|---|---|---|---|
-| ふんすい ひろば (play) | 5 min | — | 2 | おなか −2, ごきげん +8 |
-| こうえん (play) | 15 min | — | 6 | おなか −6, ごきげん +9 |
-| はらっぱ (nature) | 20 min | — | 8 | おなか −8, ごきげん +8 |
-| たき (nature) | 45 min | — | 18 | おなか −18, ごきげん +10 |
-| よるの としょかん (Owl) | 35 min | — | 14 | おなか −14, ごきげん +13 |
-| とうだい (Lighthouse) | 50 min | — | 20 | おなか −20, ごきげん +15 |
-| しずかな キッチン (Panda) | 25 min | — | 0 | おなか ±0 (−10 walk, +10: Panda shares), ごきげん +12 |
-| パンやさん (shop) | 5 min | 1 | 0 | おなか +10 (−2 walk, +12 bread), ごきげん +10 |
-| きぶんの やたい (Ramen) | 10 min | 1 | 0 | おなか +11 (−4 walk, +15 ramen), ごきげん +11 |
-| もちもちモール (shop) | 10 min | 2 | 0 | おなか +6 (−4 walk, +10 tasting), ごきげん +15 |
+| ふんすい ひろば (play) | 5 min | — | 2 | ごきげん +8 |
+| こうえん (play) | 15 min | — | 6 | ごきげん +9 |
+| はらっぱ (nature) | 20 min | — | 8 | ごきげん +8 |
+| たき (nature) | 45 min | — | 18 | ごきげん +10 |
+| よるの としょかん (Owl) | 35 min | — | 14 | ごきげん +13 |
+| とうだい (Lighthouse) | 50 min | — | 20 | ごきげん +15 |
+| しずかな キッチン (Panda) | 25 min | — | 10 | ごきげん +12 |
+| パンやさん (shop) | 5 min | 1 | 2 | ごきげん +10 |
+| きぶんの やたい (Ramen) | 10 min | 1 | 4 | ごきげん +13 |
+| もちもちモール (shop) | 10 min | 2 | 4 | ごきげん +15 |
 
 The most any trip can need is 24 (the farthest spot, an hour's walk each way).
 
@@ -429,7 +426,7 @@ The most any trip can need is 24 (the farthest spot, an hour's walk each way).
 | `unitsPerMin` | 15 | world units walked in one game minute |
 | `stay` | nature 20, play 30, shop 30, friend 40 | game minutes at the spot, by category |
 | `terms` | the table of §6.5 | fee and gifts by category |
-| `hungerPer5` | 1 | おなか used per 5 minutes walked |
+| `moodPer5` | 1 | ごきげん the pet must have per 5 minutes it will walk |
 | `farBonus` | 1 per 10 min | ごきげん added for the walk one way |
 | `feeMax` | 3 | the most はなまる a spot may cost |
 | `lastHome` | "21:00" | the latest a trip may end (§6.7) |
@@ -444,7 +441,7 @@ and `RULES.shop.earn.spot: 1` (the first visit to a spot).
 
 The pet sleeps from 22:00 to 07:00. A trip never touches that:
 
-1. **Home by 21:00.** A trip can start only if its `homeAt` is 21:00 or earlier. That leaves an hour at home before bed: for the ただいま scene, for ごはん (it may come home hungry), and for the day's last chat. The diary, written after bedtime, always has the whole outing in it.
+1. **Home by 21:00.** A trip can start only if its `homeAt` is 21:00 or earlier. That leaves an hour at home before bed: for the ただいま scene, for ごはん, and for the day's last chat. The diary, written after bedtime, always has the whole outing in it.
 2. **So every spot has its own last departure**, and near spots stay possible later than far ones without any extra rule:
 
    | Trip | Takes | Last しゅっぱつ！ |
@@ -550,7 +547,7 @@ At `homeAt`, `syncTrips` ends the trip (once):
 3. The board flips to **ただいま！** and tips over as the pet hops past it to its place, wearing what it brought home (§7's table).
 4. It says the event's `back` line (ブランコで そらまで とんだ きぶん！).
 5. It holds up a **snapshot** — the spot's picture with the pet standing in it — which flies into the おもいで icon, whose number goes up by one.
-6. What the trip gave floats up one after another (`ごきげん +9`, `おなか −6`, and `はなまる +1` with a はじめて stamp on a first visit), and a toast says **おもいでが 1つ ふえたよ** with a **みる** button that opens おもいで on that card.
+6. What the trip gave floats up one after another (`ごきげん +9`, and `はなまる +1` with a はじめて stamp on a first visit), and a toast says **おもいでが 1つ ふえたよ** with a **みる** button that opens おもいで on that card.
 7. A second, smaller line under the toast: **モチが クチコミを かいたよ** (the pet's review is now on the spot's card).
 
 The scene is shown once (`POST /api/map/seen` sets `seen`). Order with the other things that wait for a bare home screen: the evolution cutscene, then ただいま, then a pet invitation, then a delivery banner.
@@ -650,7 +647,7 @@ Trip = {
   leave: 0,                            // index of the note's line
   event: "<event id>" | null,          // set when the trip ends reached
   form: "<form id>",                   // the pet's form that day, for the snapshot
-  delta: { happiness, fullness, hanamaru } | null,   // what it came home with (hanamaru: the first-visit stamp)
+  delta: { happiness, hanamaru } | null,   // what it came home with (hanamaru: the first-visit stamp)
   seen: boolean,                       // the ただいま scene was shown
   said: { back?: true },               // the push was sent
 }
@@ -684,7 +681,7 @@ There is no `GET`: the catalogue is a file of the page, and everything else is i
 
 ### 12.3 Errors
 
-`mapAsleep`, `mapOut`, `mapHungry`, `mapShort`, `mapLate`, `mapTired`, `mapNoSpot` (§6.3), `mapHome` (よびもどす when it is already home), and `away` — any action that needs the pet at home while it is out. Bilingual messages, shown as they are.
+`mapAsleep`, `mapOut`, `mapGlum`, `mapShort`, `mapLate`, `mapTired`, `mapNoSpot` (§6.3), `mapHome` (よびもどす when it is already home), and `away` — any action that needs the pet at home while it is out. Bilingual messages, shown as they are.
 
 ### 12.4 `publicState`
 
@@ -747,7 +744,7 @@ TripView = { id, to, cat, walkMin, fee, leaveAt, arriveAt, departAt, homeAt, not
 - **Two requests press しゅっぱつ！ at once**: the second gets `mapOut`.
 - **A spot's `since` is in the future**: it has no pin, is not found by search, and `go` answers `mapNoSpot`.
 - **A spot id is unknown to a later release**: it should not happen (spots are never removed). If it does, its memories keep their saved text and show the map's own placeholder picture.
-- **The pet becomes hungry while the player reads a card**: the server refuses with `mapHungry`; the card shows the line.
+- **The pet's ごきげん drops under `need` while the player reads a card**: the server refuses with `mapGlum`; the card shows the line.
 - **Called back in the same second it arrives**: `t ≥ arriveAt` counts as arrived.
 - **A plan and the trip start in the same minute**: a plan at exactly `leaveAt` is inside the trip and is skipped; one at exactly `homeAt` is not.
 - **The player adds a plan of their own during the trip**: nothing special; player plans are never skipped.
@@ -762,8 +759,8 @@ TripView = { id, to, cat, walkMin, fee, leaveAt, arriveAt, departAt, homeAt, not
 
 - The catalogue's own rules (§4.7): shapes, lengths, both languages, the reviewers' rules, the roads being a tree, pins not on top of each other, files present.
 - `routeOf`, `walkMin`, `tripTimes`, `phaseOf`, `positionOf`: the nearest spot, the farthest, a route with a `swim` piece.
-- `termsOf`: a spot with nothing of its own takes its category's terms; a spot's own `fee` and `gives` win; the far bonus; `need` equals the おなか the trip takes, and is 0 for a spot that feeds more than the walk uses.
-- `canGo`: each refusal; おなか one under `need` and exactly at it (it then comes home at 0); a starving pet allowed to a spot that feeds it; one はなまる short; a near spot allowed and a far one refused at the same evening time; a trip that would end at exactly 21:00 allowed; a spot before its `since`.
+- `termsOf`: a spot with nothing of its own takes its category's terms; a spot's own `fee` and `gives` win; the far bonus; `need` is the ごきげん the walk asks for, and nothing in the terms mentions おなか.
+- `canGo`: each refusal; ごきげん one under `need` and exactly at it (the walk takes none away); a pet with none refused everywhere; one はなまる short; a near spot allowed and a far one refused at the same evening time; a trip that would end at exactly 21:00 allowed; a spot before its `since`.
 - `startTrip`: the four times, the calendar plan, the note's line; the meters stand still while away.
 - The meters and the wallet do not move between leaving and coming home, whatever the clock does; the fee is taken once at leaving; the first-visit はなまる comes once per spot and respects the cap.
 - `syncTrips`: ends once; the event by visit count (in order, then round again); the meters' change and clamps; `state.spots`; the plan `done`; the day's event.
@@ -785,9 +782,9 @@ TripView = { id, to, cat, walkMin, fee, leaveAt, arriveAt, departAt, homeAt, not
 3. **Reviews** are written by the cast, three per spot, and the pet adds its own after each visit. The player does not write reviews (§4.4).
 4. **Pictures** are drawings in the game's own style, one per spot; generating them instead would need fal credit and your OK (§4.3).
 5. **How long**: 5 to 60 minutes of walking each way and 20 to 40 minutes there, so 30 minutes to about 2 hours 40 minutes; よびもどす brings the pet home at once (§6).
-6. **While it is out**: the same locks as while asleep, and おなか and ごきげん do not move at all; everything a trip gives arrives at ただいま (§6.5, §7.2).
-7. **What a trip needs**: exactly what it takes. おなか: what the walk uses (1 per 5 minutes) less what the spot feeds, so 2 to 24, and nothing at a spot that feeds more. はなまる: the spot's fee; scenery and friends' homes free, shops 1, never more than 3 (§6.5).
-8. **What it gives**: ごきげん +6 to +16, a snack's worth of おなか where the pet eats, and 1 はなまる the first time at each spot (§6.5).
+6. **While it is out**: the same locks as while asleep, and ごきげん does not move at all; everything a trip gives arrives at ただいま (§6.5, §7.2).
+7. **What a trip needs**: ごきげん to set out, 1 per 5 minutes of the walk both ways, so 2 to 24; the walk takes none of it away. はなまる: the spot's fee; scenery and friends' homes free, shops 1, never more than 3 (§6.5).
+8. **What it gives**: ごきげん +6 to +16, and 1 はなまる the first time at each spot (§6.5).
 9. **Bedtime**: home by 21:00, an hour before bed, so each spot has its own last departure; 3 trips a day (§6.7).
 10. **Words**: stock lines of each spot, no AI call per trip (§1.1).
 11. **Shops**: the fee buys the visit (a taste, a ride), never a thing to keep (§4.5).
@@ -940,7 +937,7 @@ Everything not listed here is free. Fees are a plan, like the names.
 | 2 | `mall`; `volcano` (the hot spring) |
 | 3 | `sushi` ("market price") |
 
-Free, and still gives おなか: `panda` (shares what it cooked), `taco` (leftovers from the set), `pizza` (a three-hour lunch).
+Free, though there is food: `panda` (shares what it cooked), `taco` (leftovers from the set), `pizza` (a three-hour lunch).
 
 Places that are new to a friend's story (the ladder to the moon, the Weather Desk, the Starlight Roof and the like) are added to `cast.js` in the change that opens the spot.
 

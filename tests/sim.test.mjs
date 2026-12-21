@@ -49,13 +49,12 @@ test("clock: turbo settles to ×1 twenty seconds after the last visit", () => {
 test("meters drop while awake and are frozen while asleep", () => {
   const s = newPet(at(2026, 11, 28, 9));
   advance(s, at(2026, 11, 28, 19));
-  assert.equal(Math.round(s.pet.fullness), 40);
   assert.equal(Math.round(s.pet.happiness), 50);
+  assert.ok(!("fullness" in s.pet), "ごきげん is the only meter");
   advance(s, at(2026, 11, 28, 22));
-  const night = { f: s.pet.fullness, h: s.pet.happiness };
+  const night = s.pet.happiness;
   advance(s, at(2026, 11, 29, 7));
-  assert.equal(s.pet.fullness, night.f);
-  assert.equal(s.pet.happiness, night.h);
+  assert.equal(s.pet.happiness, night);
 });
 
 test("every action throws sleeping while asleep", () => {
@@ -67,33 +66,34 @@ test("every action throws sleeping while asleep", () => {
   assert.throws(() => applyPat(s, t, 99999), { code: "sleeping" });
 });
 
-test("feeding raises only fullness; play/chat/taps raise only happiness", () => {
+test("a photo, a game, a chat and a pat all raise ごきげん, the only meter", () => {
   const s = newPet();
-  s.pet.fullness = 50;
   s.pet.happiness = 50;
   const t = s.sim.t;
   let r = applyFeed(s, t, { memoryId: "m1", caption: "", taste });
-  assert.deepEqual(r.delta, { fullness: 30, happiness: 0 });
+  assert.deepEqual(r.delta, { happiness: 30 }, "a photo cheers the pet up by its nutrition");
+  assert.equal(r.memory.nutrition, 30);
+  s.pet.happiness = 50;
   r = applyPlay(s, t, "acchimuite", { player: 3, pet: 1 });
-  assert.deepEqual(r.delta, { fullness: 0, happiness: 32 });
+  assert.deepEqual(r.delta, { happiness: 32 });
   s.pet.happiness = 50;
   r = applyChat(s, t, { text: "hi", reply: "yo", mood: "happy" });
-  assert.deepEqual(r.delta, { fullness: 0, happiness: 2 });
+  assert.deepEqual(r.delta, { happiness: 2 });
   r = applyPat(s, t, 1_000_000);
-  assert.deepEqual(r.delta, { fullness: 0, happiness: 2 });
+  assert.deepEqual(r.delta, { happiness: 2 });
 });
 
-test("status is a pure function of the meters (never sick)", () => {
+test("status is a pure function of ごきげん (never sick, never hungry)", () => {
   const t = at(2026, 11, 28, 12);
-  const pet = (f, h) => ({ fullness: f, happiness: h });
-  assert.equal(petStatus(pet(20, 20), t), "both");
-  assert.equal(petStatus(pet(20, 80), t), "hungry");
-  assert.equal(petStatus(pet(80, 20), t), "bored");
-  assert.equal(petStatus(pet(70, 70), t), "happy");
-  assert.equal(petStatus(pet(50, 80), t), "ok");
-  assert.equal(petStatus(pet(0, 0), at(2026, 11, 28, 23)), "asleep");
+  const pet = (h) => ({ happiness: h });
+  assert.equal(petStatus(pet(29), t), "bored");
+  assert.equal(petStatus(pet(30), t), "ok");
+  assert.equal(petStatus(pet(69), t), "ok");
+  assert.equal(petStatus(pet(70), t), "happy");
+  assert.equal(petStatus(pet(0), at(2026, 11, 28, 23)), "asleep");
   assert.equal(baseMood("bored"), "sad");
-  assert.equal(baseMood("both"), "hungry");
+  assert.equal(baseMood("happy"), "happy");
+  assert.equal(baseMood("hungry"), "neutral", "there is no hungry state any more");
 });
 
 test("bedtime queues a diary job for active days and evolves only with photos", () => {
@@ -122,15 +122,26 @@ test("a turbo skip to bedtime keeps the meters", () => {
   const s = newPet();
   const before = { ...s.pet };
   advance(s, at(2026, 11, 28, 22), { frozen: true });
-  assert.equal(s.pet.fullness, before.fullness);
   assert.equal(s.pet.happiness, before.happiness);
   assert.equal(s.days["2026-11-28"].closed, true);
 });
 
-test("full refuses food", () => {
+test("a photo is never refused, however cheerful the pet is", () => {
   const s = newPet();
-  s.pet.fullness = RULES.fullAt;
-  assert.throws(() => applyFeed(s, s.sim.t, { memoryId: "m1", caption: "", taste }), { code: "full" });
+  s.pet.happiness = 100;
+  const r = applyFeed(s, s.sim.t, { memoryId: "m1", caption: "", taste });
+  assert.deepEqual(r.delta, { happiness: 0 });
+  assert.equal(s.pet.happiness, 100);
+  assert.equal(s.memories.length, 1, "it is eaten all the same: photos are what the pet grows from");
+});
+
+test("a save from when the pet had an おなか meter loses it and keeps everything else", () => {
+  const s = newPet();
+  s.pet.fullness = 12;
+  s.pet.happiness = 66;
+  advance(s, s.sim.t + MINUTE);
+  assert.ok(!("fullness" in s.pet));
+  assert.equal(Math.round(s.pet.happiness), 66);
 });
 
 test("chat and tap gains are capped at +10 per game hour, separately", () => {
@@ -179,12 +190,13 @@ test("a form drawn at night is revealed at 07:00, one drawn by day immediately",
   assert.deepEqual([s.events.at(-1).from, s.events.at(-1).to], [1, 2]);
 });
 
-test("public state: new pet is 80/80, original form, day 1, baby", () => {
+test("public state: new pet is at 80, original form, day 1, baby", () => {
   const t = at(2026, 11, 28, 9);
   const s = newPet(t);
   const v = publicState(s, t, providers);
-  assert.equal(v.pet.fullness, 80);
   assert.equal(v.pet.happiness, 80);
+  assert.ok(!("fullness" in v.pet) && !("full" in v.pet) && !("fullAt" in v.rules));
+  assert.deepEqual(v.rules.decay, { happiness: 3 });
   assert.equal(v.pet.age, 1);
   assert.equal(v.pet.stage, "baby");
   assert.equal(v.form.kind, "original");
@@ -214,20 +226,21 @@ test("v1 save migration keeps name, forms, chat, memories and finished diaries",
   assert.equal(state.pet.name, "ぷに");
   assert.equal(state.pet.formId, 1);
   assert.equal(state.forms[1].voice, null);
-  assert.equal(state.pet.fullness, 80);
+  assert.equal(state.pet.happiness, 80);
   assert.ok(state.memories[0].at <= state.sim.t);
   assert.equal(state.days["2026-11-27"].diaryStatus, "done");
   assert.equal(state.chat.length, 1);
 });
 
-test("care tracking counts hungry minutes", () => {
+test("care tracking counts the minutes the pet wanted company", () => {
   const s = newPet();
-  s.pet.fullness = 20;
+  s.pet.happiness = 20;
   advance(s, s.sim.t + 2 * HOUR);
   const care = s.days["2026-11-28"].care;
   assert.equal(care.minutes, 120);
-  assert.equal(care.hungry, 120);
-  assert.ok(care.fullness / care.minutes < 20);
+  assert.equal(care.bored, 120);
+  assert.ok(care.happiness / care.minutes < 20);
+  assert.deepEqual(Object.keys(care).sort(), ["bored", "happiness", "minutes", "pats"]);
   assert.equal(MINUTE * 10, RULES.step);
 });
 
