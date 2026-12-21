@@ -8,6 +8,13 @@ Conventions: "game time" is the simulated clock (it can run faster than real tim
 **local time of the server machine**. `{ja, en}` means an object with a Japanese and an English string.
 Code-like names (`RULES.decay`, `petStatus`) refer to the reference implementation and are suggestions, not requirements.
 
+> **This is the specification of the first version of the game, kept as it was written.** The game has moved on
+> since, and where the two disagree the code, `README.md` and the documents in `docs/` are right. The largest
+> differences: the pet has **one meter, ごきげん** (the second one, おなか, is gone: feeding a photo lifts ごきげん by
+> its 15…40 and is never refused, there is no hungry, both or full state, and an outing asks for ごきげん); the text
+> model is Claude, not Gemini; icons are drawn, not emoji; Japanese text uses everyday kanji; and there are apps
+> this document never mentions (the map, the フリマ, Study, Mochi TV, もちグラム, the calendar, more games).
+
 ### Replication kit (images, styles, screenshots)
 This spec ships in a kit folder (`replication-kit/`, also zipped as `charatchi-replication-kit.zip`) together with
 everything that is not code:
