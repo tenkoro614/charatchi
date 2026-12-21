@@ -522,6 +522,74 @@ export const TOPICS = Object.freeze([
       ),
     ],
   },
+  // "Why does everything get a face?" belongs to the scene of the manju that looks back: the episode "face-manju"
+  // (public/shows/face-manju.js), in which Donut Mochi cannot eat a souvenir manju; the hot-spring inn where it is
+  // sold, with the stone statue おおもちさま (public/map/spots.js, "volcano"); and three badges (public/shop/items.js:
+  // manju-face-painter, thing-namer, sorry-sayer). Fox Mochi teaches, by the shrine.
+  // Every fact below was checked before it was written: Frontiers for Young Minds 2017 and the newborn studies it
+  // and MIT's McGovern Institute describe for faces in things; the National Diet Library's pages on the tsukumogami
+  // scrolls; nippon.com and Web Japan for hari-kuyo; the Tokyo and Kyoto National Museums' descriptions of the
+  // Choju-jinbutsu-giga; and Web Japan and the Japan Times for yuru-kyara (sources disagree on the year the word
+  // was coined, so the lesson gives none).
+  {
+    id: "faces-everywhere",
+    title: N("なんにでも 顔（かお）が つく わけ", "Why Everything Gets a Face"),
+    summary: N("てんが 3つで もう かお。つくもがみ、はりくよう、ゆるキャラ。まんじゅうと めが あった！", "Three dots and it is a face. Tool spirits, thanked needles, town mascots. The manju looked back!"),
+    subject: N("日本の ぶんか", "Japanese culture"),
+    released: "2026-12-21",
+    teacher: "fox",
+    lesson: "faces-everywhere",
+    about: "why everything in Japan seems to get a face, taught by Fox Mochi at the shrine where it writes the fortune slips (the question comes from the day Donut Mochi could not eat a souvenir manju because it looked back): the brain is quick to find faces, three dots are enough, and babies only two days old already turn towards face-like shapes; tsukumogami is an old story, found in picture scrolls about 500 years old, that a tool used for 100 years gains a spirit, which is a reason to look after your things; hari-kuyo is a custom of thanking broken sewing needles by laying them to rest in soft tofu or konnyaku, on 8 February or 8 December; the Choju-giga are scrolls over 800 years old, a national treasure handed down at a temple in Kyoto, in which rabbits and frogs wrestle like people; and yuru-kyara ('yurui', easy-going, plus 'character') are the mascots that towns all over Japan have so that people get to know them. Fox ends on: give a thing a face and you want to look after it",
+    passAt: 4,
+    reactions: [
+      R(1.5, "excited", "キツネもちの じゅぎょうだ！", "Fox Mochi's class!"),
+      R(7, "surprised", "ほんとだ、かおに みえる！", "It's true, I see a face!"),
+      R(10, "curious", "コンセントも こっち みてる", "The socket is looking at me too"),
+      R(14.5, "surprised", "かさが めを あけた！？", "The umbrella opened its eyes!?"),
+      R(17, "curious", "ぼくの おもちゃも 100ねん つかおう", "I'll use my toys for 100 years too"),
+      R(22, "happy", "はりさん、おつかれさま", "Well done, needles. Rest now"),
+      R(29, "excited", "かえる、つよい！", "The frog is strong!"),
+      R(35, "happy", "コーンさん、かわいい", "Coney is cute"),
+      R(38, "curious", "ぼくも たべられない かも…", "I might not be able to eat it either..."),
+      R(43.5, "proud", "なんでも だいじに するぞ", "I'm going to look after everything"),
+    ],
+    exam: [
+      Q(
+        N("てんが 3つ ならぶと、のうは なにを みつけやすい？", "When three dots sit together, what is your brain quick to see?"),
+        [N("すうじ", "A number"), N("かお", "A face"), N("ちず", "A map")],
+        1,
+        N("のうは かおを みつけるのが とくい。うまれて 2かの あかちゃんも かおっぽい かたちの ほうを みるよ。", "The brain is quick to find faces. Even babies two days old turn towards face-like shapes."),
+      ),
+      Q(
+        N("「つくもがみ」は どんな おはなし？", "What kind of story is tsukumogami?"),
+        [
+          N("100ねん つかった どうぐに こころが やどる おはなし", "A tool used for 100 years gains a spirit"),
+          N("100かい あらった どうぐが ひかる おはなし", "A tool washed 100 times starts to shine"),
+          N("100こ あつめた どうぐが うれる おはなし", "A hundred tools collected sell for a lot"),
+        ],
+        0,
+        N("ながく つかった どうぐは おばけに なる、という むかしの おはなし。500ねんほど まえの えまきに あるよ。", "An old tale says a long-used tool turns into a spirit. It is in picture scrolls about 500 years old."),
+      ),
+      Q(
+        N("「はりくよう」では、おれた はりを なにに さす？", "At hari-kuyo, what are broken needles put into?"),
+        [N("かたい いし", "A hard stone"), N("あつい おもち", "A hot rice cake"), N("やわらかい とうふや こんにゃく", "Soft tofu or konnyaku")],
+        2,
+        N("かたい ぬのを ぬって きた はりを、さいごは やわらかい ところで やすませて「ありがとう」を いうよ。", "After sewing through tough cloth, the needles rest somewhere soft at last, and are thanked."),
+      ),
+      Q(
+        N("「鳥獣戯画（ちょうじゅうぎが）」に かかれて いるのは？", "What is drawn in the Choju-giga scrolls?"),
+        [N("ひとの まねを する うさぎや かえる", "Rabbits and frogs acting like people"), N("そらを とぶ でんしゃ", "Trains flying in the sky"), N("うみの そこの おしろ", "A castle under the sea")],
+        0,
+        N("800ねん いじょう まえの えまきもの。うさぎと かえるが すもうを とるよ。にほんの こくほう。", "The scrolls are over 800 years old. A rabbit and a frog wrestle in them. They are a national treasure."),
+      ),
+      Q(
+        N("「ゆるキャラ」は なんの ために いる？", "What are yuru-kyara for?"),
+        [N("テストの てんを つける ため", "To mark exams"), N("まちや ちいきを しって もらう ため", "To help people get to know a town or region"), N("あめを ふらせる ため", "To make it rain")],
+        1,
+        N("「ゆるい」と「キャラクター」で ゆるキャラ。まちを しって もらう ために にほんじゅうに いるよ。", "\"Yurui\" (easy-going) plus \"character\". Towns all over Japan have one so people get to know them."),
+      ),
+    ],
+  },
 ]);
 
 export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));

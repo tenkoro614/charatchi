@@ -553,7 +553,7 @@ test("an outing is a memory like any other: a card, a day for the diary, and wha
   assert.deepEqual(day.outings, [{ spot: spot.name.en, category: "Friends", withFriend: MOCHI.owl.en, whatHappened: spot.events[0].did.en, howIFelt: spot.events[0].feel.en, starsIGave: spot.events[0].stars }]);
   const recall = activityRecall(state, { key: "2026-12-21", t: now(state) });
   assert.deepEqual(recall.placesIveBeen, [{ spot: spot.name.en, times: 1, lastFelt: spot.events[0].feel.en }]);
-  assert.equal(recall.knownSpots.length, SPOTS.length);
+  assert.equal(recall.knownSpots.length, SPOTS.filter((s) => openOn(s, DAY1)).length, "the spots that are open that day");
 });
 
 test("the player is told once that the pet is home, and not after calling it back", () => {

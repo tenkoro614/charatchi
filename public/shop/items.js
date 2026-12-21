@@ -22,7 +22,7 @@
 //              confession, a sales pitch, terms and conditions, a postcard, a repainted sign, a review that dozes
 //              off, an apology, a list of tries, a countdown, a signal to all ships, a night log, a fortune slip,
 //              an instruction manual, a property listing, a bus announcement, a menu, an interview, a live stream,
-//              a timetable, a point-and-call check, a forecast, a bill): a new item takes a form
+//              a timetable, a point-and-call check, a forecast, a bill, a score sheet, a newspaper column, a flavour card): a new item takes a form
 //              nobody has used. It holds every concrete fact that the item's reviews and feel lines rely on
 //   price      in はなまる, 2…8
 //   days       how long the delivery takes: 1, 2 or 3 days
@@ -50,6 +50,7 @@ const V = (by, stars, ja, en) => ({ by, stars, ja, en });
 const RELEASED = "2026-12-12";
 const FIELD_DAY = "2026-12-18"; // the day of the scene "somewhere-field"
 const TRAIN_DAY = "2026-12-20"; // the day of the scene "train-watching"
+const FACE_DAY = "2026-12-21"; // the day of the scene "face-manju"
 
 export const CATEGORIES = Object.freeze(["sky", "night", "creature", "water", "fun"]);
 
@@ -713,6 +714,77 @@ export const ITEMS = Object.freeze([
       V("takoyaki", 5, "レールの うえを ころがって みた。おさら 5まい、なっとく！ おだいを わすれた ぶん、ソース おおめに しとくね。", "I rolled along the rails. Five plates: agreed! Since you forgot to charge, the extra sauce is on me."),
       V("windmill", 4, "まわる レール、だいすき。みぎまわりが いい。…いや、ひだりまわり かな。かぜむき しだい だね。", "Rails that go round: I love them. Clockwise is best. ...Or anticlockwise. Depends which way the wind blows."),
       V("pyramid", 4, "わしが わかい ころは、レールも いしで、1ぽん はこぶのに 20ねん。48ほんを 1にちで？ はやいのう。", "When I was young, rails were stone too, and one took 20 years to carry. 48 in a day? How quick."),
+    ],
+  },
+  // The scene "face-manju" (the episode of that name, the map spot `volcano`, the lesson `faces-everywhere`):
+  // the jobs behind a manju that nobody can eat.
+  {
+    id: "manju-face-painter",
+    category: "fun",
+    name: N("まんじゅうの かおかき", "Bun Face Painter"),
+    maker: "chef",
+    blurb: N("さいてん ひょう。め：ごま 2つぶを ピンセットで。まんてん。くち：0.5ミリ ずれた。やりなおし 14かい。かんせい：まんてん！ …かんぺきに かわいく できたので、だれも たべない。りょうり として：0てん。この バッジは きみに。", "Score sheet. Eyes: two sesame seeds, placed with tweezers. Full marks. Mouth: 0.5 mm off. Redone 14 times. Finished: full marks! ...It came out so perfectly cute that nobody will eat it. As food: 0 points. This badge is yours."),
+    price: 5,
+    mood: 25,
+    days: 1,
+    released: FACE_DAY,
+    until: null,
+    icon: "shop/manju-face-painter",
+    feel: [
+      N("かおかきの バッジを つけたら、まるい ものが ぜんぶ かおを まってる みたいに みえる。", "With the face painter's badge on, every round thing looks as if it is waiting for a face."),
+      N("ごまを 2つぶ おいた だけで、こっちを みて くれた。むねが きゅっと した。", "I only put down two sesame seeds, and it looked at me. My chest went tight."),
+      N("くちが 0.5ミリ ずれても、ぼくは すき。わらってる みたい だから。", "Even with the mouth 0.5 mm off, I like it. It looks like it's smiling."),
+    ],
+    reviews: [
+      V("volcano", 4, "うちの まんじゅうの かおは これだ。うれる。へらない。たべて もらえない だけだ。おこって ないよ。…まだ。", "This is the face on my buns. They sell. They never get fewer. Nobody eats them, that is all. I'm not angry. ...Yet."),
+      V("ramen", 4, "かおを かく まえに くわせろ。…0.5ミリ、たしかに なおってる。のびる まえに かけよ。", "Let them eat before you paint a face on it. ...The 0.5 mm is fixed, I'll give you that. Paint before it goes soft."),
+      V("panda", 5, "（メモ）ごま 2つぶ。それで じゅうぶん。", "(A note.) Two sesame seeds. That is enough."),
+    ],
+  },
+  {
+    id: "thing-namer",
+    category: "fun",
+    name: N("なまえ つけやさん", "Thing Namer"),
+    maker: "windmill",
+    blurb: N("コラム「ものに なまえは いるか」。いる。きのう やかんに「ポッポ」と つけた。かぜが かわって「ピーすけ」に した。また かわった。いま 6つめ。やかんは どれで よんでも わく。だから なまえは いらない。…いや、いるね。", "Column: 'Does a thing need a name?' It does. Yesterday I named the kettle Poppo. The wind changed, so it became Whistler. It changed again. That is name number 6. The kettle boils whatever I call it. So a name is not needed. ...No. It is."),
+    price: 4,
+    mood: 22,
+    days: 1,
+    released: FACE_DAY,
+    until: null,
+    icon: "shop/thing-namer",
+    feel: [
+      N("なまえ つけやさんの バッジを つけたら、スプーンにも コップにも よびかけたく なった。", "With the thing namer's badge on, I want to call out to the spoon and the cup as well."),
+      N("なまえを つけた とたん、ただの いしが ともだちに なった。ふしぎで うれしい。", "The moment I named it, a plain stone became a friend. Strange, and lovely."),
+      N("なまえが 6こ あっても いいよね。どれも その こ だもん。", "Six names is fine. Every one of them is still that kettle."),
+    ],
+    reviews: [
+      V("donut", 5, "きんきゅう じたい でした！ まんじゅうの なまえが 3かい かわりかけました！ 「まんちゃん」で とめました！", "It was an EMERGENCY! The bun's name nearly changed three times! I stopped it at Bunbun!"),
+      V("pirate", 4, "ちずの しまに なまえを つけて もらった。かぜで 2かい かわって、また まよった。いい なまえ だった。", "Had the island on my map named. The wind changed it twice and I got lost again. They were good names."),
+      V("taco", 5, "ぼく、よく なまえを まちがえられる。つけなおす？ …やっぱり タコスが いい！ たのしい！", "People get my name wrong a lot. Rename me? ...No, I like being Taco! What fun!"),
+    ],
+  },
+  {
+    id: "sorry-sayer",
+    category: "fun",
+    name: N("ごめんね がかり", "Sorry-Sayer"),
+    maker: "gelato",
+    blurb: N("しんさく フレーバー「ごめんね」。あじ：かおつきの クッキーに「ごめんね、いただきます」と いう ときの きもち。しさく ちゅう、クッキーと めが あって さきに とけた〜。フレーバーは かんせい。クッキーは ぶじ。", "New flavour: 'Sorry'. Tastes like the moment you say 'sorry, and thank you for the food' to a biscuit with a face. While testing, I met the biscuit's eyes and melted first. The flavour is finished. The biscuit is safe."),
+    price: 4,
+    mood: 22,
+    days: 2,
+    released: FACE_DAY,
+    until: null,
+    icon: "shop/sorry-sayer",
+    feel: [
+      N("ごめんね がかりの バッジを つけたら、「いただきます」が まえより やさしく いえた。", "With the sorry-sayer's badge on, my 'thank you for the food' came out gentler than before."),
+      N("かおつきの クッキーに「ごめんね」って いったら、むねが ちくっと して、あったかく なった。", "I said 'sorry' to a biscuit with a face. It stung a little, and then it felt warm."),
+      N("めが あっても、ちゃんと おれいを いえば だいじょうぶ。…たぶん。", "Even if our eyes meet, it's all right as long as I say thank you properly. ...Probably."),
+    ],
+    reviews: [
+      V("snowman", 4, "コーンに かおを かいたら、もったいなくて うれなく なった。きょねんの 3こは かおなし。なつに ためすね。", "I drew a face on a cone and could not bear to sell it. Last year's 3 had no faces. I'll try this in summer."),
+      V("sushi", 4, "かおが あると おねだんは じか です。あやまる ひつようは ありません。…ごめんなさい。", "With a face, the price is market price. No apology is necessary. ...I am sorry."),
+      V("cactus", 3, "ぼくにも いって くれる？ 「ごめんね、ハグ する」って。…じょうだんだよ。（はんぶん）", "Will you say it to me? 'Sorry, I'm going to hug you.' ...I'm joking. (Half joking.)"),
     ],
   },
 ].map((item) => Object.freeze(item)));

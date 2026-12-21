@@ -37,6 +37,8 @@ export const ROADS = Object.freeze({
   // north: the hills
   hill1: R(520, 310, "north1"),
   hill2: R(600, 220, "hill1"),
+  // …and a path west along the foot of the mountains, to where the steam comes up
+  hotspring: R(484, 205, "hill1"),
   // south-west: the fields
   fields1: R(380, 760, "south1"),
   fields2: R(240, 820, "fields1"),

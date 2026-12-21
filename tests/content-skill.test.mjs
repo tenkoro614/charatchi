@@ -40,13 +40,13 @@ test("the picker narrows by a word and gives full settings on request", () => {
   assert.match(brief, /with owl: /);
   assert.ok(!/^mochi — /m.test(brief));
   assert.match(brief, /^Not in the cast: nobody/m);
-  assert.match(run("--brief", "donut", "ramen"), /^donut and ramen: no bond yet\./m, "silence would not say whether there is a bond");
+  assert.match(run("--brief", "taco", "whale"), /^taco and whale: no bond yet\./m, "silence would not say whether there is a bond");
 });
 
 test("a role makes a character rest, a walk-on does not", () => {
-  // donut-kinkyu: Donut hosts; the others pass through. None of them is marked as having had a role there.
+  // takoyaki-sore: Takoyaki hosts. donut-kinkyu: Cactus flies through the hole and is not marked as having had a role.
   const rows = Object.fromEntries(run().split("\n").filter((line) => CAST_IDS.includes(line.split(/\s+/)[0])).map((line) => [line.split(/\s+/)[0], line.split(/\s+/)]));
-  assert.equal(rows.donut[1], "1", "one role");
+  assert.equal(rows.takoyaki[1], "1", "one role");
   assert.ok(Number(rows.cactus[2]) >= 1 && rows.cactus[1] === "0", "Cactus has walked on and never had a role");
   assert.match(rows.rocket[3], /^\d{4}-\d{2}-\d{2}$/, "a role has a date");
 });

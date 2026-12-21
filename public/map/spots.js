@@ -602,6 +602,29 @@ export const SPOTS = Object.freeze([
       E("scarf", N("マフラーを まきなおして あげた。", "Re-tied its scarf for it."), N("「あったかい かんげいは にがて」って いわれて、そっと てを ふった。", "'I'm not good with warm welcomes,' it said, so I waved gently."), N("マフラー、きれいに まいて あげたよ。", "I tied the scarf nice and neat."), 4),
     ],
   }, { fee: 1, gives: { happiness: 12, fullness: 8 } }),
+  // The scene "face-manju" (the episode of that name, the lesson `faces-everywhere`, the badges manju-face-painter /
+  // thing-namer / sorry-sayer): where the manju that nobody can eat comes from.
+  S("volcano", "friend", "hills", [450, 180], "hotspring", 2, {
+    name: N("まだ おこってない ゆ", "The Not-Angry-Yet Hot Spring"),
+    blurb: N("きげんで おゆが わく おんせん やど。", "A hot-spring inn heated by its owner's mood."),
+    about: N("やまの ふもとの おんせん やど。おゆは かざんもちの きげんで わく。にわに いしの おおもちさま。おみやげは かおつきの まんじゅう 12こ。たべられた ひとは まだ いない。", "The inn at the foot of the mountains. Volcano Mochi's mood heats the water. A stone Great Mochi sits in the garden. The souvenir: 12 buns with faces. Nobody has eaten one yet."),
+    hours: N("きげんが いい あいだ", "While the mood holds"),
+    reviews: [
+      V("ramen", 5, "ゆげが いい。まんじゅうは…あした くう。あしたな。", "Good steam. The bun... I'll eat it tomorrow. Tomorrow."),
+      V("donut", 4, "きんきゅう じたい：おみやげと めが あった。おゆは さいこう。", "EMERGENCY: the souvenir looked at me. The water is superb."),
+      V("pyramid", 4, "おゆは みとめる。にわの おおもちさまは、わしより だいぶ わかいのう。", "I grant it the water. That Great Mochi in the garden is a good deal younger than I am."),
+    ],
+    leave: [
+      N("かざんもちの おんせんに いってくる。おこって ないと いいな。", "Off to Volcano Mochi's hot spring. I hope it isn't angry."),
+      N("おんせん まんじゅう、たべられるかな。いってきます！", "Will I manage to eat a hot-spring bun? Off I go!"),
+    ],
+    events: [
+      E("bath", N("おんせんに かたまで つかった。", "Soaked in the hot spring up to my shoulders."), N("ぽかぽかで とけそう だった。「のんびり しすぎないで」って いわれたのに、うとうと しちゃった。", "So toasty I nearly melted. I was told not to relax too much, and I nodded off anyway."), N("おんせん、ぽかぽか だったよ〜。", "The hot spring was so toasty."), 5),
+      E("manju", N("おみやげの まんじゅうと めが あった。", "Met the eyes of a souvenir bun."), N("にこって してて、どうしても かじれなかった。つれて かえって、なまえを かんがえてる。", "It was smiling and I just couldn't bite it. I brought it home and I'm thinking of a name."), N("まんじゅう、たべられなかった…。", "I couldn't eat the bun..."), 4, "sticker"),
+      E("statue", N("にわの おおもちさまに あいさつ した。", "Said hello to the Great Mochi in the garden."), N("いしなのに にこにこ してて、ぼくも にこにこ かえした。みまもられてる きが して、ほっと した。", "It is stone and it was smiling, so I smiled back. I felt looked after, and it was a relief."), N("おおもちさまに あいさつ してきたよ。", "I said hello to the Great Mochi."), 4, "pebble"),
+      E("egg", N("かざんもちの あたまで ゆでた たまごを もらった。", "Was given an egg boiled on Volcano Mochi's head."), N("あつあつで おいしかった。「おこって ないよ」って いってたけど、たまごは かたゆで だった。", "Piping hot and delicious. 'I'm not angry,' it said, but the egg was hard-boiled."), N("ゆでたまご もらったよ。あつあつ！", "I got a boiled egg. Piping hot!"), 5),
+    ],
+  }, { since: "2026-12-21", fee: 1, gives: { happiness: 12, fullness: 8 } }),
   S("rink", "play", "snow", [255, 150], "snow2", 1, {
     name: N("つるつる リンク", "Slippy-Slidey Rink"),
     blurb: N("つるつる すべる まんまるの こおり。", "A round sheet of ice to slide on."),

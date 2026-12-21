@@ -1736,6 +1736,60 @@ export const FEED = Object.freeze([
       N("「つぎは おやすみ」って、いい アナウンス。", "'Next stop: Goodnight' is a lovely announcement."),
     ],
   },
+  // The scene "face-manju": with the map spot `volcano`, the lesson `faces-everywhere`, the badges
+  // manju-face-painter / thing-namer / sorry-sayer, and three posts on もちグラム.
+  {
+    id: "face-manju",
+    channel: { handle: "@donut.kinkyu", name: N("ドーナツもちの きんきゅう どうが", "Donut Mochi's Emergency Video"), by: "donut" },
+    about: "an emergency video from Donut Mochi, who opened a box of hot-spring souvenir buns (manju) with smiling faces and cannot eat one because they look back; nobody else can either, so the bun gets a name, a bed, a birthday and becomes the town's mascot; a comedy about how anything with a face becomes somebody",
+    title: N("【きんきゅう】まんじゅうと めが あいました", "[EMERGENCY] The bun LOOKED at me"),
+    caption: N("かおが ついて いたら、もう たべられません。12こ ぜんぶ、こっちを みて います。", "Once it has a face, you cannot eat it. All 12 of them are looking this way."),
+    released: "2026-12-21",
+    likes: 880,
+    facts: [
+      "Donut Mochi opens a souvenir box from Volcano Mochi's hot-spring inn: 12 manju (steamed buns), each with the smiling face of the Great Mochi, the big stone statue in the inn's garden. All 12 are looking back. \"They looked at me!!\"",
+      "Donut tries four ways to eat one. Head first: too cruel. Bottom first: too rude. Turned round: there is a face on the back as well. Eyes shut: its two eyes still show in the dark.",
+      "Ramen Mochi, whose rule is 'eat first, photos later', storms in: \"Eat it before it goes soft!\" Donut: \"Buns do not go soft!\" Ramen picks one up, meets its eyes, everything goes pink and sparkly, and Ramen puts it down: \"...I'll do it tomorrow.\"",
+      "Volcano Mochi, who made them, arrives: \"I MADE those to be EATEN!?\" Donut says \"please calm down\", the one thing nobody should say to it. \"I'm not angry. ...Yet.\" Steam rises and the buns come out freshly steamed. Then Volcano looks at one: \"...I can't.\" Nobody can eat it.",
+      "So the days go by on a calendar. Day 2: the bun gets a name, Bunbun (まんちゃん). Day 3: a bed. Day 5: a birthday, with one candle. Day 9: it is voted the town's mascot. Day 12: the stand sells a bun of Bunbun, and Donut cannot eat that either.",
+      "At the end Gelato Mochi comes by, sees Donut Mochi and says: \"So cute... I couldn't eat it...\" Donut: \"......ME!?\" It is an emergency again: Donut has a face too. Bunbun watches from its cushion, wearing its crown.",
+    ],
+    reactions: [
+      R(1.2, "surprised", "きんきゅう！？ なにが あったの！", "An emergency!? What happened!"),
+      R(3.3, "happy", "まんじゅう、にこにこ してる！", "The buns are all smiling!"),
+      R(6.4, "sad", "あたまからは かわいそう…", "Head first IS too cruel..."),
+      R(10.4, "surprised", "うしろにも かおが あるの！？", "A face on the back too!?"),
+      R(13.2, "excited", "ラーメンもち、たべちゃうの！？", "Is Ramen Mochi going to eat it!?"),
+      R(16.8, "happy", "きゅんって なってる！", "It's gone all soft on it!"),
+      R(19, "happy", "あした って いった！", "It said 'tomorrow'!"),
+      R(22.3, "surprised", "おちついて は だめ だよ〜！", "Don't say 'calm down'!"),
+      R(24.6, "happy", "つくった ひとも むり なんだ", "Even the one who made it can't"),
+      R(26.7, "happy", "なまえが ついた！ まんちゃん！", "It has a name! Bunbun!"),
+      R(30.4, "excited", "たんじょうび おめでとう！", "Happy birthday!"),
+      R(32.4, "surprised", "マスコットに なっちゃった！", "It's the mascot now!"),
+      R(35.6, "happy", "まんじゅうの まんじゅう！？", "A bun of the bun!?"),
+      R(39.4, "surprised", "ドーナツもちも たべもの だった！", "Donut Mochi is food too!"),
+      R(41.5, "happy", "ぼくにも かおが あるよ", "I have a face too"),
+    ],
+    comments: [
+      C("donut", 402, "ついき：まんちゃんは げんき です。きょうも 12こ ぜんぶ、こっちを みて います。", "Update: Bunbun is well. All 12 are still looking this way today."),
+      C("ramen", 356, "あしたは きょう じゃない。だから まだ「あした」だ。", "Tomorrow is not today. So it is still 'tomorrow'."),
+      C("volcano", 301, "うれゆきは いい。へった かずは 0。おこって ないよ。…まだ。", "Sales are good. Number eaten: 0. I'm not angry. ...Yet."),
+      C("chef", 212, "めの ごまは ピンセットで 1つぶずつ。たべないで くれて…いや、たべて ください。", "The sesame eyes go on one at a time, with tweezers. Thank you for not eating... no. Please eat it."),
+      C("gelato", 264, "みてたら とけた。たべられない の、わかる。", "I melted just watching. I know how it is, not being able to."),
+      C("snowman", 187, "きょうの「きんきゅう」は 3かい でんわが きた。だいじょうぶ だったよ。", "Three calls about today's 'emergency'. It was manageable."),
+    ],
+    notes: [
+      N("まんじゅうが にこって してて、ぼくも ぜったい たべられないって おもった。", "The bun was smiling, and I knew I could never eat it either."),
+      N("ラーメンもちが「あした」って いった とき、ぼく ふきだした。きもち、わかるよ。", "When Ramen Mochi said 'tomorrow' I burst out laughing. I know the feeling."),
+      N("まんちゃんに たんじょうびが できて、なんだか ぼくまで うれしく なった。", "Bunbun got a birthday, and somehow that made me happy too."),
+    ],
+    remarks: [
+      N("ぼくも まんちゃんに あいたい。たべないよ。", "I want to meet Bunbun too. I won't eat it."),
+      N("かおが あると、ともだちに みえちゃうね。", "Give it a face and it looks like a friend."),
+      N("ドーナツもちも かわいくて たべられないよ。", "Donut Mochi is too cute to eat as well."),
+    ],
+  },
 ]);
 
 export const SHOW_IDS = Object.freeze(FEED.map((episode) => episode.id));

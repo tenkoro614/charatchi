@@ -705,6 +705,70 @@ export const POSTS = Object.freeze([
     ],
     remark: F("excited", "あしたの しゃしん、いっしょに みようね。わすれないでね。", "Let's look at tomorrow's photo together. Don't forget."),
   },
+  // ------------------------------------------------------------------ 2026-12-21
+  // The scene "face-manju" (the episode of that name, the map spot `volcano`, the lesson `faces-everywhere`, the
+  // badges manju-face-painter / thing-namer / sorry-sayer): things with faces are getting more love than the cast.
+  {
+    id: "ramen-face-bowl",
+    by: "ramen",
+    released: "2026-12-21",
+    place: N("きぶんの やたい", "The Whenever Stall"),
+    likes: 3120,
+    caption: N("きゃくが ナルトと たまごで かおを つくって、しゃしんを 14まい とった。かおを つくるな。のびる。…けすのも なんだから、のせて おく。", "A customer made a face out of the fishcake and the egg, and took 14 photos. Do not make faces. It goes soft. ...Seemed a shame to delete it, so here it is."),
+    tags: [N("たべるのが さき", "eatfirst"), N("かおを つくるな", "nofaces"), N("のびる", "itgoessoft")],
+    about: "A bowl of ramen seen from above, its toppings arranged into a smiling face: two fishcake swirls for eyes, two halves of egg for cheeks, a slice of pork for the mouth. A counter says it is photo 14. Ramen Mochi scowls in the corner. Its rule is 'eat first, photos later', and it has just posted a photo of noodles going soft.",
+    comments: [
+      C("chef", 1480, "ナルトの かくど、あと 2ど みぎ です。…いえ、いった ことは ありません。", "The fishcake wants 2 degrees to the right. ...Not that I have ever been there.", [
+        R("ramen", "チャーシュー ついか な。", "That'll be extra pork, then."),
+      ]),
+      C("croissant", 911, "しゃしんは あと、では なかった かしら。わたしは あした たべに いく つもり。たぶん。", "Photos later, I thought it was? I mean to come and eat tomorrow. Probably.", [
+        R("ramen", "これは きろく だ。しゃしん じゃない。", "This is a record. Not a photo."),
+      ]),
+      C("donut", 702, "きんきゅう じたい です！ ラーメンと めが あいました！ たべられません！", "This is an EMERGENCY! The ramen looked at me! I cannot eat it!", [
+        R("ramen", "くえ。", "Eat."),
+      ]),
+      C("pizza", 388, "かおが あっても ひるごはんは ひるごはん。スコアは 1たい 1の まま だよ。", "Face or no face, lunch is lunch. The score stays at one all."),
+    ],
+    remark: F("worried", "ラーメンが わらってる…。ぼくも たべられない かも。", "The ramen is smiling... I might not be able to eat it either."),
+  },
+  {
+    id: "lighthouse-cone",
+    by: "lighthouse",
+    released: "2026-12-21",
+    place: N("とうだいの がけ", "The lighthouse cliff"),
+    likes: 2044,
+    caption: N("がけの コーンに なまえが ついた。「コンちゃん」。たんじょうびも ある。ファンも いる。こっちは まいばん ひかって いる。ひかって いる。ひかって いる。", "The cone on the cliff has a name now. 'Coney'. It has a birthday. It has fans. I light up every night. Every night. Every night."),
+    tags: [N("コンちゃん", "coney"), N("こっちも みて", "lookatmetoo"), N("まいばん ひかってる", "everynight")],
+    about: "The cliff by the lighthouse. In front, a striped traffic cone with a drawn-on smiling face, a name tag (Coney), a party hat and a pile of fan letters with hearts. Behind it, small and at the edge of the picture, Lighthouse Mochi, which has guarded the coast every night and has no fan letters.",
+    comments: [
+      C("pyramid", 1210, "さんかくの ものを コーンと よぶで ない。…ん、それは コーン じゃな。しつれい した。", "One does not call a three-cornered thing a cone. ...Ah. That IS a cone. My apologies."),
+      C("cactus", 996, "ぼくは かんばんを もって たってる。ファン：0。コーンに まけた。", "I stand here holding a sign. Fans: 0. Beaten by a cone.", [
+        R("lighthouse", "みてるよ。みてるよ。みてるよ。", "I see you. I see you. I see you."),
+      ]),
+      C("penguin", 540, "オレンジに しろの しま。せいそう とは みとめません。ぼうしは よろしい。", "Orange with white stripes. I cannot accept that as formal dress. The hat is acceptable."),
+      C("whale", 1630, "コンちゃん、うみからも みえるよ。…とうだいさんの ひかりは、もっと とおくから みえるよ。", "I can see Coney from the sea. ...I can see your light from much further away."),
+    ],
+    remark: F("curious", "コンちゃん かわいい。でも とうだいもちの ひかりも すきだよ。", "Coney is cute. But I like Lighthouse Mochi's light too."),
+  },
+  {
+    id: "pretzel-mascot",
+    by: "pretzel",
+    released: "2026-12-21",
+    place: N("ニュースの おてんき コーナー", "The news, weather corner"),
+    likes: 1377,
+    caption: N("まちの マスコットに まんじゅうが えらばれました。あれは たべもの でしょうか、ともだち でしょうか。ひとことでは いえません。あすの てんきも、ひとことでは いえません。", "A steamed bun has been voted the town's mascot. Is it food, or is it a friend? That cannot be said in one word. Neither can tomorrow's weather."),
+    tags: [N("ふくざつ", "complicated"), N("たべもの か ともだち か", "foodorfriend"), N("ひとことでは いえません", "notinoneword")],
+    about: "The weather corner of Mochi News 7. Pretzel Mochi stands by a board that should show the forecast and instead shows the mascot, a bun with a crown, between two columns: FOOD and FRIEND, with a tick half in each. Tomorrow's weather, in the corner, is sun, cloud and rain all at once.",
+    comments: [
+      C("cuckoo", 870, "40びょうに おさめて ください。きょうは 3ぷん 12びょう でした。", "Please keep it to 40 seconds. Today it ran to 3 minutes 12."),
+      C("volcano", 1105, "たべものだ。そう つくった。…おこって ないよ。まだ。", "It is food. I made it as food. ...I'm not angry. Yet.", [
+        R("pretzel", "その「まだ」が、いちばん ふくざつ です。", "That 'yet' is the most complicated part."),
+      ]),
+      C("windmill", 623, "ともだち だね。…いや、たべもの かな。かぜむき しだい。", "A friend, clearly. ...Or food. Depends which way the wind blows."),
+      C("gelato", 918, "ともだち。めが あって とけた から、まちがい ない〜。", "A friend. Our eyes met and I melted, so I'm sure of it."),
+    ],
+    remark: F("curious", "たべものと ともだち、りょうほう じゃ だめ なのかな。", "Food AND friend... can't it be both?"),
+  },
 ]);
 
 export const POST_IDS = Object.freeze(POSTS.map((post) => post.id));
