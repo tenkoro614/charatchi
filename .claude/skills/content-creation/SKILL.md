@@ -80,7 +80,9 @@ free to be anyone. Then choose like this:
    shown and only lets the rest be guessed: nobody in a circle says what it feels, and nobody is the villain. The
    envy there is うらやましい (wishing to be like a friend), never spite. The one place that tells both sides is the
    relationship chart in みんな, which draws every circle of three by itself: give each direction a `chip` (the
-   same in a word or two) and look at the chart in both languages.
+   same in a word or two) and look at the chart in both languages. A member may be the player's own pet (`PET`,
+   named `{pet}` in the words): it has a name and a look only the player knows, so it is never in an episode, a post,
+   a review or a badge, and neither is a plain white mochi, which everybody takes for it.
 5. **Spread the small parts, inside the catalogues' limits.** The lesson's teacher, the badge sellers, the
    reviewers and the commenters under the video are other characters, each chosen because the part suits it;
    nobody holds more than two parts in one scene. The limits are hard, because tests enforce them:

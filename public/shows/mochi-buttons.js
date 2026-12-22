@@ -1,10 +1,10 @@
-// "Mochi Truth Files", File #048: the second CONSPIRACY video, and it goes much too far. Plain Mochi, in his
+// "Yomogi Truth Files", File #048: the second CONSPIRACY video, and it goes much too far. Yomogi Mochi, in his
 // headlamp, asks whether the elevator's "close" button does anything. 47 presses: the door shuts after 4 seconds.
 // 0 presses: 4 seconds. SAME. Then a montage gone mad: the crosswalk button 200 times, the thermostat 999 times, a
 // remote with no batteries 10,000 times, all SAME. THEY gave us buttons so we would FEEL in charge. Red string takes
 // over the whole room: it is ALL buttons, the moon is a button (it is round), the sun is a timer (it comes back
 // every morning). The anonymous source, a shadow with a beak, says "I AM the timer", and the screen falls: CUCKOO!
-// Mochi builds the button that does everything, DO NOT PRESS. He presses it. Nothing... then every light goes out:
+// Yomogi builds the button that does everything, DO NOT PRESS. He presses it. Nothing... then every light goes out:
 // IT WORKS!!! The lights come back: Panda at the breaker, with a snack. Nothing we press matters. But YOUR button
 // does: press LIKE! He does. The count goes DOWN by one.
 // Tempo: 90 BPM, the first file's dark room and its "dun dun DUN", 94 beats (63 s), then the card for the game.
@@ -24,8 +24,8 @@ const PINK = "#ff6b8b";
 
 const TEXT = {
   ja: {
-    channel: "モチの しんじつ ファイル", file: "ファイル 048",
-    title: "エレベーターの「しめる」\nほんとうに きいてる？", hi: "こんばんは。\nもち です。", postponed: "（トーストの けんは えんき）",
+    channel: "よもぎの しんじつ ファイル", file: "ファイル 048",
+    title: "エレベーターの「しめる」\nほんとうに きいてる？", hi: "こんばんは。\nよもぎ です。", postponed: "（トーストの けんは えんき）",
     expA: "じっけん A：47かい おす", expB: "じっけん B：0かい おす", pressed: "おした かず", closedIn: "しまるまで",
     closed: "ドアが しまった：4.0びょう", paw: "（て が いたい）", folded: "（なにも しない）",
     barA: "47かい", barB: "0かい", same: "おなじ。",
@@ -43,8 +43,8 @@ const TEXT = {
     ctaLine: "ボタンは かざり。あそぶのは むりょう", next: "つぎ：いいねボタン、ほんとうに きいてる？",
   },
   en: {
-    channel: "Mochi Truth Files", file: "FILE #048",
-    title: "Does the elevator CLOSE\nbutton do ANYTHING?", hi: "Good evening.\nMochi here.", postponed: "(the toast case is postponed)",
+    channel: "Yomogi Truth Files", file: "FILE #048",
+    title: "Does the elevator CLOSE\nbutton do ANYTHING?", hi: "Good evening.\nYomogi here.", postponed: "(the toast case is postponed)",
     expA: "EXPERIMENT A: press it 47 times", expB: "EXPERIMENT B: press it 0 times", pressed: "PRESSED", closedIn: "CLOSING IN",
     closed: "Door closed: 4.0 seconds", paw: "(my paw hurts)", folded: "(doing nothing)",
     barA: "47 presses", barB: "0 presses", same: "SAME.",

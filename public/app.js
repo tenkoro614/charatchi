@@ -2407,6 +2407,7 @@ function bindUi() {
     openEveryone();
   });
   initEveryone({
+    name: () => state.pet.name,
     form: () => shownForm ?? state.form,
     here: () => !state.pet.asleep && !state.pet.away,
     onOpen: () => meet("everyone"), // from its icon or from a face in another app

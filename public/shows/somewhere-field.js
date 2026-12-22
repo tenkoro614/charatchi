@@ -1,13 +1,13 @@
-// "That big field. Where was it?" (あの はらっぱ、どこだっけ), on Mochi So Relatable: Plain Mochi and its childhood
+// "That big field. Where was it?" (あの はらっぱ、どこだっけ), on Mochi So Relatable: Yomogi Mochi and its childhood
 // rival Rocket Mochi (public/cast.js), in their yellow school hats, and the one afternoon they spent in a field so
 // big it had no end. A quiet one: it is a memory, and nobody can find the place again.
-//   1. The way there. Rocket rides ahead ("I can't wait!"), Mochi only follows: right, left, right…? Already forgotten.
+//   1. The way there. Rocket rides ahead ("I can't wait!"), Yomogi only follows: right, left, right…? Already forgotten.
 //   2. The grass is taller than they are. It parts: the biggest field in the world ("* as remembered by a second grader").
 //   3. What they did: a grasshopper that won, a clover crown Rocket made in three seconds ("…It's for you"), and a
 //      cloud that looked like a mochi ("You ARE a mochi").
 //   4. The evening chime. "See you tomorrow!"
 //   5. They did not go the next day, or the day after. The crown dried on a desk.
-//   6. Grown up, at Mochi's cork board with its red string: there was a river, there wasn't; one tree, three. Mom
+//   6. Grown up, at Yomogi's cork board with its red string: there was a river, there wasn't; one tree, three. Mom
 //      (off-screen, in a speech bubble): "You never went anywhere like that." UNSOLVED.
 //   7. "It's probably gone. But it was there."
 // Nothing in the field is drawn that they disagree about later: no river, no tree. The same field is a spot on the
@@ -248,7 +248,7 @@ const ride = {
     c.fillRect(0, 790, W, 130);
     g.line(0, 790, W, 790, INK, 4);
     for (let i = 0; i < 6; i++) g.rr(((i * 120 - far * 2.4) % 720 + 720) % 720 - 90, 850, 56, 8, 4, "#fffdf6", null, 0);
-    // Rocket far ahead, Mochi behind it
+    // Rocket far ahead, Yomogi behind it
     const lead = 400 + Math.sin(b * 1.3) * 14 + seg(b, 7, 10) * 60;
     bike(g, lead, 868, 0.8, b * 5, "#e8545f");
     kid(g, RIVAL, "attack", lead - 2, 868 - 46, 118, { rot: 0.14 });
@@ -290,7 +290,7 @@ const arrive = {
   },
 };
 
-const FALL = 2.6; // Mochi's chase ends on its face
+const FALL = 2.6; // Yomogi's chase ends on its face
 const WOVEN = 5; // the crown is done
 const GIVEN = 6.6; // …and handed over
 
@@ -300,7 +300,7 @@ const play = {
     const { b, T } = s;
     meadow(g, s, { dusk: lerp(0, 0.4, seg(b, 0, 12)), horizon: 430 });
     if (b < 4) {
-      // the grasshopper: one jump a beat, and Mochi one jump behind it
+      // the grasshopper: one jump a beat, and Yomogi one jump behind it
       const fallen = b >= FALL;
       const mx = 40 + Math.min(b, FALL) * 76;
       kid(g, RIVAL, fallen ? "win" : "idle", 450, 905 - (fallen ? hop(b * 2) * 10 : 0), 190, { ...bob(b), flip: true });
@@ -426,7 +426,7 @@ const asking = {
     c.globalAlpha = 0.3;
     g.oval(W / 2, 400, 300, 260, "#fff3c4", null, 0);
     c.restore();
-    // Mochi's cork board: everything it knows about the field, tied to one question with red string
+    // Yomogi's cork board: everything it knows about the field, tied to one question with red string
     g.rr(60, 244, 420, 352, 10, "#a8703f", INK, 6);
     g.rr(76, 260, 388, 320, 5, "#e3b97c", null, 0);
     const shown = [1, b >= 3 ? 1 : 0, b >= 6 ? 1 : 0, 1];

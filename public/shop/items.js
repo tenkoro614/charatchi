@@ -538,11 +538,11 @@ export const ITEMS = Object.freeze([
     feel: [
       N("片方の くつ下を 見つけたら、ぼくも 名たんてい！", "When I find the other sock, I'll be a great detective!"),
       N("赤い ひもで つなぐと、何でも 分かる 気が する。", "Joining things with red string makes me feel I can work anything out."),
-      N("答えが 天気でも、しろもちさんは まじめに 探すんだね。好き。", "Even when the answer is the weather, Plain Mochi searches so seriously. I love that."),
+      N("答えが 天気でも、よもぎもちさんは まじめに 探すんだね。好き。", "Even when the answer is the weather, Yomogi Mochi searches so seriously. I love that."),
     ],
     reviews: [
       V("rocket", 3, "説明書を 最後まで 読む ひまが あったら、くつ下を 3秒で はけば いい！ …天気 だったのか。くやしい。", "If you've got time to read a manual to the end, just put on socks in 3 seconds! ...It was the weather? Annoying."),
-      V("cuckoo", 4, "しろもちさんの ネタ「くつ下の 犯人は 天気」。いつも通り「天気」の ファイルへ。今回は 正しい 場所 でした。", "Mochi's tip: 'the sock culprit is the weather.' Filed under 'weather' as usual. This time, it was the right file."),
+      V("cuckoo", 4, "よもぎもちさんの ネタ「くつ下の 犯人は 天気」。いつも通り「天気」の ファイルへ。今回は 正しい 場所 でした。", "Yomogi's tip: 'the sock culprit is the weather.' Filed under 'weather' as usual. This time, it was the right file."),
       V("carnival", 4, "ドドドド… 犯人は 天気！ ぼくの 推理より 当たってる。ぼくの 2件は どっちも パーティー だった。", "Drrrrr... the culprit is the weather! Better than my deductions. Both of my cases turned out to be parties."),
     ],
   },

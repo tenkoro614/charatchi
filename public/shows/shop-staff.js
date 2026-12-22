@@ -9,7 +9,7 @@
 //   over with no bag, and then "NEXT!!": the same best-friend routine, word for word, for Panda Mochi behind it.
 // That night it unwraps the mirror (five layers) and finds the one who always looks at it: itself. And in the
 // mirror, behind it, the Japanese clerk, who followed it home, still bowing.
-// The staff are locals: Mochi in Japan and Rocket Mochi in the USA, in shop aprons. Panda Mochi says nothing, as ever.
+// The staff are locals: Yomogi in Japan and Rocket Mochi in the USA, in shop aprons. Panda Mochi says nothing, as ever.
 // Its music is its own, at 168 BPM: a quick tune in D for Japan, a country two-step in G for the USA, and a card that ends on G.
 //   node scripts/make-show-video.mjs shop-staff ja
 import { W, H, INK, lerp, seg, rnd, ease, pop, slam } from "./stage.js";

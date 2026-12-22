@@ -1190,12 +1190,13 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .chart-face, .chart-chip, .chart-friends { position: absolute; transform: translate(-50%, -50%); }
 .chart-friends { padding: 0 0.8em; border-radius: 999px; background: var(--cream); font-size: 0.8em; font-weight: 800; color: var(--cocoa-soft); }
 .chart-face { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; line-height: 1.2; }
-.chart-face img { flex: none; max-width: none; width: 22cqw; height: 22cqw; object-fit: contain; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
-.chart-face.small img { width: 14cqw; height: 14cqw; border-width: 2px; }
-.chart-face.by-0 img { border-color: #e58aa2; }
-.chart-face.by-1 img { border-color: #64a9d3; }
-.chart-face.by-2 img { border-color: #d99a2b; }
-.chart-face b { font-size: 0.95em; white-space: nowrap; }
+.chart-pic { flex: none; position: relative; display: block; width: 22cqw; height: 22cqw; overflow: hidden; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
+.chart-pic img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; }
+.chart-face.small .chart-pic { width: 14cqw; height: 14cqw; border-width: 2px; }
+.chart-face.by-0 .chart-pic { border-color: #e58aa2; }
+.chart-face.by-1 .chart-pic { border-color: #64a9d3; }
+.chart-face.by-2 .chart-pic { border-color: #d99a2b; }
+.chart-face b { max-width: 9em; overflow: hidden; text-overflow: ellipsis; font-size: 0.95em; white-space: nowrap; }
 .chart-face.small b { font-size: 0.78em; }
 .chart-face small { font-size: 0.74em; font-weight: 800; color: var(--cocoa-soft); white-space: nowrap; }
 .chart-chip { padding: 0.5em 0.6em; border: 2px solid; border-radius: 999px; background: var(--paper); font-size: 0.94em; font-weight: 800; line-height: 1.15; white-space: nowrap; transition: opacity 0.2s; }

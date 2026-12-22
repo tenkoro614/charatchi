@@ -331,7 +331,7 @@ habits played completely straight over something silly.
 | Episode | Channel (host) | Kind of video |
 |---|---|---|
 | `mochi-news` | Mochi News 7 (Cuckoo) | Breaking news, with a ticker, a live reporter, an expert and the weather: the office printer is jammed. It is fixed by turning it off and on; then the cyan runs out |
-| `monday-quest` | Mochi Quest (Plain Mochi) | An old role-playing game: message windows, command menus, HP and Gold. The quest is getting to work on a Monday; the alarm clock is the first monster and "Save? Yes / Yes" the end |
+| `monday-quest` | Mochi Quest (Yomogi Mochi) | An old role-playing game: message windows, command menus, HP and Gold. The quest is getting to work on a Monday; the alarm clock is the first monster and "Save? Yes / Yes" the end |
 | `wild-sunday` | Mochi Planet (Pyramid, narrating) | A solemn nature documentary, subtitles under a letterboxed picture: the Panda Mochi's Sunday. The hunt (a cake in the fridge), the great migration (three metres to the sofa), its one predator (Monday) |
 | `balloon-love` | Balloon Pictures (Balloon) | A sepia silent film told in intertitle cards, with a piano: a balloon in love with a cactus, a villain with a pin, "POP.", and bubble wrap |
 | `pinata-trailer` | Piñata Studios (Piñata) | A trailer for an action film, in black cards and booms: "In a world where every party ends the same way, one piñata has had enough." Then he sneezes |
@@ -350,8 +350,8 @@ Those all run a minute at 150 beats a minute. Eight more are short-video formats
 | `pizza-speedrun` | Pizza Mochi Speedruns (Pizza) | A speedrun of making a pizza, with a split timer and a glitch through the oven door. World record; the pizza is plain dough | 200 BPM, 40 s |
 | `peacock-utattemita` | Peacock Sings (Tried It) (Peacock) | 歌ってみた, a cover upload: karaoke lyrics over a flattering illustration, self-harmony in four windows, a high note that cracks the glass. Nobody sings or speaks: the voice is the game's sound effects tuned to the notes | 140 BPM, 45 s |
 | `rocket-mindset` | Rocket's Mindset (Rocket) | 意識高い系, the high achiever's 4 AM routine: thin captions, a cold shower, a habit tracker, buzzwords. Everything is done by 6:30; at 7:00, when the day begins, Rocket falls asleep standing | 120 BPM, 40 s |
-| `mochi-conspiracy` | Mochi Truth Files (Plain Mochi) | A conspiracy video, entirely invented: does the fridge light really go out? Red string, a redacted report, an anonymous source with panda ears. The camera in the fridge says yes; then Panda opens it for a snack | 90 BPM, 50 s |
-| `mochi-buttons` | Mochi Truth Files (Plain Mochi) | File #048, the one that goes too far: does the elevator's close button do anything? 47 presses or none, 4 s either way; a montage of the crosswalk ×200, the thermostat ×999 and a dead remote ×10,000, all SAME; red string over the whole room, the moon is a button and the sun a timer; the source is a cuckoo clock; a DO NOT PRESS button seems to black out everything (it was Panda at the breaker); and the like count goes down | 90 BPM, 66 s |
+| `mochi-conspiracy` | Yomogi Truth Files (Yomogi Mochi) | A conspiracy video, entirely invented: does the fridge light really go out? Red string, a redacted report, an anonymous source with panda ears. The camera in the fridge says yes; then Panda opens it for a snack | 90 BPM, 50 s |
+| `mochi-buttons` | Yomogi Truth Files (Yomogi Mochi) | File #048, the one that goes too far: does the elevator's close button do anything? 47 presses or none, 4 s either way; a montage of the crosswalk ×200, the thermostat ×999 and a dead remote ×10,000, all SAME; red string over the whole room, the moon is a button and the sun a timer; the source is a cuckoo clock; a DO NOT PRESS button seems to black out everything (it was Panda at the breaker); and the like count goes down | 90 BPM, 66 s |
 | `carnival-supermarket` | Carnival's Healthy Haul (Carnival Mochi) | A samba parade through the local supermarket: every food rolls down the aisle on a float with a wildly exaggerated health claim and three judges hold up score cards. Broccoli scores an 11, a carrot gives X-ray eyes (Panda caught with ice cream), natto ties up the jury, candy sends them hyper then asleep, water makes them cry a flood; the manager stops it all, everyone congas out, and the prize goes to a cabbage that never paraded. The sound is a samba school (surdo, tamborim, agogô, cuíca, apito, brass) | 100 BPM, 48 s |
 | `balloon-utattemita` | Balloon Sings (Balloon Mochi) | 歌ってみた, pattern 1: the channel's own idol-pop song "Fluffy Flight" on a pink stage, a crowd with penlights calling HEY!, the words lighting up karaoke-style (shared kit: `sing.js`) | 140 BPM, 30 s |
 | `rocket-utattemita` | Rocket Sings (Rocket Mochi) | 歌ってみた, pattern 2: the channel's own fast rock song "Rocket Before Dawn" as a lyric video, every word slammed huge onto a black screen; he is asleep by the end | 176 BPM, 25 s |
@@ -461,6 +461,10 @@ even while the pet is asleep or out. All its words about them come from `public/
   arrow each way. One view has what each shows the others, the other what it keeps to itself, and there the rumours
   underneath turn out wrong. A tap on some words or a face tells more. A new circle of three in `CIRCLES` appears in
   it by itself.
+- In the middle of it is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
+  ever the player's: the character that used to look and be called like it is よもぎもち (Yomogi Mochi, id `mochi`; its
+  pictures are made by `scripts/make-yomogi.mjs` from `scripts/white-mochi/`). In a chat the pet knows these friends
+  (`FRIENDS` in `server/prompts.mjs`), and says no more of what it feels than it shows them.
 - Under it are all forty; a tap on one opens its page: its picture, its catchphrase (`catch`) and who it is (`brief`).
 - A face in another app opens the same page over that app (`castLink`): who posts and comments in もちグラム, who sells
   and reviews in フリマ, who reviews and lives in マップ, and the cast's comments under どうが (the video waits).

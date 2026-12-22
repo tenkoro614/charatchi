@@ -1,6 +1,6 @@
 // "Pyramid Mochi's Memory Class: why are childhood memories fuzzy?" A lesson for the Study tab, made like an episode
 // of Mochi TV (public/shows/): every frame is a pure function of the time. It answers the question the episode
-// "somewhere-field" leaves open (Plain Mochi and Rocket Mochi cannot agree on a field they went to as second
+// "somewhere-field" leaves open (Yomogi Mochi and Rocket Mochi cannot agree on a field they went to as second
 // graders, and nobody can find it again), and the field is a spot on the map (public/map/spots.js).
 // Pyramid Mochi, who "was there for everything" 4,500 years ago, teaches five things, one a scene, each with a
 // board at the bottom that gives the word and one line of what it means:

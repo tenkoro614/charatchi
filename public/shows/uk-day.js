@@ -4,7 +4,7 @@
 // fight, a hurricane that is "a bit breezy", the guard who never moves (only the tea disappears), chips that are
 // fries and crisps that are chips, and the Tube where nobody speaks. Then the punchline: the host comes back saying
 // "Not bad." in a bowler hat, and the double act cannot leave the stage: "After you." "No, after YOU."
-// The locals are the plain white mochi in bowler hats; the guard wears a bearskin.
+// The locals are all Yomogi Mochi in bowler hats; the guard wears a bearskin.
 //   node scripts/make-show-video.mjs uk-day ja
 import { W, H, INK, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
 import { HOST, frac, hop, bob, within, shaken, jolt, lunge, rec, room, clock, sweat, hotelRoom, phone, manzaiStage, slapMark, hookScene, ctaScene, band, shifted, tone, makeShow } from "./trip.js";
