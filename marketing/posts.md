@@ -221,3 +221,37 @@ https://charatchi.web.app/?ref=shorts-en
 Cover: the title card at 0:01 (TikTok, set by dragging the frame picker; YouTube picked its own frame).
 
 As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title as a sentence, has `charatchi.web.app` in place of the link, and carries the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
+
+## N. YouTube Shorts and TikTok — `show-what-is-bread-ja.mp4` / `show-what-is-bread-en.mp4` (posted 2026-12-21; links in PLAN.md)
+
+(Section M is the manju episode's, in its own notes pull request.)
+
+Japanese title / caption:
+
+バナナブレッドは パン？ それとも ケーキ？【キャラっち】 #shorts
+
+アメリカの スーパーで、パンを 1つ 買う だけの はずが 48しゅるい。
+焼きたては どこ？ …トースターの 中。
+日本の パン屋さんも なぞ。なんで みんな トングを カチカチ するの？
+メロンパンの メロンは どこ？
+写真を食べて育つ、ブラウザのペット「キャラっち」。
+https://charatchi.web.app/?ref=shorts-ja
+
+#あるある #パン #キャラっち #バーチャルペット #個人開発
+
+English title / caption:
+
+Banana bread is BREAD. So what is bread? | Charatchi #shorts
+
+One trip to an American supermarket: banana bread, corn bread, 48 kinds.
+Where is the fresh one? ...In your toaster.
+Then a Japanese bakery: noodles in bread, curry in bread, melon bread with no melon.
+And why is everybody clicking the tongs?
+Charatchi, a browser pet that eats your photos.
+https://charatchi.web.app/?ref=shorts-en
+
+#bread #japan #charatchi #virtualpet #indiedev
+
+As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title, has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`. The English one there reads "One trip to an American supermarket, 48 kinds, and the only fresh one comes out of your toaster."
+
+Cover: the title card at 0:03 (TikTok, set by dragging the frame picker; YouTube picked its own frame).
