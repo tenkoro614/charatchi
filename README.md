@@ -457,15 +457,16 @@ the joke is on the one showing off, and nobody is mocked for what they cannot he
 The forty predefined mochi are the same in every app, so they have an app of their own (`public/everyone.js`), open
 even while the pet is asleep or out. All its words about them come from `public/cast.js`.
 
-- First comes the relationship chart (`public/everyone/chart.js`): the members of each circle in `CIRCLES` with an
-  arrow each way. One view has what each shows the others, the other what it keeps to itself, and there the rumours
-  underneath turn out wrong. A tap on some words or a face tells more. A new circle of three in `CIRCLES` appears in
-  it by itself.
+- First comes the relationship chart (`public/everyone/chart.js`), one for each circle in `CIRCLES`, in three pictures
+  from the inside out: the three it is about; the friends around them, each line named and told from both sides
+  (`BONDS`); and the rumour, which grew from one small thing as it went from mouth to mouth. Each has a second view:
+  what they keep to themselves, what the friends know and do not, and what really happened. A tap tells the whole of it.
 - In the middle of it is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
   ever the player's: the character that used to look and be called like it is よもぎもち (Yomogi Mochi, id `mochi`; its
   pictures are made by `scripts/make-yomogi.mjs` from `scripts/white-mochi/`). In a chat the pet knows these friends
   (`FRIENDS` in `server/prompts.mjs`), and says no more of what it feels than it shows them.
-- Under it are all forty; a tap on one opens its page: its picture, its catchphrase (`catch`) and who it is (`brief`).
+- Under it are all forty; a tap on one opens its page: its picture, its catchphrase (`catch`), who it is (`brief`) and
+  everybody it knows (`bondsOf`), with what each thinks of the other. The player's pet has a page too.
 - A face in another app opens the same page over that app (`castLink`): who posts and comments in もちグラム, who sells
   and reviews in フリマ, who reviews and lives in マップ, and the cast's comments under どうが (the video waits).
 

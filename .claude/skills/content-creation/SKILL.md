@@ -74,7 +74,9 @@ free to be anyone. Then choose like this:
    character still wins when it is clearly the best fit, but the pair should not be two heavily used ones.
 4. **Cast a pair by contrast.** The joke is the gap between two characters (the punctual one and the one who is
    asleep). Read what they are to each other with `--brief`, which also says when two of them have no bond yet;
-   then write one, from both sides, into `BONDS` in `public/cast.js` in the same change.
+   then write one, from both sides, into `BONDS` in `public/cast.js` in the same change. Players read the bonds in
+   みんな, so write each side in Japanese and English as a sentence or two with something concrete in it, name the
+   pair in a few words, and give away nothing a circle keeps to itself.
    Three or more who know each other may be a **circle** (`CIRCLES` in `public/cast.js`; `--brief` prints it): what
    each shows the others, what it keeps to itself, who knows half and what the rumour says. Content shows what is
    shown and only lets the rest be guessed: nobody in a circle says what it feels, and nobody is the villain. The

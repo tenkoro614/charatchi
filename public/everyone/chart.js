@@ -1,42 +1,59 @@
-// The relationship chart in みんな: who feels what about whom, for every circle of the cast (CIRCLES in
-// public/cast.js holds all the words; nothing about a character is written here). Two views of the same picture:
-// from outside, each arrow carries what one shows the other; the other view swaps the words for what it keeps to
-// itself. Around the three stand the friends who know half, and the one who sees everything. Below are the rumours,
-// which turn out wrong. One of the members is the player's own pet, with the name and the look it has now
-// (PET in public/cast.js). A tap on some words or a face opens the whole sentence under the picture:
-// what is shown in the first view, what is kept back only in the second.
-import { CIRCLES, PET, profileOf } from "../cast.js";
+// The relationship chart in みんな: every circle of the cast (CIRCLES and BONDS in public/cast.js hold all the words;
+// nothing about a character is written here), in three pictures from the inside out:
+//   core   the three it is about, and what each shows the others
+//   near   the friends around them, and what every one of them is to the core and to each other
+//   far    how the one small thing that happened became a rumour, from mouth to mouth
+// Each has two views. The first is what anybody can see; the other is what they keep to themselves, what the friends
+// know (and do not), and what really happened. A tap on some words or a face tells the whole of it under the picture.
+// In the middle is the player's own pet, with the name and the look it has now (PET in public/cast.js).
+import { CIRCLES, BONDS, PET, profileOf } from "../cast.js";
 import { formImage, posePlacement } from "../character.js";
 import { t, local } from "../i18n.js";
 import { icon } from "../icons.js";
 import { el, replay } from "../fx.js";
 import { MOCHI } from "../shows/feed.js";
 
-// The picture is laid out on 340 × 416. The first two members stand side by side, the third below them.
-const W = 340;
-const H = 416;
+const W = 340; // every picture is laid out this wide
 const SVG = "http://www.w3.org/2000/svg";
-const MEMBERS = [[62, 146], [278, 146], [170, 344]];
-const HALVES = [[48, 40], [292, 40], [292, 364]]; // a friend who knows half stands by the member it knows
-const SEES = [170, 40];
-const NAME = 36; // how far below the middle of a small face its words reach
+
+// core: the first two members side by side, the third below them
+const CORE = { h: 330, members: [[62, 66], [278, 66], [170, 264]] };
 /** By "<from><to>": the arrow's start, bend and end, and the middle of its words. */
 const ARROWS = {
-  "01": { path: [[108, 137], [170, 133], [232, 137]], chip: [170, 116] },
-  10: { path: [[232, 155], [170, 159], [108, 155]], chip: [170, 176] },
-  "02": { path: [[100, 188], [142, 230], [156, 296]], chip: [118, 222] },
-  12: { path: [[240, 188], [198, 230], [184, 296]], chip: [224, 222] },
-  20: { path: [[128, 320], [72, 284], [58, 206]], chip: [70, 274] },
-  21: { path: [[212, 320], [268, 284], [282, 206]], chip: [270, 274] },
+  "01": { path: [[108, 57], [170, 53], [232, 57]], chip: [170, 36] },
+  10: { path: [[232, 75], [170, 79], [108, 75]], chip: [170, 96] },
+  "02": { path: [[100, 108], [142, 150], [156, 216]], chip: [118, 142] },
+  12: { path: [[240, 108], [198, 150], [184, 216]], chip: [224, 142] },
+  20: { path: [[128, 240], [72, 204], [58, 126]], chip: [70, 194] },
+  21: { path: [[212, 240], [268, 204], [282, 126]], chip: [270, 194] },
+};
+// near: the three close together (m0, m1, m2), and by each the friend who knows half (h0, h1, h2); s sees it all
+const NEAR = { h: 424, m0: [158, 160], m1: [270, 160], m2: [226, 262], h0: [42, 160], h1: [292, 42], h2: [82, 290], s: [246, 376] };
+/** A line runs straight, with its words in the middle; these bend round the others: the bend, the words. */
+const BENDS = {
+  "h0 m0": [[100, 158], [102, 118]],
+  "h0 m1": [[150, 22], [146, 78]],
+  "h0 m2": [[128, 216], [118, 204]],
+  "h0 h2": [[52, 232], [46, 236]],
+  "h1 m1": [[286, 100], [288, 104]],
+  "h2 m2": [[154, 288], [154, 258]],
+  "m2 s": [[236, 320], [276, 324]],
+  "h0 s": [[-6, 430], [96, 382]],
 };
 
 let pet = null; // the player's pet: { name, form }
-const nameOf = (id) => (id === PET ? pet.name : local(MOCHI[id]));
+let place = { layer: 0, inside: false }; // where the player is in the chart: kept while the app is open
+/** The pet as it is now. The chart starts from the middle again. */
+export function meet(me) {
+  pet = me;
+  place = { layer: 0, inside: false };
+}
+export const nameOf = (id) => (id === PET ? pet.name : local(MOCHI[id]));
 /** Words of the settings, with the pet's own name where they speak of it. */
-const words = (n) => local(n).replaceAll("{pet}", () => pet.name);
+export const words = (n) => local(n).replaceAll("{pet}", () => pet.name);
 
-/** A member's picture in its round. The pet's is lined up as everywhere else: its poses are framed differently. */
-function portrait(id) {
+/** Somebody's picture in a round. The pet's is lined up as everywhere else: its poses are framed differently. */
+export function portrait(id, pose = "idle") {
   const round = el("span", "chart-pic");
   const img = el("img");
   img.alt = "";
@@ -46,15 +63,9 @@ function portrait(id) {
     img.style.left = `${at.x * 100}%`;
     img.style.top = `${at.y * 100}%`;
     img.style.width = `${at.scale * 100}%`;
-  } else img.src = `/fighters/${id}/idle.webp`;
+  } else img.src = `/fighters/${id}/${pose}.webp`;
   round.append(img);
   return round;
-}
-
-function place(node, [x, y]) {
-  node.style.left = `${(x / W) * 100}%`;
-  node.style.top = `${(y / H) * 100}%`;
-  return node;
 }
 
 function shape(tag, cls, attributes) {
@@ -71,11 +82,18 @@ function arrow([start, bend, end], cls) {
   return shape("path", cls, { d: `M${start.join(" ")}Q${bend.join(" ")} ${end.join(" ")}M${wing(0.55)}L${end.join(" ")}L${wing(-0.55)}` });
 }
 
-function face(id, at, cls, note) {
-  const node = place(el("button", `chart-face ${cls}`), at);
+/** The onion: three rings, the one for this layer filled. */
+function rings(layer) {
+  const svg = shape("svg", "chart-rings", { viewBox: "0 0 28 28", "aria-hidden": "true" });
+  [12.5, 8.5, 4].forEach((r, i) => svg.append(shape("circle", 2 - i === layer ? "on" : "", { cx: 14, cy: 14, r })));
+  return svg;
+}
+
+function button(cls, onTap, ...nodes) {
+  const node = el("button", cls);
   node.type = "button";
-  node.append(portrait(id), el("b", "", nameOf(id)));
-  if (note) node.append(el("small", "", note));
+  node.append(...nodes);
+  node.addEventListener("click", onTap);
   return node;
 }
 
@@ -85,116 +103,191 @@ function line(kind, text) {
   return node;
 }
 
-function circleNode(circle, onFlip) {
+/** What one says, beside its face. */
+export function says(id, text) {
+  const node = el("div", "chart-says");
+  node.append(portrait(id), el("p", "", words(text)));
+  return node;
+}
+
+/** A picture of `h` high: what is drawn goes in `lines`, faces and words stand on it by their middle. */
+function stageOf(h, cls) {
+  const node = el("div", `chart-stage ${cls}`);
+  node.style.aspectRatio = `${W} / ${h}`;
+  const lines = shape("svg", "chart-lines", { viewBox: `0 0 ${W} ${h}`, "aria-hidden": "true" });
+  node.append(lines);
+  const put = (one, [x, y]) => {
+    one.style.left = `${(x / W) * 100}%`;
+    one.style.top = `${(y / h) * 100}%`;
+    node.append(one);
+    return one;
+  };
+  return { node, lines, put };
+}
+
+function circleNode(circle, { onTurn, onOpen }) {
   const root = el("section", "chart");
-  const stage = el("div", "chart-stage");
   const card = el("div", "chart-card");
   card.setAttribute("aria-live", "polite");
-  const lines = shape("svg", "chart-lines", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
-  lines.append(shape("rect", "friends", { x: 6, y: 92, width: 328, height: 112, rx: 40 }));
-  stage.append(lines);
+  const inside = () => root.classList.contains("inside");
 
-  /** Open some words under the picture, and leave only the arrows they are about in full colour. */
+  /** Open some words under the picture, and leave only the lines they are about in full colour. */
   const show = (nodes, about) => {
     card.replaceChildren(...nodes);
     card.hidden = !about;
-    stage.classList.toggle("picked", Boolean(about));
+    const stage = root.querySelector(".chart-stage");
+    stage?.classList.toggle("picked", Boolean(about));
+    for (const node of root.querySelectorAll("[data-from]")) node.classList.toggle("on", Boolean(about?.(node.dataset)));
     if (about) card.scrollIntoView({ block: "nearest" });
-    for (const node of stage.querySelectorAll("[data-from]")) node.classList.toggle("on", Boolean(about?.(node.dataset)));
+  };
+  const pair = (a, b, between) => {
+    const who = el("p", "who");
+    who.append(nameOf(a), between, nameOf(b));
+    return who;
+  };
+  /** Who somebody is, and the way to its page, where everybody it knows is. */
+  const person = (id, about, more = []) => {
+    const page = button("chart-page", () => onOpen(id), t("chart.page"), icon("point-right"));
+    show([el("p", "who", nameOf(id)), el("p", "", id === PET ? t("chart.you") : words(profileOf(id).brief)), ...more, page], about);
+  };
+  const face = (id, cls, note, onTap) => {
+    const node = button(`chart-face ${cls}`, onTap, portrait(id), el("b", "", nameOf(id)));
+    if (note) node.append(el("small", "", note));
+    return node;
+  };
+  /** Words on a line, changed with the view. */
+  const chipOf = (cls, from, to, onTap) => {
+    const node = button(`chart-chip ${cls}`, onTap);
+    Object.assign(node.dataset, { from, to });
+    return node;
+  };
+  const write = (chip, text) => {
+    chip.textContent = text;
+    chip.setAttribute("aria-label", t("chart.arrow", { from: nameOf(chip.dataset.from), to: nameOf(chip.dataset.to), words: text }));
+    replay(chip, "pop");
   };
 
-  const chips = [];
-  for (const heart of circle.hearts.filter((h) => h.chip)) {
-    const from = circle.members.indexOf(heart.from);
-    const to = circle.members.indexOf(heart.to);
-    const { path, chip: at } = ARROWS[`${from}${to}`];
-    const stroke = arrow(path, `arrow by-${from}`);
-    const chip = place(el("button", `chart-chip by-${from}`), at);
-    chip.type = "button";
-    for (const node of [stroke, chip]) Object.assign(node.dataset, { from: heart.from, to: heart.to });
-    chip.addEventListener("click", () => {
-      const who = el("p", "who");
-      who.append(nameOf(heart.from), icon("arrow-right"), nameOf(heart.to));
-      const moments = circle.hearts.filter((h) => h.from === heart.from && h.to === heart.to);
-      show(
-        [who, ...moments.flatMap((h) => [h.when && el("p", "when", words(h.when)), root.classList.contains("inside") ? line("hides", h.hides) : line("shows", h.shows)].filter(Boolean))],
-        (d) => d.from === heart.from && d.to === heart.to,
-      );
-    });
-    lines.append(stroke);
-    chips.push({ chip, heart });
-  }
-
-  const people = circle.members.map((id, i) => {
-    const node = face(id, MEMBERS[i], `by-${i}`);
-    node.addEventListener("click", () => show([el("p", "who", nameOf(id)), el("p", "", id === PET ? t("chart.you") : local(profileOf(id).brief))], (d) => d.from === id));
-    return node;
-  });
-  for (const half of circle.half) {
-    const i = circle.members.indexOf(half.via);
-    const [[x1, y1], [x2, y2]] = [HALVES[i], MEMBERS[i]];
-    lines.append(shape("path", "tie", { d: `M${x1} ${y1 < y2 ? y1 + NAME : y1}L${x2} ${y2}` }));
-    const node = face(half.id, HALVES[i], "small", t("chart.half"));
-    node.addEventListener("click", () => {
-      // What it has noticed is somebody's secret: from outside it is only who it is.
-      const told = root.classList.contains("inside") ? [half.knows, half.misses] : [profileOf(half.id).brief];
-      show([el("p", "who", nameOf(half.id)), ...told.map((n) => el("p", "", words(n)))], (d) => d.from === half.via);
-    });
-    people.push(node);
-  }
-  const seer = face(circle.sees.id, SEES, "small", t("chart.sees"));
-  seer.addEventListener("click", () => show([el("p", "who", nameOf(circle.sees.id)), el("p", "", words(circle.sees.how))], () => true));
-  stage.append(place(el("span", "chart-friends", t("chart.friends")), [170, 93]), seer, ...people, ...chips.map((c) => c.chip));
-
-  const rumours = el("ul", "chart-rumours");
-  for (const rumour of circle.rumours) {
-    const row = el("li");
-    const wrong = el("b", "", t("chart.wrong"));
-    row.append(el("span", "", words(rumour)), wrong);
-    rumours.append(row);
-  }
-  const idea = el("p", "chart-idea", words(circle.idea));
-
-  const flip = el("div", "chart-flip");
-  const sides = [false, true].map((inside) => {
-    const button = el("button", "", t(inside ? "chart.inside" : "chart.outside"));
-    button.type = "button";
-    button.addEventListener("click", () => {
-      if (button.getAttribute("aria-pressed") === "true") return;
-      turn(inside);
-      onFlip?.(inside);
-    });
-    flip.append(button);
-    return button;
-  });
-  function turn(inside) {
-    root.classList.toggle("inside", inside);
-    sides.forEach((button, i) => button.setAttribute("aria-pressed", String(Boolean(i) === inside)));
-    for (const { chip, heart } of chips) {
-      const said = words(inside ? heart.chip.hides : heart.chip.shows);
-      chip.textContent = said;
-      chip.setAttribute("aria-label", t("chart.arrow", { from: nameOf(heart.from), to: nameOf(heart.to), words: said }));
-      replay(chip, "pop");
+  // ---------------------------------------------------------------- the three
+  function core() {
+    const { node, lines, put } = stageOf(CORE.h, "core");
+    lines.append(shape("rect", "friends", { x: 6, y: 12, width: 328, height: 112, rx: 40 }));
+    put(el("span", "chart-friends", t("chart.friends")), [170, 13]);
+    circle.members.forEach((id, i) => put(face(id, `by-${i}`, "", () => person(id, (d) => d.from === id)), CORE.members[i]));
+    for (const heart of circle.hearts.filter((h) => h.chip)) {
+      const [from, to] = [heart.from, heart.to].map((id) => circle.members.indexOf(id));
+      const { path, chip: at } = ARROWS[`${from}${to}`];
+      const stroke = arrow(path, `arrow by-${from}`);
+      Object.assign(stroke.dataset, { from: heart.from, to: heart.to });
+      lines.append(stroke);
+      const chip = put(chipOf(`by-${from}`, heart.from, heart.to, () => {
+        const moments = circle.hearts.filter((h) => h.from === heart.from && h.to === heart.to);
+        show(
+          [pair(heart.from, heart.to, icon("arrow-right")), ...moments.flatMap((h) => [h.when && el("p", "when", words(h.when)), inside() ? line("hides", h.hides) : line("shows", h.shows)].filter(Boolean))],
+          (d) => d.from === heart.from && d.to === heart.to,
+        );
+      }), at);
+      write(chip, words(inside() ? heart.chip.hides : heart.chip.shows));
     }
-    for (const wrong of rumours.querySelectorAll("b")) wrong.hidden = !inside;
-    idea.hidden = !inside;
+    return node;
+  }
+
+  // ---------------------------------------------------------------- the friends around them
+  function near() {
+    const { node, lines, put } = stageOf(NEAR.h, "near");
+    lines.append(shape("rect", "friends", { x: 118, y: 112, width: 196, height: 194, rx: 44 }));
+    put(el("span", "chart-friends", t("chart.layer.core")), [214, 113]);
+    const slot = new Map(circle.members.map((id, i) => [id, `m${i}`]));
+    for (const half of circle.half) slot.set(half.id, `h${circle.members.indexOf(half.via)}`);
+    slot.set(circle.sees.id, "s");
+    const knowers = [...circle.half, circle.sees];
+    for (const [a, b, aSees, bSees, kind] of BONDS) {
+      if (!slot.has(a) || !slot.has(b) || (circle.members.includes(a) && circle.members.includes(b))) continue;
+      const key = [slot.get(a), slot.get(b)].sort().join(" ");
+      const [p, q] = key.split(" ").map((one) => NEAR[one]);
+      const middle = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      const [bend, at] = BENDS[key] ?? [middle, middle];
+      const knower = knowers.find((k) => (k.id === a && k.via === b) || (k.id === b && k.via === a));
+      const stroke = shape("path", `tie${knower ? " knows" : ""}`, { d: `M${p.join(" ")}Q${bend.join(" ")} ${q.join(" ")}` });
+      Object.assign(stroke.dataset, { from: a, to: b });
+      lines.append(stroke);
+      const chip = put(chipOf(`tie${knower ? " knows" : ""}`, a, b, () => {
+        const told = inside() && knower
+          ? [knower.how ? el("p", "", words(knower.how)) : line("knows", knower.knows), ...(knower.misses ? [line("misses", knower.misses)] : [])]
+          : [says(a, aSees), says(b, bSees)];
+        // Whose knowledge it is comes first.
+        const [one, other] = knower?.id === b ? [b, a] : [a, b];
+        show([pair(one, other, el("span", "kind", words(kind))), ...told], (d) => d.from === a && d.to === b);
+      }), at);
+      write(chip, words(inside() && knower ? knower.chip : kind));
+    }
+    const about = (id) => (d) => d.from === id || d.to === id;
+    circle.members.forEach((id, i) => put(face(id, `small by-${i}`, "", () => person(id, about(id))), NEAR[`m${i}`]));
+    for (const half of circle.half) put(face(half.id, "small", t("chart.half"), () => person(half.id, about(half.id))), NEAR[slot.get(half.id)]);
+    put(face(circle.sees.id, "small", t("chart.sees"), () => person(circle.sees.id, about(circle.sees.id))), NEAR.s);
+    return node;
+  }
+
+  // ---------------------------------------------------------------- the rumour, from mouth to mouth
+  function far() {
+    const node = el("ol", "chart-far");
+    const seed = el("li", "seed");
+    const three = el("span", "three");
+    three.append(...circle.members.map((id) => portrait(id)));
+    const what = el("p");
+    what.append(el("small", "", t("chart.seed")), el("span", "", inside() ? words(circle.seed) : t("chart.seed.hidden")));
+    seed.append(three, what);
+    node.append(seed);
+    circle.rumours.forEach((rumour, i) => {
+      const row = el("li", i % 2 ? "told right" : "told");
+      const tale = el("div", "tale");
+      tale.append(el("p", "said", words(rumour.says)));
+      if (inside()) tale.append(el("b", "wrong", t("chart.wrong")), el("p", "how", words(rumour.how)));
+      row.append(face(rumour.by, "flat", "", () => person(rumour.by, () => true)), tale);
+      node.append(row);
+    });
+    return node;
+  }
+
+  const LAYERS = [{ key: "core", draw: core }, { key: "near", draw: near }, { key: "far", draw: far }];
+  const box = el("div", "chart-box");
+  const note = el("p", "chart-note");
+  const idea = el("p", "chart-idea", words(circle.idea));
+  const tabs = el("div", "chart-layers");
+  const layerTabs = LAYERS.map(({ key }, i) => button("", () => i !== place.layer && turn({ layer: i }), rings(i), el("span", "", t(`chart.layer.${key}`))));
+  tabs.append(...layerTabs);
+  const flip = el("div", "chart-flip");
+  const sides = [false, true].map((side) => button("", () => side !== place.inside && turn({ inside: side })));
+  flip.append(...sides);
+
+  function draw() {
+    const { key, draw: picture } = LAYERS[place.layer];
+    root.classList.toggle("inside", place.inside);
+    layerTabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === place.layer)));
+    sides.forEach((side, i) => {
+      side.textContent = t(`chart.${i ? "inside" : "outside"}${key === "core" ? "" : `.${key}`}`);
+      side.setAttribute("aria-pressed", String(Boolean(i) === place.inside));
+    });
+    note.textContent = t(`chart.note.${key}`);
+    idea.hidden = !(place.inside && key === "core");
+    box.replaceChildren(picture());
     show([], null);
   }
-
-  const box = el("div", "chart-box");
-  box.append(stage);
-  root.append(flip, box, card, idea, el("h4", "", t("chart.rumours")), rumours);
-  turn(false);
+  function turn(to) {
+    place = { ...place, ...to };
+    draw();
+    onTurn?.(LAYERS[place.layer].key, place.inside);
+  }
+  root.append(tabs, note, flip, box, card, idea);
+  draw();
   return root;
 }
 
 /**
- * Every circle's chart, one under the other. `me` is the player's pet, { name, form }; `onFlip(inside)` hears which
- * side the player has just turned to.
+ * Every circle's chart, one under the other. `onTurn(layer, inside)` hears where the player has just turned to,
+ * `onOpen(id)` is asked for somebody's page.
  */
-export function chartNode(me, onFlip) {
-  pet = me;
+export function chartNode(hooks) {
   const node = document.createDocumentFragment();
-  node.append(...CIRCLES.map((circle) => circleNode(circle, onFlip)));
+  node.append(...CIRCLES.map((circle) => circleNode(circle, hooks)));
   return node;
 }
