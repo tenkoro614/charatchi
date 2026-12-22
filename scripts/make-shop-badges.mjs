@@ -463,5 +463,21 @@ D["sorry-sayer"] = () =>
     + fillInk("M48 20q4.6-5.4 8 -1.4q3 4 -8 11.4q-11-7.4-8-11.4q3.4-4 8 1.4Z", C.pink, 2.4) // a small heart over its head
     + shine("M22 36q3-8 10-11", 2.6);
 
+// 32 何でも はさむ 係 — puts anything in bread (Takoyaki: round, so it rolled straight out)
+D["filling-chooser"] = () =>
+  plate(scallop(48, 48, 38, 14, 1.1), C.terra) + face(circle(48, 48, 31), C.peachL, 2.2)
+    + fillInk(rrect(22, 36, 52, 20, 10), C.tanD, 2.8)
+    + fillInk("M24 46Q24 32 48 31Q72 32 72 46Q48 54 24 46Z", "#b8763a", 2.6)
+    + line("M30 43q4-6 8 0t8 0t8 0t8 0", 2.2, C.yellow) + line("M34 37q4-4 8 0t8 0t8 0", 2, C.yellow)
+    + line("M45 33l3 4M51 32l2 4", 2.6, C.red)
+    + fillInk(rrect(20, 47, 56, 20, 10), C.tan, 2.8) + eyes(42, 54, 56, 1.8) + line("M45.6 60q2.4 2 4.8 0", 1.8) + cheeks(37.5, 58.5, 60)
+    + shine("M26 52h12", 2.6);
+
+// 33 トング カチカチ 係 — clicks the tongs, and nobody knows why (Taco: picked up a bread and fell apart itself)
+D["tong-clicker"] = () =>
+  plate(gear(48, 48, 40, 35, 14), C.mint) + face(circle(48, 48, 29.5), C.mintL, 2.2)
+    + `<g transform="rotate(38 48 48)">${fillInk(rrect(38, 27, 6.5, 43, 3), "#cdd5e0", 2.6)}${fillInk(rrect(51.5, 27, 6.5, 43, 3), "#cdd5e0", 2.6)}${fillInk(rrect(35.5, 22, 10, 12, 4), "#aab4c2", 2.6)}${fillInk(rrect(50.5, 22, 10, 12, 4), "#aab4c2", 2.6)}${fillInk(circle(48, 70, 6), C.gold, 2.6)}</g>`
+    + line("M62 23l4-5M69 30l6-3M57 19l1-6", 2.6, C.red) + sparkle(31, 34, 4.4) + shine("M24 40q3-9 10-13", 2.6);
+
 for (const [id, draw] of Object.entries(D)) fs.writeFileSync(path.join(OUT, `${id}.svg`), svg(draw()));
 console.log("wrote", Object.keys(D).length, "badges to", OUT);

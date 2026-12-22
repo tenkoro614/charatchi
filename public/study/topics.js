@@ -590,6 +590,64 @@ export const TOPICS = Object.freeze([
       ),
     ],
   },
+  // Every fact below was checked before it was written: the Exploratorium and BBC Science Focus on yeast and gluten;
+  // Yale's teachers' unit and BCcampus "Understanding Ingredients" on baking powder and beaten egg; Wikipedia "Quick
+  // bread" (a North American name); the dictionaries on pan/pão; the Government of Japan's "Highlighting Japan"
+  // (August 2025), nippon.com and Japan Travel on anpan (1874) and curry bread (1927). Where the name of melon bread
+  // comes from is not settled, so the lesson says "is said to". No date is given for noodle bread: none was found.
+  {
+    id: "bread-or-cake",
+    title: N("パンって、そもそも 何？", "What Is Bread, Anyway?"),
+    summary: N("ケーキとの ちがいは「ふくらみ方」。あんパンや カレーパンが 生まれた 話も。", "The difference from cake is how it rises. Plus: how bean buns and curry bread were born."),
+    subject: N("食べ物の 科学と 歴史", "Food: science and history"),
+    released: "2026-12-22",
+    teacher: "chef",
+    lesson: "bread-or-cake",
+    about: "what bread is and how it is not a cake, taught by Chef Mochi, whose restaurant serves only toast in 14 steps (the question comes from the day Croissant Mochi was told in an American supermarket that banana bread is bread, and then met noodle bread in Japan): bread rises because yeast, a living thing too small to see, lets out gas and the stretchy dough keeps it in; cake rises on beaten egg or baking powder, and so does banana bread, which in America is called a 'quick bread' because there is no waiting; the Japanese word for bread, pan, came from Portuguese about 500 years ago and is a different word from the English one; anpan, bread with sweet bean paste inside, was born in 1874 and is said to be the start of Japan's breads with a filling baked in; curry bread went on sale in Tokyo in 1927, and melon bread is said to be named for how it looks, with no melon in it. Chef ends by finishing its toast: that was step 14",
+    passAt: 4,
+    reactions: [
+      R(1.5, "excited", "コックもちの 授業だ！", "Chef Mochi's class!"),
+      R(6.5, "curious", "小さい 子が いっぱい いる", "There are lots of little ones in there"),
+      R(8.6, "surprised", "ふくらんで きた！ ぼくみたい！", "It's puffing up! Like me!"),
+      R(14, "surprised", "バナナブレッド、そっちなの！？", "Banana bread goes over THERE!?"),
+      R(20.4, "excited", "パンが 船で 来た！", "Bread came by ship!"),
+      R(26.6, "happy", "あんこ！ 仲間の においが する", "Bean paste! It smells like family"),
+      R(33, "curious", "メロン、どこ… どこ…", "Where's the melon... where..."),
+      R(38, "proud", "14番目の 工程、見たぞ", "I saw step 14"),
+    ],
+    exam: [
+      Q(
+        N("パンの 生地を ふくらませる、小さな 生き物は？", "What tiny living thing makes bread dough rise?"),
+        [N("イースト", "Yeast"), N("アリ", "Ants"), N("プランクトン", "Plankton")],
+        0,
+        N("イーストが 出す ガスを、のびる 生地が とじこめて ふくらむよ。", "Yeast lets out gas, and the stretchy dough keeps it in."),
+      ),
+      Q(
+        N("アメリカの「クイック ブレッド」は、なぜ「クイック（早い）」？", "Why is America's \"quick bread\" quick?"),
+        [N("走りながら 食べるから", "You eat it while running"), N("トースターが 速いから", "The toaster is fast"), N("ふくらし粉なので、ふくらむのを 待たなくて いいから", "Baking powder means no waiting for it to rise")],
+        2,
+        N("バナナブレッドも その なかま。ふくらみ方は ケーキと 同じ だよ。", "Banana bread is one of them. It rises the way a cake does."),
+      ),
+      Q(
+        N("日本語の「パン」は、どこの 国の 言葉から 来た？", "Which language did the Japanese word \"pan\" come from?"),
+        [N("英語", "English"), N("ポルトガル語", "Portuguese"), N("中国語", "Chinese")],
+        1,
+        N("500年ほど 前、船で 来た ポルトガルの 人が 伝えたよ。", "Portuguese ships brought it to Japan about 500 years ago."),
+      ),
+      Q(
+        N("1874年に 生まれた、中に あまい ものが 入った パンは？", "Which bread with something sweet inside was born in 1874?"),
+        [N("メロンパン", "Melon bread"), N("あんパン", "Anpan"), N("食パン", "A plain loaf")],
+        1,
+        N("中に 具を 入れて 焼く 日本の パンの 始まりと いわれて いるよ。", "It is said to have started Japan's breads with a filling baked inside."),
+      ),
+      Q(
+        N("メロンパンの 名前は、何から ついたと いわれて いる？", "What is melon bread said to be named after?"),
+        [N("見た目", "How it looks"), N("ねだん", "What it costs"), N("作った 人の 名前", "The name of its maker")],
+        0,
+        N("メロンに 見えるから、と いわれて いるよ。ほかの 説も ある。メロンは 入って いない ことが 多い。", "Because it looks like a melon, they say, though there are other stories. Most have no melon in them."),
+      ),
+    ],
+  },
 ]);
 
 export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));

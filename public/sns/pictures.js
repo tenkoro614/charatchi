@@ -949,6 +949,108 @@ export const PICTURES = {
     g.mochi("pretzel", "idle", 84, 520, 200);
     g.chip(t("一言では 言えません", "Not in one word"), 333, 420, { size: 22, fill: "#ffe14d", align: "center" });
   },
+
+  // ------------------------------------------------------------------ 2026-12-22, the scene "what-is-bread"
+  "owl-bread-label": (g, t) => {
+    g.sky("#2f2d5c", "#4a4480");
+    // shelves of books in the dark
+    for (let row = 0; row < 3; row++) {
+      for (let i = 0; i < 16; i++) g.rr(8 + i * 34, 34 + row * 104 + rnd(row * 20 + i) * 14, 27, 80, 4, ["#6a62a8", "#7d6cb0", "#58548f", "#8f7ab8"][(i + row) % 4], "rgba(30,24,60,0.5)", 2.5);
+      g.rr(-10, 116 + row * 104, 560, 11, 0, "#3b3768", null, 0);
+    }
+    for (let i = 0; i < 7; i++) g.oval(470, 230, 70 + i * 44, 60 + i * 36, "rgba(255,224,138,0.06)", null, 0); // lamplight
+    // the lamp and the desk
+    g.line(470, 330, 470, 196, INK, 8);
+    dome(g, 470, 206, 54, 44, "#7cc58f");
+    g.oval(470, 208, 16, 9, "#fff3c4", INK, 3);
+    ground(g, 392, "#5a4a7c");
+    g.rr(-10, 326, 560, 38, 0, "#b98a5e", INK, 5);
+    // the bag of bread: shut
+    g.rr(330, 226, 108, 102, 16, "#d99a55", INK, 4);
+    for (let i = 0; i < 4; i++) g.rr(337 + i * 25, 236, 20, 84, 6, "#fbe7bd", null, 0);
+    g.rr(326, 222, 116, 108, 18, "rgba(200,228,255,0.35)", INK, 3.5);
+    g.rr(350, 262, 68, 34, 8, "#ff5a6e", INK, 3);
+    g.text(t("パン", "BREAD"), 384, 280, 19, { fill: "#fff", max: 58 });
+    g.mochi("owl", "hurt", 170, 346, 230);
+    // the label: over the desk, down, and along the floor
+    g.path([[176, 336], [306, 336], [306, 430], [520, 446], [520, 534], [176, 520]]);
+    g.paint(PAPER, INK, 4);
+    for (let i = 0; i < 6; i++) g.line(192, 352 + i * 14, 214 + rnd(i) * 74, 352 + i * 14, "#a8988c", 3.5);
+    for (let i = 0; i < 5; i++) g.line(192, 440 + i * 14, 250 + rnd(i + 8) * 60, 441 + i * 14, "#a8988c", 3.5);
+    g.text(t("原材料 1〜41", "1 to 41"), 410, 468, 22, { max: 190 });
+    g.text(t("おいしく めしあがれ", "please enjoy"), 412, 502, 14, { max: 190, weight: 700 });
+    g.oval(478, 512, 22, 9, "rgba(127,196,240,0.6)", null, 0); // it cried
+    // the glass it reads with
+    g.line(262, 330, 292, 366, INK, 12);
+    g.oval(240, 304, 33, 33, "rgba(255,255,255,0.4)", INK, 6);
+    digital(g, 82, 480, "23:00", 32);
+  },
+
+  "flamingo-melon-bread": (g, t) => {
+    spot(g, "bakery", 0.5);
+    g.flash(0.35, "#fff1da");
+    g.rr(-10, 340, 560, 220, 0, "#e0b183", INK, 5);
+    g.mochi("flamingo", "idle", 128, 366, 268);
+    // one melon bread, from above, in 8 pieces, every one of them searched
+    g.oval(372, 442, 128, 92, PAPER, INK, 4);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + TAU / 16;
+      const c = g.c;
+      const px = 372 + Math.cos(a) * 16, py = 442 + Math.sin(a) * 12;
+      c.beginPath();
+      c.moveTo(px, py);
+      c.ellipse(px, py, 92, 66, 0, a - TAU / 16, a + TAU / 16);
+      c.closePath();
+      g.paint("#f6e39a", INK, 4);
+      const x = px + Math.cos(a) * 62, y = py + Math.sin(a) * 45;
+      for (const d of [-1, 1]) g.line(x - 11, y - d * 9, x + 11, y + d * 9, "#e2533d", 5);
+    }
+    // what it found
+    board(g, 380, 186, t("メロン：0こ", "MELONS: 0"), { size: 40, rot: 0.04 });
+    g.rr(346, 136, 70, 20, 6, "#aab4c2", INK, 3.5);
+    // the bag, and what it says at the very bottom
+    g.at(112, 456, { rot: -0.08 }, () => {
+      g.rr(-92, -66, 184, 128, 14, "#dff3dc", INK, 4);
+      g.text(t("メロンパン", "MELON BREAD"), 0, -36, 27, { max: 168 });
+      g.oval(0, 4, 24, 19, "#a9dfa0", INK, 3);
+      g.text(t("メロンは 入って いません", "contains no melon"), 0, 44, 14.5, { max: 172, weight: 700 });
+    });
+  },
+
+  "croissant-new-me": (g, t) => {
+    g.fill("#fff1da");
+    for (let i = 0; i < 9; i++) g.rr(i * 64, 0, 30, S, 0, "#f6dfb8", null, 0);
+    // its neighbours on the shelf: two ordinary noodle breads
+    const bread = (x, y) => g.at(x, y, {}, () => {
+      g.rr(-84, -52, 168, 46, 23, "#c98540", INK, 4);
+      g.oval(0, -40, 70, 24, "#b8763a", INK, 4);
+      for (let i = 0; i < 6; i++) { g.c.beginPath(); g.c.arc(-48 + i * 19, -44 + (i % 2) * 6, 9, Math.PI, 0); g.paint(null, "#e6ab62", 4); }
+      g.rr(-88, -26, 176, 50, 25, "#e2a458", INK, 4);
+    });
+    g.rr(-10, 428, 560, 30, 0, "#c98b5a", INK, 5);
+    g.rr(-10, 458, 560, 100, 0, "#e9c79c", null, 0);
+    bread(64, 402);
+    bread(478, 402);
+    g.mochi("croissant", "idle", 270, 436, 350);
+    // …and what is new about it
+    g.oval(270, 366, 104, 28, "#b8763a", INK, 5);
+    for (let i = 0; i < 9; i++) {
+      const c = g.c;
+      const x = 184 + i * 20, y = 356 + rnd(i) * 18;
+      c.beginPath();
+      c.moveTo(x - 12, y);
+      c.bezierCurveTo(x - 4, y - 14, x + 8, y + 14, x + 18, y - 4);
+      g.paint(null, i % 2 ? "#e6ab62" : "#d28f45", 5);
+    }
+    for (let i = 0; i < 4; i++) g.line(258 + i * 8, 340 + (i % 2) * 5, 264 + i * 8, 356, "#ff4b5e", 5);
+    for (let i = 0; i < 8; i++) g.oval(196 + rnd(i + 3) * 150, 356 + rnd(i + 9) * 18, 3.5, 3, "#5f9e4c", null, 0);
+    // the card it has not noticed
+    g.at(392, 488, { rot: 0.05 }, () => {
+      g.rr(-112, -34, 224, 68, 10, "#ffe14d", INK, 4);
+      g.text(t("17時から 半額", "HALF PRICE from 17:00"), 0, 2, 27, { max: 204, fill: "#e2533d" });
+    });
+    for (const [x, y, r] of [[70, 90, 20], [116, 220, 13], [48, 300, 11], [466, 84, 17], [420, 196, 12], [492, 262, 20]]) twinkle(g, x, y, r, "#fff", INK);
+  },
 };
 
 // ------------------------------------------------------------------ drawing one

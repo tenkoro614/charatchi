@@ -44,9 +44,9 @@ test("the picker narrows by a word and gives full settings on request", () => {
 });
 
 test("a role makes a character rest, a walk-on does not", () => {
-  // takoyaki-sore: Takoyaki hosts. donut-kinkyu: Cactus flies through the hole and is not marked as having had a role.
+  // takoyaki-sore: Takoyaki hosts; what-is-bread: Takoyaki is the baker. donut-kinkyu: Cactus flies through the hole and is not marked as having had a role.
   const rows = Object.fromEntries(run().split("\n").filter((line) => CAST_IDS.includes(line.split(/\s+/)[0])).map((line) => [line.split(/\s+/)[0], line.split(/\s+/)]));
-  assert.equal(rows.takoyaki[1], "1", "one role");
+  assert.ok(Number(rows.takoyaki[1]) >= 2, "a role in each of the two");
   assert.ok(Number(rows.cactus[2]) >= 1 && rows.cactus[1] === "0", "Cactus has walked on and never had a role");
   assert.match(rows.rocket[3], /^\d{4}-\d{2}-\d{2}$/, "a role has a date");
 });

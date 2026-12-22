@@ -22,7 +22,7 @@
 //              confession, a sales pitch, terms and conditions, a postcard, a repainted sign, a review that dozes
 //              off, an apology, a list of tries, a countdown, a signal to all ships, a night log, a fortune slip,
 //              an instruction manual, a property listing, a bus announcement, a menu, an interview, a live stream,
-//              a timetable, a point-and-call check, a forecast, a bill, a score sheet, a newspaper column, a flavour card): a new item takes a form
+//              a timetable, a point-and-call check, a forecast, a bill, a score sheet, a newspaper column, a flavour card, a stand-up routine, a week day by day): a new item takes a form
 //              nobody has used. It holds every concrete fact that the item's reviews and feel lines rely on
 //   price      in はなまる, 2…8
 //   days       how long the delivery takes: 1, 2 or 3 days
@@ -50,6 +50,7 @@ const RELEASED = "2026-12-12";
 const FIELD_DAY = "2026-12-18"; // the day of the scene "somewhere-field"
 const TRAIN_DAY = "2026-12-20"; // the day of the scene "train-watching"
 const FACE_DAY = "2026-12-21"; // the day of the scene "face-manju"
+const BREAD_DAY = "2026-12-22"; // the day of the scene "what-is-bread"
 
 export const CATEGORIES = Object.freeze(["sky", "night", "creature", "water", "fun"]);
 
@@ -784,6 +785,54 @@ export const ITEMS = Object.freeze([
       V("snowman", 4, "コーンに 顔を かいたら、もったいなくて 売れなく なった。去年の 3こは 顔なし。夏に 試すね。", "I drew a face on a cone and could not bear to sell it. Last year's 3 had no faces. I'll try this in summer."),
       V("sushi", 4, "顔が あると お値段は 時価 です。謝る 必要は ありません。…ごめんなさい。", "With a face, the price is market price. No apology is necessary. ...I am sorry."),
       V("cactus", 3, "ぼくにも 言って くれる？ 「ごめんね、ハグ する」って。…じょうだんだよ。（半分）", "Will you say it to me? 'Sorry, I'm going to hug you.' ...I'm joking. (Half joking.)"),
+    ],
+  },
+  // ------------------------------------------------------------------ the scene "what-is-bread": the baker who
+  // puts anything in bread, and the ones who click the tongs
+  {
+    id: "filling-chooser",
+    category: "fun",
+    name: N("何でも はさむ 係", "Filling Chooser"),
+    maker: "takoyaki",
+    blurb: N("どうも！ 何でも パンに はさむ 係、やって みてん。焼きそば、うまい！ コロッケ、うまい！ ほな、自分は どうや？ ソーレ！ …丸いから 転がって 出て もうた。客席、しーん。パンだけ、ふわっと してた。", "Evening all! I tried being the one who puts things in bread. Noodles: great! Croquette: great! So how about ME? Here we go! ...I'm round. I rolled straight out. Dead silence. Only the bread stayed soft on me."),
+    price: 4,
+    mood: 22,
+    days: 2,
+    released: BREAD_DAY,
+    until: null,
+    icon: "shop/filling-chooser",
+    feel: [
+      N("何でも はさむ 係の バッジを つけたら、見る もの 全部が パンの 具に 見えて きた。", "With the filling chooser's badge on, everything I look at has started to look like a filling."),
+      N("次は 何を はさもう。考えて いるだけで、にやにや して しまう。", "What shall I put in next? Just thinking about it makes me grin."),
+      N("丸い ものは 転がって 出る。先に 教えて もらえて よかった。", "Round things roll out. I'm glad somebody told me first."),
+    ],
+    reviews: [
+      V("sushi", 4, "パンに はさまれる 気は ありません。ごはん 一筋 です。…屋台の 方の 話は、おもしろかった。", "I have no intention of going in bread. I am loyal to rice. ...The one from the stall tells it well, though."),
+      V("peacock", 5, "鏡を はさんで みたの。パンを 開ける たびに、すてきな わたし。3こ 買ったわ。", "I put a mirror in mine. Every time I open the bread: lovely me. I bought three."),
+      V("painter", 4, "7色の 具を 全部 はさんだら、茶色に なった。焼きそばの 色だ！ 大成功！", "I put in fillings of all seven colours and it went brown. The colour of fried noodles! A triumph!"),
+    ],
+  },
+  {
+    id: "tong-clicker",
+    category: "fun",
+    name: N("トング カチカチ 係", "Tong Clicker"),
+    maker: "taco",
+    blurb: N("月曜：トングを 1回 カチ。火曜：カチカチカチ！ 火曜日が すべて。水曜：パンを つかんだら、つられて ぼくが くずれた。木曜：パンは つかまず、カチだけ に した。金曜：だれも こまって いない。係に なった。", "Mon: one click of the tongs. Tue: click click CLICK! Tuesday is everything. Wed: picked up a bread, and I was the one who fell apart. Thu: no bread, only clicking. Fri: nobody minded. I have been given the job."),
+    price: 3,
+    mood: 18,
+    days: 1,
+    released: BREAD_DAY,
+    until: null,
+    icon: "shop/tong-clicker",
+    feel: [
+      N("トング カチカチ 係の バッジを つけたら、手が 勝手に カチカチ しはじめた。", "With the tong clicker's badge on, my hands started clicking on their own."),
+      N("理由は ない。でも、カチカチ すると 心が はずむ。", "There is no reason for it. But every click makes my heart bounce."),
+      N("だれも 理由を 知らない 仕事の 係に なれた。すごく ほこらしい。", "I have the job that nobody knows the reason for. I'm so proud."),
+    ],
+    reviews: [
+      V("chef", 4, "わたしの ピンセットは 鳴らない。…1回だけ、カチと 言わせて みたい。ないしょだ。", "My tweezers make no sound. ...Just once, I would like them to click. Tell nobody."),
+      V("penguin", 5, "2回 鳴らすのが 正式 です。月曜の 1回は 略式と みとめます。", "Two clicks is the formal number. I accept Monday's single click as semi-formal."),
+      V("mushroom", 4, "夜中に 森で カチと 鳴らした。となりの キノコが 1本 ふえていた。", "I clicked once in the forest at night. There was one more mushroom beside me."),
     ],
   },
 ].map((item) => Object.freeze(item)));

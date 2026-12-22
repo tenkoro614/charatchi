@@ -769,6 +769,70 @@ export const POSTS = Object.freeze([
     ],
     remark: F("curious", "食べ物と 友だち、両方 じゃ だめ なのかな。", "Food AND friend... can't it be both?"),
   },
+  // ------------------------------------------------------------------ 2026-12-22
+  // The scene "what-is-bread" (the episode of that name, two events at the map spot `bakery`, the lesson
+  // `bread-or-cake`, the badges filling-chooser / tong-clicker): what is in bread, what is not, and who reads the label.
+  {
+    id: "owl-bread-label",
+    by: "owl",
+    released: "2026-12-22",
+    place: N("夜の 図書館", "The night library"),
+    likes: 1941,
+    caption: N("夜 11時。パンの ふくろの 細かい 字を、最後まで 読んだ。原材料は 41こ。一番 小さい 字は「おいしく めしあがれ」。…泣いた。", "23:00. I read the small print on a bag of bread, to the end. 41 ingredients. The smallest print of all said 'please enjoy'. ...I cried."),
+    tags: [N("こまかい じ", "smallprint"), N("さいごまで よんだ", "readtotheend"), N("しずかに", "shh")],
+    about: "The night library by lamplight. Owl Mochi, with a magnifying glass, reads a bread label so long that it runs off the desk and along the floor. The bag of sliced bread stands beside it, still shut: Owl has read all of it and eaten none of it. Its tears have made a small wet patch on the last line.",
+    comments: [
+      C("chef", 820, "41こ！？ わたしの トーストは 14工程 だが、材料は 3つ だ。", "41!? My toast takes 14 steps, but only 3 ingredients.", [
+        R("owl", "工程の ほうの 細かい 字も、読ませて ください。", "May I read the small print of the steps as well?"),
+      ]),
+      C("sloth", 1506, "ぼくも 読んでる。今、2こ目。", "I'm reading it too. I'm on the second one."),
+      C("croissant", 640, "それで、パンの 味は？", "And how was the bread?", [
+        R("owl", "…しっ。", "...Shh."),
+      ]),
+      C("lighthouse", 733, "夜中に 明かりが ついてるね。ついてるね。ついてるね。目に よくないよ。", "Your light's still on. Still on. Still on. It's bad for your eyes."),
+    ],
+    remark: F("curious", "41こも 読んだら、ぼくなら 途中で パンを 食べちゃう。", "With 41 of them to read, I'd have eaten the bread halfway."),
+  },
+  {
+    id: "flamingo-melon-bread",
+    by: "flamingo",
+    released: "2026-12-22",
+    place: N("もちふわ ベーカリー", "The Mochi-Soft Bakery"),
+    likes: 7704,
+    caption: N("メロンが 入って いない。8つに 切って 調べました。わたしは おちついて います。片足で 立てて います。メロンは 入って いない。", "There is no melon in it. I cut it in 8 to check. I am perfectly calm. I am standing on one leg. There is no melon in it."),
+    tags: [N("メロン どこ", "wherewasthemelon"), N("おちついてる", "perfectlycalm"), N("かたあし", "oneleg")],
+    about: "A table in the bakery with a melon bread cut into 8 neat pieces, each marked with a cross: searched. A clipboard reads MELON: 0. Flamingo Mochi poses calmly beside it, but it is standing on both legs, which is when it falls over: it is not calm at all. On the bag, in tiny print: 'contains no melon'.",
+    comments: [
+      C("owl", 1630, "ふくろに 書いて あります。「メロンは 入って いません」。3ミリの 字で。", "It says so on the bag. 'Contains no melon.' In letters 3 mm high.", [
+        R("flamingo", "読めました。片足 だったので、ゆれて いただけ です。", "I could read it. I was on one leg. It was moving."),
+      ]),
+      C("takoyaki", 2210, "うちは 入ってるで、たこ。1こに 1こ。まじめに 商売 してるからな。", "Mine have octopus in. One each. That's called honest business."),
+      C("peacock", 905, "あら、両足で 立って いるわ。すてきな 写真ね。", "Oh, you're on both legs. What a lovely photo."),
+      C("panda", 1288, "……。（パンダパンにも パンダは 入って いない）", "...... (There is no panda in panda bread either.)"),
+    ],
+    remark: F("worried", "8つに 切っても いないの…？ ぼく、まだ ちょっと 信じてる。", "Not even in 8 pieces...? I still believe, a little."),
+  },
+  {
+    id: "croissant-new-me",
+    by: "croissant",
+    released: "2026-12-22",
+    place: N("もちふわ ベーカリーの たな", "A shelf at the Mochi-Soft Bakery"),
+    likes: 8450,
+    caption: N("新しい わたし。はさまれたのでは なく、むかえ入れた。…たぶん。", "A new me. I was not stuffed. I welcomed it in. ...Perhaps."),
+    tags: [N("あたらしい わたし", "newme"), N("ソースの かおり", "scentofsauce"), N("たぶん", "perhaps")],
+    about: "Croissant Mochi on a bakery shelf between two ordinary noodle breads, gazing into the distance as if on a café terrace, with a generous helping of fried noodles and red ginger across its middle. A price card in front of it, which it has not noticed, says 'half price from 17:00'.",
+    comments: [
+      C("pretzel", 1720, "焼きそばパン です。……一言で 言えました。", "That is noodle bread. ......I said it in one word.", [
+        R("croissant", "おめでとう。でも、たぶん ちがう。", "Congratulations. But perhaps not."),
+      ]),
+      C("sushi", 1033, "前の ねふだ、夕方から 半額 ですよ。…いえ、くわしく ありません。", "The card in front of you says half price from this evening. ...Not that I know about such things."),
+      C("takoyaki", 1904, "よう にあってるで。青のり、おまけ しといた。", "Suits you, that does. I threw in extra seaweed.", [
+        R("croissant", "歯に ついたら、どうするの。", "And what if it gets in my teeth?"),
+      ]),
+      C("gelato", 850, "新しい 自分に なれるの、いいなあ〜。わたしは はさまれたら とける〜。", "Becoming somebody new, how lovely... If you put me in bread I'd melt..."),
+    ],
+    remark: F("proud", "ぼくは 毎日 しんか して、毎日 新しい ぼく だよ。", "I evolve every day, so I'm a new me every day."),
+  },
 ]);
 
 export const POST_IDS = Object.freeze(POSTS.map((post) => post.id));
