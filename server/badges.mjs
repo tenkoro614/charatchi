@@ -9,11 +9,11 @@
 //     count     (state, facts) → a whole number, 0 or more. `facts` is what the game already worked out for this
 //               moment (server/sim.mjs badgeFacts): { played: { game: times }, diaryKeys: [the days whose diary can be
 //               read], plansToday: [today's plans, as the calendar shows them], boxes: [the shop's boxes waiting],
-//               now: the real time (ms) }
+//               now: the real time (ms), wish: what the pet asks for while its ごきげん is low, or null }
 //   }
 //
 // What each one counts:
-//   feed    1 while ごきげん is under the "low" line of the rules (a photo would cheer the pet up), else 0
+//   feed    1 while ごきげん is low and a photo is what the pet asks for (wish.mjs), else 0
 //   play    the games the player has never played
 //   watch   the videos of Mochi TV that have never started playing (state.opened, POST /api/watch/start: a video
 //           counts as seen for the number the moment it starts, though the memory of it comes only at its half)
@@ -25,13 +25,13 @@
 //           or it is kept, and is 0 again by bedtime
 //   shop    the boxes that have arrived and are waiting to be opened (shop.mjs)
 //   sns     the posts of もちグラム that came out since the app was last opened (sns.mjs)
-import { RULES, GAMES } from "./rules.mjs";
+import { GAMES } from "./rules.mjs";
 import { SHOW_IDS } from "../public/shows/feed.js";
 import { TOPIC_IDS } from "../public/study/topics.js";
 import { unreadPosts } from "./sns.mjs";
 
 export const BADGES = Object.freeze([
-  { app: "feed", awake: true, count: (state) => (state.pet.happiness < RULES.low ? 1 : 0) },
+  { app: "feed", awake: true, count: (state, { wish }) => (wish === "photo" ? 1 : 0) },
   { app: "play", awake: true, count: (state, { played }) => GAMES.filter((game) => !played[game]).length },
   { app: "watch", awake: true, count: (state) => SHOW_IDS.filter((id) => !state.watched?.[id] && !state.opened?.[id]).length },
   { app: "study", awake: true, count: (state) => TOPIC_IDS.filter((id) => !state.study?.[id]?.passed).length },

@@ -15,6 +15,7 @@ import { whatsNew } from "../public/news.js";
 import { topicOf, mark } from "../public/study/topics.js";
 import { badgeCounts } from "./badges.mjs";
 import { syncOrders, pruneOrders, homeShop } from "./shop.mjs";
+import { wishOf } from "./wish.mjs";
 import { syncTrips, pruneTrips, mapView, awayAt, awayUntil, unreadTrips } from "./map.mjs";
 import { FIRSTS, metOf } from "./firsts.mjs";
 import { snsView } from "./sns.mjs";
@@ -705,6 +706,7 @@ export function publicState(state, realNow, providers) {
     Object.values(state.days).some((d) => d.evolution && ["queued", "drawing"].includes(d.evolution.status));
   const plans = homePlans(state, now);
   const shop = homeShop(state, now);
+  const wish = status === "bored" && !away ? wishOf(state, now) : null;
   return {
     realNow,
     gameNow: now,
@@ -729,6 +731,7 @@ export function publicState(state, realNow, providers) {
       away,
       status,
       mood: baseMood(status),
+      wish, // what it asks for while its ごきげん is low (wish.mjs), else null
       // Pats lift the mood only so far in one hour; after that the page has the pet say it has had plenty.
       pattedEnough: pet.gains?.hour === Math.floor(now / HOUR) && pet.gains.pat >= RULES.pat.capPerHour,
       watchedEnough: pet.gains?.hour === Math.floor(now / HOUR) && (pet.gains.watch ?? 0) >= RULES.watch.capPerHour,
@@ -756,7 +759,7 @@ export function publicState(state, realNow, providers) {
     // The number each app's icon wears (badges.mjs).
     // The games this player has never played: their cards wear a red dot (public/app.js renderGameCards).
     unplayed: GAMES.filter((game) => !playedGames(state)[game]),
-    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes, trips: unreadTrips(state), now: realNow }, { asleep: status === "asleep" || away }),
+    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes, trips: unreadTrips(state), now: realNow, wish }, { asleep: status === "asleep" || away }),
     rules: {
       low: RULES.low,
       high: RULES.high,

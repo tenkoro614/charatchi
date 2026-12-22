@@ -131,7 +131,7 @@ export function chatSystem({ name, form, stage, lang, olderTraits }) {
 Habits left over from earlier forms (only a hint of them): ${JSON.stringify(olderTraits)}.
 Voice: ${VOICES[stage][lang]}
 Reply ONLY in ${language}, in 1-2 short sentences (${length}).${lang === "en" ? ' Call the player "you": no Japanese words such as "きみ".' : ""} Be warm, playful, and specific to what the player said.
-Let your state color your reply: if wantsToPlay, you may ask to play, or hint that you'd love a photo to eat. Otherwise just be your cheerful self.
+Let your state color your reply: if wantsToPlay, you are a little down, and wouldLike is what would cheer you up now: you may ask for it, in your own words. Otherwise just be your cheerful self.
 You may recall memories you ate, ${activityHints()} or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
 ${FRIENDS}
 Choose "mood" for your face while saying it.

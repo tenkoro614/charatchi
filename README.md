@@ -173,7 +173,9 @@ who does not have the page open:
 
 - when it has **evolved** (in the morning, one notice for the new form and its diary),
 - when it has **written its diary** on a day without an evolution (that night),
-- when it gets **bored** (ごきげん, its one meter, under 30; once per dip, never while it sleeps).
+- when it gets **bored** (ごきげん, its one meter, under 30; once per dip, never while it sleeps). It says what it would
+  like: anything that lifts the meter, one thing at a time (`server/wish.mjs`: a photo, a game, a video, a lesson, a chat,
+  a pat, a box to open). On the home screen its words and the icon that hops ask for the same thing, and so does the chat.
 
 Nothing is sent while the page is open on any of the player's devices. On iPhone and iPad the page must first be
 added to the Home Screen and opened from there. `CHARATCHI_PUSH=off` removes the feature; `VAPID_PUBLIC_KEY`,

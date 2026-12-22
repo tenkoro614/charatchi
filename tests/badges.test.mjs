@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { RULES, GAMES } from "../server/rules.mjs";
+import { GAMES } from "../server/rules.mjs";
 import { BADGES, badgeCounts } from "../server/badges.mjs";
 import { SHOW_IDS } from "../public/shows/feed.js";
 import { TOPIC_IDS } from "../public/study/topics.js";
@@ -23,10 +23,10 @@ test("every app tells its number through the same interface, and the page has a 
   assert.doesNotMatch(read("invite.js") + read("styles.css"), /ticket-badge/, "and so is the little ticket");
 });
 
-test("ごはん wears 1 only while ごきげん is under the low line", () => {
+test("しんか wears 1 only while a photo is what the pet asks for", () => {
   assert.equal(badgeCounts(save(), facts()).feed, 0);
-  assert.equal(badgeCounts(save({ pet: { happiness: RULES.low - 1 } }), facts()).feed, 1);
-  assert.equal(badgeCounts(save({ pet: { happiness: RULES.low } }), facts()).feed, 0);
+  assert.equal(badgeCounts(save({ pet: { happiness: 5 } }), facts({ wish: "photo" })).feed, 1);
+  assert.equal(badgeCounts(save({ pet: { happiness: 5 } }), facts({ wish: "play" })).feed, 0);
 });
 
 test("ゲーム, どうが and べんきょう count what has not been played, seen or passed", () => {
