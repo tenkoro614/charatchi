@@ -1,7 +1,8 @@
 // もちグラム (Mochigram): the photo app where the mochi of the world show off their sparkling lives
 // (public/sns/posts.js has every post, public/sns/pictures.js draws its picture). The sheet is one feed, newest
 // first: who posted and where, the picture, a heart, the caption and its hashtags, and the comments under it,
-// which is where the showing-off comes apart. The pet sits at the bottom and says how the post in view makes it feel.
+// which is where the showing-off comes apart. A face opens that mochi's page in みんな
+// (public/everyone.js). The pet sits at the bottom and says how the post in view makes it feel.
 // The server keeps only the day the app was last opened and the hearts given (server/sns.mjs).
 import { api } from "./api.js";
 import { t, pick, local, lang } from "./i18n.js";
@@ -9,6 +10,7 @@ import { CharacterView } from "./character.js";
 import { icon } from "./icons.js";
 import { el } from "./fx.js";
 import { MOCHI } from "./shows/feed.js";
+import { castLink } from "./everyone.js";
 import { ACCOUNTS, timeline, dayKey, commentCount } from "./sns/posts.js";
 import { paint, loadPictures } from "./sns/pictures.js";
 
@@ -44,6 +46,13 @@ function say(text, face = null, ms = 4200) {
   void node.offsetWidth;
   node.classList.add("pop");
   bubbleTimer = setTimeout(() => (node.hidden = true), ms);
+}
+
+/** Stop watching the feed: it is going away. */
+function leaveFeed() {
+  clearTimeout(remarkTimer);
+  painter?.disconnect();
+  reader?.disconnect();
 }
 
 /** The pet looks at a post (or at none): once one has been in view for a moment it says what it feels, once. */
@@ -109,7 +118,7 @@ function commentNode(comment, reply = false) {
     for (const one of comment.replies) replies.append(commentNode(one, true));
     says.append(replies);
   }
-  row.append(avatar(comment.by, "sns-avatar small"), says);
+  row.append(castLink(comment.by, avatar(comment.by, "sns-avatar small")), says);
   return row;
 }
 
@@ -150,7 +159,7 @@ function postNode(post, now) {
   const head = el("header", "sns-by");
   const who = el("div", "sns-who");
   who.append(el("b", "", nameOf(post.by)), el("small", "", [ACCOUNTS[post.by], post.place && local(post.place)].filter(Boolean).join(" ・ ")));
-  head.append(avatar(post.by, "sns-avatar"), who);
+  head.append(castLink(post.by, avatar(post.by, "sns-avatar")), who);
   if (fresh.has(post.id)) head.append(el("span", "sns-new", "NEW"));
 
   const frame = el("button", "sns-picture");
@@ -208,8 +217,7 @@ function postNode(post, now) {
 function render(posts, now) {
   const body = $("sns-body");
   const byId = new Map(posts.map((post) => [post.id, post]));
-  painter?.disconnect();
-  reader?.disconnect();
+  leaveFeed();
   painter = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -254,9 +262,7 @@ function close() {
   if (!open) return;
   open = false;
   clearTimeout(bubbleTimer);
-  clearTimeout(remarkTimer);
-  painter?.disconnect();
-  reader?.disconnect();
+  leaveFeed();
   if ($("sns-dialog").open) $("sns-dialog").close();
 }
 

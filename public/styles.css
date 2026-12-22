@@ -254,12 +254,8 @@ img { max-width: 100%; }
 .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cocoa); }
 
 /* Actions */
-/* The icons: three rows of four places. The first row has three icons, moved half a place along so that they
-   stand in the middle. */
+/* The icons: three full rows of four. */
 .actions { display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 12px 2px; margin: -8px 0 0; padding: 12px 0 4px; }
-#talk-btn { grid-column: 1; }
-#talk-btn, #feed-btn, #sns-btn { left: calc(50% + 1px); }
-#watch-btn { grid-column: 1; } /* …and the second row starts at the left */
 @media (max-height: 720px) { .actions { gap: 8px 2px; } .actions .action { --tile: 54px; gap: 4px; } .actions .action-icon { font-size: 1.8rem; border-radius: 18px; } }
 #shop-btn .action-icon { background: #ffe9f0; }
 #settings-btn .action-icon { background: #eef0f3; }
@@ -280,6 +276,7 @@ img { max-width: 100%; }
 #study-btn .action-icon { background: #fde6ec; }
 #sns-btn .action-icon { background: #ffe3f4; }
 #plans-btn .action-icon { background: #fff2cf; }
+#everyone-btn .action-icon { background: #e6f5dc; }
 /* よてい: a calendar page with today's number on it. */
 .cal-page { position: relative; display: grid; place-items: end center; width: 34px; height: 36px; border: 2.5px solid var(--cocoa); border-radius: 8px; background: #fff; overflow: hidden; }
 .cal-page i { position: absolute; inset: 0 0 auto 0; height: 10px; background: var(--pink); border-bottom: 2.5px solid var(--cocoa); }
@@ -1175,7 +1172,73 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .sns-comment.reply .sns-avatar { width: 24px; height: 24px; }
 .sns-more { align-self: flex-start; margin: 0 16px; padding: 4px 0; border: 0; background: none; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); text-decoration: underline; text-underline-offset: 3px; }
 .sns-end { margin: 4px 16px 12px; text-align: center; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); }
+/* The chart of who feels what (public/everyone/chart.js). Everything in it is placed and sized by the chart's width (cqw). */
+.chart { display: flex; flex-direction: column; gap: 10px; margin: 0 16px 12px; }
+.chart-flip { display: flex; border: 2.5px solid var(--cocoa); border-radius: 999px; overflow: hidden; background: var(--paper); }
+.chart-flip button { flex: 1; min-height: 36px; padding: 4px 8px; border: 0; background: transparent; font-size: 0.86rem; font-weight: 800; }
+.chart-flip button[aria-pressed="true"] { background: var(--cocoa); color: var(--paper); }
+.chart-box { align-self: center; width: 100%; max-width: 400px; container-type: inline-size; border: 2.5px solid var(--cocoa); border-radius: 20px; background: var(--paper); overflow: hidden; transition: background 0.3s; }
+.chart.inside .chart-box { background: var(--pink-soft); }
+.chart-stage { position: relative; width: 100%; aspect-ratio: 340 / 416; font-size: 3.5cqw; }
+.chart-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart-lines .friends { fill: var(--cream); stroke: var(--cocoa-faint); stroke-width: 2; stroke-dasharray: 5 5; }
+.chart-lines .tie { fill: none; stroke: var(--cocoa-soft); stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; }
+.chart-lines .arrow { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.2s; }
+.chart-lines .by-0 { stroke: #e58aa2; }
+.chart-lines .by-1 { stroke: #64a9d3; }
+.chart-lines .by-2 { stroke: #d99a2b; }
+.chart-face, .chart-chip, .chart-friends { position: absolute; transform: translate(-50%, -50%); }
+.chart-friends { padding: 0 0.8em; border-radius: 999px; background: var(--cream); font-size: 0.8em; font-weight: 800; color: var(--cocoa-soft); }
+.chart-face { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; line-height: 1.2; }
+.chart-face img { flex: none; max-width: none; width: 22cqw; height: 22cqw; object-fit: contain; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
+.chart-face.small img { width: 14cqw; height: 14cqw; border-width: 2px; }
+.chart-face.by-0 img { border-color: #e58aa2; }
+.chart-face.by-1 img { border-color: #64a9d3; }
+.chart-face.by-2 img { border-color: #d99a2b; }
+.chart-face b { font-size: 0.95em; white-space: nowrap; }
+.chart-face.small b { font-size: 0.78em; }
+.chart-face small { font-size: 0.74em; font-weight: 800; color: var(--cocoa-soft); white-space: nowrap; }
+.chart-chip { padding: 0.5em 0.6em; border: 2px solid; border-radius: 999px; background: var(--paper); font-size: 0.94em; font-weight: 800; line-height: 1.15; white-space: nowrap; transition: opacity 0.2s; }
+.chart-chip.by-0 { border-color: #e58aa2; }
+.chart-chip.by-1 { border-color: #64a9d3; }
+.chart-chip.by-2 { border-color: #d99a2b; }
+.chart-chip.pop { animation: chartPop 0.3s ease-out; }
+@keyframes chartPop { 0% { transform: translate(-50%, -50%) scale(0.5); } 60% { transform: translate(-50%, -50%) scale(1.1); } }
+.chart-stage.picked .chart-chip:not(.on), .chart-stage.picked .arrow:not(.on) { opacity: 0.25; }
+.chart-card { display: flex; flex-direction: column; gap: 6px; scroll-margin: 6px; padding: 10px 12px; border: 2.5px solid var(--cocoa-faint); border-radius: 16px; background: var(--paper); font-size: 0.86rem; line-height: 1.5; }
+.chart-card p { margin: 0; }
+.chart-card, .chart-rumours, .chart-idea { word-break: keep-all; overflow-wrap: anywhere; }
+.chart-card .who { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.chart-card .who .ic { width: 16px; height: 16px; }
+.chart-card .when { font-size: 0.76rem; font-weight: 800; color: var(--cocoa-soft); }
+.chart-card .line { display: flex; align-items: flex-start; gap: 8px; }
+.chart-card .line b { flex: none; min-width: 4.4em; padding: 1px 8px; border-radius: 999px; background: var(--cocoa-faint); font-size: 0.74rem; line-height: 1.7; text-align: center; }
+.chart-card .line.hides b { background: var(--pink-soft); }
+.chart-rumours { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chart-rumours li { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 14px; background: var(--cocoa-faint); font-size: 0.82rem; font-weight: 700; line-height: 1.4; }
+.chart-rumours li span { flex: 1; }
+.chart-rumours li b { flex: none; padding: 1px 8px; border: 2px solid var(--danger); border-radius: 8px; color: var(--danger); font-size: 0.74rem; transform: rotate(-6deg); }
+.chart.inside .chart-rumours li span { text-decoration: line-through; opacity: 0.6; }
+.chart h4 { margin: 4px 0 -4px; font-size: 0.82rem; color: var(--cocoa-soft); }
+.chart-idea { margin: 0; text-wrap: balance; text-align: center; font-size: 0.9rem; font-weight: 800; line-height: 1.5; }
+[data-motion="reduce"] .chart-chip.pop { animation: none; }
 .sns .study-pet { margin-top: 0; }
+/* みんな: everybody under the chart, one page each, and their faces in the other apps (public/everyone.js). */
+#everyone-dialog h2 { flex: 1; }
+#everyone-pet[hidden] { display: none; }
+.everyone-h { margin: 0 16px; font-size: 0.95rem; }
+.everyone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 6px; margin: 0 16px 12px; }
+.everyone-one { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; font-weight: 800; color: var(--cocoa); }
+.everyone-one img { width: 64px; height: 64px; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--cream); object-fit: contain; }
+.everyone-one span { font-size: 0.6rem; line-height: 1.25; text-align: center; }
+.everyone-page { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 16px 12px; text-align: center; }
+.everyone-page img { width: min(62%, 240px); aspect-ratio: 1; object-fit: contain; }
+.everyone-page h3 { margin: 0; font-size: 1.3rem; }
+.everyone-page p { margin: 0; line-height: 1.6; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+.everyone-page .everyone-catch { position: relative; order: -1; padding: 10px 18px; border: 2.5px solid var(--cocoa); border-radius: 18px; background: var(--paper); font-weight: 800; }
+.everyone-page .everyone-catch::after { content: ""; position: absolute; left: calc(50% - 7px); bottom: -8.5px; width: 12px; height: 12px; border: solid var(--cocoa); border-width: 0 2.5px 2.5px 0; background: var(--paper); transform: rotate(45deg); }
+.cast-link { position: relative; flex: none; display: block; align-self: start; padding: 0; border: 0; background: none; line-height: 0; }
+.cast-link::after { content: ""; position: absolute; inset: -6px; } /* a small face is still easy to hit */
 [data-motion="reduce"] .sns-picture.hearted .sns-burst, [data-motion="reduce"] .sns-like[aria-pressed="true"] .ic { animation: none; }
 [data-motion="reduce"] .sns-body { scroll-behavior: auto; }
 

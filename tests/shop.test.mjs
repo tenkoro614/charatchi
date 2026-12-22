@@ -348,7 +348,7 @@ test("old orders are forgotten when a day closes; badges are kept", () => {
 test("the page: the icons in their order, おもいで with its バッジ tab, and every word in both languages", () => {
   const html = read("index.html");
   const icons = [...html.split('id="actions"')[1].split("</nav>")[0].matchAll(/id="([a-z]+)-btn"/g)].map((m) => m[1]);
-  assert.deepEqual(icons, ["talk", "feed", "sns", "watch", "play", "map", "shop", "study", "plans", "diary", "settings"]);
+  assert.deepEqual(icons, ["talk", "feed", "sns", "plans", "watch", "play", "map", "shop", "study", "diary", "everyone", "settings"]);
   assert.match(html, /id="badge-shop"/);
   assert.match(html, /data-tab="things"/);
   assert.equal(dictionaries.ja["action.diary"], "おもいで");

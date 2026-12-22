@@ -13,6 +13,7 @@ import { icon } from "./icons.js";
 import { el, reducedMotion } from "./fx.js";
 import { W, H, createPen } from "./shows/stage.js";
 import { FEED, episodeOf, playlist, compact } from "./shows/feed.js";
+import { castLink } from "./everyone.js";
 import { isRecent, newFirst } from "./news.js";
 
 const $ = (id) => document.getElementById(id);
@@ -353,7 +354,10 @@ function commentRow(c, showId) {
   if (c.creator) head.append(el("span", "badge-tag", t("watch.creator")));
   if (c.mine) head.append(el("span", "badge-tag", t("watch.mine")));
   body.append(head, el("p", "", local(c.text)));
-  row.append(face, body);
+  // The video waits while the page of one of the cast is open, and goes on if it was playing.
+  let was = false;
+  const look = { opened: () => ((was = playing), pause()), closed: () => was && open && play() };
+  row.append(c.cast ? castLink(c.cast, face, look) : face, body);
   if (c.world) {
     const likes = el("span", "watch-comment-likes");
     likes.append(icon("heart"), el("small", "", compact(c.likes)));

@@ -16,6 +16,7 @@ import { SPOTS, CATEGORIES, AREAS, AREA_LABELS, spotOf, openOn } from "./map/spo
 import { WORLD, ROADS } from "./map/roads.js";
 import { MAP_RULES as M, routeOf, termsOf, paceOf, tripTimes, phaseOf, positionOf, ratingOf } from "./map/trip.js";
 import { MOCHI } from "./shows/feed.js";
+import { castLink } from "./everyone.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
@@ -774,7 +775,7 @@ function spotPage(spot) {
   nodes.push(hours);
   if (spot.friend) {
     const line = el("p", "map-friend");
-    line.append(face(spot.friend), el("span", "", t("map.friend", { name: nameOf(spot.friend) })));
+    line.append(castLink(spot.friend, face(spot.friend)), el("span", "", t("map.friend", { name: nameOf(spot.friend) })));
     nodes.push(line);
   }
 
@@ -786,7 +787,7 @@ function spotPage(spot) {
     me.append(petImage());
     list.append(review({ name: state().pet.name, face: me }, visit.stars ?? event.stars, local(event.feel), true));
   }
-  for (const one of spot.reviews) list.append(review({ name: nameOf(one.by), face: face(one.by) }, one.stars, local(one)));
+  for (const one of spot.reviews) list.append(review({ name: nameOf(one.by), face: castLink(one.by, face(one.by)) }, one.stars, local(one)));
   nodes.push(el("h3", "shop-h", t("map.reviews", { n: list.children.length })), list);
   return nodes;
 }
