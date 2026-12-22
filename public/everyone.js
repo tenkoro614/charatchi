@@ -12,7 +12,7 @@ import { MOCHI } from "./shows/feed.js";
 
 const $ = (id) => document.getElementById(id);
 
-let host = null; // { form(), here(), onOpen() } from app.js
+let host = null; // { name(), form(), here(), onOpen() } from app.js
 let pet = null; // the pet at the bottom of the sheet
 let open = false;
 let bubbleTimer = null;
@@ -70,12 +70,12 @@ async function showAll() {
     });
     grid.append(one);
   }
-  show([el("h3", "everyone-h", t("chart.title")), chartNode(flipped), el("h3", "everyone-h", t("everyone.all", { n: CAST_IDS.length })), grid], false);
+  show([el("h3", "everyone-h", t("chart.title")), chartNode({ name: host.name(), form: host.form() }, flipped), el("h3", "everyone-h", t("everyone.all", { n: CAST_IDS.length })), grid], false);
 }
 
 /** One character's page. */
 async function showOne(id) {
-  const { profileOf, circlesOf } = await import("./cast.js");
+  const { profileOf, circlesOf, PET } = await import("./cast.js");
   const who = profileOf(id);
   if (!open || !who) return;
   const page = el("article", "everyone-page");
@@ -89,7 +89,8 @@ async function showOne(id) {
   }
   show([page], true);
   $("everyone-back").focus({ preventScroll: true });
-  say(pick("everyone.pet.one"), "curious");
+  const friend = circlesOf(id).some((c) => c.members.includes(PET)); // it knows this one already
+  say(pick(friend ? "everyone.pet.friend" : "everyone.pet.one"), friend ? "happy" : "curious");
 }
 
 async function back() {

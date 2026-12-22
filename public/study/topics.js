@@ -412,7 +412,7 @@ export const TOPICS = Object.freeze([
     released: "2026-12-18",
     teacher: "pyramid",
     lesson: "fuzzy-memory",
-    about: "why childhood memories are fuzzy, told through a big field that Plain Mochi and Rocket Mochi went to as second graders and cannot find again: a memory is not a recording but is rebuilt every time it is recalled; each rebuild can change it as other people's words and other memories mix in, so two people can both be sure and still differ; a place feels bigger in memory because the child's own small body was the ruler; only what you paid attention to is kept (Mochi only followed Rocket, so the way is gone); the hippocampus, which stores places and events, is still growing in childhood, and almost nothing from before age 3 or 4 lasts; memories with strong feelings last best, so where it was fades but that it was fun stays",
+    about: "why childhood memories are fuzzy, told through a big field that Yomogi Mochi and Rocket Mochi went to as second graders and cannot find again: a memory is not a recording but is rebuilt every time it is recalled; each rebuild can change it as other people's words and other memories mix in, so two people can both be sure and still differ; a place feels bigger in memory because the child's own small body was the ruler; only what you paid attention to is kept (Mochi only followed Rocket, so the way is gone); the hippocampus, which stores places and events, is still growing in childhood, and almost nothing from before age 3 or 4 lasts; memories with strong feelings last best, so where it was fades but that it was fun stays",
     passAt: 4,
     reactions: [
       R(1.5, "excited", "きおくの 授業だ！", "A class about memory!"),

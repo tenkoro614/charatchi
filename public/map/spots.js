@@ -220,7 +220,7 @@ export const SPOTS = Object.freeze([
     hours: N("夕方の チャイムまで", "Until the evening chime"),
     reviews: [
       V("mochi", 4, "確かに 行った。しょうこは かんむり 1こ。調査は 続く。", "I was definitely there. Evidence: one crown. The investigation continues."),
-      V("rocket", 3, "川は ある。木は 1本。しろもちは 認めない。", "There IS a river. ONE tree. Mochi will not admit it."),
+      V("rocket", 3, "川は ある。木は 1本。よもぎもちは 認めない。", "There IS a river. ONE tree. Yomogi will not admit it."),
       V("mushroom", 5, "広々 ワンルーム、かべ なし。場所は ご案内 できません。", "A spacious single room, no walls. I am unable to show you where it is."),
     ],
     leave: [

@@ -1,7 +1,7 @@
 // The cast's settings (public/cast.js): everyone has one, each is unique and concrete, and bonds are told both ways.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROFILES, CAST_IDS, BONDS, CIRCLES, circlesOf, profileOf, castBrief } from "../public/cast.js";
+import { PROFILES, CAST_IDS, BONDS, CIRCLES, PET, circlesOf, profileOf, castBrief } from "../public/cast.js";
 import { MOCHI } from "../public/shows/feed.js";
 import { FIGHTERS } from "../server/rules.mjs";
 import { CAST } from "../scripts/cast.mjs";
@@ -58,7 +58,7 @@ test("a circle is three or more who know each other, told in both languages: wha
   assert.equal(new Set(CIRCLES.map((c) => c.id)).size, CIRCLES.length);
   for (const c of CIRCLES) {
     assert.ok(c.members.length >= 3 && new Set(c.members).size === c.members.length, c.id);
-    for (const a of c.members) for (const b of c.members) if (a < b) assert.ok(bonded(a, b), `${c.id}: ${a} and ${b} have a bond`);
+    for (const a of c.members) for (const b of c.members) if (a < b && a !== PET && b !== PET) assert.ok(bonded(a, b), `${c.id}: ${a} and ${b} have a bond`);
     both(c.idea, `${c.id}.idea`);
     // Every member shows something to every other member, and keeps something else to itself.
     for (const a of c.members) for (const b of c.members) if (a !== b) assert.ok(c.hearts.some((h) => h.from === a && h.to === b), `${c.id}: ${a} to ${b}`);
@@ -83,7 +83,7 @@ test("a circle is three or more who know each other, told in both languages: wha
     }
     // Ring 2 knows one member and half of the truth; the one who sees is outside the circle.
     for (const h of c.half) {
-      assert.ok(profileOf(h.id) && !c.members.includes(h.id) && c.members.includes(h.via) && bonded(h.id, h.via), `${c.id}: ${h.id}`);
+      assert.ok(profileOf(h.id) && !c.members.includes(h.id) && c.members.includes(h.via) && (h.via === PET || bonded(h.id, h.via)), `${c.id}: ${h.id}`);
       both(h.knows, "knows"), both(h.misses, "misses");
     }
     assert.ok(profileOf(c.sees.id) && !c.members.includes(c.sees.id) && c.members.some((m) => bonded(c.sees.id, m)), `${c.id}: who sees`);
@@ -97,8 +97,19 @@ test("a circle is three or more who know each other, told in both languages: wha
 
 test("a writer's brief says what the members of a circle show each other and keep to themselves", () => {
   const brief = castBrief(["mochi", "rocket", "sushi", "owl"]);
-  assert.match(brief, /to rocket \(when Rocket has stood up for it\), shows: 'Thank you\.' Keeps to itself: /);
-  assert.match(brief, /to mochi, shows: Teases it\. Keeps to itself: Only wants to be let into the two of them\./);
-  assert.match(brief, /of mochi, rocket, sushi: The only one who sees all of it\./);
+  assert.doesNotMatch(brief, /\{pet\}/);
+  assert.match(brief, /to pet, shows: Beams: 'I know, right!' Always stands up for the player's pet\. Keeps to itself: /);
+  assert.match(brief, /of pet, rocket, sushi: Has noticed that the player's pet is envious/);
+  assert.match(brief, /to pet, shows: Teases it\. Keeps to itself: Only wants to be let into the two of them\./);
+  assert.match(brief, /of pet, rocket, sushi: The only one who sees all of it\./);
   assert.doesNotMatch(castBrief(["mochi", "cuckoo"]), /Keeps to itself/);
+});
+
+test("the white mochi is the player's own pet: nobody in the cast has its name, and it is no character of ours to write", () => {
+  assert.equal(MOCHI.mochi.ja, "よもぎもち");
+  assert.equal(profileOf(PET), null);
+  assert.ok(CIRCLES[0].members.includes(PET));
+  // The words name it by {pet}, and only by that.
+  assert.match(JSON.stringify(CIRCLES), /\{pet\}/);
+  assert.doesNotMatch(JSON.stringify([CIRCLES, PROFILES, MOCHI]), /しろもち|Plain Mochi/);
 });

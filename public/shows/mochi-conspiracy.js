@@ -1,7 +1,7 @@
-// "Mochi Truth Files": a CONSPIRACY video. A dark room, one desk lamp, a corkboard of blurry photos joined with red
+// "Yomogi Truth Files": a CONSPIRACY video. A dark room, one desk lamp, a corkboard of blurry photos joined with red
 // string, captions that say THEY don't want you to know, a report with black bars, a whiteboard of arrows that goes
 // round in a circle, an anonymous source behind a screen with his voice disguised, and a drone that never stops
-// building. Plain Mochi, very earnest, in a little headlamp, asks the one question: does the fridge light REALLY go
+// building. Yomogi Mochi, very earnest, in a little headlamp, asks the one question: does the fridge light REALLY go
 // out when the door closes? He leaves a tiny camera on a stand inside (he waits outside), shuts the door, and we
 // watch THE FOOTAGE: the light goes out. Then it comes back on: Panda Mochi, a midnight snack, staring into the lens.
 // Tempo: 90 BPM, slow holds and sudden snap zooms on a "dun dun DUN", 75 beats (50 s), then the card for the game.
@@ -19,8 +19,8 @@ const NIGHT = "#15131d";
 
 const TEXT = {
   ja: {
-    channel: "モチの しんじつ ファイル", file: "ファイル 047",
-    title: "れいぞうこの でんき\nほんとうに きえてる？", hi: "こんばんは。\nもち です。", truth: "しんじつは れいぞうこの なか",
+    channel: "よもぎの しんじつ ファイル", file: "ファイル 047",
+    title: "れいぞうこの でんき\nほんとうに きえてる？", hi: "こんばんは。\nよもぎ です。", truth: "しんじつは れいぞうこの なか",
     labels: ["れいぞうこ", "でんき", "サンド"], exA: "しょうこ A：れいぞうこ", exB: "しょうこ B：でんきゅう", exC: "しょうこ C：サンドイッチ",
     why: "…なぜ サンドイッチ？", lunch: "（おひるの のこり）",
     they: "かれらは\nかくしている", whoThey: "（かれら ＝ れいぞうこ）",
@@ -30,14 +30,14 @@ const TEXT = {
     connects: "ぜんぶ つながってる", circle: "（ぐるっと いっしゅう）",
     anon: "とくめいの じょうほうげん", disguised: "※こえは かえて います", sub1: "なかを… みたことが ある", ask: "いつ？",
     sub2: "まいばん。よなかに。", sub3: "…とくに りゆうは ない", ears: "（みみ みえてる）",
-    exp: "じっけん", step: "カメラを いれて、しめる", safe: "（もちは そとで まつ）", shut: "バタン",
+    exp: "じっけん", step: "カメラを いれて、しめる", safe: "（よもぎは そとで まつ）", shut: "バタン",
     footage: "きろく えいぞう", cam: "CAM 1 ・ れいぞうこ", out: "…きえた。", hum: "（ブーン…）",
     theory: "（あたらしい せつ：パンダ）",
     ctaLine: "でんきは きえる。あそぶのは むりょう", next: "つぎ：トーストは なぜ うらで おちる？",
   },
   en: {
-    channel: "Mochi Truth Files", file: "FILE #047",
-    title: "Does the fridge light\nREALLY go out?", hi: "Good evening.\nMochi here.", truth: "The truth is in the FRIDGE.",
+    channel: "Yomogi Truth Files", file: "FILE #047",
+    title: "Does the fridge light\nREALLY go out?", hi: "Good evening.\nYomogi here.", truth: "The truth is in the FRIDGE.",
     labels: ["FRIDGE", "LIGHT", "SANDWICH"], exA: "EXHIBIT A: a fridge", exB: "EXHIBIT B: a lightbulb", exC: "EXHIBIT C: a sandwich",
     why: "...why a SANDWICH?", lunch: "(leftover lunch)",
     they: "THEY don't want\nyou to know.", whoThey: "(they = the fridge)",
@@ -47,7 +47,7 @@ const TEXT = {
     connects: "It all CONNECTS.", circle: "(in a circle)",
     anon: "ANONYMOUS SOURCE", disguised: "*voice disguised", sub1: "I have... seen inside.", ask: "When?",
     sub2: "Every night. At midnight.", sub3: "...No reason.", ears: "(ears visible)",
-    exp: "THE EXPERIMENT", step: "Camera in. Door shut.", safe: "(Mochi waits OUTSIDE)", shut: "THUMP",
+    exp: "THE EXPERIMENT", step: "Camera in. Door shut.", safe: "(Yomogi waits OUTSIDE)", shut: "THUMP",
     footage: "THE FOOTAGE", cam: "CAM 1 · FRIDGE", out: "...it goes OUT.", hum: "(hmmmmm...)",
     theory: "(new theory: Panda)",
     ctaLine: "The light goes out. The game is FREE.", next: "Next: why does toast land face DOWN?",

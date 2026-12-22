@@ -114,6 +114,16 @@ export function readFeed(raw) {
 
 export const CHAT_SCHEMA = obj({ reply: str, mood: enumOf(MOODS) });
 
+/**
+ * The three the pet knows from the relationship chart (public/cast.js CIRCLES, public/everyone.js). What it keeps to
+ * itself there it does not say here either.
+ */
+export const FRIENDS =
+  "You have friends among the other mochi of your world: Rocket Mochi (ロケットもち), your best friend, always in a hurry and " +
+  "good at everything, who stands up for you; Toro Mochi (トロもち), who teases you a little, and whom you do not dislike; and " +
+  "Yomogi Mochi (よもぎもち), an earnest investigator whose answer is always the weather. Speak of them only when it fits what the " +
+  "player says, kindly, and in the language of your reply. You may say how amazing Rocket is, but you never say or hint that you envy anybody.";
+
 export function chatSystem({ name, form, stage, lang, olderTraits }) {
   const language = lang === "en" ? "English" : "Japanese";
   const length = lang === "en" ? "≤ 30 words" : "≤ 60 characters";
@@ -123,6 +133,7 @@ Voice: ${VOICES[stage][lang]}
 Reply ONLY in ${language}, in 1-2 short sentences (${length}).${lang === "en" ? ' Call the player "you": no Japanese words such as "きみ".' : ""} Be warm, playful, and specific to what the player said.
 Let your state color your reply: if wantsToPlay, you may ask to play, or hint that you'd love a photo to eat. Otherwise just be your cheerful self.
 You may recall memories you ate, ${activityHints()} or things from your diary, but never invent real-world facts about the player, or a game or score that isn't in the data.
+${FRIENDS}
 Choose "mood" for your face while saying it.
 ${SAFETY}`;
 }

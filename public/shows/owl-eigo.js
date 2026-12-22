@@ -1,10 +1,10 @@
-// えいごの ふしぎ: Owl Mochi's class in the night library. Mochi has read the whole manual and is ready to learn
+// えいごの ふしぎ: Owl Mochi's class in the night library. Yomogi has read the whole manual and is ready to learn
 // English; Owl shows it six strange things, one at a time on the pages of a huge open book:
 //   PINEAPPLE (no pine, no apple; no egg in an eggplant, no ham in a hamburger), the sleeping K of KNIFE, KNEE and
-//   KNIGHT (Owl will not let anyone wake it: "shh"), mouse and mice but house and houses, moose and moose (Mochi
+//   KNIGHT (Owl will not let anyone wake it: "shh"), mouse and mice but house and houses, moose and moose (Yomogi
 //   guesses "hice" and "meese"), parking on a driveway and driving on a parkway, ABBREVIATION (the word for a short
 //   form is twelve letters long), and QUEUE (only the Q is said; U, E, U, E wait in line, to Penguin's delight).
-// At the end Mochi asks why ENGLISH starts with an E but is said "ING-lish", and Owl, who knows everything, says
+// At the end Yomogi asks why ENGLISH starts with an E but is said "ING-lish", and Owl, who knows everything, says
 // only "shh". Hedgehog Mochi reads on the top shelf throughout. 112 BPM with swing, 58 beats (31 s), then the card.
 //   node scripts/make-show-video.mjs owl-eigo ja
 import { W, H, INK, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
@@ -87,7 +87,7 @@ function cross(g, s, x, y, w, at) {
   g.line(x - w / 2, y + 10, x - w / 2 + w * k, y + 10 - 20 * k, RED, 6);
 }
 const counter = (g, s, n) => g.chip(`${s.T.no} ${n} / 6`, W - 24, BOOK.y - 22, { size: 17, fill: "#fff3c4", align: "right" });
-/** Owl at its lamp, and Mochi at its desk with the manual. */
+/** Owl at its lamp, and Yomogi at its desk with the manual. */
 function cast(g, s, { owl = "idle", mochi = "idle", jump = false, hand = false } = {}) {
   const b = s.b;
   g.oval(110, 720, 120, 70, "rgba(255,220,140,0.12)", null, 0); // the lamplight
@@ -187,7 +187,7 @@ const pineapple = {
     ink(g, s, T.noHam, 150, BOOK.y + 292, 18, 4.4, { fill: RED, max: 200 });
     if (b >= 4.4) burger(g, 392, BOOK.y + 264);
     cast(g, s, { owl: "idle", mochi: b >= 5 ? "hurt" : "idle" });
-    if (b >= 5) { // Mochi looks for the ham with a magnifying glass
+    if (b >= 5) { // Yomogi looks for the ham with a magnifying glass
       g.oval(330, 700, 30, 30, "rgba(200,230,255,0.4)", INK, 5);
       g.line(350, 722, 372, 750, INK, 7);
     }

@@ -41,7 +41,7 @@ const F = (face, ja, en) => ({ face, ja, en });
 
 /** Everybody's account name. The handle is a small boast, or a small confession, too. */
 export const ACCOUNTS = Object.freeze({
-  mochi: "@mochi.futsuu", rocket: "@rocket.4am", peacock: "@peacock.official", pizza: "@pizza.lunchfirst",
+  mochi: "@yomogi.futsuu", rocket: "@rocket.4am", peacock: "@peacock.official", pizza: "@pizza.lunchfirst",
   carnival: "@detective.carnival", panda: "@panda.quiet", cuckoo: "@cuckoo.ontime", pinata: "@pinata.comingsoon",
   pyramid: "@pyramid.4500", balloon: "@balloon.sunrise",
   sushi: "@toro.jika", croissant: "@croissant.perhaps", donut: "@donut.emergency", ramen: "@ramen.eatfirst",
@@ -651,7 +651,7 @@ export const POSTS = Object.freeze([
     likes: 12,
     caption: N("白い ごはん。真ん中に 置いた。以上。…「いいね」が いつも 12で 止まるのは、だれかの いんぼう だと 思う。", "White rice. Placed in the exact middle. That is all. ...I believe somebody is behind my likes always stopping at 12."),
     tags: [N("ふつう", "normal"), N("しろ", "white"), N("しんじつ", "thetruth")],
-    about: "A bowl of plain white rice placed in the exact middle of a plain table, with measuring lines to prove it is the middle. Plain Mochi's posts always get exactly 12 likes, which it takes for a plot.",
+    about: "A bowl of plain white rice placed in the exact middle of a plain table, with measuring lines to prove it is the middle. Yomogi Mochi's posts always get exactly 12 likes, which it takes for a plot.",
     comments: [
       C("rocket", 3004, "ぼくの 朝 4時の とうこうは 3000 いいね。まあ、きみは きみの ペースで。", "My 4 a.m. post has 3,000 likes. But you go at your own pace.", [
         R("mochi", "負けて ない。まだ 論争 中。", "I have not lost. The argument is still going."),

@@ -208,7 +208,7 @@ function crowd(b) {
     const x = lerp(-80, 248, seg(b, 5, 9.5));
     people.push(["panda", x, 954 - (walking ? hop(b * 2) * 10 : lift(0)), 126, walking ? "idle" : face(0, "back-idle"), walking ? { rot: Math.sin(b * Math.PI * 2) * 0.05 } : party(0), true]);
   }
-  // and Plain Mochi takes the place that came free
+  // and Yomogi Mochi takes the place that came free
   if (b >= 27.2) {
     const walking = b < 30;
     const x = lerp(640, 380, seg(b, 27.2, 30));

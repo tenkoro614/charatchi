@@ -35,7 +35,7 @@ const NORMALS = {
 
 export const KITS = Object.freeze([
   {
-    id: "mochi", country: { code: "jp", map: [0.9375, 0.404], flag: "🇯🇵", name: N("日本", "Japan") }, name: N("しろもち", "Plain Mochi"), style: N("おもちつきの 国。なんでも できる", "From the land of mochi pounding: a steady all-rounder"),
+    id: "mochi", country: { code: "jp", map: [0.9375, 0.404], flag: "🇯🇵", name: N("日本", "Japan") }, name: N("よもぎもち", "Yomogi Mochi"), style: N("おもちつきの 国。なんでも できる", "From the land of mochi pounding: a steady all-rounder"),
     walk: 105, jump: 520, power: 0.97, tough: 1.02, color: "#f59bb0",
     s: { name: N("もちなげ", "Mochi Toss"), kind: "shot", startup: 0.2, recover: 0.24, shots: [{ look: "blob", r: 11, from: [26, 36], vx: 250, dmg: 7, stun: 0.3, push: 70, slow: 1.4, life: 1.6 }], ai: { use: "far", range: [90, 330] } },
     d: { name: N("ぺったんプレス", "Pounder Press"), kind: "dash", startup: 0.14, vx: 135, vy: 440, g: 1, untilLand: true, around: true, reach: 26, lo: -10, hi: 40, dmg: 9, stun: 0.3, push: 90, land: { look: "shock", box: [100, 22], dmg: 6, launch: true, life: 0.12 }, recover: 0.26, ai: { use: "poke", range: [45, 135] } },

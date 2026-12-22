@@ -1,4 +1,4 @@
-// "Things every 2nd grader does" (しょうがく 2ねんせい あるある), on Mochi So Relatable: Plain Mochi and its childhood
+// "Things every 2nd grader does" (しょうがく 2ねんせい あるある), on Mochi So Relatable: Yomogi Mochi and its childhood
 // rival Rocket Mochi (public/cast.js) as second graders, in yellow school hats with randoseru on their backs.
 // Five things every second grader does:
 //   1. It jumps in every puddle: a big one, a tiny one, and the deepest one, until only its hat is showing.
@@ -106,7 +106,7 @@ const TEXT = {
     argue: ["バリア\nはってた！", "バリア むこう\nビーム！", "むげん\nバリア！", "むげん\nたす 1！"], still: "この けんか\nいまも つづいています",
     print: "プリントは\nランドセルの そこ", mom: "おかあさん", anyPrint: "きょう プリント\nあった？", none: "ない！", really: "ほんとに？",
     crumpled: "くしゃくしゃ ×", stone: "たからもの", notice: "プールの おしらせ", due: "しめきり：きのう", weeks: "3しゅうかん まえ", tomorrow: "…あした プール だ",
-    pantsLine: "なぜか ちがう こ の\nパンツで かえってくる", home: "ただいま〜", whose: "…その パンツ\nだれの？", tagM: "もち", tagR: "ろけっと",
+    pantsLine: "なぜか ちがう こ の\nパンツで かえってくる", home: "ただいま〜", whose: "…その パンツ\nだれの？", tagM: "よもぎ", tagR: "ろけっと",
     tagSays: "なまえ：ろけっと", huh: "…？", noIdea: "ほんにんも わからない", rHouse: "そのころ ロケットの いえ", first: "いちばんに\nきがえた！",
     fastest: "いちばん はやく\nきがえた けっか", oh: "まあ いっか！", dontCare: "2ねんせいは\nきに しない",
     ctaLine: "パンツは かえそう。あそぶのは むりょう", next: "つぎの あるあるは？",
@@ -121,7 +121,7 @@ const TEXT = {
     argue: ["I had a\nBARRIER!", "Beam goes through\nbarriers!", "INFINITY\nbarrier!", "Infinity\nPLUS ONE!"], still: "This argument is\nstill going today",
     print: "The handout lives at\nthe bottom of the bag", mom: "Mom", anyPrint: "Any handouts\ntoday?", none: "Nope!", really: "Really?",
     crumpled: "Crumpled ×", stone: "treasure", notice: "POOL NOTICE", due: "DUE: YESTERDAY", weeks: "3 weeks old", tomorrow: "...the pool is\ntomorrow",
-    pantsLine: "Comes home in\nSOMEONE ELSE'S pants", home: "I'm home!", whose: "...whose pants\nare those?", tagM: "MOCHI", tagR: "ROCKET",
+    pantsLine: "Comes home in\nSOMEONE ELSE'S pants", home: "I'm home!", whose: "...whose pants\nare those?", tagM: "YOMOGI", tagR: "ROCKET",
     tagSays: "Name: ROCKET", huh: "...?", noIdea: "No idea either", rHouse: "Meanwhile, at Rocket's", first: "I changed\nFIRST!",
     fastest: "That's what you get\nfor changing FIRST", oh: "Oh well!", dontCare: "2nd graders\ndon't care",
     ctaLine: "Give the pants back. The game is free", next: "More SO TRUE next?",

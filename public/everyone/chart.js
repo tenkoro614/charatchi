@@ -2,9 +2,11 @@
 // public/cast.js holds all the words; nothing about a character is written here). Two views of the same picture:
 // from outside, each arrow carries what one shows the other; the other view swaps the words for what it keeps to
 // itself. Around the three stand the friends who know half, and the one who sees everything. Below are the rumours,
-// which turn out wrong. A tap on some words or a face opens the whole sentence under the picture:
+// which turn out wrong. One of the members is the player's own pet, with the name and the look it has now
+// (PET in public/cast.js). A tap on some words or a face opens the whole sentence under the picture:
 // what is shown in the first view, what is kept back only in the second.
-import { CIRCLES, profileOf } from "../cast.js";
+import { CIRCLES, PET, profileOf } from "../cast.js";
+import { formImage, posePlacement } from "../character.js";
 import { t, local } from "../i18n.js";
 import { icon } from "../icons.js";
 import { el, replay } from "../fx.js";
@@ -28,7 +30,26 @@ const ARROWS = {
   21: { path: [[212, 320], [268, 284], [282, 206]], chip: [270, 274] },
 };
 
-const nameOf = (id) => local(MOCHI[id]);
+let pet = null; // the player's pet: { name, form }
+const nameOf = (id) => (id === PET ? pet.name : local(MOCHI[id]));
+/** Words of the settings, with the pet's own name where they speak of it. */
+const words = (n) => local(n).replaceAll("{pet}", () => pet.name);
+
+/** A member's picture in its round. The pet's is lined up as everywhere else: its poses are framed differently. */
+function portrait(id) {
+  const round = el("span", "chart-pic");
+  const img = el("img");
+  img.alt = "";
+  if (id === PET) {
+    const at = posePlacement(pet.form, "happy");
+    img.src = formImage(pet.form, "happy", { still: true });
+    img.style.left = `${at.x * 100}%`;
+    img.style.top = `${at.y * 100}%`;
+    img.style.width = `${at.scale * 100}%`;
+  } else img.src = `/fighters/${id}/idle.webp`;
+  round.append(img);
+  return round;
+}
 
 function place(node, [x, y]) {
   node.style.left = `${(x / W) * 100}%`;
@@ -53,17 +74,14 @@ function arrow([start, bend, end], cls) {
 function face(id, at, cls, note) {
   const node = place(el("button", `chart-face ${cls}`), at);
   node.type = "button";
-  const img = el("img");
-  img.src = `/fighters/${id}/idle.webp`;
-  img.alt = "";
-  node.append(img, el("b", "", nameOf(id)));
+  node.append(portrait(id), el("b", "", nameOf(id)));
   if (note) node.append(el("small", "", note));
   return node;
 }
 
 function line(kind, text) {
   const node = el("p", `line ${kind}`);
-  node.append(el("b", "", t(`chart.${kind}`)), el("span", "", local(text)));
+  node.append(el("b", "", t(`chart.${kind}`)), el("span", "", words(text)));
   return node;
 }
 
@@ -99,7 +117,7 @@ function circleNode(circle, onFlip) {
       who.append(nameOf(heart.from), icon("arrow-right"), nameOf(heart.to));
       const moments = circle.hearts.filter((h) => h.from === heart.from && h.to === heart.to);
       show(
-        [who, ...moments.flatMap((h) => [h.when && el("p", "when", local(h.when)), root.classList.contains("inside") ? line("hides", h.hides) : line("shows", h.shows)].filter(Boolean))],
+        [who, ...moments.flatMap((h) => [h.when && el("p", "when", words(h.when)), root.classList.contains("inside") ? line("hides", h.hides) : line("shows", h.shows)].filter(Boolean))],
         (d) => d.from === heart.from && d.to === heart.to,
       );
     });
@@ -109,7 +127,7 @@ function circleNode(circle, onFlip) {
 
   const people = circle.members.map((id, i) => {
     const node = face(id, MEMBERS[i], `by-${i}`);
-    node.addEventListener("click", () => show([el("p", "who", nameOf(id)), el("p", "", local(profileOf(id).brief))], (d) => d.from === id));
+    node.addEventListener("click", () => show([el("p", "who", nameOf(id)), el("p", "", id === PET ? t("chart.you") : local(profileOf(id).brief))], (d) => d.from === id));
     return node;
   });
   for (const half of circle.half) {
@@ -117,21 +135,25 @@ function circleNode(circle, onFlip) {
     const [[x1, y1], [x2, y2]] = [HALVES[i], MEMBERS[i]];
     lines.append(shape("path", "tie", { d: `M${x1} ${y1 < y2 ? y1 + NAME : y1}L${x2} ${y2}` }));
     const node = face(half.id, HALVES[i], "small", t("chart.half"));
-    node.addEventListener("click", () => show([el("p", "who", nameOf(half.id)), el("p", "", local(half.knows)), ...(root.classList.contains("inside") ? [el("p", "", local(half.misses))] : [])], (d) => d.from === half.via));
+    node.addEventListener("click", () => {
+      // What it has noticed is somebody's secret: from outside it is only who it is.
+      const told = root.classList.contains("inside") ? [half.knows, half.misses] : [profileOf(half.id).brief];
+      show([el("p", "who", nameOf(half.id)), ...told.map((n) => el("p", "", words(n)))], (d) => d.from === half.via);
+    });
     people.push(node);
   }
   const seer = face(circle.sees.id, SEES, "small", t("chart.sees"));
-  seer.addEventListener("click", () => show([el("p", "who", nameOf(circle.sees.id)), el("p", "", local(circle.sees.how))], () => true));
+  seer.addEventListener("click", () => show([el("p", "who", nameOf(circle.sees.id)), el("p", "", words(circle.sees.how))], () => true));
   stage.append(place(el("span", "chart-friends", t("chart.friends")), [170, 93]), seer, ...people, ...chips.map((c) => c.chip));
 
   const rumours = el("ul", "chart-rumours");
   for (const rumour of circle.rumours) {
     const row = el("li");
     const wrong = el("b", "", t("chart.wrong"));
-    row.append(el("span", "", local(rumour)), wrong);
+    row.append(el("span", "", words(rumour)), wrong);
     rumours.append(row);
   }
-  const idea = el("p", "chart-idea", local(circle.idea));
+  const idea = el("p", "chart-idea", words(circle.idea));
 
   const flip = el("div", "chart-flip");
   const sides = [false, true].map((inside) => {
@@ -149,9 +171,9 @@ function circleNode(circle, onFlip) {
     root.classList.toggle("inside", inside);
     sides.forEach((button, i) => button.setAttribute("aria-pressed", String(Boolean(i) === inside)));
     for (const { chip, heart } of chips) {
-      const words = local(inside ? heart.chip.hides : heart.chip.shows);
-      chip.textContent = words;
-      chip.setAttribute("aria-label", t("chart.arrow", { from: nameOf(heart.from), to: nameOf(heart.to), words }));
+      const said = words(inside ? heart.chip.hides : heart.chip.shows);
+      chip.textContent = said;
+      chip.setAttribute("aria-label", t("chart.arrow", { from: nameOf(heart.from), to: nameOf(heart.to), words: said }));
       replay(chip, "pop");
     }
     for (const wrong of rumours.querySelectorAll("b")) wrong.hidden = !inside;
@@ -166,8 +188,12 @@ function circleNode(circle, onFlip) {
   return root;
 }
 
-/** Every circle's chart, one under the other. `onFlip(inside)` hears which side the player has just turned to. */
-export function chartNode(onFlip) {
+/**
+ * Every circle's chart, one under the other. `me` is the player's pet, { name, form }; `onFlip(inside)` hears which
+ * side the player has just turned to.
+ */
+export function chartNode(me, onFlip) {
+  pet = me;
   const node = document.createDocumentFragment();
   node.append(...CIRCLES.map((circle) => circleNode(circle, onFlip)));
   return node;

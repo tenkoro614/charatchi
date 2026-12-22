@@ -79,7 +79,7 @@ test("the summary says who won, by how much, and who played whom, in the pet's w
   const fight = playMemory({ game: "mochifight", ...FIGHT });
   assert.equal(fight.outcome, "pet");
   assert.equal(fight.result.ja, "2-1で ぼくの 勝ち！");
-  assert.equal(fight.detail.en, "You fought as Plain Mochi; I fought as Rocket Mochi.");
+  assert.equal(fight.detail.en, "You fought as Yomogi Mochi; I fought as Rocket Mochi.");
   assert.equal(playMemory({ game: "mochifight", ...FIGHT, rounds: 1, lost: 1 }).outcome, "draw");
 
   // A race has no winner between the two unless one came first: it remembers who finished ahead.

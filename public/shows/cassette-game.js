@@ -1,9 +1,9 @@
-// "Things every cassette gamer did" (カセットゲーム あるある), on Mochi So Relatable: Plain Mochi and its childhood
+// "Things every cassette gamer did" (カセットゲーム あるある), on Mochi So Relatable: Yomogi Mochi and its childhood
 // rival Rocket Mochi (public/cast.js), in their yellow school hats, in front of a fat little television and a
 // red-and-white game machine that takes cassettes. The machine has no name and no maker; the game in it is
-// "Mochi Quest" (Mochi's own show). Seven things everyone did to get a cassette game going, and one that ended it:
-//   1. The speed of the switch. One push a try, and only the speed changes: slowly (Mochi), as fast as it goes
-//      (Rocket), and "THIS speed" (Mochi again: half a title screen, "so close").
+// "Mochi Quest" (Yomogi's own show). Seven things everyone did to get a cassette game going, and one that ended it:
+//   1. The speed of the switch. One push a try, and only the speed changes: slowly (Yomogi), as fast as it goes
+//      (Rocket), and "THIS speed" (Yomogi again: half a title screen, "so close").
 //   2. The breath across the bottom of the cassette. Rocket does it faster, and wetter. "* Does nothing".
 //   3. The prayer: two claps, a bow, a sweet as an offering, "the one wish of my whole life (third one today)".
 //      A beam of light, a bell, stripes. Rocket takes its sweet back.
@@ -437,7 +437,7 @@ const switching = {
       gauge(g, T, 400, 300, b >= from ? speed : 0, n === 1 && b >= click ? (rnd(Math.floor(s.t * 30)) - 0.5) * 0.08 : 0);
       if (n === 1 && within(b, click, click + 1)) g.streaks(3, { count: 12, angle: 0, len: 260, shift: (b - click) * 900, top: 500, bottom: 700 });
       switchPanel(g, W / 2 + slide, 596, p);
-      // Mochi pushes the slow one and the right one; Rocket winds up for the fast one
+      // Yomogi pushes the slow one and the right one; Rocket winds up for the fast one
       const windup = n === 1 ? ease.out(seg(b, 6.4, 7.4)) * (1 - seg(b, click, click + 0.2)) : 0;
       const lunge = n === 1 && b >= click ? 1 - seg(b, click + 0.3, click + 1.4) : 0;
       const pleased = half;
@@ -474,7 +474,7 @@ const blowing = {
       const rush = grab * (1 - seg(b, 8.6, 9.2));
       kid(g, RIVAL, within(b, 5.3, 6.2) ? "attack" : "idle", 435 - rush * 100, 905, 200, { ...bob(b, 0.5), flip: true, rot: within(b, 5.3, 6.2) ? -0.2 : 0 });
       if (held) {
-        // out of the slot to Mochi's mouth, then across to Rocket's, then back in
+        // out of the slot to Yomogi's mouth, then across to Rocket's, then back in
         const lift = ease.out(seg(b, 0, 0.6));
         const x = lerp(lerp(270, 214, lift), 262, grab);
         const y = lerp(lerp(840, 800, lift), 800, grab);

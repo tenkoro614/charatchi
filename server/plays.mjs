@@ -22,7 +22,7 @@ export const GAME_NAMES = Object.freeze({
 
 /** The ten mochi, named as in public/games/fight.js. */
 export const MOCHI_NAMES = Object.freeze({
-  mochi: N("しろもち", "Plain Mochi"), rocket: N("ロケットもち", "Rocket Mochi"), peacock: N("くじゃくもち", "Peacock Mochi"),
+  mochi: N("よもぎもち", "Yomogi Mochi"), rocket: N("ロケットもち", "Rocket Mochi"), peacock: N("くじゃくもち", "Peacock Mochi"),
   pizza: N("ピザもち", "Pizza Mochi"), carnival: N("カーニバルもち", "Carnival Mochi"), panda: N("パンダもち", "Panda Mochi"),
   cuckoo: N("はとどけいもち", "Cuckoo Mochi"), pinata: N("ピニャータもち", "Piñata Mochi"), pyramid: N("ピラミッドもち", "Pyramid Mochi"),
   balloon: N("ききゅうもち", "Balloon Mochi"),
@@ -260,7 +260,7 @@ export function playRecord(events) {
 
 // The ten mochi of the fight, race and baseball games, as the diary names them.
 const FIGHTER_NAMES = {
-  mochi: "Plain Mochi (Japan)", rocket: "Rocket Mochi (USA)", peacock: "Peacock Mochi (India)", pizza: "Pizza Mochi (Italy)",
+  mochi: "Yomogi Mochi (Japan)", rocket: "Rocket Mochi (USA)", peacock: "Peacock Mochi (India)", pizza: "Pizza Mochi (Italy)",
   carnival: "Carnival Mochi (Brazil)", panda: "Panda Mochi (China)", cuckoo: "Cuckoo Mochi (Germany)", pinata: "Piñata Mochi (Mexico)",
   pyramid: "Pyramid Mochi (Egypt)", balloon: "Balloon Mochi (Turkey)",
 };
