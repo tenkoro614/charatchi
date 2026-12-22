@@ -612,9 +612,10 @@ const H = (from, to, shows, hides, { when = null, chip = null } = {}) => ({ from
  *   half      ring 2: a friend of ONE member, who therefore knows half of the truth: { id, via, chip, knows, misses }
  *             (one for each member: the chart in みんな has a place beside each)
  *   sees      the one who sees all of it, and says nothing: { id, via, chip, how }
- *   seed      ring 3: the small thing that really happened, which the rumours grew from
- *   rumours   those who were not there, in the order they heard it: { by, says, how }. Each hears the one before and
- *             gets it wrong in its own way (`how`). Simple, confident and wrong.
+ *   seed      ring 3: the small thing that really happened, which the rumour grew from
+ *   rumours   how it grew, one mouth after another: { by, count, says, how }. Each makes it plainly bigger than the
+ *             one before (`count` is how big, in a word), so that it is funny without knowing who anybody is.
+ *   ending    where the rumour arrives in the end, for the laugh: { by, says, how }
  *   irony     where the laughs come from, for whoever writes the next piece
  * Teasing inside a circle is small (a remark, never a hurt), comes from wanting to belong, and is answered kindly.
  * Envy here is うらやましい (I wish I were like that), never くやしい (I hate losing): it sits beside liking somebody.
@@ -667,17 +668,16 @@ export const CIRCLES = Object.freeze([
     ],
     sees: { id: "owl", via: "sushi", chip: N("全部 見えてる", "sees it all"),
       how: N("図書館の まどから、全部 見えて いる ただ 1人。{pet}の 気持ちも、トロの 気持ちも、ノートに 書いて ある。でも、聞かれても「しーっ」と しか 言わない。", "The only one who sees all of it, from the library window. What {pet} feels and what Toro feels are both in its notebook. Ask, and all it says is 'shh'.") },
-    seed: N("トロもちが {pet}の ほっぺを 1回 つついて、ロケットもちが「やめなよ」と 言った。それだけ。", "Toro Mochi poked {pet}'s cheek, once, and Rocket Mochi said 'cut it out'. That is all."),
+    seed: N("トロもちが、{pet}の ほっぺを「つん」と 1回 つついた。", "Toro Mochi poked {pet}'s cheek. Once."),
     rumours: [
-      { by: "lighthouse", says: N("つついた。つついた。つついた。", "It poked. It poked. It poked."),
-        how: N("見たのは 1回。いつもの くせで、3回 言った。", "It saw one poke. Out of habit, it said so three times.") },
-      { by: "donut", says: N("きんきゅう 事態！ 3回も いじめられた！", "EMERGENCY! Bullied three times!"),
-        how: N("3回 聞こえたので、3回 あったと 思った。すぐに 速報を 流した。", "It heard it three times, so it took it for three times, and went live at once.") },
-      { by: "carnival", says: N("事件だ！ 助けた ロケットもちは、親分に ちがいない！", "A case! Rocket stepped in, so Rocket must be the boss!"),
-        how: N("速報を 見て、すいり した。親分では なく、ただの 友達。", "It saw the news and made a deduction. Rocket is no boss, just a friend.") },
-      { by: "mochi", says: N("調査の 結果、全部 天気の せい。", "My investigation is complete. It was all the weather."),
-        how: N("うわさを 全部、赤い ひもで つないだ。最後の ページは、いつもと 同じ だった。", "It tied all the rumours together with red string. The last page came out the same as ever.") },
+      { by: "lighthouse", count: N("3回", "3 pokes"), says: N("3回 つついた らしいよ！", "I heard it was 3 pokes!"),
+        how: N("遠くから 見て いたので、よく 見えなかった。", "It was watching from far away, and could not see very well.") },
+      { by: "donut", count: N("100回", "100 pokes"), says: N("100回も つついた らしいよ！！", "I heard it was 100 pokes!!"),
+        how: N("びっくりして、数を ふやして しまった。", "It was so shocked that the number grew.") },
+      { by: "carnival", count: N("かいじゅう", "MONSTER"), says: N("トロもちは、もちを 食べる かいじゅう らしいよ！！！", "I heard Toro Mochi is a mochi-eating MONSTER!!!"),
+        how: N("「100回！？」と 聞いて、こわい すがたを 想像した。", "'100 pokes?!' It imagined something terrible.") },
     ],
+    ending: { by: "sushi", says: N("えっ、かいじゅう！？ どこ！？ こわいよ〜！", "A monster?! Where?! I'm scared!"), how: N("…きみの こと だよ。", "...It means you.") },
     irony: [
       N("近い 人 ほど、気持ちを 言えない。", "The closer they are, the less they can say."),
       N("遠い 人 ほど、自信を 持って まちがえる。", "The farther away they are, the more confidently they get it wrong."),

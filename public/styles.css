@@ -1242,20 +1242,30 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .chart-far li { position: relative; display: flex; align-items: center; gap: 10px; }
 .chart-far li + li::before { content: ""; position: absolute; left: calc(50% - 1.5px); top: -18px; height: 14px; border-left: 3px dotted var(--cocoa-soft); }
 .chart-far .right { flex-direction: row-reverse; }
-.chart-far .seed { padding: 8px 10px; border: 2px dashed var(--cocoa-soft); border-radius: 16px; background: var(--cream); }
-.chart-far .seed p { flex: 1; margin: 0; font-size: 0.84rem; font-weight: 800; line-height: 1.45; }
-.chart-far .seed small { display: block; font-size: 0.7rem; color: var(--cocoa-soft); }
-.chart-far .three { flex: none; display: flex; }
-.chart-far .three .chart-pic { width: 34px; height: 34px; border-width: 2px; }
-.chart-far .three .chart-pic + .chart-pic { margin-left: -10px; }
 .chart-face.flat { position: static; flex: none; width: 84px; transform: none; font-size: 0.72rem; }
 .chart-face.flat .chart-pic { width: 54px; height: 54px; }
 .chart-far .tale { position: relative; flex: 1; min-width: 0; padding: 8px 12px; border: 2.5px solid var(--cocoa); border-radius: 16px; background: var(--paper); }
 .chart-far .tale p { margin: 0; line-height: 1.45; }
-.chart-far .said { font-size: 0.88rem; font-weight: 800; }
-.chart-far .how { margin-top: 4px; font-size: 0.8rem; }
-.chart.inside .chart-far .said { text-decoration: line-through; opacity: 0.55; }
-.chart-far .wrong { position: absolute; right: -4px; top: -12px; padding: 0 8px; border: 2px solid var(--danger); border-radius: 8px; background: var(--paper); color: var(--danger); font-size: 0.72rem; transform: rotate(6deg); }
+.chart-far .seed { flex-direction: column; gap: 4px; padding: 8px 10px; border: 2px dashed var(--cocoa-soft); border-radius: 16px; background: var(--cream); text-align: center; }
+.chart-far .seed small { padding: 0 10px; border-radius: 999px; background: var(--butter); font-size: 0.72rem; font-weight: 800; }
+.chart-far .seed p { margin: 0; font-size: 0.88rem; font-weight: 800; line-height: 1.45; }
+.chart-far .said { font-size: 0.86rem; font-weight: 800; }
+.chart-far .said.s2 { font-size: 0.95rem; }
+.chart-far .said.s3 { font-size: 1.06rem; color: var(--danger); }
+.chart-far .how { font-size: 0.74rem; color: var(--cocoa-soft); }
+.scene { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin: 6px 0; }
+.scene .chart-pic, .chart-far .ending .chart-pic { width: 12cqw; height: 12cqw; border: 0; border-radius: 0; background: none; overflow: visible; }
+.scene b { align-self: center; padding: 0 8px; border: 2px solid var(--cocoa); border-radius: 999px; background: var(--paper); font-size: 0.74rem; line-height: 1.7; white-space: nowrap; }
+.tale .scene { position: relative; gap: 4px; padding-top: 22px; }
+.tale .scene b { position: absolute; left: 0; top: 0; z-index: 1; }
+.scene.s2 b { background: var(--butter); font-size: 0.82rem; }
+.tale .scene.s3 { gap: 0; padding: 26px 0 2px; border-radius: 12px; background: var(--pink-soft); }
+.tale .scene.s3 b { left: 6px; top: 6px; border-color: var(--danger); background: var(--danger); color: #fff; }
+.chart-far .ending { flex-direction: column; gap: 2px; padding: 10px; border: 2.5px solid var(--cocoa); border-radius: 16px; background: var(--butter); text-align: center; }
+.chart-far .ending .chart-pic { width: 96px; height: 96px; }
+.chart-far .ending p { margin: 0; line-height: 1.45; }
+.chart-far .ending .said { font-size: 1rem; }
+.chart-far .ending .how { font-size: 0.84rem; font-weight: 800; color: var(--cocoa); }
 .chart-idea { margin: 0; text-wrap: balance; text-align: center; font-size: 0.9rem; font-weight: 800; line-height: 1.5; }
 [data-motion="reduce"] .chart-chip.pop { animation: none; }
 .sns .study-pet { margin-top: 0; }

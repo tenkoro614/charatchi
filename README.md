@@ -459,8 +459,9 @@ even while the pet is asleep or out. All its words about them come from `public/
 
 - First comes the relationship chart (`public/everyone/chart.js`), one for each circle in `CIRCLES`, in three pictures
   from the inside out: the three it is about; the friends around them, each line named and told from both sides
-  (`BONDS`); and the rumour, which grew from one small thing as it went from mouth to mouth. Each has a second view:
-  what they keep to themselves, what the friends know and do not, and what really happened. A tap tells the whole of it.
+  (`BONDS`); and the rumour, one small thing that grows, in words and in the picture, with everybody who tells it. The
+  first two have a second view: what they keep to themselves, and what the friends know and do not. A tap tells the
+  whole of it.
 - In the middle of it is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
   ever the player's: the character that used to look and be called like it is よもぎもち (Yomogi Mochi, id `mochi`; its
   pictures are made by `scripts/make-yomogi.mjs` from `scripts/white-mochi/`). In a chat the pet knows these friends
