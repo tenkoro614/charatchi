@@ -716,6 +716,9 @@ const homeIsBare = () => roomIsBare() && !coach.running();
 /** The guide's last step is the pet's first outing: there the map is the guide's own, not something that waits. */
 const outingStep = () => coach.step() === "outing";
 
+/** The icon that answers each of the pet's wishes (server/wish.mjs). A pat has none: that is the pet itself. */
+const WISH_ICONS = { photo: "feed-btn", play: "play-btn", watch: "watch-btn", study: "study-btn", talk: "talk-btn", box: "shop-btn" };
+
 /** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
 const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop", "sns"];
 function renderBadges() {
@@ -921,9 +924,8 @@ function render() {
     btn.disabled = gone;
   }
   if (gone) setTalking(false);
-  // A photo or a game: either cheers up a pet whose ごきげん is low.
-  feedBtn.classList.toggle("attention", !gone && pet.status === "bored");
-  playBtn.classList.toggle("attention", !gone && pet.status === "bored");
+  // A pet whose ごきげん is low asks for one thing at a time (server/wish.mjs), and the icon for it hops.
+  for (const [wish, id] of Object.entries(WISH_ICONS)) $(id).classList.toggle("attention", !gone && pet.wish === wish);
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
   renderBadges();
 
@@ -1104,7 +1106,8 @@ setInterval(() => {
   if ((status === "ok" || status === "happy") && Array.isArray(own) && own.length) {
     text = local(own[Math.floor(Math.random() * own.length)]);
   } else {
-    text = pick(`idle.${status}`);
+    text = pick(state.pet.wish ? `wish.${state.pet.wish}` : `idle.${status}`);
+    if (state.pet.wish === "pat") motion("wiggle", 650); // no icon to hop: it is the pet itself that is to be tapped
   }
   say(text, { ms: 4200 });
 }, 9000);

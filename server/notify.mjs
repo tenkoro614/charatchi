@@ -5,6 +5,7 @@ import { isAsleep } from "./clock.mjs";
 import { planNotice } from "./plans.mjs";
 import { shopNotice } from "./shop.mjs";
 import { tripNotice, awayAt } from "./map.mjs";
+import { wishOf } from "./wish.mjs";
 
 /** The page asks the server every 15 s while it is on screen; longer than this without a visit means "away". */
 export const AWAY_MS = 45_000;
@@ -46,7 +47,7 @@ export function removeDevice(state, endpoint) {
 }
 
 /**
- * The notices that are due now, each said once: { kind: "evolved" | "diary" | "bored" },
+ * The notices that are due now, each said once: { kind: "evolved" | "diary" | "bored" (with its `wish`, wish.mjs) },
  * and one from the calendar: { kind: "planSoon" | "planNight" | "planMorning", title, … } (plans.mjs).
  * Nothing is sent while the player has the page open (they can see it), and that news is not saved up for later.
  * A bored pet waits until the player has gone before it calls.
@@ -82,7 +83,7 @@ export function collectNotices(state, realNow) {
   if (away && !isAsleep(state.sim.t, state.clock.tz) && !awayAt(state, state.sim.t)) {
     if (pet.happiness < RULES.low && !push.low.happiness) {
       push.low.happiness = true;
-      notices.push({ kind: "bored" });
+      notices.push({ kind: "bored", wish: wishOf(state, state.sim.t) });
     }
   }
   return notices;
@@ -92,7 +93,10 @@ const WORDS = {
   ja: {
     evolved: (n, form) => [`${n}が しんかしたよ！`, form ? `新しい 姿は「${form}」。にっきも 読んでみてね。` : "新しい 姿を 見に来てね。"],
     diary: (n) => [`${n}が にっきを 書いたよ`, "今日の 出来事を 読んでみてね。"],
-    bored: (n) => [`${n}が 呼んでいるよ`, "写真を あげるか、いっしょに 遊んであげよう。"],
+    bored: (n, _f, p) => [`${n}が 呼んでいるよ`, {
+      photo: "写真を 食べたいんだって。", play: "いっしょに ゲームを したいんだって。", watch: "いっしょに どうがを 見たいんだって。", study: "いっしょに べんきょう したいんだって。",
+      talk: "きみと お話 したいんだって。", pat: "なでて ほしいんだって。", box: "届いた 荷物を、いっしょに 開けたいんだって。",
+    }[p.wish] ?? "いっしょに 遊んで あげよう。"],
     hello: (n) => ["通知を オンにしたよ", `${n}が しんかしたり、さびしく なったら お知らせするね。`],
     planSoon: (n, _f, p) => [`${n}より：もうすぐ 予定だよ`, p.early ? `あと 30分で「${p.title}」だよ。` : `「${p.title}」の 時間。いってらっしゃい！`],
     planNight: (n, _f, p) => [`${n}より：予定の お知らせ`, `${p.time.replace(/^0/, "")}に「${p.title}」が あるよ。忘れないでね。`],
@@ -105,7 +109,10 @@ const WORDS = {
   en: {
     evolved: (n, form) => [`${n} evolved!`, form ? `Meet ${form}. Its diary is ready to read, too.` : "Come and see its new form."],
     diary: (n) => [`${n} wrote in its diary`, "Read what today was like."],
-    bored: (n) => [`${n} is calling you`, "Give it a photo, or play a game together."],
+    bored: (n, _f, p) => [`${n} is calling you`, {
+      photo: "It would love a photo to eat.", play: "It wants to play a game with you.", watch: "It wants to watch a video with you.", study: "It wants to study with you.",
+      talk: "It wants to talk with you.", pat: "It would like to be patted.", box: "A box has arrived, and it wants to open it with you.",
+    }[p.wish] ?? "Come and play together."],
     hello: (n) => ["Notifications are on", `${n} will tell you when it evolves, writes its diary, or needs you.`],
     planSoon: (n, _f, p) => [`${n}: almost time`, p.early ? `“${p.title}” is in 30 minutes.` : `It's time for “${p.title}”. Have fun!`],
     planNight: (n, _f, p) => [`${n}: a reminder`, `“${p.title}” is at ${p.time}. Don't forget!`],

@@ -8,6 +8,7 @@ import { createSave, pushEvent } from "../server/sim.mjs";
 import { cleanSubscription, encrypt, generateKeys, vapidHeader, createPush } from "../server/push.mjs";
 import { addDevice, removeDevice, collectNotices, wordNotice, AWAY_MS, REARM, MAX_DEVICES } from "../server/notify.mjs";
 import { startApp, at, tinyJpegDataUrl, fakePush, settle, tempDir } from "./helpers.mjs";
+import { WISHES } from "../server/wish.mjs";
 
 const b64 = (bytes) => Buffer.from(bytes).toString("base64url");
 const unb64 = (text) => Buffer.from(text, "base64url");
@@ -168,7 +169,9 @@ test("a pet whose ごきげん is low calls once, only when the player is away a
 
   state.pet.happiness = RULES.low - 1;
   assert.deepEqual(collectNotices(state, start + 1000), [], "the player is looking at it");
-  assert.deepEqual(collectNotices(state, away), [{ kind: "bored" }], "it waits until they have gone");
+  const [call, ...rest] = collectNotices(state, away);
+  assert.equal(call.kind, "bored", "it waits until they have gone");
+  assert.ok(WISHES.includes(call.wish) && !rest.length);
   assert.deepEqual(collectNotices(state, away + HOUR), [], "said once");
 
   // Cheered up only a little: no second call until it has properly recovered and dipped again.
@@ -179,7 +182,7 @@ test("a pet whose ごきげん is low calls once, only when the player is away a
   state.pet.happiness = RULES.low + REARM;
   collectNotices(state, away + 5 * HOUR);
   state.pet.happiness = RULES.low - 1;
-  assert.deepEqual(collectNotices(state, away + 6 * HOUR), [{ kind: "bored" }]);
+  assert.deepEqual(collectNotices(state, away + 6 * HOUR).map((n) => n.kind), ["bored"]);
 
   // A save from when there was an おなか meter too: an empty one says nothing.
   const old = petWithDevice();
@@ -192,7 +195,7 @@ test("a pet whose ごきげん is low calls once, only when the player is away a
   asleep.state.sim.t = at(2026, 11, 28, 23);
   assert.deepEqual(collectNotices(asleep.state, asleep.start + HOUR), [], "it does not call in its sleep");
   asleep.state.sim.t = at(2026, 11, 29, 7, 30);
-  assert.deepEqual(collectNotices(asleep.state, asleep.start + 2 * HOUR), [{ kind: "bored" }]);
+  assert.deepEqual(collectNotices(asleep.state, asleep.start + 2 * HOUR).map((n) => n.kind), ["bored"]);
 });
 
 test("news is told once: an evolution covers its diary, and nothing is said about what the player watched", () => {
@@ -239,8 +242,9 @@ test("devices: the same one is updated, the oldest makes room, and notices are w
   assert.equal(en.message.title, "モチ evolved!");
   assert.match(en.message.body, /Sushi Mochi/);
   assert.ok(en.options.ttl >= 6 * 3600);
-  const care = wordNotice({ kind: "bored" }, state, "en");
-  assert.deepEqual([care.message.title, care.message.body], ["モチ is calling you", "Give it a photo, or play a game together."]);
+  const care = wordNotice({ kind: "bored", wish: "watch" }, state, "en");
+  assert.deepEqual([care.message.title, care.message.body], ["モチ is calling you", "It wants to watch a video with you."]);
+  for (const lang of ["ja", "en"]) assert.equal(new Set(WISHES.map((wish) => wordNotice({ kind: "bored", wish }, state, lang).message.body)).size, WISHES.length);
   assert.deepEqual(care.options, { ttl: 3 * 3600, topic: "care" });
   assert.doesNotMatch(JSON.stringify(["ja", "en"].map((lang) => ["bored", "hello"].map((kind) => wordNotice({ kind }, state, lang).message))), /hungry|おなか/i);
   for (const kind of ["diary", "bored", "hello", "evolved"]) {

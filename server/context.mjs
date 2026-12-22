@@ -3,6 +3,13 @@ import { RULES, stageForAge } from "./rules.mjs";
 import { hhmm } from "./clock.mjs";
 import { currentForm, petAge, liveDayKey } from "./sim.mjs";
 import { activitiesOfDay, activityRecall } from "./activities.mjs";
+import { wishOf } from "./wish.mjs";
+
+/** What the pet asks for while its ごきげん is low (wish.mjs), as the prompts say it. */
+const WISH_WORDS = {
+  photo: "a photo to eat", play: "a game together", watch: "a video to watch together", study: "a lesson to take together",
+  talk: "a nice long chat", pat: "to be patted", box: "to open the box that has arrived together",
+};
 
 export { describeGame } from "./plays.mjs";
 
@@ -38,6 +45,7 @@ export function personaContext(state, t, lang, { includeToday = true, stage, day
     context.status = {
       happiness: Math.round(pet.happiness),
       wantsToPlay: pet.happiness < RULES.low,
+      ...(pet.happiness < RULES.low ? { wouldLike: WISH_WORDS[wishOf(state, t)] } : {}),
       time: hhmm(t, tz),
       dayOfLife: age,
     };
