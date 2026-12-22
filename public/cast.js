@@ -38,7 +38,7 @@ const PEOPLE = {
   // ------------------------------------------------------------------ the ten fighters
   // よもぎもち. (Its id is from when it was the plain white one; that one is now the player's own pet and nobody else.)
   mochi: P("Japan; a rice cake pounded with mugwort from the roadside", ["earnest", "gullible", "a polite sore loser"],
-    "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Yomogi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat, red randoseru): the puddles and the pants, the cassette game that would only start two millimetres crooked, and the one afternoon in a field so big it had no end, which nobody can find again (on Yomogi's cork board it is stamped UNSOLVED: Yomogi remembers no river and three trees).",
+    "Part-time rice-cake pounder and self-appointed main character. Hosts Mochi Quest and Yomogi Truth Files, where every mystery turns out to be the weather, and Mochi So Relatable, sketches of its second-grade days with Rocket (yellow hat): the cassette game that would only start two millimetres crooked, and the one afternoon in a field so big it had no end, which nobody can find again (on Yomogi's cork board it is stamped UNSOLVED: Yomogi remembers no river and three trees).",
     "Connecting unrelated facts with red string on a cork board (current theory: the moon is a very far mochi). Its posts on もちグラム get exactly 12 likes, every time, which it takes for somebody's plot.",
     ["plain white rice", "the exact middle seat", "instruction manuals, read to the end"],
     "Any choice with more than two options.",
@@ -138,7 +138,7 @@ const PEOPLE = {
     N("熱くて がんこな 屋台の 主人。「写真より 先に 食え」が 口ぐせ。", "A hot-headed stall owner whose rule is 'eat first, photos later'."),
     N("のびる 前に 食え！", "Eat before the noodles go soft!")),
   taco: P("Mexico; a plate of tacos", ["cheerful", "messy", "falls apart at the first bite"],
-    "Caterer on every film set of Piñata Studios, which means it has catered 31 trailers.",
+    "Caterer on every film set of Piñata Studios, which means it has catered 31 trailers. Was in second grade with Rocket and Yomogi, and tells it on Mochi So Relatable (yellow hat, red randoseru): it jumped in every puddle, fell in the lava, spilled its whole bag and went home in Rocket's pants.",
     "Tuesdays. It has no other hobby and wants none.",
     ["Tuesdays", "lime", "a loud crunch"],
     "Structural integrity.",
@@ -332,7 +332,7 @@ const PEOPLE = {
  * usually that the two do not see it the same way.
  */
 export const BONDS = Object.freeze([
-  ["mochi", "rocket", "Childhood friend and rival. Tried twice as hard as Rocket for years and got half as far, and was a little envious (うらやましい) of it; these days it has cases to solve. The argument about the infinity barrier is still going. Keeps, dried on its desk, the clover crown Rocket wove it in three seconds in second grade.", "Calls Yomogi 'my slowest friend', and waited for nobody else until it met the player's pet. Is sure the field had a river and one tree, and would rather not talk about the crown."],
+  ["mochi", "rocket", "Childhood friend and rival. Tried twice as hard as Rocket for years and got half as far, and was a little envious (うらやましい) of it; these days it has cases to solve. The argument about whether the field had a river is still going. Keeps, dried on its desk, the clover crown Rocket wove it in three seconds in second grade.", "Calls Yomogi 'my slowest friend', and waited for nobody else until it met the player's pet. Is sure the field had a river and one tree, and would rather not talk about the crown."],
   ["mochi", "cuckoo", "Sends a 'tip' to the newsroom every day. None has aired.", "Reads every tip from Yomogi and files it under 'weather'."],
   ["rocket", "sloth", "The only one whose reply time Rocket respects, because it cannot be hurried.", "Likes Rocket. Will say so in about three weeks. Knows how well Rocket looks after the player's pet; has no idea that the pet envies Rocket."],
   ["rocket", "pizza", "Watches Pizza's speedruns and comments 'could be faster'.", "Invites Rocket to lunch. Rocket leaves after four minutes; Pizza counts it as rude and as a record."],
@@ -369,6 +369,8 @@ export const BONDS = Object.freeze([
   ["chef", "panda", "Admires the silent kitchen and has tried it: lasted nine seconds.", "Let Chef help once. Slid a note: 'one pinch'."],
   ["chef", "ramen", "Its secret late-night customer, by the back door.", "Has never told anyone. Charges Chef for the silence in extra chashu orders."],
   ["dj", "owl", "Receives a noise complaint every week, beautifully written.", "Writes the complaint every week, and has been seen tapping one foot."],
+  ["taco", "rocket", "Classmates since second grade. 'Infinity plus one' was its last word, and still is. Gave the pants back on a Tuesday.", "Changed first; the pants are a secondary issue. The argument about the infinity barrier is still going."],
+  ["taco", "mochi", "Sat behind it in second grade, and spilled on its notes.", "Kept the notes. The stains are filed as evidence."],
   ["taco", "takoyaki", "People mix up their names (taco, tako). Finds it funny every time.", "Has explained the difference 300 times. Enjoys the 301st."],
   ["gelato", "snowman", "Pen pals: they can only meet inside a freezer.", "Is planning their summer holiday together. In a freezer."],
   ["penguin", "whale", "Takes Whale's bus to work and insists on tipping.", "Has never wanted the tip. Has a small pile of fish it does not eat."],
