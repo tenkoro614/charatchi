@@ -22,7 +22,7 @@
 //     catch      { ja, en }: a line it would say; its voice
 //     bonds      { [other id]: how this one sees the other }, both ways (BONDS below), at least two each
 //   What three or more are to each other (who envies whom, who cannot choose, who only wants to belong) is in
-//   CIRCLES below: what each shows, what it keeps to itself, who knows half and what the rumour says.
+//   CIRCLES below: what each says and what it thinks, and what the others have heard about it.
 //   }
 // The settings are in English for whoever writes the content; `brief` and `catch` are in both languages because the
 // content is. Rules: every character is unique (no two share a job or a hobby), the joke is concrete (a number, a
@@ -596,99 +596,59 @@ export const BONDS = Object.freeze([
     ["「晴れか 雨か、一言で 言って」と たのんだ。一言では、返って こなかった。", "Asked for one word: sun or rain? What came back was not one word."]),
 ]);
 
-const H = (from, to, shows, hides, { when = null, chip = null } = {}) => ({ from, to, when, shows, hides, chip });
-
 /**
- * Circles: what three (or more) of them are to each other, which no pair can say. A circle is told in rings, and in
- * both languages, because it is written straight into content.
- *   members   the ones it is about (ring 1). None of them says what it feels, and none of them is the villain.
- *   idea      the whole circle in a sentence
- *   hearts    who shows what to whom, and what it keeps to itself: { from, to, when, shows, hides, chip }. `when` is
- *             the moment, where the same two have more than one (null: day to day). The joke and the ache are both
- *             in the gap between `shows` and `hides`, so content shows the first and only lets the second be
- *             guessed. `chip` is { shows, hides } again in a word or two, for the arrows of the relationship chart
- *             in みんな (public/everyone/chart.js), the one place that tells both: one for each direction.
- *             `shows` and `hides` are two or three sentences with something that happens in them, not a summary.
- *   half      ring 2: a friend of ONE member, who therefore knows half of the truth: { id, via, chip, knows, misses }
- *             (one for each member: the chart in みんな has a place beside each)
- *   sees      the one who sees all of it, and says nothing: { id, via, chip, how }
- *   seed      ring 3: the small thing that really happened, which the rumour grew from
- *   rumours   how it grew, one mouth after another: { by, count, says, how }. Each makes it plainly bigger than the
- *             one before (`count` is how big, in a word), so that it is funny without knowing who anybody is.
- *   ending    where the rumour arrives in the end, for the laugh: { by, says, how }
- *   irony     where the laughs come from, for whoever writes the next piece
- * Teasing inside a circle is small (a remark, never a hurt), comes from wanting to belong, and is answered kindly.
- * Envy here is うらやましい (I wish I were like that), never くやしい (I hate losing): it sits beside liking somebody.
+ * Circles: the player's pet, the two nearest to it, and what the others say about the three. Told in three layers, one
+ * card for each two of them (public/everyone/chart.js), so every line has to be understood at once by somebody who
+ * knows none of them: short, spoken, and about one thing.
+ *   pairs   layer 1: the pet and each of the two: { with, starts, pet, other, twist }. `starts` is who speaks first. `pet` and `other` are { says, thinks }:
+ *           what it says aloud, and what it has in mind and tells nobody. `twist` is what neither of them sees.
+ *           Nobody here is the villain. Envy is うらやましい (I wish I were like that), never くやしい.
+ *   near    layer 2: friends who know one of the three directly (`to`, and there is a bond in BONDS or the pet's own):
+ *           { id, to, tie, says, truth }. `tie` is how they know each other, `says` the rumour they pass on, which is
+ *           mostly right: `truth` is how much of it, in percent (50 and more).
+ *   far     layer 3: those who have never met any of the three, and have no bond with them: { id, says, truth, really }.
+ *           The rumour is terrible (`truth` is 10 or less) and nobody could believe it; `really` is what there was.
+ * Content shows what they say, and lets the rest be guessed. The one place that tells what they think is みんな.
  */
 export const CIRCLES = Object.freeze([
   {
     id: "plain-fast-proud",
-    members: [PET, "rocket", "sushi"],
-    idea: N("近い 人 ほど、本当の 気持ちを 言えない。だれも 悪くない。", "The closer they are, the less they can say what they feel. Nobody is in the wrong."),
-    hearts: [
-      H(PET, "rocket",
-        N("「すごいね！」と、まっすぐ ほめる。ロケットが 3回で できた ことを、{pet}は 20回 練習する。それでも、一番に はくしゅ するのは {pet}。", "Says 'that's amazing!' and means it. What Rocket gets right in 3 tries, {pet} practises 20 times. And still {pet} is the first to clap."),
-        N("ほんの 少し、うらやましい。「ぼくも あんな ふうに できたら いいな」と 思う。でも 大好きな 友達 だから、言わないで しまって おく。", "Is just a little envious. 'I wish I could do it like that.' But this is a friend it loves, so it keeps the thought to itself."),
-        { chip: { shows: N("「すごいね」", "“Amazing!”"), hides: N("ちょっと うらやましい", "a bit envious") } }),
-      H("rocket", PET,
-        N("「でしょ！」と 大喜び する。{pet}が からかわれて いると、どこに いても 飛んで きて、「やめなよ」と 言う。", "Beams: 'I know, right!' And when somebody teases {pet}, it comes flying from wherever it is to say 'cut it out'."),
-        N("3000の「いいね」より、{pet}の「すごいね」が うれしい。{pet}が うらやましいと 思って いる ことには、まったく 気づいて いない。", "One 'amazing' from {pet} means more to it than 3,000 likes. It has not noticed at all that {pet} is envious."),
-        { chip: { shows: N("「でしょ！」", "“I know, right!”"), hides: N("一番 うれしい", "so, so happy") } }),
-      H("sushi", PET,
-        N("「きみ、上に 何も のって ないね」と ちょっかいを 出す。毎日 来る。{pet}が いない 日は、ちょっと さがして いる。", "'Nothing on top of you, I see.' It teases {pet}, every single day. On days when {pet} is not there, it looks around for it."),
-        N("本当は、2人の 仲間に 入りたい だけ。「入れて」の 一言が 言えなくて、つい からかって しまう。", "All it wants is to be let into the two of them. It cannot say 'may I join you?', so out comes a joke instead."),
-        { chip: { shows: N("ちょっかい", "teases"), hides: N("仲間に 入りたい", "let me join in") } }),
-      H("rocket", "sushi",
-        N("「やめなよ」と、すぐに 止める。長い 話は しない。急いで いるから、そのまま 行って しまう。", "'Cut it out,' it says at once. There is no lecture: it is in a hurry, and off it goes."),
-        N("おこっては いない。お昼には もう 忘れて いる。トロが なぜ からかうのかは、考えた ことも ない。", "It is not angry, and has forgotten by lunch. It has never once wondered why Toro does it."),
-        { chip: { shows: N("「やめなよ」", "“Cut it out.”"), hides: N("もう 忘れた", "already forgot") } }),
-      H(PET, "rocket",
-        N("「ありがとう」と、にっこり 笑う。それから、いつも通り 2人で 帰る。", "Says 'thank you' with a big smile. Then the two of them walk home as always."),
-        N("うれしい。でも、さっと 人を 守れる ロケットが、また 少し うらやましい。「ぼくは 何も 言えなかったな」。その ことは、絶対に 顔に 出さない。", "It is glad. And a little envious again, of a friend who can stand up for somebody just like that. 'I couldn't say a word.' It never lets that show."),
-        { when: N("ロケットもちに 守って もらった とき", "when Rocket has stood up for it") }),
-      H("sushi", "rocket",
-        N("ロケットが 来ると、言い返さずに 引く。「時価 です」と だけ 言って、帰って いく。", "When Rocket arrives, it backs off without arguing. 'Market price,' it says, and goes home."),
-        N("{pet}を 守る ロケットを 見て、「ぼくの ことも 守って くれたら いいのに」と 思う。でも、言えない。帰り道は、いつも 少し 遠回り。", "Sees Rocket stand up for {pet} and thinks: 'I wish you would do that for me, too.' It cannot say so. It always takes the long way home."),
-        { chip: { shows: N("だまって 引く", "backs off"), hides: N("ぼくも 守って ほしい", "protect me, too") } }),
-      H(PET, "sushi",
-        N("こまった 顔を する。何と 言えば いいか、分からない。でも、次の 日も「おはよう」と あいさつ する。", "Looks troubled, and never knows what to say. But the next day it says good morning to Toro all the same."),
-        N("きらい では ない。なぜ 毎日 自分の ところに 来るのか、ふしぎに 思って いる。トロが 来ない 日は、なんだか しずか すぎる。", "It does not dislike Toro. It only wonders why Toro comes to it, of all mochi, every day. On days when Toro does not come, it is somehow too quiet."),
-        { chip: { shows: N("こまった 顔", "troubled look"), hides: N("きらいじゃ ない", "I don't mind you") } }),
+    pairs: [
+      { with: "rocket", starts: PET,
+        pet: { says: N("すごいね！", "That's amazing!"), thinks: N("いいなあ。ちょっと うらやましい…", "Lucky you. I'm a little envious...") },
+        other: { says: N("でしょ！ 見てて！", "I know, right? Watch this!"), thinks: N("{pet}に ほめられるのが 一番 うれしい！", "Nothing beats being praised by {pet}!") },
+        twist: N("ロケットもちは、うらやましがられて いる ことに 気づいて いない。", "Rocket Mochi has no idea that it is envied.") },
+      { with: "sushi", starts: "sushi",
+        pet: { says: N("う、うん…", "Um, yes..."), thinks: N("なんで 毎日 来るのかな？ きらいじゃ ないけど。", "Why does it come every day? Not that I mind.") },
+        other: { says: N("きみ、上に 何も のって ないね！", "Nothing on top of you, I see!"), thinks: N("ぼくも 仲間に 入れて…", "Please let me join you two...") },
+        twist: N("「入れて」「いいよ」で すむ 話。でも、2人とも 言えない。", "'May I join?' 'Sure!' would settle it. Neither of them can say it.") },
     ],
-    half: [
-      { id: "mochi", via: PET, chip: N("気づいて いる", "has noticed"),
-        knows: N("{pet}の「うらやましい」に 気づいて いる。昔、自分も ロケットに 同じ ことを 思ったから。何も 言わず、となりで おちゃを 飲む。", "Has noticed that {pet} is envious: it once felt the same about Rocket. It says nothing, and has a cup of tea beside it."),
-        misses: N("トロが なぜ ちょっかいを 出すのかは、赤い ひもで 調べた。出た 答えは「天気の せい」。…ちがう。", "Why does Toro tease? It looked into that with red string. Its answer: the weather. ...Wrong.") },
-      { id: "takoyaki", via: "sushi", chip: N("本当は さびしい", "it is lonely"),
-        knows: N("トロが いばって いても、本当は さびしがり屋だと 知って いる。だから、ソースを 多めに かけて、少し 長く 話す。", "Knows that Toro is lonely under all that pride. So it adds extra sauce, and chats a little longer."),
-        misses: N("{pet}が ロケットを うらやましいと 思って いる ことは、知らない。「あの 2人は いつも なかよしだね」と 思って いる。", "Has no idea that {pet} envies Rocket. 'Those two get on so well,' it thinks.") },
-      { id: "sloth", via: "rocket", chip: N("本当は 大事", "it really cares"),
-        knows: N("待つのが 大きらいな ロケットが、{pet}の ことは 待つ。だから、とても 大事な 友達 なんだと 知って いる。", "Rocket hates waiting, and it waits for {pet}. That is how Sloth knows how much it cares."),
-        misses: N("{pet}の「うらやましい」は 知らない。今 気づいても、教えて くれるのは 3週間後。", "Does not know that {pet} is envious. If it noticed now, it would mention it in three weeks.") },
+    near: [
+      { id: "mochi", to: PET, tie: N("いっしょに 練習 する 友達", "practise together"), truth: 90,
+        says: N("{pet}は、ロケットもちが ちょっと うらやましい らしいよ。", "I hear {pet} is a little envious of Rocket Mochi.") },
+      { id: "sloth", to: "rocket", tie: N("同じ 会社で 働いて いる", "work together"), truth: 80,
+        says: N("ロケットもちは、{pet}の ことが 大好き らしいよ。", "I hear Rocket Mochi is very fond of {pet}.") },
+      { id: "takoyaki", to: "sushi", tie: N("トロもちが 通う 屋台の 人", "runs its favourite stall"), truth: 80,
+        says: N("トロもちは、本当は さびしがり屋 らしいよ。", "I hear Toro Mochi is lonely, really.") },
+      { id: "owl", to: "sushi", tie: N("写真を いつも 見て いる", "studies its photos"), truth: 70,
+        says: N("トロもちは、2人の 仲間に 入りたい らしいよ。", "I hear Toro Mochi wants to join the other two.") },
     ],
-    sees: { id: "owl", via: "sushi", chip: N("全部 見えてる", "sees it all"),
-      how: N("図書館の まどから、全部 見えて いる ただ 1人。{pet}の 気持ちも、トロの 気持ちも、ノートに 書いて ある。でも、聞かれても「しーっ」と しか 言わない。", "The only one who sees all of it, from the library window. What {pet} feels and what Toro feels are both in its notebook. Ask, and all it says is 'shh'.") },
-    seed: N("トロもちが、{pet}の ほっぺを「つん」と 1回 つついた。", "Toro Mochi poked {pet}'s cheek. Once."),
-    rumours: [
-      { by: "lighthouse", count: N("3回", "3 pokes"), says: N("3回 つついた らしいよ！", "I heard it was 3 pokes!"),
-        how: N("遠くから 見て いたので、よく 見えなかった。", "It was watching from far away, and could not see very well.") },
-      { by: "donut", count: N("100回", "100 pokes"), says: N("100回も つついた らしいよ！！", "I heard it was 100 pokes!!"),
-        how: N("びっくりして、数を ふやして しまった。", "It was so shocked that the number grew.") },
-      { by: "carnival", count: N("かいじゅう", "MONSTER"), says: N("トロもちは、もちを 食べる かいじゅう らしいよ！！！", "I heard Toro Mochi is a mochi-eating MONSTER!!!"),
-        how: N("「100回！？」と 聞いて、こわい すがたを 想像した。", "'100 pokes?!' It imagined something terrible.") },
-    ],
-    ending: { by: "sushi", says: N("えっ、かいじゅう！？ どこ！？ こわいよ〜！", "A monster?! Where?! I'm scared!"), how: N("…きみの こと だよ。", "...It means you.") },
-    irony: [
-      N("近い 人 ほど、気持ちを 言えない。", "The closer they are, the less they can say."),
-      N("遠い 人 ほど、自信を 持って まちがえる。", "The farther away they are, the more confidently they get it wrong."),
-      N("全部 わかって いる 人 だけが、だまって いる。", "The only one who understands everything keeps quiet."),
-      N("一番 うらやましがられて いる 人が、一番 何も 知らない。", "The one everybody envies knows the least."),
+    far: [
+      { id: "lighthouse", truth: 5,
+        says: N("{pet}は、トロもちに 100回 つつかれた らしいよ！", "I hear Toro Mochi poked {pet} 100 times!"),
+        really: N("ほっぺを 1回 つんと された だけ。", "One little poke on the cheek.") },
+      { id: "donut", truth: 1,
+        says: N("ロケットもちは、明日 {pet}を 月まで 飛ばす らしいよ！！", "I hear Rocket Mochi is launching {pet} to the moon tomorrow!!"),
+        really: N("いっしょに 歩いて 帰った だけ。", "They walked home together.") },
+      { id: "carnival", truth: 0,
+        says: N("トロもちは、もちを 食べる かいじゅう らしいよ！！！", "I hear Toro Mochi is a mochi-eating monster!!!"),
+        really: N("さびしがり屋の もち。", "A lonely mochi.") },
     ],
   },
 ]);
 
-/** The circles a character is in: as a member, as a half-knower or as the one who sees. */
-export const circlesOf = (id) => CIRCLES.filter((c) => c.members.includes(id) || c.half.some((h) => h.id === id) || c.sees.id === id);
+/** The circles a character is in: beside the pet, or as a friend who knows one of the three. */
+export const circlesOf = (id) => CIRCLES.filter((c) => c.pairs.some((p) => p.with === id) || c.near.some((n) => n.id === id));
 
 /** The ids of everyone in the cast, in the order they are written above. */
 export const CAST_IDS = Object.freeze(Object.keys(PEOPLE));
@@ -723,9 +683,8 @@ export function castBrief(ids = CAST_IDS) {
         `  says: "${p.catch.en}" / 「${p.catch.ja}」`,
         ...Object.entries(p.bonds).filter(([other]) => other === PET || ids.includes(other)).map(([other, how]) => `  with ${other}: ${how.en}`),
         ...circlesOf(p.id).flatMap((c) => [
-          ...c.hearts.filter((h) => h.from === p.id && (h.to === PET || ids.includes(h.to))).map((h) => `  to ${h.to}${h.when ? ` (${h.when.en})` : ""}, shows: ${h.shows.en} Keeps to itself: ${h.hides.en}`),
-          ...c.half.filter((h) => h.id === p.id && c.members.some((m) => ids.includes(m))).map((h) => `  of ${c.members.join(", ")}: ${h.knows.en} ${h.misses.en}`),
-          ...(c.sees.id === p.id && c.members.some((m) => ids.includes(m)) ? [`  of ${c.members.join(", ")}: ${c.sees.how.en}`] : []),
+          ...c.pairs.filter((one) => one.with === p.id).map((one) => `  to the player's pet, says: "${one.other.says.en}" Thinks, and tells nobody: "${one.other.thinks.en}" ${one.twist.en}`),
+          ...c.near.filter((one) => one.id === p.id).map((one) => `  has heard (${one.truth}% true): "${one.says.en}"`),
         ]),
       ].join("\n"),
     )

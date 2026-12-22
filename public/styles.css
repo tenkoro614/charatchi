@@ -1172,102 +1172,58 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .sns-comment.reply .sns-avatar { width: 24px; height: 24px; }
 .sns-more { align-self: flex-start; margin: 0 16px; padding: 4px 0; border: 0; background: none; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); text-decoration: underline; text-underline-offset: 3px; }
 .sns-end { margin: 4px 16px 12px; text-align: center; font-size: 0.8rem; font-weight: 800; color: var(--cocoa-soft); }
-/* The chart of who feels what (public/everyone/chart.js). Everything in it is placed and sized by the chart's width (cqw). */
+/* How the pet and those around it feel, a card for each two (public/everyone/chart.js). */
 .chart { display: flex; flex-direction: column; gap: 10px; margin: 0 16px 12px; }
 .chart-layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.chart-layers button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 4px 5px; border: 2.5px solid var(--cocoa-faint); border-radius: 14px; background: var(--paper); font-size: 0.74rem; font-weight: 800; color: var(--cocoa-soft); }
+.chart-layers button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 2.5px solid var(--cocoa-faint); border-radius: 14px; background: var(--paper); font-size: 0.74rem; font-weight: 800; color: var(--cocoa-soft); }
+.chart-layers i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cocoa-faint); font-style: normal; font-size: 0.8rem; font-weight: 900; }
 .chart-layers button[aria-pressed="true"] { border-color: var(--cocoa); background: var(--butter); color: var(--cocoa); }
-.chart-rings { width: 26px; height: 26px; }
-.chart-rings circle { fill: var(--paper); stroke: var(--cocoa); stroke-width: 1.8; }
-.chart-rings .on { fill: var(--pink); }
-.chart-note { margin: 0; text-align: center; text-wrap: balance; font-size: 0.8rem; font-weight: 700; line-height: 1.5; }
-.chart-flip { display: flex; border: 2.5px solid var(--cocoa); border-radius: 999px; overflow: hidden; background: var(--paper); }
-.chart-flip button { flex: 1; min-height: 36px; padding: 4px 8px; border: 0; background: transparent; font-size: 0.86rem; font-weight: 800; }
-.chart-flip button[aria-pressed="true"] { background: var(--cocoa); color: var(--paper); }
-.chart-box { align-self: center; width: 100%; max-width: 400px; container-type: inline-size; border: 2.5px solid var(--cocoa); border-radius: 20px; background: var(--paper); overflow: hidden; transition: background 0.3s; }
-.chart.inside .chart-box { background: var(--pink-soft); }
-.chart-stage { position: relative; width: 100%; font-size: 3.5cqw; }
-.chart-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-.chart-lines .friends { fill: var(--cream); stroke: var(--cocoa-faint); stroke-width: 2; stroke-dasharray: 5 5; }
-.chart-lines .tie { fill: none; stroke: var(--cocoa-soft); stroke-width: 2.5; stroke-linecap: round; transition: opacity 0.2s; }
-.chart.inside .chart-lines .tie:not(.knows) { stroke-dasharray: 1 7; }
-.chart.inside .chart-lines .tie.knows { stroke: var(--pink); stroke-width: 4; }
-.chart-lines .arrow { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.2s; }
-.chart-lines .by-0 { stroke: #e58aa2; }
-.chart-lines .by-1 { stroke: #64a9d3; }
-.chart-lines .by-2 { stroke: #d99a2b; }
-.chart-face, .chart-chip, .chart-friends { position: absolute; transform: translate(-50%, -50%); }
-.chart-friends { padding: 0 0.8em; border-radius: 999px; background: var(--cream); font-size: 0.8em; font-weight: 800; color: var(--cocoa-soft); }
-.chart-face { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; line-height: 1.2; }
-.chart-pic { flex: none; position: relative; display: block; width: 22cqw; height: 22cqw; overflow: hidden; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
+.chart-layers button[aria-pressed="true"] i { background: var(--cocoa); color: var(--paper); }
+.chart-note { margin: 0; text-align: center; text-wrap: balance; font-size: 0.82rem; font-weight: 700; line-height: 1.5; }
+.chart-cards { display: flex; flex-direction: column; gap: 14px; }
+.chart-cards p, .chart-note, .everyone-bond p { word-break: keep-all; overflow-wrap: anywhere; }
+.chart-cards p { margin: 0; line-height: 1.45; }
+.chart-pic { flex: none; position: relative; display: block; width: 72px; height: 72px; overflow: hidden; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
 .chart-pic img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; }
-.chart-face.small .chart-pic { width: 14cqw; height: 14cqw; border-width: 2px; }
-.chart-face.by-0 .chart-pic { border-color: #e58aa2; }
-.chart-face.by-1 .chart-pic { border-color: #64a9d3; }
-.chart-face.by-2 .chart-pic { border-color: #d99a2b; }
-.chart-face b { max-width: 9em; overflow: hidden; text-overflow: ellipsis; font-size: 0.95em; white-space: nowrap; }
-.chart-face.small b { font-size: 0.78em; }
-.chart-face b, .chart-face small { paint-order: stroke; -webkit-text-stroke: 3px var(--paper); }
-.chart.inside .chart-face b, .chart.inside .chart-face small { -webkit-text-stroke-color: var(--pink-soft); }
-.chart-face small { font-size: 0.74em; font-weight: 800; color: var(--cocoa-soft); white-space: nowrap; }
-.chart-chip { padding: 0.5em 0.6em; border: 2px solid; border-radius: 999px; background: var(--paper); font-size: 0.94em; font-weight: 800; line-height: 1.15; white-space: nowrap; transition: opacity 0.2s; }
-.chart-chip.by-0 { border-color: #e58aa2; }
-.chart-chip.by-1 { border-color: #64a9d3; }
-.chart-chip.by-2 { border-color: #d99a2b; }
-.chart-chip.tie { padding: 0.4em 0.55em; border-color: var(--cocoa-soft); font-size: 0.78em; }
-.chart.inside .chart-chip.tie:not(.knows) { border-color: var(--cocoa-faint); color: var(--cocoa-soft); }
-.chart.inside .chart-chip.tie.knows { border-color: var(--pink); }
-.chart-chip.pop { animation: chartPop 0.3s ease-out; }
-@keyframes chartPop { 0% { transform: translate(-50%, -50%) scale(0.5); } 60% { transform: translate(-50%, -50%) scale(1.1); } }
-.chart-stage.picked .chart-chip:not(.on), .chart-stage.picked .chart-lines [data-from]:not(.on) { opacity: 0.2; }
-.chart-card { display: flex; flex-direction: column; gap: 6px; scroll-margin: 6px; padding: 10px 12px; border: 2.5px solid var(--cocoa-faint); border-radius: 16px; background: var(--paper); font-size: 0.86rem; line-height: 1.5; }
-.chart-card p { margin: 0; }
-.chart-card, .chart-far, .chart-note, .chart-idea, .everyone-bond p { word-break: keep-all; overflow-wrap: anywhere; }
-.chart-card .who { display: flex; align-items: center; gap: 6px; font-weight: 800; }
-.chart-card .who .ic { width: 16px; height: 16px; }
-.chart-card .when { font-size: 0.76rem; font-weight: 800; color: var(--cocoa-soft); }
-.chart-card .line { display: flex; align-items: flex-start; gap: 8px; }
-.chart-card .line b { flex: none; min-width: 4.4em; padding: 1px 8px; border-radius: 999px; background: var(--cocoa-faint); font-size: 0.74rem; line-height: 1.7; text-align: center; }
-.chart-card .line.hides b, .chart-card .line.knows b { background: var(--pink-soft); }
+.chart-face { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; color: var(--cocoa); }
+.chart-face b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
+/* Two of them, face to face: what each says, and in the cloud under it what each thinks. */
+.one-to-one { display: grid; grid-template: repeat(4, auto) / minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; gap: 10px; padding: 12px 10px; border: 2.5px solid var(--cocoa); border-radius: 20px; background: var(--paper); }
+.one-to-one > :nth-child(4) { grid-area: 1 / 2; } /* the second one's face starts the second column */
+.one-to-one .said, .one-to-one .thought { position: relative; padding: 6px 10px 8px; font-size: 0.88rem; font-weight: 800; }
+.one-to-one small { display: block; margin-bottom: 2px; font-size: 0.66rem; font-weight: 800; color: var(--cocoa-soft); }
+.one-to-one .said { border: 2.5px solid var(--cocoa); border-radius: 14px; background: #fff; }
+.one-to-one .said::before { content: ""; position: absolute; left: calc(50% - 7px); top: -8.5px; width: 12px; height: 12px; border: solid var(--cocoa); border-width: 2.5px 0 0 2.5px; background: #fff; transform: rotate(45deg); }
+.one-to-one .thought { border: 2.5px dashed var(--pink); border-radius: 22px; background: var(--pink-soft); }
+.one-to-one .thought::before { content: ""; position: absolute; left: calc(50% - 4px); top: -9px; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+.one-to-one .twist { grid-area: 4 / 1 / auto / -1; padding: 6px 10px; border-radius: 12px; background: var(--cream); text-align: center; text-wrap: balance; font-size: 0.8rem; font-weight: 700; }
+/* What somebody has heard, and how much of it is true. */
+.heard { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 2.5px solid var(--cocoa); border-radius: 20px; background: var(--paper); }
+.heard .tie { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; gap: 4px; }
+.heard .tie b { font-size: 0.7rem; }
+.heard .tie .chart-pic { width: 56px; height: 56px; }
+.heard .how { position: relative; padding: 0 4px 9px; border-bottom: 3px solid var(--cocoa-soft); text-align: center; text-wrap: balance; font-size: 0.74rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+.heard.far .tie { grid-template-columns: 106px 1fr; }
+.heard .how.none { grid-column: 2; padding: 6px 10px; border: 2px dashed var(--cocoa-soft); border-radius: 12px; color: var(--cocoa-soft); }
+.heard .tale { position: relative; padding: 9px 12px; border-radius: 14px; background: var(--butter); font-size: 0.94rem; font-weight: 800; }
+.heard .tale::before { content: ""; position: absolute; left: 36px; top: -6px; width: 12px; height: 12px; background: var(--butter); transform: rotate(45deg); }
+.heard.far .tale, .heard.far .tale::before { background: #ffd9dd; }
+.truth { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; }
+.truth .bar { flex: 1; height: 12px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fff; overflow: hidden; }
+.truth .bar i { display: block; height: 100%; background: #8ccf9f; }
+.truth b { min-width: 2.6em; text-align: right; }
+.truth.bad .bar i { background: var(--danger); }
+.truth.bad b { color: var(--danger); }
+.heard .others { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--cocoa-soft); font-weight: 800; }
+.chart-face.tiny b { display: none; }
+.chart-face.tiny .chart-pic { width: 32px; height: 32px; border-width: 2px; }
+.heard .really { font-size: 0.84rem; font-weight: 700; }
+.heard .really small { margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--cocoa-faint); font-size: 0.72rem; font-weight: 800; }
 .kind { flex: none; padding: 0 8px; border-radius: 999px; background: var(--butter); font-size: 0.72rem; font-weight: 800; line-height: 1.8; }
 .chart-says { display: flex; align-items: flex-start; gap: 8px; }
-.chart-says .chart-pic { width: 34px; height: 34px; border-width: 2px; }
 .chart-says p { flex: 1; min-width: 0; margin: 0; padding: 6px 10px; border-radius: 4px 14px 14px; background: var(--cream); font-size: 0.84rem; line-height: 1.5; text-align: left; }
 .chart-says.right { flex-direction: row-reverse; }
 .chart-says.right p { border-radius: 14px 4px 14px 14px; background: var(--pink-soft); }
-.chart-page { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 2px solid var(--cocoa); border-radius: 999px; background: var(--paper); font-size: 0.8rem; font-weight: 800; }
-.chart-page .ic { width: 16px; height: 16px; }
-/* The rumour: who told it, one under the other, each a little farther from what happened. */
-.chart-far { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 12px; list-style: none; }
-.chart-far li { position: relative; display: flex; align-items: center; gap: 10px; }
-.chart-far li + li::before { content: ""; position: absolute; left: calc(50% - 1.5px); top: -18px; height: 14px; border-left: 3px dotted var(--cocoa-soft); }
-.chart-far .right { flex-direction: row-reverse; }
-.chart-face.flat { position: static; flex: none; width: 84px; transform: none; font-size: 0.72rem; }
-.chart-face.flat .chart-pic { width: 54px; height: 54px; }
-.chart-far .tale { position: relative; flex: 1; min-width: 0; padding: 8px 12px; border: 2.5px solid var(--cocoa); border-radius: 16px; background: var(--paper); }
-.chart-far .tale p { margin: 0; line-height: 1.45; }
-.chart-far .seed { flex-direction: column; gap: 4px; padding: 8px 10px; border: 2px dashed var(--cocoa-soft); border-radius: 16px; background: var(--cream); text-align: center; }
-.chart-far .seed small { padding: 0 10px; border-radius: 999px; background: var(--butter); font-size: 0.72rem; font-weight: 800; }
-.chart-far .seed p { margin: 0; font-size: 0.88rem; font-weight: 800; line-height: 1.45; }
-.chart-far .said { font-size: 0.86rem; font-weight: 800; }
-.chart-far .said.s2 { font-size: 0.95rem; }
-.chart-far .said.s3 { font-size: 1.06rem; color: var(--danger); }
-.chart-far .how { font-size: 0.74rem; color: var(--cocoa-soft); }
-.scene { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin: 6px 0; }
-.scene .chart-pic, .chart-far .ending .chart-pic { width: 12cqw; height: 12cqw; border: 0; border-radius: 0; background: none; overflow: visible; }
-.scene b { align-self: center; padding: 0 8px; border: 2px solid var(--cocoa); border-radius: 999px; background: var(--paper); font-size: 0.74rem; line-height: 1.7; white-space: nowrap; }
-.tale .scene { position: relative; gap: 4px; padding-top: 22px; }
-.tale .scene b { position: absolute; left: 0; top: 0; z-index: 1; }
-.scene.s2 b { background: var(--butter); font-size: 0.82rem; }
-.tale .scene.s3 { gap: 0; padding: 26px 0 2px; border-radius: 12px; background: var(--pink-soft); }
-.tale .scene.s3 b { left: 6px; top: 6px; border-color: var(--danger); background: var(--danger); color: #fff; }
-.chart-far .ending { flex-direction: column; gap: 2px; padding: 10px; border: 2.5px solid var(--cocoa); border-radius: 16px; background: var(--butter); text-align: center; }
-.chart-far .ending .chart-pic { width: 96px; height: 96px; }
-.chart-far .ending p { margin: 0; line-height: 1.45; }
-.chart-far .ending .said { font-size: 1rem; }
-.chart-far .ending .how { font-size: 0.84rem; font-weight: 800; color: var(--cocoa); }
-.chart-idea { margin: 0; text-wrap: balance; text-align: center; font-size: 0.9rem; font-weight: 800; line-height: 1.5; }
-[data-motion="reduce"] .chart-chip.pop { animation: none; }
 .sns .study-pet { margin-top: 0; }
 /* みんな: everybody under the chart, one page each, and their faces in the other apps (public/everyone.js). */
 #everyone-dialog h2 { flex: 1; }

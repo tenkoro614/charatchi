@@ -1,5 +1,5 @@
-// みんな (Everyone): the forty mochi the world is made of. First the chart of who feels what about whom
-// (public/everyone/chart.js), then all of them; a tap on one opens its page: its picture, what it always says, who
+// みんな (Everyone): the forty mochi the world is made of. First how the player's pet and those around it feel,
+// a card for each two (public/everyone/chart.js), then all of them; a tap on one opens its page: its picture, what it always says, who
 // it is, and what it and everybody it knows are to each other. They are the same mochi in every app, so a face in another app (a post, a review, a comment) opens its page
 // here too (castLink), over that app, which is still there when the page is closed.
 // Every word about a character comes from public/cast.js, fetched when the app is first opened. It does not need the
@@ -51,7 +51,7 @@ function show(nodes, back) {
   $("everyone-body").scrollTop = 0;
 }
 
-/** The chart, and everybody under it. */
+/** The cards, and everybody under them. */
 async function showAll() {
   const [{ chartNode }, { CAST_IDS }] = await Promise.all([import("./everyone/chart.js"), import("./cast.js")]);
   if (!open) return;
@@ -68,7 +68,7 @@ async function showAll() {
     grid.append(one);
   }
   const chart = chartNode({
-    onTurn: (layer, inside) => say(t(layer === "core" ? `chart.pet.${inside ? "inside" : "outside"}` : `chart.pet.${layer}`), layer === "core" && inside ? "surprised" : "curious"),
+    onTurn: (layer) => say(t(`chart.pet.${layer}`), layer === "near" ? "curious" : "surprised"),
     onOpen: fromList,
   });
   show([el("h3", "everyone-h", t("chart.title")), chart, el("h3", "everyone-h", t("everyone.all", { n: CAST_IDS.length })), grid], false);
