@@ -1,18 +1,17 @@
 // How the player's pet and the others feel, in みんな: one card for each two of them, never a web of lines. Everything
 // on a card can be read at once; nothing is behind a switch. All the words are CIRCLES in public/cast.js.
 //   core   the pet and each of the two nearest to it, face to face: what each says, and under it what each thinks
-//   near   the friends who know one of the three: how they know them, who else they know, and what they have heard,
-//          which is mostly true
-//   far    those who have never met the three, and what they have heard, which is not
+//   near   the ten or so who know one of the three: how, and what they have heard, which is mostly true
+//   far    everybody else: they have never met the three, and what they have heard is terrible
+// What the others are to each other is not told here: everybody is seen from the pet and the two beside it.
 // A tap on a face opens that mochi's page.
-import { CIRCLES, PET, bondsOf } from "../cast.js";
+import { CIRCLES, PET } from "../cast.js";
 import { formImage, posePlacement } from "../character.js";
 import { t, local } from "../i18n.js";
 import { el } from "../fx.js";
 import { MOCHI } from "../shows/feed.js";
 
 const LAYERS = ["core", "near", "far"];
-const OTHERS = 4; // how many of a friend's other friends have room on its card
 
 let pet = null; // the player's pet: { name, form }
 let layer = LAYERS[0]; // where the player is: kept while the app is open
@@ -30,6 +29,7 @@ export function portrait(id) {
   const round = el("span", "chart-pic");
   const img = el("img");
   img.alt = "";
+  img.decoding = "async";
   if (id === PET) {
     const at = posePlacement(pet.form, "happy");
     img.src = formImage(pet.form, "happy", { still: true });
@@ -39,13 +39,6 @@ export function portrait(id) {
   } else img.src = `/fighters/${id}/idle.webp`;
   round.append(img);
   return round;
-}
-
-/** What one says, beside its face. */
-export function says(id, text) {
-  const node = el("div", "chart-says");
-  node.append(portrait(id), el("p", "", words(text)));
-  return node;
 }
 
 /** How much of a rumour is true, as a bar. */
@@ -59,57 +52,61 @@ function truth(percent) {
   return node;
 }
 
+/** A face with its name, which opens its page. */
+function face(id, onOpen) {
+  const node = el("button", "chart-face");
+  node.type = "button";
+  node.dataset.cast = id;
+  node.setAttribute("aria-label", t("everyone.open", { name: nameOf(id) }));
+  node.append(portrait(id), el("b", "", nameOf(id)));
+  node.addEventListener("click", () => onOpen(id));
+  return node;
+}
+
+/** One card for one of the lines of a layer (see CIRCLES). */
+const CARDS = {
+  core(pair, onOpen) {
+    const card = el("section", "one-to-one");
+    const side = (id, mind) => {
+      const said = el("p", "said", words(mind.says));
+      const thought = el("p", "thought", words(mind.thinks));
+      said.prepend(el("small", "", t("chart.says")));
+      thought.prepend(el("small", "", t("chart.thinks")));
+      return [face(id, onOpen), said, thought];
+    };
+    const two = [side(PET, pair.pet), side(pair.with, pair.other)];
+    if (pair.starts === pair.with) two.reverse(); // whoever speaks first stands on the left
+    card.append(...two.flat(), el("p", "twist", words(pair.twist)));
+    return card;
+  },
+  near(friend, onOpen) {
+    const card = el("section", "heard near");
+    const tie = el("div", "tie");
+    tie.append(face(friend.id, onOpen), el("span", "how", words(friend.tie)), face(friend.to, onOpen));
+    card.append(tie, el("p", "tale", words(friend.says)), truth(friend.truth));
+    return card;
+  },
+  far(stranger, onOpen) {
+    const card = el("section", "heard far");
+    const heard = el("div");
+    const really = el("p", "really");
+    really.append(el("small", "", t("chart.really")), words(stranger.really));
+    heard.append(el("p", "tale", words(stranger.says)), truth(stranger.truth), really);
+    card.append(face(stranger.id, onOpen), heard);
+    return card;
+  },
+};
+const LINES = { core: (circle) => circle.pairs, near: (circle) => circle.near, far: (circle) => circle.far };
+
+/** The cards somebody is on, for its page. (The pet is on both of the first layer.) */
+export const cardsOf = (id, onOpen) =>
+  CIRCLES.flatMap((circle) => [
+    ...circle.pairs.filter((pair) => id === PET || pair.with === id).map((pair) => CARDS.core(pair, onOpen)),
+    ...circle.near.filter((one) => one.id === id).map((one) => CARDS.near(one, onOpen)),
+    ...circle.far.filter((one) => one.id === id).map((one) => CARDS.far(one, onOpen)),
+  ]);
+
 function circleNode(circle, { onTurn, onOpen }) {
-  const face = (id, cls = "") => {
-    const node = el("button", `chart-face ${cls}`);
-    node.type = "button";
-    node.setAttribute("aria-label", t("everyone.open", { name: nameOf(id) }));
-    node.append(portrait(id), el("b", "", nameOf(id)));
-    node.addEventListener("click", () => onOpen(id));
-    return node;
-  };
-
-  const DRAW = {
-    core: () =>
-      circle.pairs.map((pair) => {
-        const card = el("section", "one-to-one");
-        const side = (id, mind) => {
-          const said = el("p", "said", words(mind.says));
-          const thought = el("p", "thought", words(mind.thinks));
-          said.prepend(el("small", "", t("chart.says")));
-          thought.prepend(el("small", "", t("chart.thinks")));
-          return [face(id), said, thought];
-        };
-        const two = [side(PET, pair.pet), side(pair.with, pair.other)];
-        if (pair.starts === pair.with) two.reverse(); // whoever speaks first stands on the left
-        card.append(...two.flat(), el("p", "twist", words(pair.twist)));
-        return card;
-      }),
-    near: () =>
-      circle.near.map((friend) => {
-        const card = el("section", "heard");
-        const tie = el("div", "tie");
-        tie.append(face(friend.id), el("span", "how", words(friend.tie)), face(friend.to));
-        const tale = el("p", "tale", words(friend.says));
-        const others = el("div", "others");
-        const known = bondsOf(friend.id).filter((bond) => bond.id !== friend.to);
-        others.append(el("small", "", t("chart.others")), ...known.slice(0, OTHERS).map((bond) => face(bond.id, "tiny")));
-        if (known.length > OTHERS) others.append(el("small", "", `+${known.length - OTHERS}`));
-        card.append(tie, tale, truth(friend.truth), others);
-        return card;
-      }),
-    far: () =>
-      circle.far.map((stranger) => {
-        const card = el("section", "heard far");
-        const who = el("div", "tie");
-        who.append(face(stranger.id), el("span", "how none", t("chart.stranger")));
-        const really = el("p", "really");
-        really.append(el("small", "", t("chart.really")), words(stranger.really));
-        card.append(who, el("p", "tale", words(stranger.says)), truth(stranger.truth), really);
-        return card;
-      }),
-  };
-
   const root = el("section", "chart");
   const tabs = el("div", "chart-layers");
   const note = el("p", "chart-note");
@@ -130,7 +127,7 @@ function circleNode(circle, { onTurn, onOpen }) {
   function draw() {
     buttons.forEach((node, i) => node.setAttribute("aria-pressed", String(LAYERS[i] === layer)));
     note.textContent = t(`chart.note.${layer}`);
-    cards.replaceChildren(...DRAW[layer]());
+    cards.replaceChildren(...LINES[layer](circle).map((one) => CARDS[layer](one, onOpen)));
   }
   root.append(tabs, note, cards);
   draw();

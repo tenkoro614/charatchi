@@ -1180,8 +1180,8 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .chart-layers button[aria-pressed="true"] { border-color: var(--cocoa); background: var(--butter); color: var(--cocoa); }
 .chart-layers button[aria-pressed="true"] i { background: var(--cocoa); color: var(--paper); }
 .chart-note { margin: 0; text-align: center; text-wrap: balance; font-size: 0.82rem; font-weight: 700; line-height: 1.5; }
-.chart-cards { display: flex; flex-direction: column; gap: 14px; }
-.chart-cards p, .chart-note, .everyone-bond p { word-break: keep-all; overflow-wrap: anywhere; }
+.chart-cards { display: flex; flex-direction: column; gap: 12px; }
+.chart-cards p, .chart-note { word-break: keep-all; overflow-wrap: anywhere; }
 .chart-cards p { margin: 0; line-height: 1.45; }
 .chart-pic { flex: none; position: relative; display: block; width: 72px; height: 72px; overflow: hidden; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--paper); }
 .chart-pic img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; }
@@ -1200,54 +1200,44 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 /* What somebody has heard, and how much of it is true. */
 .heard { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 2.5px solid var(--cocoa); border-radius: 20px; background: var(--paper); }
 .heard .tie { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; gap: 4px; }
-.heard .tie b { font-size: 0.7rem; }
+.heard .tie b { font-size: 0.7rem; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 .heard .tie .chart-pic { width: 56px; height: 56px; }
 .heard .how { position: relative; padding: 0 4px 9px; border-bottom: 3px solid var(--cocoa-soft); text-align: center; text-wrap: balance; font-size: 0.74rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
-.heard.far .tie { grid-template-columns: 106px 1fr; }
-.heard .how.none { grid-column: 2; padding: 6px 10px; border: 2px dashed var(--cocoa-soft); border-radius: 12px; color: var(--cocoa-soft); }
 .heard .tale { position: relative; padding: 9px 12px; border-radius: 14px; background: var(--butter); font-size: 0.94rem; font-weight: 800; }
 .heard .tale::before { content: ""; position: absolute; left: 36px; top: -6px; width: 12px; height: 12px; background: var(--butter); transform: rotate(45deg); }
-.heard.far .tale, .heard.far .tale::before { background: #ffd9dd; }
+/* The far ones are many: a face on the left, all the rest beside it. */
+.heard.far { flex-direction: row; align-items: center; gap: 12px; padding: 10px; border-width: 2px; }
+.heard.far > .chart-face { flex: none; width: 78px; }
+.heard.far .chart-face b { font-size: 0.66rem; white-space: normal; line-height: 1.25; }
+.heard.far .chart-pic { width: 54px; height: 54px; }
+.heard.far > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.heard.far .tale { padding: 7px 10px; background: #ffd9dd; font-size: 0.86rem; }
+.heard.far .tale::before { left: -5px; top: 14px; width: 10px; height: 10px; background: #ffd9dd; }
+.heard.far .truth { font-size: 0.7rem; }
+.heard.far .truth .bar { height: 9px; border-width: 1.5px; }
 .truth { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; }
 .truth .bar { flex: 1; height: 12px; border: 2px solid var(--cocoa); border-radius: 999px; background: #fff; overflow: hidden; }
 .truth .bar i { display: block; height: 100%; background: #8ccf9f; }
 .truth b { min-width: 2.6em; text-align: right; }
 .truth.bad .bar i { background: var(--danger); }
 .truth.bad b { color: var(--danger); }
-.heard .others { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--cocoa-soft); font-weight: 800; }
-.chart-face.tiny b { display: none; }
-.chart-face.tiny .chart-pic { width: 32px; height: 32px; border-width: 2px; }
-.heard .really { font-size: 0.84rem; font-weight: 700; }
+.heard .really { font-size: 0.78rem; font-weight: 700; }
 .heard .really small { margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--cocoa-faint); font-size: 0.72rem; font-weight: 800; }
-.kind { flex: none; padding: 0 8px; border-radius: 999px; background: var(--butter); font-size: 0.72rem; font-weight: 800; line-height: 1.8; }
-.chart-says { display: flex; align-items: flex-start; gap: 8px; }
-.chart-says p { flex: 1; min-width: 0; margin: 0; padding: 6px 10px; border-radius: 4px 14px 14px; background: var(--cream); font-size: 0.84rem; line-height: 1.5; text-align: left; }
-.chart-says.right { flex-direction: row-reverse; }
-.chart-says.right p { border-radius: 14px 4px 14px 14px; background: var(--pink-soft); }
 .sns .study-pet { margin-top: 0; }
 /* みんな: everybody under the chart, one page each, and their faces in the other apps (public/everyone.js). */
 #everyone-dialog h2 { flex: 1; }
 #everyone-pet[hidden] { display: none; }
 .everyone-h { margin: 0 16px; font-size: 0.95rem; }
-.everyone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 6px; margin: 0 16px 12px; }
-.everyone-one { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; font-weight: 800; color: var(--cocoa); }
-.everyone-one img { width: 64px; height: 64px; border: 2.5px solid var(--cocoa); border-radius: 50%; background: var(--cream); object-fit: contain; }
-.everyone-one span { font-size: 0.6rem; line-height: 1.25; text-align: center; }
 .everyone-page { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 16px 12px; text-align: center; }
 .everyone-page > img { width: min(62%, 240px); aspect-ratio: 1; object-fit: contain; }
 .everyone-page h3 { margin: 0; font-size: 1.3rem; }
 .everyone-page p { margin: 0; line-height: 1.6; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 .everyone-page .everyone-catch { position: relative; order: -1; padding: 10px 18px; border: 2.5px solid var(--cocoa); border-radius: 18px; background: var(--paper); font-weight: 800; }
 .everyone-page .everyone-catch::after { content: ""; position: absolute; left: calc(50% - 7px); bottom: -8.5px; width: 12px; height: 12px; border: solid var(--cocoa); border-width: 0 2.5px 2.5px 0; background: var(--paper); transform: rotate(45deg); }
+.everyone-page .chart-cards { width: 100%; margin-top: 4px; }
+.everyone-page .chart-cards p { text-align: left; text-wrap: wrap; line-height: 1.45; }
+.everyone-page .chart-cards .twist { text-align: center; }
 .everyone-page > .chart-pic { width: 170px; height: 170px; }
-.everyone-page h4 { align-self: flex-start; margin: 6px 0 -4px; font-size: 0.95rem; }
-.everyone-bonds { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-.everyone-bond { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2.5px solid var(--cocoa-faint); border-radius: 18px; background: var(--paper); }
-.everyone-bond .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0; border: 0; background: none; color: var(--cocoa); text-align: left; }
-.everyone-bond .head .chart-pic { width: 44px; height: 44px; }
-.everyone-bond .head .ic { width: 18px; height: 18px; margin-left: auto; }
-.everyone-bond .chart-says .chart-pic { width: 28px; height: 28px; }
-.everyone-page .chart-says p { line-height: 1.5; text-wrap: wrap; }
 .cast-link { position: relative; flex: none; display: block; align-self: start; padding: 0; border: 0; background: none; line-height: 0; }
 .cast-link::after { content: ""; position: absolute; inset: -6px; } /* a small face is still easy to hit */
 [data-motion="reduce"] .sns-picture.hearted .sns-burst, [data-motion="reduce"] .sns-like[aria-pressed="true"] .ic { animation: none; }

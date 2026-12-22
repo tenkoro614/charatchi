@@ -1,7 +1,7 @@
 // The cast's settings (public/cast.js): everyone has one, each is unique and concrete, and bonds are told both ways.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROFILES, CAST_IDS, BONDS, CIRCLES, PET, circlesOf, bondsOf, profileOf, castBrief } from "../public/cast.js";
+import { PROFILES, CAST_IDS, BONDS, CIRCLES, PET, circlesOf, profileOf, castBrief } from "../public/cast.js";
 import { MOCHI } from "../public/shows/feed.js";
 import { FIGHTERS } from "../server/rules.mjs";
 import { CAST } from "../scripts/cast.mjs";
@@ -38,7 +38,7 @@ test("bonds join two different members of the cast, once per pair, and are told 
     const key = [a, b].sort().join("-");
     assert.ok(!pairs.has(key), `${key} is told twice`);
     pairs.add(key);
-    // Players read both sides on the pages of みんな: enough to understand alone, short enough for a bubble.
+    // Enough to understand alone, short enough to be read.
     for (const n of [aSees, bSees]) {
       assert.ok(n.ja.length >= 24 && n.ja.length <= 80 && n.en.length >= 40 && n.en.length <= 200, `${key}: ${n.ja}`);
       assert.match(n.ja, /[\u3040-\u30ff]/), assert.doesNotMatch(n.en, /[\u3040-\u30ff\u4e00-\u9fff]/);
@@ -81,20 +81,22 @@ test("the circle around the player's pet, in three layers, each line short and i
       }
       both(p.twist, 45, 80, "twist");
     }
-    // 2: friends who know one of the three directly. Mostly right.
+    // 2: eight to ten who know one of the three directly. Mostly right.
+    assert.ok(c.near.length >= 8 && c.near.length <= 10, `${c.near.length} friends`);
     for (const n of c.near) {
       assert.ok(profileOf(n.id) && !three.includes(n.id) && three.includes(n.to) && knows(n.id, n.to), `${n.id} knows ${n.to}`);
       both(n.tie, 16, 30, "tie"), both(n.says, 36, 70, "near");
       assert.ok(n.truth >= 50 && n.truth <= 100, n.id);
     }
-    // 3: strangers to all three. Terribly wrong.
+    // 3: everybody else. They have never met the three (Volcano has only read what Rocket wrote it). Terribly wrong.
     for (const f of c.far) {
-      assert.ok(profileOf(f.id) && three.every((one) => !knows(f.id, one)), `${f.id} has never met them`);
+      assert.ok(profileOf(f.id) && (f.id === "volcano" || three.every((one) => !knows(f.id, one))), `${f.id} has never met them`);
       both(f.says, 36, 80, "far"), both(f.really, 24, 40, "really");
       assert.ok(f.truth <= 10, f.id);
     }
     const all = [...three, ...c.near.map((n) => n.id), ...c.far.map((f) => f.id)];
-    assert.equal(new Set(all).size, all.length, "everybody is in one layer");
+    assert.deepEqual([...all].sort(), [PET, ...CAST_IDS].sort(), "the whole cast is here, everybody in one layer");
+    assert.equal(new Set([...c.near, ...c.far].map((one) => one.says.ja)).size, c.near.length + c.far.length, "no rumour is told twice");
     assert.doesNotMatch(JSON.stringify(c), /\p{Extended_Pictographic}/u);
     assert.ok(circlesOf(c.pairs[0].with).includes(c) && circlesOf(c.near[0].id).includes(c) && !circlesOf(c.far[0].id).includes(c));
   }
@@ -106,16 +108,8 @@ test("a writer's brief says what those around the pet say, think and have heard"
   assert.match(brief, /to the player's pet, says: "I know, right\? Watch this!" Thinks, and tells nobody: /);
   assert.match(brief, /has heard \(90% true\): "I hear the player's pet is a little envious of Rocket Mochi\."/);
   assert.match(brief, /with owl: Asks it for the answer to every mystery/);
-  assert.doesNotMatch(castBrief(["cuckoo", "pretzel"]), /has heard|tells nobody/);
-});
-
-test("everybody somebody knows, from both sides, for its page", () => {
-  assert.deepEqual(bondsOf(PET).map((b) => b.id), ["rocket", "sushi", "mochi"]);
-  for (const id of CAST_IDS) assert.ok(bondsOf(id).length >= 2, id);
-  const [mine] = bondsOf("owl").filter((b) => b.id === "mochi");
-  const [theirs] = bondsOf("mochi").filter((b) => b.id === "owl");
-  assert.equal(mine.sees, theirs.seen);
-  assert.equal(mine.kind, theirs.kind);
+  assert.match(castBrief(["pretzel"]), /has heard \(0% true\)/);
+  assert.doesNotMatch(castBrief(["cuckoo", "pretzel"]), /tells nobody/);
 });
 
 test("the white mochi is the player's own pet: nobody in the cast has its name, and it is no character of ours to write", () => {

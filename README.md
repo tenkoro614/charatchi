@@ -457,17 +457,17 @@ the joke is on the one showing off, and nobody is mocked for what they cannot he
 The forty predefined mochi are the same in every app, so they have an app of their own (`public/everyone.js`), open
 even while the pet is asleep or out. All its words about them come from `public/cast.js`.
 
-- First come the feelings of the player's pet and those around it (`public/everyone/chart.js`, all the words in
-  `CIRCLES`), a card for each two of them and everything on it in view, in three layers:
-  1. the pet and each of the two nearest to it, face to face: what each says, and what each thinks;
-  2. friends who know one of the three directly: how, who else they know, and a rumour that is mostly true;
-  3. those who have never met the three: a terrible rumour, how much of it is true (next to nothing), and what there was.
+- Everybody is seen from the player's pet, in three layers (`public/everyone/chart.js`, all the words in `CIRCLES`),
+  a card each with everything on it in view:
+  1. the pet and each of the two beside it, face to face: what each says, and what each thinks;
+  2. the ten who know one of the three directly: how, and a rumour that is mostly true;
+  3. the other 28, who have never met the three: a terrible rumour, how much of it is true, and what there was.
+- What the characters are to each other is not shown to players: `BONDS` is for whoever writes the cast.
 - The main character is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
   ever the player's: the character that used to look and be called like it is よもぎもち (Yomogi Mochi, id `mochi`; its
-  pictures are made by `scripts/make-yomogi.mjs` from `scripts/white-mochi/`). In a chat the pet knows these friends
+  pictures are made by `scripts/make-yomogi.mjs` from `scripts/white-mochi/`). In a chat the pet knows its friends
   (`FRIENDS` in `server/prompts.mjs`), and says no more of what it feels than it shows them.
-- Under it are all forty; a tap on one opens its page: its picture, its catchphrase (`catch`), who it is (`brief`) and
-  everybody it knows (`bondsOf`), with what each thinks of the other. The player's pet has a page too.
+- A tap on a face opens its page: its picture, its catchphrase (`catch`), who it is (`brief`) and its card.
 - A face in another app opens the same page over that app (`castLink`): who posts and comments in もちグラム, who sells
   and reviews in フリマ, who reviews and lives in マップ, and the cast's comments under どうが (the video waits).
 

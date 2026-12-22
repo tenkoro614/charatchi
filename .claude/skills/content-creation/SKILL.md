@@ -74,12 +74,12 @@ free to be anyone. Then choose like this:
    character still wins when it is clearly the best fit, but the pair should not be two heavily used ones.
 4. **Cast a pair by contrast.** The joke is the gap between two characters (the punctual one and the one who is
    asleep). Read what they are to each other with `--brief`, which also says when two of them have no bond yet;
-   then write one, from both sides, into `BONDS` in `public/cast.js` in the same change. Players read the bonds in
-   みんな, so write each side in Japanese and English as a sentence or two with something concrete in it, name the
-   pair in a few words, and give away nothing a circle keeps to itself.
+   then write one, from both sides, into `BONDS` in `public/cast.js` in the same change:
+   each side in Japanese and English, a sentence or two with something concrete in it. (Bonds are for writing; players
+   are not shown them.)
    Around the player's pet there is a **circle** (`CIRCLES` in `public/cast.js`; `--brief` prints it), in three layers:
-   the pet and the two nearest to it, with what each says and what each thinks; the friends who know one of them, with
-   a rumour that is mostly true; and strangers with a terrible one. Content shows what they say and lets the rest be
+   the pet and the two nearest to it, with what each says and what each thinks; the ten who know one of them, with
+   a rumour that is mostly true; and all the rest, each with a terrible one (a new character needs its own). Content shows what they say and lets the rest be
    guessed: nobody says what it thinks, and nobody is the villain. The envy there is うらやましい (wishing to be like
    a friend), never spite. Every line in it must be understood at once by somebody who knows none of them.
    The player's own pet (`PET`, named `{pet}` in the words) has a name and a look only the player knows, so it is

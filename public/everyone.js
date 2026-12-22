@@ -1,12 +1,11 @@
-// みんな (Everyone): the forty mochi the world is made of. First how the player's pet and those around it feel,
-// a card for each two (public/everyone/chart.js), then all of them; a tap on one opens its page: its picture, what it always says, who
-// it is, and what it and everybody it knows are to each other. They are the same mochi in every app, so a face in another app (a post, a review, a comment) opens its page
-// here too (castLink), over that app, which is still there when the page is closed.
-// Every word about a character comes from public/cast.js, fetched when the app is first opened. It does not need the
-// pet: while the pet is asleep or out, the corner where it sits is simply not there.
+// みんな (Everyone): the forty mochi the world is made of, seen from the player's pet, in three layers
+// (public/everyone/chart.js): the two beside it, the ten who know one of the three, and all the rest. A tap on a face
+// opens its page: its picture, what it always says, who it is, and its card. They are the same mochi in every app, so
+// a face in another app (a post, a review, a comment) opens its page here too (castLink), over that app, which is
+// still there when the page is closed. Every word about a character comes from public/cast.js, fetched when the app
+// is first opened. It does not need the pet: while the pet is asleep or out, the corner where it sits is not there.
 import { t, pick, local } from "./i18n.js";
 import { CharacterView } from "./character.js";
-import { icon } from "./icons.js";
 import { el } from "./fx.js";
 import { MOCHI } from "./shows/feed.js";
 
@@ -51,27 +50,16 @@ function show(nodes, back) {
   $("everyone-body").scrollTop = 0;
 }
 
-/** The cards, and everybody under them. */
+/** The three layers: everybody is in one of them. */
 async function showAll() {
-  const [{ chartNode }, { CAST_IDS }] = await Promise.all([import("./everyone/chart.js"), import("./cast.js")]);
+  const { chartNode } = await import("./everyone/chart.js");
   if (!open) return;
   trail = [];
-  const grid = el("div", "everyone-grid");
-  for (const id of CAST_IDS) {
-    const one = el("button", "everyone-one");
-    one.type = "button";
-    one.dataset.cast = id;
-    const face = picture(id, "win");
-    face.loading = "lazy";
-    one.append(face, el("span", "", nameOf(id)));
-    one.addEventListener("click", () => fromList(id));
-    grid.append(one);
-  }
-  const chart = chartNode({
+  const cards = chartNode({
     onTurn: (layer) => say(t(`chart.pet.${layer}`), layer === "near" ? "curious" : "surprised"),
     onOpen: fromList,
   });
-  show([el("h3", "everyone-h", t("chart.title")), chart, el("h3", "everyone-h", t("everyone.all", { n: CAST_IDS.length })), grid], false);
+  show([el("h3", "everyone-h", t("chart.title")), cards], false);
 }
 
 function fromList(id) {
@@ -79,34 +67,22 @@ function fromList(id) {
   showOne(id).catch(() => {});
 }
 
-/** Somebody's page: the picture, what it always says, who it is, and everybody it knows, told from both sides. */
+/** Somebody's page: the picture, what it always says, who it is, and its card. */
 async function showOne(id) {
-  const [{ profileOf, bondsOf, PET }, { nameOf: named, words, portrait, says }] = await Promise.all([import("./cast.js"), import("./everyone/chart.js")]);
+  const [{ profileOf, circlesOf, PET }, { nameOf: named, portrait, cardsOf }] = await Promise.all([import("./cast.js"), import("./everyone/chart.js")]);
   const who = profileOf(id); // the player's pet has no settings of ours
   if (!open || (!who && id !== PET)) return;
   trail.push(id);
   const page = el("article", "everyone-page");
   page.dataset.cast = id;
-  const bonds = bondsOf(id);
   if (who) page.append(picture(id, "win"), el("h3", "", named(id)), el("p", "everyone-catch", local(who.catch)), el("p", "", local(who.brief)));
   else page.append(portrait(id), el("h3", "", named(id)), el("p", "", t("chart.you")));
-  const list = el("div", "everyone-bonds");
-  for (const bond of bonds) {
-    const card = el("section", "everyone-bond");
-    const head = el("button", "head");
-    head.type = "button";
-    head.setAttribute("aria-label", t("everyone.open", { name: named(bond.id) }));
-    head.append(portrait(bond.id), el("b", "", named(bond.id)), el("span", "kind", words(bond.kind)), icon("point-right"));
-    head.addEventListener("click", () => showOne(bond.id).catch(() => {}));
-    const back = says(bond.id, bond.seen);
-    back.classList.add("right");
-    card.append(head, says(id, bond.sees), back);
-    list.append(card);
-  }
-  page.append(el("h4", "", t("everyone.bonds", { n: bonds.length })), list);
+  const cards = el("div", "chart-cards");
+  cards.append(...cardsOf(id, (other) => other !== id && showOne(other).catch(() => {})));
+  page.append(cards);
   show([page], true);
   $("everyone-back").focus({ preventScroll: true });
-  const near = id === PET || bondsOf(PET).some((bond) => bond.id === id); // it knows this one already
+  const near = id === PET || circlesOf(id).length > 0; // it knows this one already
   say(pick(id === PET ? "everyone.pet.me" : near ? "everyone.pet.friend" : "everyone.pet.one"), near ? "happy" : "curious");
 }
 
@@ -117,7 +93,7 @@ async function back() {
   if (visiting) return close();
   await showAll();
   $("everyone-body").scrollTo({ top: listScroll, behavior: "instant" });
-  $("everyone-body").querySelector(`.everyone-one[data-cast="${from}"]`)?.focus({ preventScroll: true });
+  $("everyone-body").querySelector(`.chart-face[data-cast="${from}"]`)?.focus({ preventScroll: true });
 }
 
 function close() {

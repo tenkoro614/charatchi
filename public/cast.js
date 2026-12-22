@@ -339,9 +339,8 @@ const B = (a, b, kind, aSees, bSees) => [a, b, N(...aSees), N(...bSees), N(...ki
 
 /**
  * Who is what to whom. Every bond is told from both sides, because the joke is usually that the two do not see it the
- * same way. Players read these: on the page of each character in みんな, and on the lines of the chart's second
- * layer. So each side is a sentence or two that can be understood alone, says something concrete, and gives away
- * nothing that somebody keeps to itself (that is told in CIRCLES, and shown only in the chart's other view).
+ * same way. These are for whoever writes the cast: みんな tells players only what each of them is to the player's pet
+ * and the two beside it (CIRCLES). Each side can be understood alone and says something concrete.
  */
 export const BONDS = Object.freeze([
   // The player's pet and the three nearest to it: what anybody can see. What they keep to themselves is in CIRCLES.
@@ -603,11 +602,12 @@ export const BONDS = Object.freeze([
  *   pairs   layer 1: the pet and each of the two: { with, starts, pet, other, twist }. `starts` is who speaks first. `pet` and `other` are { says, thinks }:
  *           what it says aloud, and what it has in mind and tells nobody. `twist` is what neither of them sees.
  *           Nobody here is the villain. Envy is うらやましい (I wish I were like that), never くやしい.
- *   near    layer 2: friends who know one of the three directly (`to`, and there is a bond in BONDS or the pet's own):
+ *   near    layer 2: the eight to ten who know one of the three directly (`to`, and there is a bond in BONDS or the pet's own):
  *           { id, to, tie, says, truth }. `tie` is how they know each other, `says` the rumour they pass on, which is
  *           mostly right: `truth` is how much of it, in percent (50 and more).
- *   far     layer 3: those who have never met any of the three, and have no bond with them: { id, says, truth, really }.
+ *   far     layer 3: everybody else. They have never met any of the three: { id, says, truth, really }.
  *           The rumour is terrible (`truth` is 10 or less) and nobody could believe it; `really` is what there was.
+ * With the two in `pairs` that is the whole cast, each of them once: a new character needs a line in `far` (or `near`).
  * Content shows what they say, and lets the rest be guessed. The one place that tells what they think is みんな.
  */
 export const CIRCLES = Object.freeze([
@@ -628,21 +628,52 @@ export const CIRCLES = Object.freeze([
         says: N("{pet}は、ロケットもちが ちょっと うらやましい らしいよ。", "I hear {pet} is a little envious of Rocket Mochi.") },
       { id: "sloth", to: "rocket", tie: N("同じ 会社で 働いて いる", "work together"), truth: 80,
         says: N("ロケットもちは、{pet}の ことが 大好き らしいよ。", "I hear Rocket Mochi is very fond of {pet}.") },
+      { id: "pizza", to: "rocket", tie: N("お昼を いっしょに 食べる", "have lunch together"), truth: 85,
+        says: N("ロケットもちは、{pet}と 食べる 日だけ ゆっくり らしいよ。", "I hear Rocket Mochi only eats slowly when {pet} is there.") },
+      { id: "taco", to: "rocket", tie: N("2年生の ときの 同級生", "second-grade classmates"), truth: 90,
+        says: N("ロケットもちは、昔から 友達を 守る もち らしいよ。", "I hear Rocket Mochi has always stood up for its friends.") },
+      { id: "cuckoo", to: "rocket", tie: N("早起きの 時間を はかる", "times its early mornings"), truth: 70,
+        says: N("ロケットもちは、{pet}に ほめられたくて 早起き してる らしいよ。", "I hear Rocket Mochi gets up early so that {pet} will praise it.") },
+      { id: "astronaut", to: "rocket", tie: N("月まで 送って もらう 約束", "was promised a ride home"), truth: 95,
+        says: N("ロケットもちは、まだ 1回も 飛んだ ことが ない らしいよ。", "I hear Rocket Mochi has never actually flown.") },
+      { id: "panda", to: "rocket", tie: N("料理番組を 見て もらった", "was watched by it once"), truth: 75,
+        says: N("（メモ）ロケットもちは、{pet}の 前だと おとなしい らしい。", "(A note) They say Rocket Mochi is calm around {pet}.") },
       { id: "takoyaki", to: "sushi", tie: N("トロもちが 通う 屋台の 人", "runs its favourite stall"), truth: 80,
         says: N("トロもちは、本当は さびしがり屋 らしいよ。", "I hear Toro Mochi is lonely, really.") },
-      { id: "owl", to: "sushi", tie: N("写真を いつも 見て いる", "studies its photos"), truth: 70,
+      { id: "owl", to: "sushi", tie: N("写真を いつも 見て いる", "studies its photos"), truth: 90,
         says: N("トロもちは、2人の 仲間に 入りたい らしいよ。", "I hear Toro Mochi wants to join the other two.") },
+      { id: "whale", to: "sushi", tie: N("会うと だまられて しまう", "makes it go quiet"), truth: 75,
+        says: N("トロもちが よく しゃべるのは、{pet}の 前だけ らしいよ。", "I hear Toro Mochi only talks this much around {pet}.") },
     ],
     far: [
-      { id: "lighthouse", truth: 5,
-        says: N("{pet}は、トロもちに 100回 つつかれた らしいよ！", "I hear Toro Mochi poked {pet} 100 times!"),
-        really: N("ほっぺを 1回 つんと された だけ。", "One little poke on the cheek.") },
-      { id: "donut", truth: 1,
-        says: N("ロケットもちは、明日 {pet}を 月まで 飛ばす らしいよ！！", "I hear Rocket Mochi is launching {pet} to the moon tomorrow!!"),
-        really: N("いっしょに 歩いて 帰った だけ。", "They walked home together.") },
-      { id: "carnival", truth: 0,
-        says: N("トロもちは、もちを 食べる かいじゅう らしいよ！！！", "I hear Toro Mochi is a mochi-eating monster!!!"),
-        really: N("さびしがり屋の もち。", "A lonely mochi.") },
+      { id: "lighthouse", truth: 5, says: N("{pet}は、トロもちに 100回 つつかれた らしいよ！", "I hear Toro Mochi poked {pet} 100 times!"), really: N("ほっぺを 1回 つんと された だけ。", "One little poke on the cheek.") },
+      { id: "donut", truth: 1, says: N("ロケットもちは、明日 {pet}を 月まで 飛ばす らしいよ！", "I hear Rocket Mochi is launching {pet} to the moon tomorrow!"), really: N("いっしょに 歩いて 帰った だけ。", "They walked home together.") },
+      { id: "carnival", truth: 0, says: N("トロもちは、もちを 食べる かいじゅう らしいよ！", "I hear Toro Mochi is a mochi-eating monster!"), really: N("さびしがり屋の もち。", "A lonely mochi.") },
+      { id: "pyramid", truth: 0, says: N("{pet}は、4000才 らしいよ！", "I hear {pet} is 4,000 years old!"), really: N("まだ 子ども。", "Still a child.") },
+      { id: "flamingo", truth: 0, says: N("ロケットもちは、足が 6本 ある らしいよ！", "I hear Rocket Mochi has six legs!"), really: N("走るのが 速い だけ。", "It is just a fast runner.") },
+      { id: "chef", truth: 1, says: N("トロもちは、高級な 店にしか 行かない らしいよ！", "I hear Toro Mochi only eats at fancy restaurants!"), really: N("屋台の 列に ならんで いる。", "It queues at a street stall.") },
+      { id: "koala", truth: 5, says: N("{pet}は、1年間 ずっと ねて いた らしいよ！", "I hear {pet} slept for a whole year!"), really: N("1時間 昼ねを した。", "It had a one-hour nap.") },
+      { id: "windmill", truth: 3, says: N("ロケットもちが 走ると、台風が 来る らしいよ！", "I hear a typhoon comes when Rocket Mochi runs!"), really: N("そよ風が ふく。", "There is a light breeze.") },
+      { id: "mushroom", truth: 2, says: N("トロもちは、地面の 下に 住んで いる らしいよ！", "I hear Toro Mochi lives under the ground!"), really: N("ふつうの 家に 住んで いる。", "It lives in an ordinary house.") },
+      { id: "volcano", truth: 2, says: N("{pet}は、おこると 火を ふく らしいよ！", "I hear {pet} breathes fire when it is angry!"), really: N("ほっぺが 赤く なる だけ。", "Its cheeks go red.") },
+      { id: "croissant", truth: 2, says: N("ロケットもちは、本を 3秒で 読む らしいよ！", "I hear Rocket Mochi reads a book in 3 seconds!"), really: N("表紙だけ 見た。", "It looked at the cover.") },
+      { id: "ramen", truth: 6, says: N("トロもちは、1日に 50ぱい 食べる らしいよ！", "I hear Toro Mochi eats 50 bowls a day!"), really: N("1ぱいで おなか いっぱい。", "One bowl and it is full.") },
+      { id: "fox", truth: 4, says: N("{pet}は、夜に なると ネコに なる らしいよ！", "I hear {pet} turns into a cat at night!"), really: N("ネコの まねを した だけ。", "It did a cat impression.") },
+      { id: "snowman", truth: 1, says: N("ロケットもちは、海を 走って わたった らしいよ！", "I hear Rocket Mochi ran across the sea!"), really: N("水たまりを とびこえた だけ。", "It jumped over a puddle.") },
+      { id: "cactus", truth: 0, says: N("トロもちは、ハグが 大きらい らしいよ！", "I hear Toro Mochi can't stand hugs!"), really: N("ハグ して ほしい。", "It would love one.") },
+      { id: "sunflower", truth: 1, says: N("{pet}は、せの 高さが 10メートル ある らしいよ！", "I hear {pet} is ten metres tall!"), really: N("両手に のる 大きさ。", "It fits in two hands.") },
+      { id: "dj", truth: 1, says: N("ロケットもちは、毎日 朝まで おどって いる らしいよ！", "I hear Rocket Mochi dances until morning every day!"), really: N("夜 7時に ねて いる。", "It is asleep by seven.") },
+      { id: "pirate", truth: 1, says: N("トロもちは、島を 10こ 持って いる らしいよ！", "I hear Toro Mochi owns ten islands!"), really: N("砂場で 山を 作った だけ。", "It made a hill in the sandpit.") },
+      { id: "gelato", truth: 2, says: N("{pet}は、日なたに 出ると とける らしいよ！", "I hear {pet} melts in the sun!"), really: N("ぽかぽかで ねむく なった だけ。", "It got warm and sleepy.") },
+      { id: "pinata", truth: 3, says: N("ロケットもちの 中には、おかしが 入って いる らしいよ！", "I hear Rocket Mochi is full of sweets!"), really: N("ポケットに あめが 1こ。", "One sweet, in its pocket.") },
+      { id: "hedgehog", truth: 8, says: N("トロもちに さわると、手が こおる らしいよ！", "I hear your hand freezes if you touch Toro Mochi!"), really: N("ちょっと ひんやり する。", "It is a little cool.") },
+      { id: "painter", truth: 2, says: N("{pet}は、暗い ところで 7色に 光る らしいよ！", "I hear {pet} glows in seven colours in the dark!"), really: N("夜の テレビの 明かり。", "It was the light of the TV.") },
+      { id: "balloon", truth: 4, says: N("ロケットもちは、雲の 上で ねて いる らしいよ！", "I hear Rocket Mochi sleeps on a cloud!"), really: N("白い ふとんで ねて いる。", "It sleeps in a white futon.") },
+      { id: "penguin", truth: 3, says: N("トロもちは、どこかの 国の 王さま らしいよ！", "I hear Toro Mochi is the king of some country!"), really: N("いい いすに すわって いた だけ。", "It sat in a nice chair.") },
+      { id: "sakura", truth: 4, says: N("{pet}は、花びら だけ 食べて 生きて いる らしいよ！", "I hear {pet} lives on nothing but petals!"), really: N("何でも もりもり 食べる。", "It eats anything, and lots of it.") },
+      { id: "pretzel", truth: 0, says: N("3人は、本当は 1人 らしいよ！", "I hear the three of them are really one mochi!"), really: N("ちゃんと 3人 いる。", "There are three. Count them.") },
+      { id: "peacock", truth: 3, says: N("{pet}は、かがみを 100まい 持って いる らしいよ！", "I hear {pet} owns 100 mirrors!"), really: N("1まい だけ。", "It owns one.") },
+      { id: "wizard", truth: 0, says: N("{pet}は、未来から 来た らしいよ！", "I hear {pet} came from the future!"), really: N("となりの 部屋から 来た。", "It came from the next room.") },
     ],
   },
 ]);
@@ -655,10 +686,6 @@ export const CAST_IDS = Object.freeze(Object.keys(PEOPLE));
 
 const sightsOf = (id) =>
   Object.fromEntries(BONDS.flatMap(([a, b, aSees, bSees]) => (a === id ? [[b, aSees]] : b === id ? [[a, bSees]] : [])));
-
-/** Everybody one of them (or the player's pet) knows: { id, kind, sees: how it sees them, seen: how they see it }. */
-export const bondsOf = (id) =>
-  BONDS.flatMap(([a, b, aSees, bSees, kind]) => (a === id ? [{ id: b, kind, sees: aSees, seen: bSees }] : b === id ? [{ id: a, kind, sees: bSees, seen: aSees }] : []));
 
 /** Everyone's settings, by id. */
 export const PROFILES = Object.freeze(
@@ -682,9 +709,9 @@ export function castBrief(ids = CAST_IDS) {
         `  loves: ${p.loves.join("; ")}. Undoing: ${p.undoing}`,
         `  says: "${p.catch.en}" / 「${p.catch.ja}」`,
         ...Object.entries(p.bonds).filter(([other]) => other === PET || ids.includes(other)).map(([other, how]) => `  with ${other}: ${how.en}`),
-        ...circlesOf(p.id).flatMap((c) => [
+        ...CIRCLES.flatMap((c) => [
           ...c.pairs.filter((one) => one.with === p.id).map((one) => `  to the player's pet, says: "${one.other.says.en}" Thinks, and tells nobody: "${one.other.thinks.en}" ${one.twist.en}`),
-          ...c.near.filter((one) => one.id === p.id).map((one) => `  has heard (${one.truth}% true): "${one.says.en}"`),
+          ...[...c.near, ...c.far].filter((one) => one.id === p.id).map((one) => `  has heard (${one.truth}% true): "${one.says.en}"`),
         ]),
       ].join("\n"),
     )
