@@ -147,6 +147,9 @@ export const SPOTS = Object.freeze([
       E("bun", N("焼きたての 丸い パンを 食べた。", "Ate a round bun fresh from the oven."), N("あつあつ ふわふわで、自分に 似てた。食べる 前に ちょっと 謝った。おいしかった。", "Hot, fluffy, and a lot like me. I said a little sorry before I ate it. Delicious."), N("焼きたての パン、ふわふわ だったよ〜", "The fresh bun was so fluffy!"), 5),
       E("bell", N("ドアの ベルを 鳴らして 入った。", "Rang the door bell on the way in."), N("ちりんが うれしくて、一度 出て もう 1回 入った。見られてた。てれた。", "The 'ting' made me so happy I went out and came in again. Somebody saw. I went all shy."), N("ちりんって ベルが 鳴ったよ！", "The bell went 'ting'!"), 4),
       E("window", N("窓の パンを 数えたら 24こ あった。", "Counted the loaves in the window: 24."), N("数えて いる 間に 1こ 売れて、最初から 数え直した。", "One sold while I was counting, so I started again from one."), N("パンを 数えてきたよ。23こ だった！", "I counted the bread. There were 23!"), 4),
+      // two from the scene "what-is-bread" (the episode of that name)
+      E("tongs", N("おぼんと トングを 持って、おそうざいパンを 選んだ。", "Took a tray and tongs and chose a savoury bread."), N("つい カチカチ しちゃった。となりの 人も カチカチ してて、友だちに なれた 気が した。", "Nobody told me to, but I clicked the tongs. The one next to me was clicking too, and it felt a bit like making a friend."), N("カチカチ！ 焼きそばパンに したよ！", "Click click! I picked the noodle bread!"), 5),
+      E("melon", N("メロンパンの 中の メロンを さがした。", "Searched a melon bread for its melon."), N("半分に しても、その 半分に しても、いなかった。最後の 一口まで 信じて いた 自分が、ちょっと 好き。", "Not in half of it, not in half of that. I believed right up to the last bite, and I rather like me for it."), N("メロン、いなかった…。でも おいしかった！", "No melon in there... But it was yummy!"), 4),
     ],
   }, { fee: 1 }),
 

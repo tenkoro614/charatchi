@@ -1790,6 +1790,61 @@ export const FEED = Object.freeze([
       N("ドーナツもちも かわいくて 食べられないよ。", "Donut Mochi is too cute to eat as well."),
     ],
   },
+  // The scene's other pieces: two events at the map spot `bakery`, the lesson `bread-or-cake`, the badges
+  // filling-chooser and tong-clicker, and the posts flamingo-melon-bread, croissant-new-me and owl-bread-label.
+  {
+    id: "what-is-bread",
+    channel: { handle: "@croissant.tabunne", name: N("クロワッサンの たぶんね", "Croissant's Perhaps"), by: "croissant" },
+    about: "a video by Croissant Mochi, a café philosopher that is itself a bread, asking what bread is: in an American supermarket cake is called bread, in a Japanese bakery dinner is put inside it, and both countries get the same joke the same number of times",
+    title: N("パンって、何？", "What Is Bread, Anyway?"),
+    caption: N("アメリカは ケーキを ブレッドと よび、日本は 晩ごはんを はさむ。わたしは 何なの。", "America calls cake 'bread'. Japan puts dinner in it. So what am I?"),
+    released: "2026-12-22",
+    likes: 940,
+    facts: [
+      "Croissant Mochi goes into an American supermarket to buy just one bread. Banana bread, pumpkin bread, corn bread: \"That is cake,\" says Croissant. \"It's BREAD!\" says the clerk, Flamingo Mochi. Croissant points at a real cake: \"Then this is... bread?\" \"That's CAKE!\"",
+      "Pretzel Mochi promises to tidy it all up in a chart: white, wheat, whole wheat, 7-grain, 12-grain, 21-grain... At 48 kinds it ties itself in a knot.",
+      "Croissant asks when the bread was baked. Nobody knows. It is so soft that it springs back, and stays soft for two weeks. Where is the fresh bread? \"Right here!\" says Flamingo, and the toaster goes DING. There, fresh bread happens at home.",
+      "Then Flamingo comes to a Japanese bakery, and now it is the one who is lost. Everybody clicks their tongs, click click. \"Why is everybody clicking?\" \"...No idea.\" Nobody knows.",
+      "\"NOODLES in bread!?\" \"It's bread!\" says the baker, Takoyaki Mochi. Potato croquettes, a whole fish cake, curry: \"It's bread!\" every time. And melon bread: \"Where is the melon!?\" \"There isn't one!\" Flamingo falls over.",
+      "Pretzel's chart ends up with one line: bread is a thing that does not get angry, whatever you put in it. Everybody agrees.",
+      "Last, Croissant looks down: somebody has put fried noodles in it. It is on sale as a new product. \"......Perhaps.\"",
+    ],
+    reactions: [
+      R(1, "happy", "クロワッサンもちが 買い物してる！", "Croissant Mochi is shopping!"),
+      R(5, "surprised", "ケーキじゃ ないの！？", "It's NOT cake!?"),
+      R(9.6, "happy", "ケーキは ケーキなんだ！", "Cake is cake after all!"),
+      R(12.6, "curious", "21の こくもつって 何…？", "What even ARE 21 grains?"),
+      R(14.8, "surprised", "むすばれちゃった！", "It tied itself up!"),
+      R(19.6, "excited", "ふわん！ ぼくも できるよ", "Boing! I can do that too"),
+      R(22.3, "excited", "チン！ いい におい！", "Ding! It smells so good!"),
+      R(26, "happy", "カチカチ したい！", "I want to click them too!"),
+      R(29.2, "happy", "だれも 知らないんだ…", "So nobody knows..."),
+      R(32, "excited", "焼きそばパン 大好き！", "I LOVE noodle bread!"),
+      R(36.8, "surprised", "カレーが 出て きた！", "Curry came out!"),
+      R(39, "surprised", "メロン、入って ないの！？", "There's no melon in it!?"),
+      R(41.8, "happy", "パンって やさしいね", "Bread is so kind"),
+      R(45.8, "surprised", "うしろ… じゃなくて、おなか！", "Look down! Your tummy!"),
+      R(48.6, "happy", "ぼくにも 何か はさんで みる？", "Shall we put something in ME?"),
+    ],
+    comments: [
+      C("croissant", 388, "追記：わたしは まだ パン です。たぶんね。ソースの においが します。", "Update: I am still a bread. Perhaps. I smell of sauce."),
+      C("flamingo", 341, "メロンは あやまって ください。わたしは 転んだ のでは なく、休んで いました。", "The melon owes me an apology. And I did not fall over. I was resting."),
+      C("takoyaki", 402, "たこやきパンも あるで。…ぼく、出る 側 ちゃうよな？", "We do takoyaki bread too. ...Hang on. I'm not going IN it, am I?"),
+      C("pretzel", 276, "分類 表は 48しゅるい で むすばれました。ほどいて くれた 方、ありがとう ございます。", "The chart tied me up at 48 kinds. My thanks to whoever undid me."),
+      C("penguin", 233, "トングを 2回 鳴らすのは 正式な あいさつ です。…と、思って いました。", "I click the tongs twice as a formal greeting. At least, I thought it was one."),
+      C("pyramid", 198, "わしの 若い ころは、パンに 名前は 1つ じゃった。", "When I was young, bread had one name."),
+    ],
+    notes: [
+      N("焼きそばパンが 出て きて、ぼくの 大好物だ！って さけびそうに なった。", "When the noodle bread came out I nearly shouted 'that's my favourite!'"),
+      N("メロンパンに メロンが 入って いないなんて、ぼくも 今日まで 気づかなかった。ちょっと くやしい。", "I never noticed there is no melon in melon bread either, until today. It stings a little."),
+      N("クロワッサンもちが はさまれてる のを 見て、笑った あと、自分の おなかも そっと 見た。", "I laughed at Croissant Mochi with noodles in it, and then I quietly checked my own tummy."),
+    ],
+    remarks: [
+      N("カチカチ する 気持ち、すごく 分かる。", "I completely understand the clicking."),
+      N("何を はさんでも おこらないの、かっこいい。", "Not getting angry whatever they put in you is really cool."),
+      N("ぼくは もち。…たぶんね。", "I am a mochi. ...Perhaps."),
+    ],
+  },
 ]);
 
 export const SHOW_IDS = Object.freeze(FEED.map((episode) => episode.id));
