@@ -2,9 +2,9 @@
 // nothing about a character is written here), in three pictures from the inside out:
 //   core   the three it is about, and what each shows the others
 //   near   the friends around them, and what every one of them is to the core and to each other
-//   far    how the one small thing that happened became a rumour, from mouth to mouth
-// Each has two views. The first is what anybody can see; the other is what they keep to themselves, what the friends
-// know (and do not), and what really happened. A tap on some words or a face tells the whole of it under the picture.
+//   far    how one small thing became a rumour: it grows, in words and in the picture, with every one who tells it
+// The first two have two views. The first is what anybody can see; the other is what they keep to themselves, what the friends
+// know (and do not). A tap on some words or a face tells the whole of it under the picture.
 // In the middle is the player's own pet, with the name and the look it has now (PET in public/cast.js).
 import { CIRCLES, BONDS, PET, profileOf } from "../cast.js";
 import { formImage, posePlacement } from "../character.js";
@@ -42,6 +42,9 @@ const BENDS = {
 };
 
 let pet = null; // the player's pet: { name, form }
+/** far: how big the one the rumour is about has become at each telling, in hundredths of the chart's width (the pet stays as it is). */
+const GROWN = [12, 17, 25, 36];
+
 let place = { layer: 0, inside: false }; // where the player is in the chart: kept while the app is open
 /** The pet as it is now. The chart starts from the middle again. */
 export function meet(me) {
@@ -52,14 +55,16 @@ export const nameOf = (id) => (id === PET ? pet.name : local(MOCHI[id]));
 /** Words of the settings, with the pet's own name where they speak of it. */
 export const words = (n) => local(n).replaceAll("{pet}", () => pet.name);
 
+/** What the pet's face does in each of the cast's poses. */
+const MOODS = { idle: "happy", hurt: "sad" };
 /** Somebody's picture in a round. The pet's is lined up as everywhere else: its poses are framed differently. */
 export function portrait(id, pose = "idle") {
   const round = el("span", "chart-pic");
   const img = el("img");
   img.alt = "";
   if (id === PET) {
-    const at = posePlacement(pet.form, "happy");
-    img.src = formImage(pet.form, "happy", { still: true });
+    const at = posePlacement(pet.form, MOODS[pose]);
+    img.src = formImage(pet.form, MOODS[pose], { still: true });
     img.style.left = `${at.x * 100}%`;
     img.style.top = `${at.y * 100}%`;
     img.style.width = `${at.scale * 100}%`;
@@ -227,24 +232,31 @@ function circleNode(circle, { onTurn, onOpen }) {
     return node;
   }
 
-  // ---------------------------------------------------------------- the rumour, from mouth to mouth
+  // ---------------------------------------------------------------- the rumour, bigger with every telling
   function far() {
     const node = el("ol", "chart-far");
+    const about = circle.ending.by; // the one it is about, who hears of it last
+    /** The two of them as this telling has it: the pet, and the other as big as it has become. */
+    const scene = (step, count) => {
+      const picture = el("div", `scene s${step}`);
+      const [small, big] = [portrait(PET, step ? "hurt" : "idle"), portrait(about, step > 1 ? "attack" : "idle")];
+      big.style.width = big.style.height = `${GROWN[step]}cqw`;
+      picture.append(small, el("b", "", count), big);
+      return picture;
+    };
     const seed = el("li", "seed");
-    const three = el("span", "three");
-    three.append(...circle.members.map((id) => portrait(id)));
-    const what = el("p");
-    what.append(el("small", "", t("chart.seed")), el("span", "", inside() ? words(circle.seed) : t("chart.seed.hidden")));
-    seed.append(three, what);
+    seed.append(el("small", "", t("chart.seed")), el("p", "", words(circle.seed)), scene(0, t("chart.poke")));
     node.append(seed);
     circle.rumours.forEach((rumour, i) => {
       const row = el("li", i % 2 ? "told right" : "told");
       const tale = el("div", "tale");
-      tale.append(el("p", "said", words(rumour.says)));
-      if (inside()) tale.append(el("b", "wrong", t("chart.wrong")), el("p", "how", words(rumour.how)));
+      tale.append(el("p", `said s${i + 1}`, words(rumour.says)), scene(i + 1, words(rumour.count)), el("p", "how", words(rumour.how)));
       row.append(face(rumour.by, "flat", "", () => person(rumour.by, () => true)), tale);
       node.append(row);
     });
+    const end = el("li", "ending");
+    end.append(portrait(about, "hurt"), el("p", "said", words(circle.ending.says)), el("p", "how", words(circle.ending.how)));
+    node.append(end);
     return node;
   }
 
@@ -261,12 +273,13 @@ function circleNode(circle, { onTurn, onOpen }) {
 
   function draw() {
     const { key, draw: picture } = LAYERS[place.layer];
-    root.classList.toggle("inside", place.inside);
+    root.classList.toggle("inside", place.inside && key !== "far");
     layerTabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === place.layer)));
     sides.forEach((side, i) => {
-      side.textContent = t(`chart.${i ? "inside" : "outside"}${key === "core" ? "" : `.${key}`}`);
+      side.textContent = t(`chart.${i ? "inside" : "outside"}${key === "near" ? ".near" : ""}`);
       side.setAttribute("aria-pressed", String(Boolean(i) === place.inside));
     });
+    flip.hidden = key === "far"; // it is read once, from top to bottom
     note.textContent = t(`chart.note.${key}`);
     idea.hidden = !(place.inside && key === "core");
     box.replaceChildren(picture());

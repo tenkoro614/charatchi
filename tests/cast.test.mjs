@@ -102,9 +102,12 @@ test("a circle is three or more who know each other, told in both languages: wha
     assert.ok(c.members.includes(c.sees.via) && bonded(c.sees.id, c.sees.via));
     assert.ok(c.rumours.length >= 2 && c.irony.length >= 2);
     for (const r of c.rumours) {
-      assert.ok(profileOf(r.by) && !c.members.includes(r.by), `${r.by} was not there`);
-      both(r.says, "says"), both(r.how, "how");
+      assert.ok(profileOf(r.by) && !c.members.includes(r.by), `${r.by} is outside the circle`);
+      both(r.says, "says"), both(r.how, "how"), both(r.count, "count");
     }
+    assert.equal(c.rumours.length, 3, "the picture grows three times");
+    assert.ok(c.members.includes(c.ending.by) && c.ending.by !== PET);
+    both(c.ending.says, "ending"), both(c.ending.how, "ending.how");
     for (const n of c.irony) both(n, c.id);
     assert.doesNotMatch(JSON.stringify(c), /\p{Extended_Pictographic}/u);
     assert.deepEqual(circlesOf(c.members[0]).map((x) => x.id).includes(c.id), true);
