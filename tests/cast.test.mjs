@@ -91,7 +91,10 @@ test("the circle around the player's pet, in three layers, each line short and i
     // 3: everybody else. They have never met the three (Volcano has only read what Rocket wrote it). Terribly wrong.
     for (const f of c.far) {
       assert.ok(profileOf(f.id) && (f.id === "volcano" || three.every((one) => !knows(f.id, one))), `${f.id} has never met them`);
-      both(f.says, 36, 80, "far"), both(f.really, 24, 40, "really");
+      both(f.says, 36, 80, "far"), both(f.really, 28, 60, "really");
+      // It is about the pet and one of the two, and says so: a misunderstanding, not a random fib.
+      assert.ok(c.pairs.some((p) => p.with === f.about), f.id);
+      for (const lang of ["ja", "en"]) assert.ok(f.says[lang].includes("{pet}") && f.says[lang].includes(MOCHI[f.about][lang]), `${f.id}: ${f.says[lang]}`);
       assert.ok(f.truth <= 10, f.id);
     }
     const all = [...three, ...c.near.map((n) => n.id), ...c.far.map((f) => f.id)];
@@ -108,7 +111,7 @@ test("a writer's brief says what those around the pet say, think and have heard"
   assert.match(brief, /to the player's pet, says: "I know, right\? Watch this!" Thinks, and tells nobody: /);
   assert.match(brief, /has heard \(90% true\): "I hear the player's pet is a little envious of Rocket Mochi\."/);
   assert.match(brief, /with owl: Asks it for the answer to every mystery/);
-  assert.match(castBrief(["pretzel"]), /has heard \(0% true\)/);
+  assert.match(castBrief(["pretzel"]), /has heard \(\d% true\)/);
   assert.doesNotMatch(castBrief(["cuckoo", "pretzel"]), /tells nobody/);
 });
 

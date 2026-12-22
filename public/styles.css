@@ -1205,6 +1205,8 @@ dialog.sheet.study[open] { display: flex; flex-direction: column; overflow: hidd
 .heard .how { position: relative; padding: 0 4px 9px; border-bottom: 3px solid var(--cocoa-soft); text-align: center; text-wrap: balance; font-size: 0.74rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
 .heard .tale { position: relative; padding: 9px 12px; border-radius: 14px; background: var(--butter); font-size: 0.94rem; font-weight: 800; }
 .heard .tale::before { content: ""; position: absolute; left: 36px; top: -6px; width: 12px; height: 12px; background: var(--butter); transform: rotate(45deg); }
+.chart-cards .about { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 -2px; font-size: 0.86rem; text-align: center; text-wrap: balance; }
+.chart-cards .about .chart-pic { width: 38px; height: 38px; border-width: 2px; }
 /* The far ones are many: a face on the left, all the rest beside it. */
 .heard.far { flex-direction: row; align-items: center; gap: 12px; padding: 10px; border-width: 2px; }
 .heard.far > .chart-face { flex: none; width: 78px; }

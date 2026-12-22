@@ -2,7 +2,7 @@
 // on a card can be read at once; nothing is behind a switch. All the words are CIRCLES in public/cast.js.
 //   core   the pet and each of the two nearest to it, face to face: what each says, and under it what each thinks
 //   near   the ten or so who know one of the three: how, and what they have heard, which is mostly true
-//   far    everybody else: they have never met the three, and what they have heard is terrible
+//   far    everybody else: they have only seen the pet with one of the two from far away, and got it all wrong
 // What the others are to each other is not told here: everybody is seen from the pet and the two beside it.
 // A tap on a face opens that mochi's page.
 import { CIRCLES, PET } from "../cast.js";
@@ -98,6 +98,13 @@ const CARDS = {
 };
 const LINES = { core: (circle) => circle.pairs, near: (circle) => circle.near, far: (circle) => circle.far };
 
+/** The two that the rumours under it are about. */
+function about(other) {
+  const node = el("h4", "about");
+  node.append(portrait(PET), el("span", "", t("chart.about", { a: nameOf(PET), b: nameOf(other) })), portrait(other));
+  return node;
+}
+
 /** The cards somebody is on, for its page. (The pet is on both of the first layer.) */
 export const cardsOf = (id, onOpen) =>
   CIRCLES.flatMap((circle) => [
@@ -127,7 +134,10 @@ function circleNode(circle, { onTurn, onOpen }) {
   function draw() {
     buttons.forEach((node, i) => node.setAttribute("aria-pressed", String(LAYERS[i] === layer)));
     note.textContent = t(`chart.note.${layer}`);
-    cards.replaceChildren(...LINES[layer](circle).map((one) => CARDS[layer](one, onOpen)));
+    const lines = LINES[layer](circle);
+    if (layer !== "far") cards.replaceChildren(...lines.map((one) => CARDS[layer](one, onOpen)));
+    // Which two a rumour gets wrong stands over all of those about them.
+    else cards.replaceChildren(...circle.pairs.flatMap(({ with: other }) => [about(other), ...lines.filter((one) => one.about === other).map((one) => CARDS.far(one, onOpen))]));
   }
   root.append(tabs, note, cards);
   draw();

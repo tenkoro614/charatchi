@@ -79,7 +79,8 @@ free to be anyone. Then choose like this:
    are not shown them.)
    Around the player's pet there is a **circle** (`CIRCLES` in `public/cast.js`; `--brief` prints it), in three layers:
    the pet and the two nearest to it, with what each says and what each thinks; the ten who know one of them, with
-   a rumour that is mostly true; and all the rest, each with a terrible one (a new character needs its own). Content shows what they say and lets the rest be
+   a rumour that is mostly true; and all the rest, who misunderstood what they saw of the pet and one of the two
+   (a new character needs its own misunderstanding, never a random fib). Content shows what they say and lets the rest be
    guessed: nobody says what it thinks, and nobody is the villain. The envy there is うらやましい (wishing to be like
    a friend), never spite. Every line in it must be understood at once by somebody who knows none of them.
    The player's own pet (`PET`, named `{pet}` in the words) has a name and a look only the player knows, so it is

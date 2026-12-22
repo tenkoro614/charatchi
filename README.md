@@ -461,7 +461,8 @@ even while the pet is asleep or out. All its words about them come from `public/
   a card each with everything on it in view:
   1. the pet and each of the two beside it, face to face: what each says, and what each thinks;
   2. the ten who know one of the three directly: how, and a rumour that is mostly true;
-  3. the other 28, who have never met the three: a terrible rumour, how much of it is true, and what there was.
+  3. the other 28, who have only seen the pet with one of the two from far away: how they misunderstood it, and what it
+     really was.
 - What the characters are to each other is not shown to players: `BONDS` is for whoever writes the cast.
 - The main character is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
   ever the player's: the character that used to look and be called like it is よもぎもち (Yomogi Mochi, id `mochi`; its
