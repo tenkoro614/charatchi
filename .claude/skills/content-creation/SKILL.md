@@ -77,14 +77,13 @@ free to be anyone. Then choose like this:
    then write one, from both sides, into `BONDS` in `public/cast.js` in the same change. Players read the bonds in
    みんな, so write each side in Japanese and English as a sentence or two with something concrete in it, name the
    pair in a few words, and give away nothing a circle keeps to itself.
-   Three or more who know each other may be a **circle** (`CIRCLES` in `public/cast.js`; `--brief` prints it): what
-   each shows the others, what it keeps to itself, who knows half and what the rumour says. Content shows what is
-   shown and only lets the rest be guessed: nobody in a circle says what it feels, and nobody is the villain. The
-   envy there is うらやましい (wishing to be like a friend), never spite. The one place that tells both sides is the
-   relationship chart in みんな, which draws every circle of three by itself: give each direction a `chip` (the
-   same in a word or two) and look at the chart in both languages. A member may be the player's own pet (`PET`,
-   named `{pet}` in the words): it has a name and a look only the player knows, so it is never in an episode, a post,
-   a review or a badge, and neither is a plain white mochi, which everybody takes for it.
+   Around the player's pet there is a **circle** (`CIRCLES` in `public/cast.js`; `--brief` prints it), in three layers:
+   the pet and the two nearest to it, with what each says and what each thinks; the friends who know one of them, with
+   a rumour that is mostly true; and strangers with a terrible one. Content shows what they say and lets the rest be
+   guessed: nobody says what it thinks, and nobody is the villain. The envy there is うらやましい (wishing to be like
+   a friend), never spite. Every line in it must be understood at once by somebody who knows none of them.
+   The player's own pet (`PET`, named `{pet}` in the words) has a name and a look only the player knows, so it is
+   never in an episode, a post, a review or a badge, and neither is a plain white mochi, which everybody takes for it.
 5. **Spread the small parts, inside the catalogues' limits.** The lesson's teacher, the badge sellers, the
    reviewers and the commenters under the video are other characters, each chosen because the part suits it;
    nobody holds more than two parts in one scene. The limits are hard, because tests enforce them:

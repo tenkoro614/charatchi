@@ -61,67 +61,52 @@ test("a writer's brief names the chosen characters and only the bonds between th
   assert.equal(castBrief().split("\n\n").length, CAST_IDS.length);
 });
 
-test("a circle is three or more who know each other, told in both languages: what each shows and what it keeps to itself", () => {
-  const both = (n, what) => assert.ok(n.ja && n.en && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(n.en), what);
-  const bonded = (a, b) => BONDS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+test("the circle around the player's pet, in three layers, each line short and in both languages", () => {
+  const both = (n, ja, en, what) => {
+    assert.ok(n.ja && n.en && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(n.en), what);
+    assert.ok(n.ja.length <= ja && n.en.length <= en, `${what} is read at a glance: ${n.ja} (${n.ja.length}) / ${n.en} (${n.en.length})`);
+    assert.doesNotMatch(n.ja + n.en, /くやし|嫉妬|hate|jealous/i, "envy sits beside liking somebody: うらやましい");
+  };
+  const knows = (a, b) => BONDS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   assert.equal(new Set(CIRCLES.map((c) => c.id)).size, CIRCLES.length);
   for (const c of CIRCLES) {
-    assert.ok(c.members.length >= 3 && new Set(c.members).size === c.members.length, c.id);
-    for (const a of c.members) for (const b of c.members) if (a < b) assert.ok(bonded(a, b), `${c.id}: ${a} and ${b} have a bond`);
-    both(c.idea, `${c.id}.idea`);
-    // Every member shows something to every other member, and keeps something else to itself.
-    for (const a of c.members) for (const b of c.members) if (a !== b) assert.ok(c.hearts.some((h) => h.from === a && h.to === b), `${c.id}: ${a} to ${b}`);
-    for (const h of c.hearts) {
-      assert.ok(c.members.includes(h.from) && c.members.includes(h.to) && h.from !== h.to, `${c.id}: ${h.from} to ${h.to}`);
-      both(h.shows, "shows"), both(h.hides, "hides");
-      for (const n of [h.shows, h.hides]) assert.ok(n.ja.length >= 30 && n.en.length >= 60, `${h.from} to ${h.to} says what happens: ${n.ja}`);
-      assert.notEqual(h.shows.ja, h.hides.ja);
-      if (h.when) both(h.when, "when");
-      assert.doesNotMatch(h.hides.ja + h.hides.en, /くやし|嫉妬|hate|jealous/i, "envy sits beside liking somebody: うらやましい");
-    }
-    // The chart in みんな (public/everyone/chart.js) has room for three, one friend by each, and a few words an arrow.
-    assert.equal(c.members.length, 3, `${c.id}: the chart draws three`);
-    assert.equal(new Set(c.half.map((h) => h.via)).size, c.half.length, `${c.id}: one half-knower by each member`);
-    for (const a of c.members) for (const b of c.members) if (a !== b) {
-      const chips = c.hearts.filter((h) => h.from === a && h.to === b && h.chip).map((h) => h.chip);
-      assert.equal(chips.length, 1, `${c.id}: one arrow from ${a} to ${b}`);
-      for (const words of [chips[0].shows, chips[0].hides]) {
-        both(words, "chip");
-        assert.ok(words.ja.length <= 11 && words.en.length <= 16, `${words.ja} / ${words.en} fits on the arrow`);
-        assert.doesNotMatch(words.ja + words.en, /くやし|嫉妬|hate|jealous/i);
+    // 1: the pet and each of the two nearest to it. What they say is not what they think.
+    assert.equal(c.pairs.length, 2, c.id);
+    const three = [PET, ...c.pairs.map((p) => p.with)];
+    for (const p of c.pairs) {
+      assert.ok(knows(PET, p.with) && [PET, p.with].includes(p.starts), p.with);
+      for (const mind of [p.pet, p.other]) {
+        both(mind.says, 20, 34, "says"), both(mind.thinks, 26, 46, "thinks");
+        assert.notEqual(mind.says.ja, mind.thinks.ja);
       }
+      both(p.twist, 45, 80, "twist");
     }
-    // Ring 2 knows one member and half of the truth; the one who sees is outside the circle.
-    for (const h of c.half) {
-      assert.ok(profileOf(h.id) && !c.members.includes(h.id) && c.members.includes(h.via) && bonded(h.id, h.via), `${c.id}: ${h.id}`);
-      both(h.knows, "knows"), both(h.misses, "misses"), both(h.chip, "chip");
-      assert.ok(h.chip.ja.length <= 11 && h.chip.en.length <= 16, h.chip.ja);
+    // 2: friends who know one of the three directly. Mostly right.
+    for (const n of c.near) {
+      assert.ok(profileOf(n.id) && !three.includes(n.id) && three.includes(n.to) && knows(n.id, n.to), `${n.id} knows ${n.to}`);
+      both(n.tie, 16, 30, "tie"), both(n.says, 36, 70, "near");
+      assert.ok(n.truth >= 50 && n.truth <= 100, n.id);
     }
-    assert.ok(profileOf(c.sees.id) && !c.members.includes(c.sees.id) && c.members.some((m) => bonded(c.sees.id, m)), `${c.id}: who sees`);
-    both(c.sees.how, "sees"), both(c.sees.chip, "sees.chip"), both(c.seed, "seed");
-    assert.ok(c.members.includes(c.sees.via) && bonded(c.sees.id, c.sees.via));
-    assert.ok(c.rumours.length >= 2 && c.irony.length >= 2);
-    for (const r of c.rumours) {
-      assert.ok(profileOf(r.by) && !c.members.includes(r.by), `${r.by} is outside the circle`);
-      both(r.says, "says"), both(r.how, "how"), both(r.count, "count");
+    // 3: strangers to all three. Terribly wrong.
+    for (const f of c.far) {
+      assert.ok(profileOf(f.id) && three.every((one) => !knows(f.id, one)), `${f.id} has never met them`);
+      both(f.says, 36, 80, "far"), both(f.really, 24, 40, "really");
+      assert.ok(f.truth <= 10, f.id);
     }
-    assert.equal(c.rumours.length, 3, "the picture grows three times");
-    assert.ok(c.members.includes(c.ending.by) && c.ending.by !== PET);
-    both(c.ending.says, "ending"), both(c.ending.how, "ending.how");
-    for (const n of c.irony) both(n, c.id);
+    const all = [...three, ...c.near.map((n) => n.id), ...c.far.map((f) => f.id)];
+    assert.equal(new Set(all).size, all.length, "everybody is in one layer");
     assert.doesNotMatch(JSON.stringify(c), /\p{Extended_Pictographic}/u);
-    assert.deepEqual(circlesOf(c.members[0]).map((x) => x.id).includes(c.id), true);
+    assert.ok(circlesOf(c.pairs[0].with).includes(c) && circlesOf(c.near[0].id).includes(c) && !circlesOf(c.far[0].id).includes(c));
   }
 });
 
-test("a writer's brief says what the members of a circle show each other and keep to themselves", () => {
+test("a writer's brief says what those around the pet say, think and have heard", () => {
   const brief = castBrief(["mochi", "rocket", "sushi", "owl"]);
-  assert.doesNotMatch(brief, /\{pet\}|\[object/);
-  assert.match(brief, /to pet, shows: Beams: 'I know, right!'[^\n]* Keeps to itself: /);
-  assert.match(brief, /of pet, rocket, sushi: Has noticed that the player's pet is envious/);
-  assert.match(brief, /of pet, rocket, sushi: The only one who sees all of it/);
+  assert.doesNotMatch(brief, /\{pet\}|\[object|undefined/);
+  assert.match(brief, /to the player's pet, says: "I know, right\? Watch this!" Thinks, and tells nobody: /);
+  assert.match(brief, /has heard \(90% true\): "I hear the player's pet is a little envious of Rocket Mochi\."/);
   assert.match(brief, /with owl: Asks it for the answer to every mystery/);
-  assert.doesNotMatch(castBrief(["mochi", "cuckoo"]), /Keeps to itself/);
+  assert.doesNotMatch(castBrief(["cuckoo", "pretzel"]), /has heard|tells nobody/);
 });
 
 test("everybody somebody knows, from both sides, for its page", () => {
@@ -136,7 +121,6 @@ test("everybody somebody knows, from both sides, for its page", () => {
 test("the white mochi is the player's own pet: nobody in the cast has its name, and it is no character of ours to write", () => {
   assert.equal(MOCHI.mochi.ja, "よもぎもち");
   assert.equal(profileOf(PET), null);
-  assert.ok(CIRCLES[0].members.includes(PET));
   // The words name it by {pet}, and only by that.
   assert.match(JSON.stringify(CIRCLES), /\{pet\}/);
   assert.doesNotMatch(JSON.stringify([CIRCLES, PROFILES, MOCHI]), /しろもち|Plain Mochi/);

@@ -19,7 +19,7 @@ test("the page: an icon, a sheet, and words in both languages", () => {
   const keys = keysOf(dictionaries.ja);
   assert.deepEqual(keysOf(dictionaries.en), keys);
   const used = page + chart + html;
-  for (const key of keys) assert.ok(used.includes(key) || /^chart\.(shows|hides|knows|misses|(layer|note)\.[a-z]+|(pet|inside|outside)(\.[a-z]+)?)$/.test(key), `${key} is used`);
+  for (const key of keys) assert.ok(used.includes(key) || /^chart\.(layer|note|pet)\.(core|near|far)$/.test(key), `${key} is used`);
   for (const [, key] of (page + chart).matchAll(/"((?:chart|everyone)\.[a-z.]+)"/g)) if (key !== "chart.js") assert.ok(keys.includes(key), key);
 });
 

@@ -115,7 +115,7 @@ export function readFeed(raw) {
 export const CHAT_SCHEMA = obj({ reply: str, mood: enumOf(MOODS) });
 
 /**
- * The three the pet knows from the relationship chart (public/cast.js CIRCLES, public/everyone.js). What it keeps to
+ * The three the pet knows (public/cast.js CIRCLES and BONDS, shown in public/everyone.js). What it keeps to
  * itself there it does not say here either.
  */
 export const FRIENDS =

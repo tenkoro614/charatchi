@@ -160,7 +160,7 @@ public/shows/  stage.js (the drawing kit for animated episodes) · trip.js (what
           feed.js (Mochi TV: titles, the pet's reactions, the world's comments) · ../watch.js (the phone that plays them)
 public/sns/    posts.js (もちグラム: every post, its comments, the pet's remark) · pictures.js (each post's picture, drawn
           in code) · preview.html (all the pictures on one sheet) · ../sns.js (the app) · server/sns.mjs (what is kept)
-public/everyone.js  みんな (the cast's app, and castLink for the other apps) · everyone/chart.js (the relationship chart)
+public/everyone.js  みんな (the cast's app, and castLink for the other apps) · everyone/chart.js (who feels what, in three layers)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -457,12 +457,12 @@ the joke is on the one showing off, and nobody is mocked for what they cannot he
 The forty predefined mochi are the same in every app, so they have an app of their own (`public/everyone.js`), open
 even while the pet is asleep or out. All its words about them come from `public/cast.js`.
 
-- First comes the relationship chart (`public/everyone/chart.js`), one for each circle in `CIRCLES`, in three pictures
-  from the inside out: the three it is about; the friends around them, each line named and told from both sides
-  (`BONDS`); and the rumour, one small thing that grows, in words and in the picture, with everybody who tells it. The
-  first two have a second view: what they keep to themselves, and what the friends know and do not. A tap tells the
-  whole of it.
-- In the middle of it is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
+- First come the feelings of the player's pet and those around it (`public/everyone/chart.js`, all the words in
+  `CIRCLES`), a card for each two of them and everything on it in view, in three layers:
+  1. the pet and each of the two nearest to it, face to face: what each says, and what each thinks;
+  2. friends who know one of the three directly: how, who else they know, and a rumour that is mostly true;
+  3. those who have never met the three: a terrible rumour, how much of it is true (next to nothing), and what there was.
+- The main character is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
   ever the player's: the character that used to look and be called like it is よもぎもち (Yomogi Mochi, id `mochi`; its
   pictures are made by `scripts/make-yomogi.mjs` from `scripts/white-mochi/`). In a chat the pet knows these friends
   (`FRIENDS` in `server/prompts.mjs`), and says no more of what it feels than it shows them.
