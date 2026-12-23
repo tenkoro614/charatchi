@@ -870,7 +870,7 @@ export const POSTS = Object.freeze([
       C("takoyaki", 3305, "ええ だし 出てるで。", "That's making a lovely broth.", [
         R("sushi", "だしでは ありません。入浴 です。", "It is not broth. It is a bath."),
       ]),
-      C("peacock", 1420, "わたしが しょうかい した お部屋よ！ 今なら もう 一つ バケツが つくの！", "That's the place I sold you! Order now and get a second bucket!"),
+      C("peacock", 1420, "すてき！ わたしも 2部屋 買ったわ。…1部屋しか なかったけど。", "Gorgeous! I bought two of those rooms as well. ...There was only the one."),
       C("penguin", 1188, "正装に バケツは、ぼうし として みとめます。", "With evening dress, I accept the bucket as a hat."),
       C("volcano", 2046, "うちの 風呂は 台所に ない。落ち着いて 入れる。…落ち着いてる！", "My bath is not in a kitchen. You can be calm in it. ...I AM calm!"),
     ],

@@ -463,12 +463,12 @@ export const SPOTS = Object.freeze([
       E("still", N("風が なくて、二人で 静かに 座った。", "No wind today, so we sat quietly together."), N("何にも 話さなくても、となりに いるだけで ほっと した。", "We said nothing at all, and just sitting side by side felt safe."), N("今日は 風が なくて、静かに してきたよ。", "No wind today, so we had a quiet time."), 4),
     ],
   }),
-  // The show home of the episode "mansion-poem" (public/shows/): one log, with a front door Mushroom whispers poems at and
-  // a back door Peacock shouts at. The lesson "home-ads" (public/study/) is how to read what both of them leave out.
+  // The show home of the episode "mansion-poem" (public/shows/): a shining tower that is a painted board, and behind it one
+  // log with one room. The lesson "home-ads" (public/study/) is how to read what a poem leaves out.
   S("mushroom", "friend", "forest", [58, 545], "forest4", 2, {
     name: N("キノコの モデルルーム", "Mushroom's Show Home"),
     blurb: N("地図が、ふるえた。（※ 丸太 です）", "The map trembled. (* it is a log)"),
-    about: N("森に 立つ 丸太が 1本。表の ドアでは キノコが ポエムを ささやき、うらの ドアでは くじゃくが 大声で さけぶ。中は 同じ 1部屋。", "One log, standing in the forest. At the front door Mushroom whispers a poem; at the back door Peacock shouts. Inside it is the same one room."),
+    about: N("ぴかぴかの 高い マンション…の 絵を かいた 板。うらに 丸太が 1本 立って いる。中は 1部屋。キノコが ポエムを ささやいて くれる。", "A shining tower... painted on a board. Behind it stands one log, with one room in it. Mushroom will whisper you a poem."),
     hours: N("昨日 までは ありませんでした", "It was not here yesterday"),
     reviews: [
       V("hedgehog", 5, "何部屋か 聞いたら、詩が 返って きた。きれいだった。1部屋 だった。", "I asked how many rooms and got a poem. It was beautiful. It was one room."),
@@ -480,8 +480,8 @@ export const SPOTS = Object.freeze([
       N("森が、ぼくを えらんだ らしい。ちょっと 行ってくる！", "The forest has chosen me, apparently. Back soon!"),
     ],
     events: [
-      E("poem", N("表の ドアで、ポエムを 1つ 聞いた。", "Heard one poem at the front door."), N("何の 話か 分からないのに、足が 勝手に おどりだした。はずかしいけど 楽しかった。", "I had no idea what it meant, and my feet started dancing by themselves. Embarrassing, but fun."), N("ただいま。ぼくは、えらばれたよ。", "I'm home. I have been chosen."), 5, "leaf"),
-      E("doors", N("表から 入って、うらから 出て、また 表から 入った。", "Went in at the front, out at the back, and in at the front again."), N("べつの 家だと 思ってた。同じ キノコの ランプを 見て、ひとりで 笑っちゃった。", "I thought it was another house. Then I saw the same mushroom lamp, and laughed all by myself."), N("2けん 見てきたよ！ …1けん だった。", "I saw two homes! ...It was one."), 4),
+      E("poem", N("看板の 前で、ポエムを 1つ 聞いた。", "Heard one poem in front of the board."), N("何の 話か 分からないのに、足が 勝手に おどりだした。はずかしいけど 楽しかった。", "I had no idea what it meant, and my feet started dancing by themselves. Embarrassing, but fun."), N("ただいま。ぼくは、えらばれたよ。", "I'm home. I have been chosen."), 5, "leaf"),
+      E("board", N("高い マンションに さわったら、ぱたんと たおれた。", "Touched the tall tower, and it fell flat."), N("絵だった！ びっくり したけど、うらの 丸太の ほうが あったかそうで、ほっと した。", "It was a painting! I jumped, and then I saw the log behind it. It looked cosier, and I felt relieved."), N("マンション、たおしちゃった。…ちゃんと 立てて きたよ。", "I knocked a tower down. ...I put it back up again."), 4),
       E("leak", N("雨もりの 音を、すわって 聞いた。", "Sat and listened to the roof leak."), N("ぽたん、ぽたん。「天からの 手紙」と 思ったら、本当に そう 聞こえて きた。", "Drip, drop. I thought 'a letter from heaven', and then it really did sound like one."), N("手紙が とどいたよ。頭が ぬれてる。", "I got a letter. My head is wet."), 4, "note"),
       E("own", N("ぼくの 家の ポエムを、キノコに 作って もらった。", "Had Mushroom write a poem about my own home."), N("「小さな 画面。大きな おかえり。」…早く 帰りたく なった。", "'A small screen. A great welcome home.' ...It made me want to hurry back."), N("ただいま！ ここが 一番 いい 家！", "I'm home! This is the best home there is!"), 5, "sticker"),
     ],

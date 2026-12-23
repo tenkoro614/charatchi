@@ -23,6 +23,8 @@ comment above each entry which other pieces it belongs with.
   reads them from there, and counts any other member of the cast the file names as a walk-on.
 - The last scene is `cta`, the card for the posted video. Set `show.feature` to where it starts so the phone in
   the game stops before it, and keep every `reactions[].at` before that second.
+- Words the joke depends on go in the upper two thirds and away from the right edge: the player's buttons (in the game)
+  and the captions of YouTube and TikTok lie over the bottom and the right-hand side.
 - `facts` are all the AI ever learns of the episode when the pet writes about it: say plainly what happens.
 - `comments` are by other members of the cast, each in its own voice; `notes` and `remarks` are the pet's, in the
   first person.
