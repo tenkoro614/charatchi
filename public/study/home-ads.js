@@ -1,6 +1,6 @@
 // "Owl Mochi's Small Print Class: how to read a home ad." A lesson for the Study tab, made like an episode of Mochi TV
 // (public/shows/): every frame is a pure function of the time. It answers what the episode "mansion-poem" leaves
-// everybody asking (how many rooms has a legend; how far is 5 minutes, if you are not Rocket Mochi). Owl Mochi
+// everybody asking (an advertisement can be true to the letter and still leave out the lift, the leak and the wall). Owl Mochi
 // teaches, who reads terms and conditions to the end for pleasure. The ads of two countries, two things from each:
 //   Japan: in an ad 1 minute on foot is 80 metres of road, rounded up; hills and traffic lights are not counted ·
 //   Japan: 1LDK is one room, and a Living, Dining and Kitchen room besides ·

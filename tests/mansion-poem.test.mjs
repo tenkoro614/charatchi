@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { show, TEXT, POEMS, STAIRS, STEPS } from "../public/shows/mansion-poem.js";
+import { show, TEXT, ADS, STAIRS, PAGE } from "../public/shows/mansion-poem.js";
 import { show as lesson } from "../public/study/home-ads.js";
 import { episodeOf } from "../public/shows/feed.js";
 import { spotOf } from "../public/map/spots.js";
@@ -10,7 +10,7 @@ import { itemOf } from "../public/shop/items.js";
 import { postOf } from "../public/sns/posts.js";
 import { BONDS } from "../public/cast.js";
 
-// The scene "mansion-poem": in Japan the advertisement for an apartment is a poem. This one is for a log.
+// The scene "mansion-poem": in Japan the advertisement for an apartment is a poem. These are true to the letter.
 const ID = "mansion-poem";
 const LESSON = "home-ads";
 const BADGE = "praise-writer";
@@ -20,7 +20,7 @@ const read = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
 const at = (id) => show.scenes.find((s) => s.id === id);
 
 test("the poem: the scenes in order, on Mushroom's own channel, at a short's length", () => {
-  assert.deepEqual(show.scenes.map((s) => s.id), ["open", "first", "quick", "rooms", "legend", "cta"]);
+  assert.deepEqual(show.scenes.map((s) => s.id), ["open", "sky", "water", "nature", "one", "home", "cta"]);
   assert.ok(show.duration > 40 && show.duration < 58, `${show.duration} s`);
   assert.equal(show.host, "mushroom");
   assert.equal(episodeOf(ID).channel.by, "mushroom");
@@ -28,25 +28,29 @@ test("the poem: the scenes in order, on Mushroom's own channel, at a short's len
   assert.ok(episodeOf(ID).reactions.every((r) => r.at < show.feature), "the pet says nothing over a card it never sees");
 });
 
-test("the poem: it says what it is about at once, and every verse has a heading, a translation and a hashtag", () => {
+test("the poem: it is an advertisement, and says so at once: a building with a name, a selling point, a verse", () => {
   assert.match(TEXT.ja.hook1, /マンション/);
   assert.match(TEXT.ja.title1, /マンションポエム/);
   assert.match(TEXT.en.hook1, /apartment ads/);
   assert.match(TEXT.en.title2, /APARTMENT POEM/);
   assert.match(episodeOf(ID).title.ja, /マンションポエム/);
   assert.match(episodeOf(ID).title.en, /Apartment Poem/);
-  assert.equal(POEMS.length, 8);
+  assert.deepEqual(ADS, ["sky", "water", "nature", "one"]);
   for (const lang of ["ja", "en"]) {
-    for (const id of POEMS) {
-      for (const key of [id, `${id}Head`, `${id}Fine`, `${id}Tag`]) assert.ok(TEXT[lang][key], `${lang} ${key}`);
-      assert.match(TEXT[lang][`${id}Tag`], /^#/, `${lang} ${id}: a hashtag`);
-    }
-    for (const id of ["chosen", "box"]) assert.ok(TEXT[lang][id] && TEXT[lang][`${id}Head`] && TEXT[lang][`${id}Fine`], `${lang} ${id}`);
-    assert.ok(TEXT[lang].legend && TEXT[lang].legendHead && TEXT[lang].log, lang);
+    assert.ok(TEXT[lang].name && TEXT[lang].logName, lang);
+    for (const id of [...ADS, "plain"]) assert.ok(TEXT[lang][id] && TEXT[lang][`${id}Head`], `${lang} ${id}`);
+    for (const id of ADS) assert.ok(TEXT[lang][`${id}Ask`], `${lang} ${id}: somebody asks the plain question`);
   }
   // the English version shows the Japanese verse too: the building's sign is the same in both
   assert.equal(TEXT.en.sign, TEXT.ja.sign);
-  assert.ok(at("quick").to - at("quick").from < at("first").to - at("first").from, "the second four go faster");
+});
+
+test("the poem: there is time to read each one, and Hedgehog's own words sell the log", () => {
+  assert.ok(PAGE * show.beat >= 4, `${PAGE * show.beat} s for a page`);
+  for (const id of ADS) assert.ok(at(id).to - at(id).from >= 8.9, `${id}: a page and a visit`);
+  for (const [lang, end] of [["ja", /です。$/], ["en", /\.$/]]) for (const key of ["home2", "home3"]) assert.match(TEXT[lang][key], end);
+  assert.equal(TEXT.ja.plain.replace(/\s/g, ""), "せまい。大好き。");
+  assert.equal(TEXT.en.plain.replace(/\n/g, " "), `${TEXT.en.home2} ${TEXT.en.home3.replace("...", "")}`);
 });
 
 test("the poem: both languages say the same things, without emoji, and there is sound throughout", () => {
@@ -58,8 +62,7 @@ test("the poem: both languages say the same things, without emoji, and there is 
       assert.equal(sound.length, Math.round(each.duration * 4000));
       assert.ok(sound.some((x) => Math.abs(x) > 0.2), lang);
     }
-    assert.match(TEXT[lang].kingFine, new RegExp(String(STAIRS)));
-    assert.match(TEXT[lang].quietFine, new RegExp(STEPS.toLocaleString("en-US")));
+    assert.match(TEXT[lang].stairs, new RegExp(String(STAIRS)));
   }
 });
 
@@ -71,10 +74,9 @@ test("the poem is one scene in five places, all out on the same day", () => {
   const home = spotOf("mushroom");
   assert.equal(home.since, day);
   assert.match(home.about.ja, /中は 1部屋/);
-  assert.match(TEXT.ja.log, /1部屋/);
+  assert.match(TEXT.ja.oneHead, /1部屋/);
   assert.match(postOf("sunflower-skylife").about, new RegExp(`4 / ${STAIRS}`));
   assert.match(postOf("sushi-tub-dinner").about, /bathtub is in the kitchen/);
-  assert.match(TEXT.ja.seaFine, /おふろは 台所/);
   assert.match(topicOf(LESSON).about, /one-room log/, "the lesson starts from the episode's question");
   assert.ok(topicOf(LESSON).exam.some((q) => q.choices[q.answer].ja.includes(String(STAIRS))));
 });

@@ -1,62 +1,56 @@
 // 「マンションポエムに おどらされて」 (Dancing to the Apartment Poem), on Mushroom Mochi's own channel. In Japan the
-// advertisement for a block of flats is, for some reason, a poem (マンションポエム): grand verse about destiny, the heavens
-// and time, which never says anything about the flat. Mushroom Mochi, the forest's estate agent, whispers eight of them,
-// each under the heading the ad ought to be answering (top floor, sunlight, near the station), and after each one comes
-// the translation: 312 stairs, no lift. Sunflower Mochi and Toro Mochi, who want to be seen living somewhere splendid,
-// cannot help dancing (おどらされる: to be made to dance, to be taken in) and post every drip as a way of life; Peacock
-// Mochi arrives halfway and takes two. Then Hedgehog Mochi, who has a one-room home from the same agent and loves it, asks
-// how many rooms there are. "This is no longer a home. It is a legend." The shining tower falls flat: it was a painted
-// board. Translation: it is a log.
-// The English version keeps the Japanese verse on the screen, in gold, over its English: that the ads really look like
-// that is half of the joke. Nobody is lied to (it is all in the small print) and nobody loses anything. The poems are the
-// game's own, and so are the building and its name.
-// 144 BPM, 106 beats (44.2 s), then the card. The scene's other pieces: the map spot `mushroom` (the show home), the lesson
+// advertisement for a block of flats is, for some reason, a poem (マンションポエム). Mushroom Mochi, the forest's estate
+// agent, has one tower to sell, and every poem SELLS it: a glossy page, the building's name, one selling point, one grand
+// verse. Then comes the visit, and the verse turns out to be true to the letter, in the worst way: "you will never return
+// to the ground" (there is no lift), "a murmuring stream, right by your pillow" (the roof leaks), "nothing stands between
+// you and nature" (there is no wall). Hedgehog Mochi asks the plain question; "Exactly as advertised," says Mushroom; and
+// the buyers, who want to be seen living somewhere splendid, dance and buy (おどらされる: to be made to dance, to be taken
+// in): Sunflower, then Toro as well, then Peacock, who wants two. "One home in the world, for the one who is chosen" has
+// three chosen ones, and the shining tower falls flat: it was a painted board with a one-room log behind it. Then somebody
+// asks Hedgehog about its own home. "It's one room. It's small. ...I love it." Nobody says a word. "...That would sell,"
+// says Mushroom, and it does: the plain truth is the best advertisement of all.
+// Pace: a verse has four seconds, no music under the visit until they dance, and a silence after what Hedgehog says.
+// The English version keeps the Japanese verse on the page, in gold, over its English: that the ads really look like that
+// is half of the joke. Nobody is lied to and nobody loses anything. The poems, the building and its name are the game's own.
+// 120 BPM, 104 beats (52 s), then the card. The scene's other pieces: the map spot `mushroom` (the show home), the lesson
 // `home-ads`, the badge praise-writer, and three posts on もちグラム.
 //   node scripts/make-show-video.mjs mansion-poem ja
 import { W, H, INK, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
 import { frac, hop, bob, within, shaken, jolt, sweat, ctaScene, band, tone, shifted, makeShow } from "./trip.js";
 import { note } from "../sound.js";
 
-const HOST = "mushroom"; // the poems, whispered
+const HOST = "mushroom"; // writes the ads, and never raises its voice
+const FOLLOWER = "sunflower"; // the first to buy: turns to whatever is brightest
+const TASTE = "sushi"; // buys whatever sounds expensive
 const BUYER = "peacock"; // anything limited: it takes two
-const FOLLOWER = "sunflower"; // dances to whatever is brightest
-const TASTE = "sushi"; // dances to whatever sounds expensive
-const ASKER = "hedgehog"; // "So... how many rooms?"
-const STAIRS = 312, STEPS = 4000;
-const POEMS = ["king", "rain", "sun", "time", "space", "sea", "level", "quiet"];
-const GOLD = "#f3d27a", NIGHT = "#15131f", WOOD = "#c79a6b", BARK = "#8a5f42", MOSS = "#8fd19e";
+const ASKER = "hedgehog"; // "It's just a leak, isn't it?"
+const STAIRS = 312;
+const ADS = ["sky", "water", "nature", "one"];
+const GOLD = "#f3d27a", NIGHT = "#15131f", WOOD = "#c79a6b", MOSS = "#8fd19e";
 
 const TEXT = {
   ja: {
-    channel: "キノコ不動産", sign: "新築 マンション", hook1: "マンションの 広告、", hook2: "なぜか ポエム。", tr: "訳",
-    chosen: "森が、えらんだ。\n世界で ただ 一人、\nきみを。", chosenHead: "ごあいさつ", chosenFine: "全員に 送って います", title1: "マンションポエムに", title2: "おどらされて",
-    king: "天空の 頂で、\n王が\n目覚める。", kingHead: "最上階の お部屋", kingFine: "階だん 312だん。エレベーター なし", kingTag: "#空と くらす",
-    rain: "雨。それは、\n天から きみへの\n手紙。", rainHead: "屋根に ついて", rainFine: "雨もり します", rainTag: "#水の ある くらし",
-    sun: "太陽さえ、\nきみに\nえんりょ する。", sunHead: "日当たりに ついて", sunFine: "日当たり なし", sunTag: "#まっくら 美人", wait: "……え？",
-    time: "時間が、\nきみの 前に\nひざまずく。", timeHead: "駅からの 近さ", timeFine: "駅まで 5分（ロケットもちの 場合）", timeTag: "#駅ちか",
-    space: "広さとは、\n心が\n決める もの。", spaceHead: "お部屋の 広さ", spaceFine: "ドアが ベッドに 当たります", spaceTag: "#ミニマルな くらし", two: "2つ ください！",
-    sea: "海を、\n台所に\n招いた。", seaHead: "キッチン", seaFine: "おふろは 台所に あります", seaTag: "#おふろで ディナー",
-    level: "水平さえ、\n疑え。", levelHead: "ゆかと かべ", levelFine: "全部 ななめ です", levelTag: "#ななめの 美学",
-    quiet: "静けさが、\nどこまでも\n続く。", quietHead: "近くの お店", quietFine: "一番 近い 店まで 4,000歩", quietTag: "#毎日が 旅",
-    ask: "あの… 何部屋\nですか？", legend: "もはや、\n家では ない。\n伝説だ。", legendHead: "何部屋 ですか", fall: "ぱたん。", log: "丸太 です。（1部屋）",
-    post: "伝説に 住んで います。", postTag: "#広い（気持ちが）", likes: "いいね 3（おたがい）", app: "もちグラム",
-    box: "四つの かべ。\n無限の\n宇宙。", boxHead: "新しい お部屋", boxFine: "空き箱 です", again: "また おどってる！",
+    channel: "キノコ不動産", sign: "新築 マンション", name: "ザ・キノコ タワー", logName: "ザ・キノコ 丸太", hook1: "マンションの 広告、", hook2: "なぜか ポエム。", title1: "マンションポエムに", title2: "おどらされて",
+    skyHead: "最上階", sky: "天空に、くらす。\nもう 地上には、\nもどれない。", skyAsk: "それ… エレベーターが\nない だけ では？", skyWow: "もう 帰れない！\nすてき！",
+    waterHead: "水の ある くらし", water: "小川の 音を、\nきみの\nまくらもとに。", waterAsk: "それ…\n雨もり では？", waterWow: "まくらに 小川！\nすてき！",
+    natureHead: "緑に つつまれて", nature: "自然と、きみ。\nその 間には、\n何も ない。", natureAsk: "それ… かべが\nない だけ では？", natureWow: "自然が 近い！\nすてき！",
+    oneHead: "限定 1部屋", one: "世界に、一つ。\nえらばれた\nきみの ために。",
+    asAd: "広告の とおり です。", buy: "買います！", two: "2つ ください！", me: "えらばれたのは\nわたし！",
+    fall: "ぱたん。", oneAsk: "それ…\n丸太 では？", stairs: "312だん 目", tears: "…………。",
+    yours: "…きみの 家は？", home1: "1部屋です。", home2: "せまいです。", home3: "…大好きです。", sells: "…売れる。",
+    plainHead: "新しい 広告", plain: "せまい。\n大好き。", sold: "完売", squeezed: "せまい！ 大好き！",
     ctaLine: "ぼくの 家は きみの スマホ：むりょうで あそぶ", next: "つぎ：犬小屋を ポエムに",
   },
   en: {
-    channel: "Mushroom Homes", sign: "新築 マンション", hook1: "In Japan, apartment ads", hook2: "ARE POEMS.", tr: "TRANSLATION",
-    chosen: "The forest has chosen.\nIn all the world, only you.", chosenHead: "A WORD OF WELCOME", chosenFine: "sent to everybody.", title1: "DANCING TO THE", title2: "APARTMENT POEM",
-    king: "At the summit of the heavens,\na king awakens.", kingHead: "THE TOP FLOOR", kingFine: "312 stairs. No elevator.", kingTag: "#livingwiththesky",
-    rain: "Rain. It is a letter to you,\nfrom heaven.", rainHead: "ABOUT THE ROOF", rainFine: "it leaks.", rainTag: "#indoorwaterfall",
-    sun: "Even the sun\nholds back before you.", sunHead: "ABOUT THE SUNLIGHT", sunFine: "there isn't any.", sunTag: "#moodlighting", wait: "...Wait.",
-    time: "Time itself\nkneels before you.", timeHead: "DISTANCE TO THE STATION", timeFine: "5 minutes, if you are a rocket.", timeTag: "#soclosetoeverything",
-    space: "Space is something\nthe heart decides.", spaceHead: "SIZE OF THE ROOM", spaceFine: "the door hits the bed.", spaceTag: "#minimalist", two: "I'll take TWO!",
-    sea: "We have invited the sea\ninto the kitchen.", seaHead: "THE KITCHEN", seaFine: "the bathtub is in it.", seaTag: "#dinnerinthetub",
-    level: "Question\neven the horizon.", levelHead: "WALLS AND FLOORS", levelFine: "nothing is straight.", levelTag: "#itstheangle",
-    quiet: "Silence,\nwithout end.", quietHead: "SHOPS NEARBY", quietFine: "4,000 steps to the first one.", quietTag: "#everydayisajourney",
-    ask: "Um... how many\nrooms is it?", legend: "This is no longer a home.\nIt is a legend.", legendHead: "NUMBER OF ROOMS", fall: "flop.", log: "it's a log. (1 room)",
-    post: "We live in a legend.", postTag: "#spacious (in spirit)", likes: "3 likes (each other's)", app: "Mochigram",
-    box: "Four walls.\nInfinite universe.", boxHead: "NEW LISTING", boxFine: "an empty box.", again: "There they go again!",
+    channel: "Mushroom Homes", sign: "新築 マンション", name: "THE KINOKO TOWER", logName: "THE KINOKO LOG", hook1: "In Japan, apartment ads", hook2: "ARE POEMS.", title1: "DANCING TO THE", title2: "APARTMENT POEM",
+    skyHead: "THE TOP FLOOR", sky: "Live in the sky.\nYou will never return\nto the ground.", skyAsk: "So... there's\nno elevator?", skyWow: "I can never go home!\nGORGEOUS!",
+    waterHead: "LIVING WITH WATER", water: "A murmuring stream,\nright by your pillow.", waterAsk: "So...\nit leaks?", waterWow: "A stream in my bed!\nGORGEOUS!",
+    natureHead: "SURROUNDED BY NATURE", nature: "Nature, and you.\nNothing stands between.", natureAsk: "So... there's\nno wall?", natureWow: "So close to nature!\nGORGEOUS!",
+    oneHead: "ONLY ONE RESIDENCE", one: "One home in the world,\nfor the one\nwho is chosen.",
+    asAd: "Exactly as advertised.", buy: "SOLD!", two: "I'll take TWO!", me: "The chosen one\nis ME!",
+    fall: "flop.", oneAsk: "So...\nit's a log?", stairs: "stair no. 312", tears: ".........",
+    yours: "...What's your\nhome like?", home1: "It's one room.", home2: "It's small.", home3: "...I love it.", sells: "...That would sell.",
+    plainHead: "A NEW AD", plain: "It's small.\nI love it.", sold: "SOLD OUT", squeezed: "It's small! I love it!",
     ctaLine: "My home is your phone. Play FREE", next: "Next: a poem for a doghouse",
   },
 };
@@ -103,30 +97,6 @@ function gloss(g, str, b, y = 668) {
   lines.forEach((line, i) => { c.globalAlpha = seg(b, 0.3 + i * 0.5, 0.7 + i * 0.5); c.fillText(line, W / 2, y + (i - (lines.length - 1) / 2) * size * 1.35); });
   c.restore();
 }
-/** What it means: a slip of plain paper stamped over the picture, in plain words. It is the joke, so it goes at the top: the
- *  buttons and the captions of whatever plays the video lie over the bottom and the right-hand side. */
-function translation(g, s, str, b, at, y = 210) {
-  if (b < at) return;
-  g.at(W / 2, y, { scale: slam(b, at, 0.3) }, () => {
-    g.rr(-250, -40, 500, 80, 12, "#fffdf6", INK, 5);
-    g.text(str, 0, 4, 36, { max: 464 });
-    g.font(20);
-    const w = g.c.measureText(s.T.tr).width + 26;
-    g.rr(-250, -60, w, 34, 8, "#ff5a6e", INK, 4);
-    g.text(s.T.tr, -250 + w / 2, -42, 20, { fill: "#fff" });
-  });
-}
-/** What the dancers make of it, for their followers. */
-function hashtag(g, str, b, at) {
-  if (b < at) return;
-  g.flash(0.75 * (1 - seg(b, at, at + 0.4)));
-  g.at(W / 2, 312, { scale: slam(b, at, 0.35), rot: -0.04 }, () => {
-    g.font(34);
-    const w = Math.min(W - 50, g.c.measureText(str).width + 56);
-    g.rr(-w / 2, -34, w, 68, 34, "#ff8fb3", INK, 5);
-    g.text(str, 0, 2, 34, { fill: "#fff", max: w - 40 });
-  });
-}
 const say = (g, str, x, y, b, from, to, opts = {}) => within(b, from, to) && g.bubble(str, x, y, { size: 30, max: 300, ...opts, scale: pop(b, from, 0.3) });
 
 // ------------------------------------------------------------------ the dance
@@ -140,15 +110,6 @@ function dancer(g, id, x, y, h, b, much, { k = 0, wear = null, pose = null, rot 
     ...bob(p, 0, 0.05 + 0.13 * much), rot: rot + side * 0.24 * much, flip: Math.floor(p / 2) % 2 === 1, wear,
   });
 }
-/** A phone held up at arm's length, to be seen dancing with. */
-function selfie(g, x, y, b, rot = 0) {
-  g.at(x, y - hop(b) * 14, { rot }, () => { g.rr(-15, -28, 30, 54, 7, "#3a2a22", INK, 3.5); g.rr(-10, -21, 20, 38, 3, "#bfe6ff", null, 0); g.oval(0, -2, 6, 6, "#ffe08a", null, 0); });
-}
-const PAIR = (g, b, much, { y = 780, h = 220, gap = 116, wear = null, pose = null } = {}) => {
-  dancer(g, FOLLOWER, W / 2 - gap, y, h, b, much, { wear, pose });
-  dancer(g, TASTE, W / 2 + gap, y, h, b, much, { k: 2, wear, pose });
-};
-const TRIO = (g, b, much, { y = 780, h = 176 } = {}) => [FOLLOWER, BUYER, TASTE].forEach((id, i) => dancer(g, id, W / 2 + (i - 1) * 146, y - (i === 1 ? 26 : 0), h, b, much, { k: i * 2 }));
 
 // ------------------------------------------------------------------ the building
 
@@ -213,132 +174,132 @@ function forest(g, top = "#cfeedd", low = "#eaf8dc", floor = 780) {
   g.c.fillRect(0, floor, W, H - floor);
   g.line(0, floor, W, floor, INK, 5);
 }
-/** A page of the advertisement: night, one shaft of light, the building, what the page is about, and the verse. */
-function page(g, s, id, k) {
-  g.sky("#0b0a14", "#2a2440");
-  for (let i = 0; i < 40; i++) g.oval(rnd(i) * W, rnd(i + 50) * 640, 1.5 + rnd(i + 9) * 2, 1.5 + rnd(i + 9) * 2, `rgba(255,240,200,${0.25 + 0.6 * Math.abs(Math.sin(s.t * 2 + i))})`, null, 0);
-  g.path([[W / 2 - 30, 0], [W / 2 + 30, 0], [W / 2 + 230, H], [W / 2 - 230, H]]);
-  g.paint("rgba(243,210,122,0.08)", null, 0);
-  for (const [x, w, h] of [[250, 70, 92], [344, 84, 128], [456, 112, 168]]) tower(g, x, 896, w, h, { night: true });
-  g.c.fillStyle = "#0b0a14";
-  g.c.fillRect(0, 894, W, H);
-  g.mochi(HOST, "idle", 84, 922, 160, {}); // it does not move: only the words are big
-  g.rr(W / 2 - 170, 104, 340, 48, 4, "#fffdf6", GOLD, 4); // what this page ought to be telling us
-  g.text(s.T[`${id}Head`], W / 2, 129, 25, { fill: "#2a2440", max: 312 });
-  if (s.lang === "ja") verse(g, TEXT.ja[id], k, { top: 216, size: 60 });
-  else { verse(g, TEXT.ja[id], k, { top: 200, size: 42, step: 0.25 }); gloss(g, s.T[id], k, 668); }
+// ------------------------------------------------------------------ the advertisements
+
+/** The picture on each page: what the building would like you to see. */
+const PICTURE = {
+  plain(g, t) {
+    g.sky("#120f24", "#5a4636");
+    for (let i = 0; i < 34; i++) g.oval(rnd(i) * W, rnd(i + 50) * 640, 2, 2, `rgba(255,240,200,${0.3 + 0.6 * Math.abs(Math.sin(t * 2 + i))})`, null, 0);
+    for (let i = 0; i < 6; i++) g.oval(W / 2, 850, 90 + i * 34, 50 + i * 22, "rgba(255,224,138,0.06)", null, 0);
+    g.c.fillStyle = "#2c3a24";
+    g.c.fillRect(0, 906, W, 60);
+    logTower(g, W / 2, 912, 150, 140, {});
+    g.oval(W / 2 + 46, 818, 13, 13, "#ffe9a8", INK, 4);
+  },
+  sky(g, t) {
+    g.sky("#10143a", "#c8707c");
+    for (let i = 0; i < 26; i++) g.oval(rnd(i) * W, rnd(i + 50) * 420, 2, 2, `rgba(255,240,200,${0.3 + 0.6 * Math.abs(Math.sin(t * 1.5 + i))})`, null, 0);
+    g.oval(112, 846, 50, 50, "rgba(255,232,170,0.95)", null, 0);
+    tower(g, 436, 980, 124, 236, { t });
+    for (let i = 0; i < 16; i++) { const x = ((rnd(i) * 700 + t * (8 + rnd(i) * 14)) % 760) - 110; g.oval(x, 872 + (i % 4) * 28, 96, 30, `rgba(255,${226 + (i % 3) * 10},${214 + (i % 3) * 14},0.95)`, null, 0); }
+  },
+  water(g, t) {
+    g.sky("#0d1b3e", "#2f5f8a");
+    g.oval(420, 760, 40, 40, "#fff3c4", null, 0);
+    for (let i = 0; i < 7; i++) g.oval(i * 96, 836, 90, 40, i % 2 ? "#173a4c" : "#1d4658", null, 0);
+    g.path([[250, 812], [300, 812], [350, 860], [250, 900], [380, 960], [60, 960], [170, 900], [270, 856]]);
+    g.paint("#7fc4e8", null, 0);
+    for (let i = 0; i < 14; i++) { const p = frac(t * 0.35 + rnd(i)); g.line(lerp(270, 150 + rnd(i) * 160, p), 814 + p * 140, lerp(290, 190 + rnd(i) * 160, p), 814 + p * 140, "rgba(255,255,255,0.75)", 3); }
+  },
+  nature(g, t) {
+    g.sky("#0f2b2c", "#8fb86a");
+    for (let i = 0; i < 8; i++) { const x = i * 78 - 10; g.rr(x, 640 - rnd(i) * 80, 22, 340, 6, "#1c4238", null, 0); g.oval(x + 10, 660 - rnd(i) * 80, 62, 84, i % 2 ? "#26564a" : "#2d6350", null, 0); }
+    for (const x of [90, 260, 420]) { g.path([[x, 0], [x + 40, 0], [x + 150, 960], [x + 30, 960]]); g.paint("rgba(255,244,190,0.09)", null, 0); }
+    g.c.fillStyle = "#4f8a52";
+    g.c.fillRect(0, 880, W, 90);
+    for (let i = 0; i < 18; i++) g.oval(rnd(i) * W + Math.sin(t + i) * 14, 560 + rnd(i + 9) * 340 + Math.cos(t * 1.3 + i) * 10, 4, 4, `rgba(255,243,168,${0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i))})`, null, 0);
+  },
+  one(g, t) {
+    g.sky("#07060d", "#241d3c");
+    for (let i = 0; i < 34; i++) g.oval(rnd(i) * W, rnd(i + 50) * 700, 2, 2, `rgba(255,240,200,${0.3 + 0.6 * Math.abs(Math.sin(t * 2 + i))})`, null, 0);
+    g.path([[W / 2 - 20, 0], [W / 2 + 20, 0], [W / 2 + 190, H], [W / 2 - 190, H]]);
+    g.paint("rgba(243,210,122,0.13)", null, 0);
+    tower(g, W / 2, 930, 116, 176, { night: true });
+    g.c.fillStyle = "#07060d";
+    g.c.fillRect(0, 928, W, 40);
+  },
+};
+/** One page of the campaign: the picture, whose building it is, what is being sold, and the verse that sells it. */
+function ad(g, s, id, k) {
+  PICTURE[id](g, s.t);
+  const shade = g.c.createLinearGradient(0, 0, 0, 760);
+  shade.addColorStop(0, "rgba(8,7,16,0.62)");
+  shade.addColorStop(0.75, "rgba(8,7,16,0.42)");
+  shade.addColorStop(1, "rgba(8,7,16,0)");
+  g.c.fillStyle = shade;
+  g.c.fillRect(0, 0, W, 760);
+  const c = g.c;
+  c.save();
+  c.fillStyle = "#fffaf0";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = `700 25px ${SERIF}`;
+  c.fillText(id === "plain" ? s.T.logName : s.T.name, W / 2, 112);
+  c.restore();
+  g.line(150, 134, 390, 134, GOLD, 2.5);
+  g.rr(W / 2 - 150, 146, 300, 40, 3, GOLD, null, 0);
+  g.text(s.T[`${id}Head`], W / 2, 167, 23, { fill: "#2a2440", max: 280 });
+  if (s.lang === "ja") verse(g, TEXT.ja[id], k - 0.6, { top: 242, size: 58, step: 1 });
+  else { verse(g, TEXT.ja[id], k - 0.6, { top: 230, size: 41, step: 0.7 }); gloss(g, s.T[id], k - 0.8, 668); }
 }
 
-// ------------------------------------------------------------------ what is really there
+// ------------------------------------------------------------------ the visits
 
-const TRUTH = {
-  king(g, s, k, b) {
-    g.sky("#bfe6ff", "#eef9ff");
-    for (let i = 0; i < 6; i++) { const y = ((rnd(i) * H + s.t * 260) % (H + 160)) - 80; g.oval(rnd(i + 3) * W, y, 66, 26, "#fff", null, 0); }
-    const run = (s.t * 230) % 80;
-    g.rr(110, -20, 320, H + 40, 0, "#dff0fb", INK, 6);
-    for (let i = -1; i < 13; i++) { const y = i * 80 + run; for (const x of [136, 236, 336]) g.rr(x, y - 8, 70, 40, 4, "#8fcdf0", INK, 3); }
-    for (let i = -1; i < 13; i++) { const y = i * 80 + run; g.path([[86, y + 34], [454, y - 6], [454, y + 14], [86, y + 54]]); g.paint("#c9d2de", INK, 4); }
-    dancer(g, FOLLOWER, 196, 700, 200, b, 0.45, { rot: 0.08 });
-    dancer(g, TASTE, 346, 590, 200, b, 0.45, { k: 2, rot: 0.08 });
-    sweat(g, 236, 500, b, 1.2);
-    sweat(g, 392, 390, b, 1.2);
-    g.at(100, 470, { scale: pop(k, 0.3, 0.3), rot: -0.06 }, () => { g.rr(-74, -34, 148, 68, 12, "#fffdf6", INK, 5); g.text(`${Math.min(STAIRS, 41 + Math.floor(k * 9))} / ${STAIRS}`, 0, 2, 30, { max: 130 }); });
-  },
-  rain(g, s, k, b) {
-    room(g);
-    for (let i = 0; i < 9; i++) {
-      const x = 46 + i * 56, p = frac(s.t * 1.7 + rnd(i));
-      g.at(x, lerp(130, 700, p), {}, () => { g.path([[0, -20], [9, 2], [0, 13], [-9, 2]]); g.paint("#8fd3ff", INK, 3); });
-    }
-    g.at(0, -22, {}, () => { for (const [x, c] of [[50, "#ff9a8a"], [270, "#ffe08a"], [492, "#a9dfc4"]]) { g.path([[x - 40, 766], [x + 40, 766], [x + 28, 832], [x - 28, 832]]); g.paint(c, INK, 5); g.oval(x, 766, 40, 10, "#8fd3ff", INK, 4); } });
-    const pail = (g2, { mid, top }) => { g2.path([[mid - 46, top - 44], [mid + 46, top - 44], [mid + 32, top + 16], [mid - 32, top + 16]]); g2.paint("#7fc4f0", INK, 4); g2.oval(mid, top - 44, 46, 11, "#d7f0ff", INK, 4); };
-    PAIR(g, b, 0.6, { wear: [pail], y: 790 });
-  },
-  sun(g, s, k, b) {
-    const seen = k >= 2.2; // Sunflower has understood
-    room(g, { dark: 0.72 });
-    dancer(g, TASTE, W / 2 + 104, 780, 220, b, 0.75, { k: 2 });
-    if (!seen) dancer(g, FOLLOWER, W / 2 - 104, 780, 220, b, 0.95);
-    else g.mochi(FOLLOWER, "hurt", W / 2 - 104, 780, 220, { sy: 1 - 0.1 * ease.out(seg(k, 2.2, 2.6)) });
-    g.flash(seen ? 0.32 : 0.46, "#0e0c18");
-    if (seen) say(g, s.T.wait, W / 2 - 104, 546, k, 2.2, 9, { size: 38 });
-  },
-  time(g, s, k, b) {
-    forest(g, "#ffe3c4", "#fff3df");
-    g.streaks(3, { count: 12, color: "rgba(255,255,255,0.8)", shift: s.t * 1500, top: 420, bottom: 800 });
-    const zoom = lerp(-160, W + 260, seg(k, 0.4, 1.7));
-    PAIR(g, b, 0.85, { y: 806 });
-    g.mochi("rocket", "win", zoom, 606, 220, { rot: 0.6 });
-    for (let i = 0; i < 5; i++) g.puff(zoom - 110 - i * 46, 560 + (i % 2) * 20, 26 - i * 3, 0.9);
-    g.at(448, 420, { scale: pop(k, 0.2, 0.3) }, () => { g.line(0, 30, 0, 376, INK, 9); g.rr(-68, -40, 136, 76, 12, "#4a9be8", INK, 5); g.text(s.lang === "ja" ? "駅" : "STATION", 0, 0, s.lang === "ja" ? 46 : 27, { fill: "#fff", max: 120 }); });
-  },
-  space(g, s, k, b) {
-    room(g);
-    // the bed fills the room; the door opens a hand's breadth, and hits it, on the beat
-    const hit = hop(b) * 0.12;
-    g.rr(44, 620, 380, 170, 26, "#ffb9c4", INK, 6);
-    g.rr(60, 590, 96, 66, 22, "#fffdf6", INK, 5);
-    g.rr(30, 540, 22, 260, 8, "#b98a5e", INK, 5);
-    dancer(g, FOLLOWER, 166, 680, 190, b, 0.5);
-    dancer(g, TASTE, 312, 680, 190, b, 0.5, { k: 2 });
-    const inn = ease.back(seg(k, 1, 1.5)); // …and here is Peacock, as far as the door lets it in
-    if (k >= 1) { g.mochi(BUYER, "win", lerp(700, 476, inn), 792, 200, bob(b * 2, 0, 0.1)); }
-    g.at(538, 800, { sx: 0.3 + hit }, () => { g.rr(-190, -420, 190, 420, 10, "#6fbf9b", INK, 6); g.oval(-160, -210, 11, 11, GOLD, INK, 4); });
-    say(g, s.T.two, 440, 520, k, 1.2, 9, { size: 42, side: -1 });
-    if (hop(b) > 0.8 && k < 1) g.star(440, 540, 34, "#fff3a8", { rot: b });
-  },
-  sea(g, s, k, b) {
-    room(g);
-    g.rr(20, 560, 200, 214, 12, "#dfe7f0", INK, 5); // the cooker
-    g.rr(44, 640, 152, 96, 10, "#59606d", INK, 4);
-    g.rr(56, 510, 124, 56, 12, "#ff9a8a", INK, 5);
-    for (let i = 0; i < 3; i++) g.puff(80 + i * 38, 480 - frac(s.t * 0.7 + i / 3) * 110, 17, 0.8 * (1 - frac(s.t * 0.7 + i / 3)));
-    dancer(g, FOLLOWER, 126, 512, 170, b, 0.35); // on the pan's lid: there is nowhere else
-    g.at(270, 470, { rot: 0.05 * Math.sin(b * Math.PI) }, () => { g.mochi(BUYER, "win", 0, 0, 150, bob(b * 2, 0, 0.1)); g.rr(-86, -4, 172, 14, 6, "#c79a6b", INK, 4); }); // on the shelf
-    dancer(g, TASTE, 376, 790, 230, b, 0.55, { k: 2 });
-    g.c.beginPath(); g.c.roundRect(238, 668, 282, 146, [18, 18, 70, 70]); g.paint("#fffdf6", INK, 6);
-    g.rr(226, 656, 306, 26, 13, "#fffdf6", INK, 5);
-    for (let i = 0; i < 9; i++) g.oval(250 + i * 32, 652 - (i % 2) * 14 - hop(b, i * 0.2) * 8, 21, 19, "rgba(225,243,255,0.95)", INK, 3);
-    g.line(500, 660, 500, 560, INK, 12);
-    g.line(500, 560, 462, 560, INK, 12);
-  },
-  level(g, s, k, b) {
-    const tilt = -0.26 * ease.out(seg(k, 0, 0.4));
-    g.fill("#f3dcbc");
-    g.at(W / 2, 600, { rot: tilt, scale: 1.35 }, () => {
-      g.at(-W / 2, -600, {}, () => {
-        room(g);
-        g.rr(90, 390, 116, 116, 12, "#bfe6ff", INK, 5);
-        g.line(148, 390, 148, 506, INK, 4);
-        g.at(380, 430, { rot: 0.5 }, () => { g.rr(-46, -56, 92, 112, 6, GOLD, INK, 5); g.rr(-30, -40, 60, 80, 2, "#fffdf6", INK, 3); });
-      });
+const VISIT = {
+  /** The roof: 312 stairs up, and they are the only way down. */
+  sky(g, s, k) {
+    g.sky("#8fd0ff", "#f2fbff");
+    for (let i = 0; i < 9; i++) g.oval(((rnd(i) * 640 + s.t * (6 + i)) % 700) - 80, 500 + rnd(i + 3) * 420, 84, 30, "#fff", null, 0);
+    g.at(0, -140, {}, () => {
+    g.rr(70, 700, 400, 460, 0, "#dff0fb", INK, 6);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) g.rr(98 + i * 90, 740 + j * 76, 66, 42, 4, "#8fcdf0", INK, 3);
+    for (let i = 0; i < 5; i++) { g.path([[52, 772 + i * 76], [488, 738 + i * 76], [488, 756 + i * 76], [52, 790 + i * 76]]); g.paint("#c9d2de", INK, 4); }
+    g.rr(50, 684, 440, 26, 6, "#bfe0f5", INK, 5);
+    g.at(430, 650, { rot: 0.06, scale: pop(k, 0.3, 0.3) }, () => { g.line(0, 0, 0, 40, INK, 6); g.rr(-66, -44, 132, 50, 8, "#fffdf6", INK, 4); g.text(s.T.stairs, 0, -18, 22, { max: 118 }); });
     });
-    TRIO(g, b, 1, { y: 740 });
-    const roll = seg(k, 0.4, 3.4);
-    g.oval(lerp(480, 40, roll), lerp(730, 884, roll), 23, 23, "#ff8fa3", INK, 4); // it will not stay on any floor in here
+    return 550;
   },
-  quiet(g, s, k, b) {
-    g.sky("#ffd9a8", "#fff1da");
-    // the road goes on, and on, and the shop is that dot
-    for (let i = 7; i >= 0; i--) { const y = 420 + i * 74; g.path([[-20, y + 60], [120, y - 20 + (i % 2) * 30], [330, y + 14 - (i % 2) * 40], [560, y + 40], [560, H], [-20, H]]); g.paint(i % 2 ? "#b9e6a8" : "#a9d98f", "rgba(90,58,44,0.35)", 3); }
-    g.path([[250, 418], [262, 418], [330, 560], [230, 690], [420, 960], [130, 960], [170, 690], [290, 560]]);
-    g.paint("#f6e3c0", INK, 4);
-    g.rr(242, 396, 30, 22, 3, "#fffdf6", INK, 3);
-    g.rr(239, 390, 36, 9, 2, "#e8343f", INK, 3);
-    TRIO(g, b, 0.8, { y: 800 });
-    g.at(W / 2, 500, { scale: pop(k, 0.3, 0.3) }, () => { g.rr(-130, -38, 260, 76, 16, "#2e2a33", INK, 5); g.text(`${Math.floor(lerp(1, 187, seg(k, 0.3, 4)))} / ${STEPS.toLocaleString("en-US")}`, 0, 2, 36, { fill: "#9dffb0", max: 236 }); });
+  /** A bed, and what comes through the ceiling. */
+  water(g, s, k) {
+    room(g);
+    g.rr(150, 640, 330, 140, 24, "#b9d7ff", INK, 6);
+    g.rr(150, 606, 116, 64, 24, "#fffdf6", INK, 5);
+    g.rr(132, 560, 22, 232, 8, "#b98a5e", INK, 5);
+    const flow = seg(k, 0.4, 2.2);
+    g.path([[186, 634], [226, 634], [262, 700], [240, 770], [300, 820], [300 + 240 * flow, 846], [280 + 200 * flow, 874], [230, 846], [196, 776], [214, 704]]);
+    if (flow > 0) g.paint("#8fd3ff", INK, 4);
+    for (let i = 0; i < 4; i++) { const p = frac(s.t * 1.6 + i / 4); g.at(206 + (i % 2) * 14, lerp(150, 620, p), {}, () => { g.path([[0, -22], [10, 2], [0, 14], [-10, 2]]); g.paint("#8fd3ff", INK, 3); }); }
+    for (const d of [-1, 1]) g.line(206 + d * 12, 626, 206 + d * (22 + hop(s.b * 2) * 16), 606, "#8fd3ff", 5);
+    return 850;
+  },
+  /** Where the wall should be: the forest, and its weather. */
+  nature(g, s) {
+    forest(g, "#bfe8d2", "#eaf8dc", 770);
+    g.c.fillStyle = "#b98a5e";
+    g.c.fillRect(0, 770, W, H);
+    g.line(0, 770, W, 770, INK, 5);
+    for (let i = 0; i < 4; i++) g.line(0, 816 + i * 46, W, 816 + i * 46, "rgba(90,50,20,0.16)", 3);
+    // what is left of the room: two corners and the lamp
+    g.path([[-10, -10], [96, -10], [82, 90], [100, 210], [70, 330], [92, 470], [66, 600], [84, 772], [-10, 772]]);
+    g.paint("#fbf0dc", INK, 6);
+    g.path([[550, -10], [452, -10], [470, 120], [446, 250], [474, 380], [452, 520], [478, 650], [460, 772], [550, 772]]);
+    g.paint("#fbf0dc", INK, 6);
+    g.at(W / 2, 0, { rot: Math.sin(s.t * 5) * 0.2 }, () => { g.line(0, 0, 0, 132, INK, 4); g.oval(0, 140, 56, 16, "#fffdf6", INK, 4); });
+    g.streaks(5, { count: 9, color: "rgba(255,255,255,0.75)", shift: s.t * 900, top: 230, bottom: 760, len: 160 });
+    for (let i = 0; i < 9; i++) { const p = frac(s.t * 0.7 + rnd(i)); g.at(p * (W + 100) - 50, 300 + rnd(i + 4) * 440 + Math.sin(s.t * 4 + i) * 20, { rot: s.t * 4 + i }, () => g.oval(0, 0, 15, 8, ["#ffb35c", "#8fd19e", "#ff9a8a"][i % 3], INK, 3)); }
+    return 850;
   },
 };
 
 // ------------------------------------------------------------------ the scenes
 
-const POEM = 4.5, TITLE = 9.5;
+const TITLE = 5;
 const open = {
-  id: "open", beats: 14, chips: false,
+  id: "open", beats: 8.4, chips: false,
   draw(g, s) {
     const { b, t, T } = s;
-    if (b < POEM) {
+    if (b < TITLE) {
       // what is for sale, before anybody says a word about destiny
       g.sky("#8fd0ff", "#eaf7ff");
       for (const [x, y, r] of [[70, 420, 34], [470, 470, 40], [420, 400, 26]]) { g.oval(x, y, r * 1.6, r * 0.7, "#fff", null, 0); }
@@ -349,20 +310,14 @@ const open = {
       for (const x of [56, 118, 422, 484]) { g.rr(x - 6, 806, 12, 50, 3, "#a87a4e", INK, 3.5); g.oval(x, 786, 34, 40, "#7cc58f", INK, 4); }
       for (let i = 0; i < 7; i++) { const x = 110 + rnd(i) * 320, y = 390 + rnd(i + 5) * 400, q = 26 * hop(b, i * 0.3); g.path([[x, y - q], [x + q * 0.24, y - q * 0.24], [x + q, y], [x + q * 0.24, y + q * 0.24], [x, y + q], [x - q * 0.24, y + q * 0.24], [x - q, y], [x - q * 0.24, y - q * 0.24]]); g.paint("#fff", null, 0); }
       g.telop(T.hook1, W / 2, 128, s.lang === "ja" ? 52 : 44, { fill: "#fff", scale: slam(b, 0.1), max: W - 40 });
-      g.telop(T.hook2, W / 2, 226, s.lang === "ja" ? 82 : 88, { scale: slam(b, 2), rot: -0.03, max: W - 40 });
-      return;
-    }
-    if (b < TITLE) {
-      page(g, s, "chosen", b - POEM);
-      translation(g, s, T.chosenFine, b, POEM + 3, 430);
+      g.telop(T.hook2, W / 2, 226, s.lang === "ja" ? 82 : 88, { scale: slam(b, 1.8), rot: -0.03, max: W - 40 });
       return;
     }
     shaken(g, jolt(b, TITLE, 16) + jolt(b, TITLE + 1, 18), Math.floor(t * 30), () => {
       g.rays(W / 2, 600, { turn: t * 0.6, a: "#ffd98a", b: "#ffc061" });
-      for (let i = 0; i < 9; i++) { const p = frac(t * 0.35 + rnd(i)); g.at(rnd(i + 5) * W, p * (H + 100) - 50, { rot: p * 7 + i }, () => { g.rr(-26, -34, 52, 68, 5, NIGHT, INK, 3.5); g.line(-12, -14, 12, -14, GOLD, 4); g.line(-12, 0, 12, 0, GOLD, 4); }); } // the leaflet: everybody's
-      PAIR(g, b, 0.95, { y: 850, h: 270, gap: 122 });
-      selfie(g, 40, 640, b, -0.3);
-      selfie(g, 500, 640, b + 1, 0.3);
+      for (let i = 0; i < 9; i++) { const p = frac(t * 0.35 + rnd(i)); g.at(rnd(i + 5) * W, p * (H + 100) - 50, { rot: p * 7 + i }, () => { g.rr(-26, -34, 52, 68, 5, NIGHT, INK, 3.5); g.line(-12, -14, 12, -14, GOLD, 4); g.line(-12, 0, 12, 0, GOLD, 4); }); } // the leaflet
+      dancer(g, FOLLOWER, 148, 850, 270, b, 0.95);
+      dancer(g, TASTE, 392, 850, 270, b, 0.95, { k: 2 });
       g.mochi(HOST, "idle", W / 2, 940, 180, {});
       g.telop(T.title1, W / 2, 214, 58, { fill: "#fff", scale: slam(b, TITLE), max: W - 40 });
       g.telop(T.title2, W / 2, 330, s.lang === "ja" ? 84 : 70, { scale: slam(b, TITLE + 1), rot: 0.05 * Math.sin(b * Math.PI), max: W - 40 });
@@ -371,172 +326,197 @@ const open = {
   },
 };
 
-// Eight pages: four at an even pace, then four quicker ones. Half of each is the verse, half is what is really there.
-const FIRST = 8, QUICK = 7; // beats a page
-const pages = (id, list, round) => ({
-  id, beats: list.length * round,
+/** Somebody comes up in front of everybody, says one thing, and goes down again. `side` -1 the left, 1 the right. */
+function speaks(g, id, str, b, from, to, side) {
+  if (!within(b, from - 0.3, to + 0.2)) return;
+  const x = side > 0 ? W / 2 + 70 : W / 2 - 128; // clear of the buttons a player lays over the right-hand side
+  const y = 1000 + 340 * (1 - ease.out(seg(b, from - 0.3, from + 0.1))) + 340 * ease.in(seg(b, to - 0.1, to + 0.2));
+  g.mochi(id, "idle", x, y, 290, { ...bob(b, 0, 0.02), flip: side > 0 });
+  say(g, str, x, 706, b, from + 0.1, to, { size: 44, max: 370, side: -side });
+}
+
+// A page, and the visit: 8 beats (4 s) for the page; then a look round, the question, the answer, and the dance.
+const PAGE = 8, ASK = PAGE + 2, ANSWER = ASK + 2.2, DANCE = ANSWER + 2;
+const CROWD = { sky: [FOLLOWER], water: [FOLLOWER, TASTE], nature: [FOLLOWER, BUYER, TASTE] };
+const offer = (id) => ({
+  id, beats: DANCE + 3.8, blink: 0,
   draw(g, s) {
     const { b, t, T } = s;
-    const n = Math.min(list.length - 1, Math.floor(b / round));
-    const drop = round / 2;
-    const k = b - n * round - drop;
-    const what = list[n];
-    if (k < 0) return page(g, s, what, k + drop);
-    shaken(g, jolt(k, 0, 12) + jolt(k, 0.3, 8), Math.floor(t * 30), () => TRUTH[what](g, s, k, b));
-    hashtag(g, T[`${what}Tag`], k, what === "sun" ? 1 : 2); // sunlight: posted before it was thought about
-    translation(g, s, T[`${what}Fine`], k, 0.3);
-    g.flash(0.6 * (1 - seg(k, 0, 0.3)));
+    if (b < PAGE) return ad(g, s, id, b);
+    const k = b - PAGE;
+    const off = b >= DANCE;
+    shaken(g, jolt(b, PAGE, 10) + jolt(b, DANCE, 16), Math.floor(t * 30), () => {
+      const y = VISIT[id](g, s, k);
+      const who = CROWD[id];
+      const mid = id === "water" ? 330 : W / 2;
+      if (off) g.rays(W / 2, 560, { turn: t * 0.6, a: "rgba(255,224,138,0.6)", b: "rgba(255,243,200,0.25)" });
+      const gap = who.length === 3 ? 140 : 170;
+      who.forEach((one, i) => {
+        const x = mid + (i - (who.length - 1) / 2) * gap;
+        const up = id === "sky" ? lerp(230, 0, ease.out(seg(k, 0, 1))) : 0; // it has just climbed the stairs
+        if (off) dancer(g, one, x, y - (who.length === 3 && i === 1 ? 24 : 0), who.length === 3 ? 176 : 206, b - DANCE, 1, { k: i * 2 });
+        else g.mochi(one, k < 1 && id === "sky" ? "hurt" : "idle", x, y + up, who.length === 3 ? 170 : 200, { ...bob(b, i * 0.3, 0.03), rot: id === "nature" ? 0.1 + 0.04 * Math.sin(t * 9 + i) : 0 });
+        if (id === "sky" && k < 2.6) sweat(g, x + 60, y - 170 + up, b, 1.2);
+      });
+    });
+    speaks(g, ASKER, T[`${id}Ask`], b, ASK, ANSWER, 1);
+    speaks(g, HOST, T.asAd, b, ANSWER + 0.1, DANCE, -1);
+    if (off) {
+      g.telop(T[`${id}Wow`], W / 2, 246, s.lang === "ja" ? 62 : 48, { fill: "#fff", scale: slam(b, DANCE), rot: -0.03, max: W - 40 });
+      if (id === "nature") say(g, T.two, W / 2 - 10, 610, b, DANCE + 1.2, 99, { size: 40 });
+      else { const sx = id === "sky" ? 392 : 410, sy = id === "sky" ? 690 : 410; g.burst(sx, sy, 98, { fill: "#ff5a6e", scale: pop(b, DANCE + 1.2, 0.3), rot: 0.14 }); g.at(sx, sy, { rot: 0.14, scale: pop(b, DANCE + 1.2, 0.3) }, () => g.text(T.buy, 0, 2, 42, { fill: "#fff", max: 156 })); }
+      g.flash(0.6 * (1 - seg(b, DANCE, DANCE + 0.3)));
+    }
     return undefined;
   },
 });
-const first = pages("first", POEMS.slice(0, 4), FIRST);
-const quick = pages("quick", POEMS.slice(4), QUICK);
 
-const LEGEND = 4, BACK = 8, FALLS = 9.6, LOG = 11.6;
-const rooms = {
-  id: "rooms", beats: 17,
+const FALLS = 13.4, LOG_ASK = 16, LOG_ANSWER = 18.2;
+const one = {
+  id: "one", beats: 20.4, blink: 0,
   draw(g, s) {
     const { b, t, T } = s;
-    if (within(b, LEGEND, BACK)) return page(g, s, "legend", b - LEGEND);
+    if (b < PAGE) return ad(g, s, "one", b);
     const down = ease.in(seg(b, FALLS, FALLS + 0.45));
-    const wobble = within(b, BACK + 0.4, FALLS) ? Math.sin((b - BACK) * 9) * 0.014 * (b - BACK) : 0;
-    shaken(g, jolt(b, FALLS + 0.45, 22) + jolt(b, LOG, 10), Math.floor(t * 30), () => {
+    const wobble = within(b, FALLS - 1.2, FALLS) ? Math.sin((b - FALLS) * 9) * 0.02 : 0;
+    const saw = b >= FALLS + 0.4;
+    shaken(g, jolt(b, FALLS + 0.45, 22), Math.floor(t * 30), () => {
       forest(g, "#cfeedd", "#eaf8dc", 700);
       if (b >= FALLS) logTower(g, W / 2, 704, 190, 250, {});
       if (down < 1) g.at(W / 2, 722, { rot: wobble }, () => tower(g, 0, 0, 268, 470, { t, sign: b < FALLS ? T.sign : "", flat: down }));
       else {
-        g.path([[70, 772], [470, 772], [420, 716], [120, 716]]); // the painted board, on its face, and the stick that held it
+        g.path([[70, 772], [470, 772], [420, 716], [120, 716]]); // the painted board, on its face, and what held it up
         g.paint("#d9b98a", INK, 5);
         g.line(110, 744, 430, 744, "#b98a5e", 9);
         for (const x of [170, 370]) g.line(x, 722, x, 766, "#b98a5e", 9);
         for (let i = 0; i < 6; i++) { const p = seg(b, FALLS + 0.45, FALLS + 2.4); if (p < 1) g.puff(80 + i * 76, 760 - p * 60, 40 * (1 - p * 0.4), 1 - p); }
       }
-      const saw = b >= FALLS + 0.4;
-      g.mochi(HOST, "idle", 58, 800, 140, {});
-      g.mochi(FOLLOWER, saw ? "hurt" : "idle", 92, 944, 166, bob(b, 0, 0.03));
-      g.mochi(BUYER, saw ? "hurt" : "idle", 484, 806, 146, { ...bob(b, 0.3, 0.03), flip: true });
-      g.mochi(TASTE, saw ? "hurt" : "idle", 448, 944, 166, bob(b, 0.5, 0.03));
-      g.mochi(ASKER, "idle", W / 2, 946, 168, bob(b, 0, 0.03));
+      [[FOLLOWER, 100], [BUYER, 270], [TASTE, 440]].forEach(([id, x], i) => {
+        const proud = within(b, PAGE + 0.4 + i * 0.9, FALLS - 1.6);
+        g.mochi(id, saw ? "hurt" : proud ? "win" : "idle", x, 890, 168, proud ? bob(b, i * 0.3, 0.08) : {});
+        if (!saw && b >= PAGE + 0.4 + i * 0.9) g.at(x + 56, 770 - (proud ? hop(b, i * 0.3) * 10 : 0), { rot: 0.2 }, () => { g.oval(0, 0, 15, 15, null, "#d9a53c", 7); g.line(0, 14, 0, 48, "#d9a53c", 7); g.line(0, 44, 13, 44, "#d9a53c", 6); }); // everybody has the key
+      });
     });
-    say(g, T.ask, W / 2, 760, b, 0.8, LEGEND, { size: 42, max: 430 });
-    if (b >= FALLS + 0.45 && b < LOG) g.telop(T.fall, W / 2, 300, s.lang === "ja" ? 92 : 84, { fill: "#fff", scale: slam(b, FALLS + 0.45), rot: -0.08 });
-    if (b >= LOG) translation(g, s, T.log, b, LOG);
+    // three chosen ones, one after another, and then the same thought
+    [100, 270, 440].forEach((x, i) => say(g, T.me, x, 706 - (i === 1 ? 128 : 0), b, PAGE + 0.4 + i * 0.9, FALLS - 1.6, { size: 27, max: 230 }));
+    if (within(b, FALLS + 0.45, LOG_ASK)) g.telop(T.fall, W / 2, 300, s.lang === "ja" ? 92 : 84, { fill: "#fff", scale: slam(b, FALLS + 0.45), rot: -0.08 });
+    speaks(g, ASKER, T.oneAsk, b, LOG_ASK, LOG_ANSWER, 1);
+    speaks(g, HOST, T.asAd, b, LOG_ANSWER + 0.1, 99, -1);
     return undefined;
   },
 };
 
-const BOX = 6, AGAIN = 11;
-const legend = {
-  id: "legend", beats: 15, blink: 0.9,
+const INSIDE = 2.8, SELLS = 10.6, POSTER = 13.2, SOLD = 16.4, HOME = 17.8;
+const home = {
+  id: "home", beats: 21.2, blink: 0,
   draw(g, s) {
     const { b, t, T } = s;
-    if (b < BOX) {
-      // the post: all of them, in the one room
-      g.fill("#fff6f0");
-      g.at(0, -46, {}, () => {
-      g.rr(22, 158, W - 44, 690, 26, "#fffdf8", INK, 5);
-      g.text(T.app, W / 2, 194, 28, { fill: "#ff6b8b" });
-      const c = g.c;
-      c.save();
-      c.beginPath();
-      c.rect(40, 222, 460, 440);
-      c.clip();
-      g.at(0, -118, {}, () => room(g, { log: true }));
-      g.mochi(HOST, "idle", 270, 536, 190, {});
-      g.mochi(BUYER, "win", 398, 560, 220, { rot: 0.12 });
-      g.mochi(ASKER, "hurt", 108, 556, 190, { rot: -0.1, sx: 0.86 });
-      g.mochi(FOLLOWER, "win", 196, 656, 236, { rot: -0.06, sx: 0.92, sy: 1.05 });
-      g.mochi(TASTE, "win", 346, 660, 236, { rot: 0.06, sx: 0.92, sy: 1.05 });
-      c.restore();
-      g.rr(40, 222, 460, 440, 4, null, INK, 4);
-      g.heart(72, 700, 17, "#ff6b8b", pop(b, 2.4, 0.3));
-      if (b >= 2.4) g.text(T.likes, 104, 702, 27, { align: "left", max: 380 });
-      g.text(T.post, 52, 752, 32, { align: "left", max: 430 });
-      if (b >= 1) g.text(T.postTag, 52, 802, 28, { align: "left", fill: "#4a9be8", max: 430 });
-      });
+    if (b < INSIDE) {
+      forest(g, "#ffd9b8", "#fff1da", 700);
+      [[TASTE, 96, 850], [BUYER, 200, 864], [FOLLOWER, 318, 870]].forEach(([id, x, y]) => g.mochi(id, "hurt", x, y, 176, { sy: 0.92 }));
+      g.mochi(ASKER, "idle", 446, 870, 180, { flip: true });
+      say(g, T.yours, 318, 676, b, 0.5, INSIDE, { size: 40, max: 360 });
       return;
     }
-    const off = b >= AGAIN;
-    if (!off) {
-      page(g, s, "box", b - BOX);
-      translation(g, s, T.boxFine, b, BOX + 3, 430);
+    if (b < SELLS) {
+      // its own home: one room, and everything in it is where it wants it
+      room(g, { log: true });
+      g.rr(330, 300, 130, 120, 60, "#ffe9b8", INK, 6);
+      g.line(395, 300, 395, 420, INK, 4);
+      g.line(330, 362, 460, 362, INK, 4);
+      for (let i = 0; i < 16; i++) g.at(44 + rnd(i) * 140, 772 - rnd(i + 3) * 46, { rot: rnd(i) * 6 }, () => g.oval(0, 0, 20, 11, ["#ffb35c", "#ff9a5c", "#f2c14e"][i % 3], INK, 3)); // its leaves
+      g.rr(176, 690, 70, 12, 5, "#c98b5a", INK, 4);
+      g.rr(196, 700, 9, 70, 3, "#c98b5a", INK, 3.5);
+      g.rr(196, 660, 32, 30, 7, "#fffdf6", INK, 4);
+      g.puff(212, 640 - frac(t * 0.5) * 34, 9, 0.8 * (1 - frac(t * 0.5)));
+      const close = ease.inOut(seg(b, INSIDE + 3.6, INSIDE + 5));
+      g.mochi(ASKER, close > 0.4 ? "win" : "idle", 320, 860 + close * 30, 250 + close * 40, bob(b, 0, 0.02));
+      const line = b < INSIDE + 2 ? T.home1 : b < INSIDE + 4 ? T.home2 : T.home3;
+      const at = b < INSIDE + 2 ? INSIDE + 0.3 : b < INSIDE + 4 ? INSIDE + 2.1 : INSIDE + 4.4;
+      if (b >= at) g.telop(line, W / 2, 226, line === T.home3 ? 72 : 60, { fill: "#fff", scale: pop(b, at, 0.5), max: W - 60 });
       return;
     }
-    shaken(g, jolt(b, AGAIN, 18), Math.floor(t * 30), () => {
-      g.rays(W / 2, 620, { turn: t * 0.8, a: "#ffd98a", b: "#ffc061" });
-      dancer(g, FOLLOWER, 92, 860, 210, b, 1);
-      dancer(g, TASTE, 448, 860, 210, b, 1, { k: 2 });
-      // a cardboard box, held up like a crown, with a buyer in it already
-      g.mochi(HOST, "idle", W / 2, 930, 210, {});
-      g.mochi(BUYER, "win", W / 2, 610 - hop(b) * 14, 170, { ...bob(b * 2, 0, 0.1) });
-      g.at(W / 2, 700 - hop(b) * 14, {}, () => {
-        g.path([[-84, -96], [-118, -128], [-62, -128], [-40, -96]]); g.paint("#e9c48a", INK, 5);
-        g.path([[84, -96], [118, -128], [62, -128], [40, -96]]); g.paint("#e9c48a", INK, 5);
-        g.rr(-84, -98, 168, 112, 6, "#d9a86a", INK, 6);
-        g.rr(-12, -96, 24, 108, 0, "#c48f55", null, 0);
-      });
+    if (b < POSTER) {
+      // nobody has ever seen it move before
+      g.fill("#2a2440");
+      g.path([[W / 2 - 40, 0], [W / 2 + 40, 0], [W / 2 + 300, H], [W / 2 - 300, H]]);
+      g.paint("rgba(243,210,122,0.16)", null, 0);
+      g.mochi(HOST, "idle", W / 2, 1010, lerp(520, 580, seg(b, SELLS, POSTER)), {});
+      g.star(W / 2 - 72, 698, 22 * pop(b, SELLS + 0.9, 0.4), "#fff3a8", { rot: t });
+      g.star(W / 2 + 72, 698, 22 * pop(b, SELLS + 0.9, 0.4), "#fff3a8", { rot: t });
+      if (b >= SELLS + 0.9) g.telop(T.sells, W / 2, 270, s.lang === "ja" ? 86 : 58, { scale: pop(b, SELLS + 0.9, 0.4), max: W - 40 });
+      return;
+    }
+    if (b < HOME) {
+      ad(g, s, "plain", b - POSTER + 0.5);
+      if (b >= SOLD) { g.at(W / 2, 450, { rot: -0.16, scale: slam(b, SOLD, 0.35) }, () => { g.rr(-190, -74, 380, 148, 16, "rgba(255,253,246,0.94)", "#e2334f", 12); g.text(T.sold, 0, 6, 86, { fill: "#e2334f", max: 340 }); }); }
+      return;
+    }
+    shaken(g, jolt(b, HOME, 14), Math.floor(t * 30), () => {
+      room(g, { log: true });
+      g.mochi(HOST, "idle", 270, 690, 180, bob(b, 0, 0.05));
+      dancer(g, BUYER, 428, 720, 200, b, 0.35);
+      dancer(g, TASTE, 112, 730, 200, b, 0.35);
+      dancer(g, FOLLOWER, 156, 880, 220, b, 0.35);
+      g.mochi(ASKER, "win", 370, 890, 230, bob(b, 0, 0.1));
+      for (let i = 0; i < 6; i++) g.heart(60 + rnd(i) * 420, 620 - frac(t * 0.4 + i / 6) * 260, 15, i % 2 ? "#ff8fa3" : "#ffd35c", 1);
     });
-    g.telop(T.again, W / 2, 262, s.lang === "ja" ? 62 : 52, { fill: "#fff", scale: slam(b, AGAIN), rot: -0.04, max: W - 40 });
+    g.telop(T.squeezed, W / 2, 250, s.lang === "ja" ? 60 : 50, { fill: "#fff", scale: slam(b, HOME), rot: -0.03, max: W - 40 });
   },
 };
 
-const cta = ctaScene(8);
+const cta = ctaScene(6);
 
 // ------------------------------------------------------------------ the sound
-// Its own tune: a dance in A minor, four kicks to the bar. A verse stops it dead (one held chord and a slow drum), and what
-// it means starts it again. When Hedgehog asks its question there is no music at all.
+// Two tunes. The advertisement has a slow, glossy one, all held chords and a high bell; the buyers have a dance, the same
+// one each time and with one more voice each time. Between them there is no music at all: a visit is quiet, and the quietest
+// place in the show is after what Hedgehog says about its home. The poster at the end plays the glossy tune on its own.
 
-const MINOR = ["E4", "G4", "A4", "B4", "C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6", "D6", "E6"];
-const FEET = ["9-9-8-69", "7-7-6-46", "8-8-b-a8", "a-8a-6--"]; // over Am, F, C, G
-const CHORDS = ["Am", "F", "C", "G"];
-const dance = (beats, extra = {}) => band(beats, { chords: CHORDS, drums: "khkskhks", bass: 0.46, bassStyle: "octave", arp: 0.07, arpStyle: "strum", scale: MINOR, melody: FEET, wave: "p25", lead: 0.24, ...extra });
-const hush = (beats, chord) => band(beats, { chords: [chord], drums: "t.....t.", bass: 0.24, bassStyle: "root", arp: 0.08, arpStyle: "pad", scale: MINOR, melody: ["2__4__6_"], wave: "tri", lead: 0.2 });
-const turned = (round, lead) => (beats) => Array.from({ length: Math.round(beats / round) }, (_, i) => [
-  ...shifted(hush(round / 2, CHORDS[i % 4]), i * round),
-  ...shifted(dance(round / 2, { chords: [CHORDS[i % 4]], melody: [FEET[i % 4]], lead: lead + i * 0.015 }), i * round + round / 2),
-]).flat();
-const WHOOSH = { voices: [{ w: "noise", f: 700, f2: 5200, t: 0, d: 0.35, v: 0.4 }, { w: "noise", f: 5200, f2: 500, t: 0.35, d: 0.45, v: 0.4 }] };
-const DRIP = { voices: [...tone("tri", 1500, 700, 0.06, 0.4), ...shifted(tone("tri", 1900, 900, 0.06, 0.3), 0.6), ...shifted(tone("tri", 1300, 600, 0.06, 0.35), 1.1)] };
-const THUD = { voices: [{ w: "noise", f: 900, f2: 160, t: 0, d: 0.08, v: 0.5 }, ...tone("tri", 180, 70, 0.12, 0.5)] };
-const SPLASH = { voices: [{ w: "noise", f: 2400, f2: 700, t: 0, d: 0.3, v: 0.35 }, ...shifted(tone("tri", 500, 1100, 0.1, 0.3), 0.4)] };
+const MAJOR = ["F4", "G4", "A4", "C5", "D5", "F5", "G5", "A5", "C6", "D6", "F6"];
+const CHORDS = { sky: ["Fmaj7", "Am7"], water: ["Dm7", "Am7"], nature: ["Bb", "Fmaj7"], one: ["Dm7", "C"], plain: ["Fmaj7", "C"] };
+const BELLS = { sky: ["2___5___", "8___7_5_"], water: ["4_5_7_5_", "4_3_2___"], nature: ["5___7___", "8_7_5___"], one: ["4___7___", "9___8___"], plain: ["2___3___", "5___"] };
+const glossy = (beats, id) => band(beats, { chords: CHORDS[id], drums: "........", bass: 0.2, bassStyle: "root", arp: 0.1, arpStyle: "pad", scale: MAJOR, melody: BELLS[id], wave: "tri", lead: 0.24 });
+const FEET = ["5-55-75-", "8-87-5-4"]; // over F, C: "I'll take it"
+const dance = (beats, more = 0, extra = {}) => band(beats, { chords: ["F", "C"], drums: more ? "khkskhks" : "k.k.k.ks", bass: 0.46, bassStyle: "octave", arp: 0.05 + more * 0.03, arpStyle: more > 1 ? "updown" : "strum", scale: MAJOR, melody: FEET, wave: more > 1 ? "p50" : "p25", lead: 0.24 + more * 0.02, ...extra });
+const DRIP = { voices: [...tone("tri", 1500, 700, 0.06, 0.4), ...shifted(tone("tri", 1900, 900, 0.06, 0.3), 0.7), ...shifted(tone("tri", 1300, 600, 0.06, 0.35), 1.3)] };
+const WIND = { voices: [{ w: "noise", f: 400, f2: 1500, t: 0, d: 0.8, v: 0.22 }, { w: "noise", f: 1500, f2: 350, t: 0.8, d: 0.9, v: 0.2 }] };
+const PANT = { voices: [0, 0.35, 0.7].map((at) => ({ w: "noise", f: 1200, f2: 700, t: at, d: 0.16, v: 0.24 })) };
 const CREAK = { voices: tone("p12", 150, 320, 0.7, 0.28) };
-const SNAP = { voices: [{ w: "noise", f: 8200, f2: 5200, t: 0, d: 0.03, v: 0.4 }, { w: "noise", f: 6000, f2: 3600, t: 0.09, d: 0.04, v: 0.35 }] };
-const STOP = { voices: [...tone("p25", 900, 110, 0.4, 0.3)] };
-const STAMP = { voices: [{ w: "noise", f: 1600, f2: 300, t: 0, d: 0.06, v: 0.55 }, ...tone("tri", 240, 90, 0.09, 0.5)] };
 const FLOP = { voices: [{ w: "noise", f: 1500, f2: 140, t: 0, d: 0.22, v: 0.7 }, ...tone("tri", 130, 48, 0.3, 0.7), ...shifted([{ w: "noise", f: 700, f2: 200, t: 0, d: 0.35, v: 0.18 }], 0.5)] };
-const WIND = { voices: [{ w: "noise", f: 500, f2: 1300, t: 0, d: 0.6, v: 0.14 }] };
+const STAMP = { voices: [{ w: "noise", f: 1600, f2: 300, t: 0, d: 0.06, v: 0.55 }, ...tone("tri", 240, 90, 0.09, 0.5)] };
+const BELL = { voices: [{ w: "tri", f: note("C6"), t: 0, d: 1.4, v: 0.3, env: "decay" }, { w: "tri", f: note("F6"), t: 0.05, d: 1.2, v: 0.2, env: "decay" }] };
+const KEYS = { voices: [0, 0.07, 0.13].map((at, i) => ({ w: "tri", f: 2600 + i * 420, t: at, d: 0.12, v: 0.3, env: "decay" })) };
 
+const sale = (id, more) => (beats) => [...glossy(PAGE - 0.6, id), ...shifted(dance(beats - DANCE, more), DANCE)];
 const MUSIC = {
-  open: (beats) => [
-    ...band(4, { chords: ["Am"], drums: "k.k.k.ks", bass: 0.4, bassStyle: "octave", arp: 0.08, arpStyle: "pluck", scale: MINOR, melody: ["6-9-b-d-"], wave: "p25", lead: 0.22 }),
-    ...shifted(hush(TITLE - POEM, "Am"), POEM), ...shifted(dance(beats - TITLE, { lead: 0.28 }), TITLE),
-  ],
-  first: turned(FIRST, 0.2),
-  quick: turned(QUICK, 0.24),
-  rooms: (beats) => [
-    ...shifted(hush(BACK - LEGEND, "Dm"), LEGEND),
-    ...shifted(band(beats - LOG, { chords: ["Am", "E"], drums: "k...k...", bass: 0.4, bassStyle: "root", arp: 0.06, arpStyle: "pluck", scale: MINOR, melody: ["9---6---", "7-5-3---"], wave: "tri", lead: 0.3 }), LOG),
-  ],
-  legend: (beats) => [
-    ...band(BOX, { chords: ["F", "G"], drums: "k..hk..h", bass: 0.3, bassStyle: "root", arp: 0.08, arpStyle: "pluck", scale: MINOR, melody: ["7-6-4-6-", "8-6-5---"], wave: "tri", lead: 0.26 }),
-    ...shifted(hush(AGAIN - BOX - 0.5, "Am"), BOX), ...shifted(dance(beats - AGAIN, { lead: 0.3 }), AGAIN),
-  ],
+  open: (beats) => [...dance(4, 0), ...shifted(dance(beats - TITLE, 2), TITLE)],
+  sky: sale("sky", 0),
+  water: sale("water", 1),
+  nature: sale("nature", 2),
+  one: () => glossy(PAGE - 0.6, "one"),
+  home: (beats) => [...shifted(glossy(SOLD - POSTER + 0.6, "plain"), POSTER), ...shifted(dance(beats - HOME, 2), HOME)],
   cta: (beats) => [
-    ...dance(beats - 1, { lead: 0.2 }),
-    ...shifted([{ w: "p50", f: note("A5"), t: 0, d: 0.6, v: 0.24 }, { w: "p25", f: note("C6"), t: 0, d: 0.6, v: 0.2 }, { w: "p25", f: note("E6"), t: 0, d: 0.6, v: 0.18 }, { w: "tri", f: note("A2"), t: 0, d: 0.7, v: 0.6 }, { w: "noise", f: 5200, f2: 3000, t: 0, d: 0.05, v: 0.3 }], beats - 1), // the last step lands, together
+    ...dance(beats - 1, 1, { lead: 0.2 }),
+    ...shifted([{ w: "p50", f: note("F5"), t: 0, d: 0.6, v: 0.22 }, { w: "p25", f: note("A5"), t: 0, d: 0.6, v: 0.2 }, { w: "p25", f: note("C6"), t: 0, d: 0.6, v: 0.18 }, { w: "tri", f: note("F2"), t: 0, d: 0.7, v: 0.6 }, { w: "tri", f: note("F6"), t: 0.1, d: 1, v: 0.2, env: "decay" }], beats - 1), // the dance's last step, and the advertisement's bell on top
   ],
 };
-const REAL = { king: [0, "select", 0.4], rain: [0.6, DRIP, 0.9], sun: [2.2, STOP, 0.8], time: [0.5, WHOOSH, 0.9], space: [0.6, THUD, 0.9], sea: [0.6, SPLASH, 0.9], level: [0.1, CREAK, 0.8], quiet: [0.6, WIND, 1] };
-const cuesOf = (list, round) => (T) => list.flatMap((id, i) => {
-  const at = i * round, real = at + round / 2;
-  return [[at + 0.1, { say: T[id], who: "host", slow: true }, 0.5], [real, "swish", 0.35], [real + 0.3, STAMP, 0.9], [real + (id === "sun" ? 1 : 2), SNAP, 0.9], [real + REAL[id][0], REAL[id][1], REAL[id][2]]];
-});
+const SEEN = { sky: [PAGE + 0.2, PANT, 0.8], water: [PAGE + 0.4, DRIP, 0.9], nature: [PAGE + 0.1, WIND, 0.9] };
+const cuesOf = (id, i) => (T) => [
+  [0.1, BELL, 0.6], [0.8, { say: T[id], who: "host", slow: true }, 0.5], SEEN[id],
+  [ASK, { say: T[`${id}Ask`], who: "asker", slow: true }, 0.55], [ANSWER, { say: T.asAd, who: "host", slow: true }, 0.55],
+  [DANCE, "bighit", 0.7], [DANCE + 0.1, { say: T[`${id}Wow`], who: ["sunflower", "sushi", "peacock"][i] }, 0.6], [DANCE + 1.2, STAMP, 0.9], ...(id === "nature" ? [[DANCE + 1.4, { say: T.two, who: "peacock" }, 0.6]] : []),
+];
 const CUES = {
-  open: (T) => [[0.1, "bighit", 0.5], [0.2, { say: T.hook1, who: "asker" }, 0.5], [2, "bighit", 0.8], [2.1, "star", 0.4], [POEM + 0.1, { say: T.chosen, who: "host", slow: true }, 0.5], [POEM + 3, STAMP, 0.9], [TITLE, "bighit", 0.7], [TITLE + 1, "bighit", 0.8], [TITLE + 2.5, SNAP, 0.9]],
-  first: (T) => [...cuesOf(POEMS.slice(0, 4), FIRST)(T), [2 * FIRST + 4 + 2.4, { say: T.wait, who: "sunflower", slow: true }, 0.6]],
-  quick: (T) => [...cuesOf(POEMS.slice(4), QUICK)(T), [QUICK / 2 + 1.2, { say: T.two, who: "buyer" }, 0.65]],
-  rooms: (T) => [[0, STOP, 0.7], [0.8, { say: T.ask, who: "asker", slow: true }, 0.6], [LEGEND + 0.1, { say: T.legend, who: "host", slow: true }, 0.55], [BACK + 0.4, CREAK, 0.6], [FALLS + 0.4, FLOP, 1], [LOG, STAMP, 1], [LOG + 1.4, "huh", 0.5]],
-  legend: (T) => [[0, SNAP, 1], [1, { say: T.post, who: "sunflower" }, 0.5], [2.4, "pon", 0.4], [BOX + 0.1, { say: T.box, who: "host", slow: true }, 0.5], [BOX + 3, STAMP, 0.9], [AGAIN, "bighit", 0.8], [AGAIN + 0.2, { say: T.two, who: "buyer" }, 0.6], [AGAIN + 1, "star", 0.4]],
+  open: (T) => [[0.1, "bighit", 0.5], [0.2, { say: T.hook1, who: "asker" }, 0.5], [1.8, "bighit", 0.8], [1.9, "star", 0.4], [TITLE, "bighit", 0.7], [TITLE + 1, "bighit", 0.8]],
+  sky: cuesOf("sky", 0), water: cuesOf("water", 1), nature: cuesOf("nature", 2),
+  one: (T) => [
+    [0.1, BELL, 0.6], [0.8, { say: T.one, who: "host", slow: true }, 0.5], ...["sunflower", "peacock", "sushi"].flatMap((who, i) => [[PAGE + 0.4 + i * 0.9, KEYS, 0.9], [PAGE + 0.5 + i * 0.9, { say: T.me, who }, 0.5]]),
+    [FALLS - 1.2, CREAK, 0.7], [FALLS + 0.4, FLOP, 1], [LOG_ASK, { say: T.oneAsk, who: "asker", slow: true }, 0.55], [LOG_ANSWER, { say: T.asAd, who: "host", slow: true }, 0.55],
+  ],
+  home: (T) => [
+    [0.5, { say: T.yours, who: "sunflower", slow: true }, 0.5], [INSIDE + 0.3, { say: T.home1, who: "asker", slow: true }, 0.5], [INSIDE + 2.1, { say: T.home2, who: "asker", slow: true }, 0.5], [INSIDE + 4.4, { say: T.home3, who: "asker", slow: true }, 0.55],
+    [SELLS + 0.9, { say: T.sells, who: "host", slow: true }, 0.65], [SELLS + 0.9, "star", 0.4], [POSTER + 0.1, BELL, 0.6], [SOLD, STAMP, 1], [SOLD, "bighit", 0.6], [HOME, "bighit", 0.6], [HOME + 0.1, { say: T.squeezed, who: "sunflower" }, 0.55],
+  ],
   cta: () => [[0.1, "evolved", 0.4], [1.3, "pon", 0.5]],
 };
 
@@ -544,14 +524,14 @@ export const show = makeShow({
   id: "mansion-poem",
   host: HOST,
   text: TEXT,
-  cast: [BUYER, FOLLOWER, TASTE, ASKER, "rocket"],
-  scenes: [open, first, quick, rooms, legend, cta],
+  cast: [FOLLOWER, TASTE, BUYER, ASKER],
+  scenes: [open, offer("sky"), offer("water"), offer("nature"), one, home, cta],
   music: MUSIC,
   cues: CUES,
-  voices: { host: note("D4"), buyer: note("B5"), sunflower: note("G5"), asker: note("E5") },
+  voices: { host: note("D4"), peacock: note("B5"), sunflower: note("G5"), sushi: note("C5"), asker: note("E5") },
   blink: 0.3,
   bar: "#f2b632",
-  bpm: 144,
+  bpm: 120,
 });
 
-export { TEXT, POEMS, STAIRS, STEPS };
+export { TEXT, ADS, STAIRS, PAGE };
