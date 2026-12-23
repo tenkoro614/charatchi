@@ -22,7 +22,7 @@
 //              confession, a sales pitch, terms and conditions, a postcard, a repainted sign, a review that dozes
 //              off, an apology, a list of tries, a countdown, a signal to all ships, a night log, a fortune slip,
 //              an instruction manual, a property listing, a bus announcement, a menu, an interview, a live stream,
-//              a timetable, a point-and-call check, a forecast, a bill, a score sheet, a newspaper column, a flavour card, a stand-up routine, a week day by day): a new item takes a form
+//              a timetable, a point-and-call check, a forecast, a bill, a score sheet, a newspaper column, a flavour card, a stand-up routine, a week day by day, a film trailer): a new item takes a form
 //              nobody has used. It holds every concrete fact that the item's reviews and feel lines rely on
 //   price      in はなまる, 2…8
 //   days       how long the delivery takes: 1, 2 or 3 days
@@ -51,6 +51,7 @@ const FIELD_DAY = "2026-12-18"; // the day of the scene "somewhere-field"
 const TRAIN_DAY = "2026-12-20"; // the day of the scene "train-watching"
 const FACE_DAY = "2026-12-21"; // the day of the scene "face-manju"
 const BREAD_DAY = "2026-12-22"; // the day of the scene "what-is-bread"
+const POEM_DAY = "2026-12-23"; // the day of the scene "mansion-poem"
 
 export const CATEGORIES = Object.freeze(["sky", "night", "creature", "water", "fun"]);
 
@@ -833,6 +834,31 @@ export const ITEMS = Object.freeze([
       V("chef", 4, "わたしの ピンセットは 鳴らない。…1回だけ、カチと 言わせて みたい。ないしょだ。", "My tweezers make no sound. ...Just once, I would like them to click. Tell nobody."),
       V("penguin", 5, "2回 鳴らすのが 正式 です。月曜の 1回は 略式と みとめます。", "Two clicks is the formal number. I accept Monday's single click as semi-formal."),
       V("mushroom", 4, "夜中に 森で カチと 鳴らした。となりの キノコが 1本 ふえていた。", "I clicked once in the forest at night. There was one more mushroom beside me."),
+    ],
+  },
+  // ------------------------------------------------------------------ the scene "mansion-poem": somebody has to
+  // write the grand words, and nobody has had more practice than the maker of 31 trailers
+  {
+    id: "praise-writer",
+    category: "fun",
+    name: N("何でも ほめる 詩人", "Praise Poet"),
+    maker: "pinata",
+    blurb: N("（低い 声で）この 冬…1本の スプーンが、世界を すくう。くつ下、それは 足の 帰る 場所。予告編を 31本 作った わたしが おくる、ほめ言葉の 仕事。カミング・スーン！（スプーンの 本編は、ない）", "(Deep voice.) This winter... one spoon will scoop up the world. A sock: the place a foot comes home to. From the maker of 31 trailers, the job of praising things. Coming soon! (There is no film about the spoon.)"),
+    price: 4,
+    mood: 22,
+    days: 2,
+    released: POEM_DAY,
+    until: null,
+    icon: "shop/praise-writer",
+    feel: [
+      N("何でも ほめる 詩人に なったら、いつもの まくらまで かがやいて 見えた。", "Now that I'm the praise poet, even my old pillow looks like it's shining."),
+      N("ほめる ところを さがして いたら、好きな ものが どんどん ふえた。", "I went looking for things to praise, and ended up with more and more things I like."),
+      N("くつ下に ポエムを 読んで あげた。ぼくの 足まで うれしそう。", "I read a poem to my socks. Even my feet look pleased."),
+    ],
+    reviews: [
+      V("taco", 5, "31本 全部の お弁当を 作った ぼくが 言う。スプーンが 一番の 主役だ。ぼくは 手で 食べるけど。", "I catered all 31 trailers, so I should know: the spoon is the best lead yet. I eat with my hands, though."),
+      V("chef", 4, "大きな 皿を ほめて みた。「何も ない。だから、全部 ある」。…泣いた。", "I praised a very large plate. 'There is nothing on it. So everything is.' ...I wept."),
+      V("lighthouse", 5, "ほめて みたよ。いい 海。いい 海。いい 海。船が 3回 おじぎ した。", "I tried it. Good sea. Good sea. Good sea. A ship bowed three times."),
     ],
   },
 ].map((item) => Object.freeze(item)));

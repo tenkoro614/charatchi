@@ -833,6 +833,72 @@ export const POSTS = Object.freeze([
     ],
     remark: F("proud", "ぼくは 毎日 しんか して、毎日 新しい ぼく だよ。", "I evolve every day, so I'm a new me every day."),
   },
+  // ------------------------------------------------------------------ 2026-12-23
+  // The scene "mansion-poem" (the episode of that name, the map spot `mushroom`, the lesson `home-ads`, the badge
+  // praise-writer): two who live in a legend, and one who has the real thing and says so in three words.
+  {
+    id: "sunflower-skylife",
+    by: "sunflower",
+    released: "2026-12-23",
+    place: N("天空の 頂", "The summit of the heavens"),
+    likes: 24012,
+    caption: N("天空の くらし、始めました。雲が すぐ そこに あります。下の 世界が 小さく 見える…。", "I have begun my life in the sky. The clouds are right beside me. How small the world below looks..."),
+    tags: [N("そらと くらす", "livingwiththesky"), N("えらばれた わたし", "chosen"), N("めせんは うえ", "lookingup")],
+    about: "Sunflower Mochi posing dreamily beside a cloud, on the stairs that go round Mushroom's log. The sign on the step says 4 / 312: it has climbed four stairs. The cloud is cotton wool on a stick, held up from below by Toro Mochi's hand, and the grass is right there.",
+    comments: [
+      C("koala", 3120, "そこ、わたしの 枝より 低いよ。…ねむい。", "That's lower than my branch. ...I'm sleepy.", [
+        R("sunflower", "写真は、心の 高さで とる もの。", "A photo is taken at the height of the heart."),
+      ]),
+      C("owl", 1874, "右下に「4 / 312」と あります。のこり 308だん です。", "Bottom right: '4 / 312'. You have 308 stairs left."),
+      C("mushroom", 960, "その 部屋、日当たり なし です。", "That room gets no sunlight.", [
+        R("sunflower", "…だから 外に いるの。", "...That is why I am outside."),
+      ]),
+      C("astronaut", 702, "高いところ、こわく ない？ 4だんでも、こわいよね。", "Aren't you scared, up so high? Four stairs is a lot."),
+    ],
+    remark: F("proud", "ぼくの ベッドも 高い。…10センチ。天空の くらしだ。", "My bed is high up too. ...10 cm. I live in the sky."),
+  },
+  {
+    id: "sushi-tub-dinner",
+    by: "sushi",
+    released: "2026-12-23",
+    place: N("アイランド キッチン（海の ほう）", "An island kitchen (the sea end)"),
+    likes: 9430,
+    caption: N("おふろに 入りながら、ディナー。すべてが 手の とどく 所に ある。これが 本物の くらし。お値段は…時価 です。", "Dinner, without leaving the bath. Everything one needs, within reach. This is how one ought to live. The price? ...Market price."),
+    tags: [N("おふろで ディナー", "dinnerinthetub"), N("かべの ない じゆう", "openconcept"), N("じか", "marketprice")],
+    about: "Toro Mochi in a bathtub full of bubbles, with a napkin and a glass, as if at a fine restaurant. The bathtub is in the kitchen: a pot steams on the cooker at its elbow, and a ladle has been laid in the bath by mistake. A bucket on its head catches a drip from the roof.",
+    comments: [
+      C("takoyaki", 3305, "ええ だし 出てるで。", "That's making a lovely broth.", [
+        R("sushi", "だしでは ありません。入浴 です。", "It is not broth. It is a bath."),
+      ]),
+      C("peacock", 1420, "わたしが しょうかい した お部屋よ！ 今なら もう 一つ バケツが つくの！", "That's the place I sold you! Order now and get a second bucket!"),
+      C("penguin", 1188, "正装に バケツは、ぼうし として みとめます。", "With evening dress, I accept the bucket as a hat."),
+      C("volcano", 2046, "うちの 風呂は 台所に ない。落ち着いて 入れる。…落ち着いてる！", "My bath is not in a kitchen. You can be calm in it. ...I AM calm!"),
+    ],
+    remark: F("curious", "おふろで ごはん… ちょっと やって みたい。", "Dinner in the bath... I sort of want to try it."),
+  },
+  {
+    id: "whale-seafront",
+    by: "whale",
+    released: "2026-12-23",
+    place: N("海", "The sea"),
+    likes: 61207,
+    caption: N("海まで 0分。", "Sea: 0 minutes."),
+    tags: [N("うみ", "sea"), N("ひろい", "roomy")],
+    about: "Whale Mochi in the open sea at sunset, taking up very little of a very large picture: the whole horizon, the first stars, nobody else. It is the first thing it has ever posted, it has written almost nothing, and it is the only one in the feed that is not showing off, or exaggerating.",
+    comments: [
+      C("sunflower", 5210, "いいな…。", "I wish...", [
+        R("whale", "来て いいよ。（ひびく）", "You can come over. (It echoes.)"),
+      ]),
+      C("sushi", 4122, "失礼ですが、お値段は？", "Forgive me for asking, but how much is it?", [
+        R("whale", "…ただ です。", "...It's free."),
+      ]),
+      C("mushroom", 3987, "ぜひ ポエムを。「海が、きみを…」", "Do let me write the poem. 'The sea has chosen...'", [
+        R("whale", "そのままで いいです。", "It's fine as it is."),
+      ]),
+      C("lighthouse", 2954, "見えてるよ。見えてるよ。見えてるよ。きれい だよ。", "I can see you. I can see you. I can see you. It's beautiful."),
+    ],
+    remark: F("calm", "すごく 広いのに、さびしく ない 感じが する。いいな。", "It's so big, and it doesn't feel lonely at all. I like that."),
+  },
 ]);
 
 export const POST_IDS = Object.freeze(POSTS.map((post) => post.id));

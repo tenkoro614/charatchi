@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#cfeedd"/>
+<path d="M22 200V60M72 200V40M330 200V44M382 200V66" fill="none" stroke="#a9cfae" stroke-width="16"/>
+<g fill="#aadfb8"><ellipse cx="22" cy="54" rx="44" ry="50"/><ellipse cx="330" cy="40" rx="46" ry="48"/></g><g fill="#bce8c6"><ellipse cx="76" cy="34" rx="44" ry="46"/><ellipse cx="384" cy="58" rx="42" ry="50"/></g>
+<path d="M0 190q200-12 400 0v110H0z" fill="#a9d98f"/><ellipse cx="200" cy="246" rx="118" ry="32" fill="#c3e8ab"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- the log, standing, with a stair that goes round and round it -->
+<path d="M112 214V44h176v170z" fill="#c79a6b"/>
+<path d="M132 60l4 126M160 74l3 60M246 64l3 80M270 72l2 110" fill="none" stroke="#a87a4e" stroke-width="3"/>
+<ellipse cx="200" cy="44" rx="88" ry="24" fill="#f3dcbc"/><ellipse cx="200" cy="44" rx="56" ry="14" fill="none" stroke="#c79a6b" stroke-width="3"/><ellipse cx="200" cy="44" rx="24" ry="6" fill="none" stroke="#c79a6b" stroke-width="3"/>
+<path d="M104 92l192-22v11l-192 22zM104 200l22-3v11l-22 3zM274 180l22-3v11l-22 3z" fill="#e9c79c" stroke-width="3"/>
+<!-- the front door and the back door, side by side for once -->
+<path d="M128 214v-46a21 21 0 0 1 42 0v46z" fill="#e8545f"/><path d="M230 214v-46a21 21 0 0 1 42 0v46z" fill="#6fbf9b"/><circle cx="161" cy="186" r="3" fill="#f3d27a" stroke-width="2"/><circle cx="239" cy="186" r="3" fill="#f3d27a" stroke-width="2"/>
+<!-- the brochure -->
+<rect x="150" y="104" width="100" height="42" rx="5" fill="#1d1a2c"/>
+<!-- moss, and small mushrooms -->
+<path d="M98 218q2-20 20-16 8-14 20 0 14-4 16 14z" fill="#8fd19e" stroke-width="3"/><path d="M262 218q2-16 16-12 12-12 26 12z" fill="#8fd19e" stroke-width="3"/>
+<path d="M58 236v-14h12v14z" fill="#fffdf6" stroke-width="3"/><path d="M46 224q18-26 36 0z" fill="#ff9a8a" stroke-width="3"/><path d="M362 250v-16h14v16z" fill="#fffdf6" stroke-width="3"/><path d="M348 236q21-30 42 0z" fill="#ff9a8a" stroke-width="3"/>
+<!-- a bucket, for the letters from heaven -->
+<path d="M310 206h28l-5 26h-18z" fill="#7fc4f0" stroke-width="3"/><path d="M310 206q14-20 28 0" fill="none" stroke-width="3"/>
+</g>
+<g fill="none" stroke="#f3d27a" stroke-width="3" stroke-linecap="round"><path d="M164 117h72M172 126h56M184 135h32"/></g>
+<g fill="#fffdf6"><circle cx="58" cy="219" r="2.500"/><circle cx="69" cy="217" r="2.500"/><circle cx="363" cy="230" r="3"/><circle cx="376" cy="228" r="3"/></g>
+<g fill="#fff" opacity=".9"><path d="M98 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM306 112l2.500 7 7 2.500-7 2.500-2.500 7-2.500-7-7-2.500 7-2.500z"/></g>
+</svg>

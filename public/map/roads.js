@@ -27,6 +27,8 @@ export const ROADS = Object.freeze({
   forest1: R(240, 470, "westgate"),
   forest2: R(150, 420, "forest1"),
   forest3: R(200, 600, "forest1"),
+  // …and past the hedgehog's, to a log that was not there yesterday
+  forest4: R(96, 520, "forest2"),
   // east: the seaside
   eastgate: R(690, 515, "east1"),
   shore: R(780, 520, "eastgate"),

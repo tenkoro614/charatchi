@@ -648,6 +648,64 @@ export const TOPICS = Object.freeze([
       ),
     ],
   },
+  // Every fact below was checked before it was written. 80 metres a minute, along the road, rounded up, with hills and
+  // lights left out: the fair-competition code for property ads as explained by Mitsui Sumitomo Trust Realty's glossary,
+  // Mitsubishi Estate and CHINTAI. LDK: the same code's definitions (mc-law.jp). Half bath: Merriam-Webster, HGTV,
+  // Redfin. The tub in the kitchen: 6sqft and CitySignal on New York's old tenement apartments. The last point (a number can be
+  // checked, a word cannot) is the lesson's own, not a finding from anywhere.
+  {
+    id: "home-ads",
+    title: N("家の 広告、どう 読むの？", "How Do You Read a Home Ad?"),
+    summary: N("「徒歩5分」は 何メートル？ 「おふろ 1.5こ」って 何？ 日本と アメリカの 細かい 字。", "How far is '5 minutes' walk'? What are '1.5 baths'? The small print of Japan and America."),
+    subject: N("くらしと 数字", "Everyday life and numbers"),
+    released: "2026-12-23",
+    teacher: "owl",
+    lesson: "home-ads",
+    about: "how to read an advertisement for a home, in Japan and in America, taught by Owl Mochi, who reads small print to the end for pleasure (the question comes from the day Mushroom Mochi's poem and Peacock Mochi's shouting turned out to be about the same one-room log): in a Japanese ad 1 minute on foot means 80 metres along the road, rounded up, without counting hills or traffic lights, so 5 minutes is up to 400 metres; 1LDK means one room and, besides it, a room for living, dining and the kitchen; in America '1.5 baths' means one full bathroom and one room with only a toilet and a sink; old New York apartments of about 100 years ago really had a bathtub in the kitchen, because the water pipes were there; and in both countries words like 'lovely' are a feeling, while a number can be checked by anybody. Owl ends by whispering 'shh'",
+    passAt: 4,
+    reactions: [
+      R(1.5, "excited", "ふくろうもちの 授業だ！", "Owl Mochi's class!"),
+      R(7, "curious", "80メートル… ぼくだと 何歩？", "80 metres... how many hops is that?"),
+      R(9.6, "surprised", "赤信号、入って ないの！？", "Red lights don't count!?"),
+      R(14, "curious", "暗号 みたいで わくわく する", "It's like a secret code!"),
+      R(22, "surprised", "半分の おふろじゃ なかった！", "It's not half a bathtub!"),
+      R(28.4, "excited", "おふろが テーブルに なった！", "The bath turned into a table!"),
+      R(34, "happy", "「すてき」も 好き だけどな", "I do like 'lovely', though"),
+      R(41.4, "proud", "最後まで 読んだよ。しっ", "I read to the end. Shh"),
+    ],
+    exam: [
+      Q(
+        N("日本の 広告で「徒歩1分」は、道の 長さで 何メートル？", "In a Japanese ad, how much road is '1 minute on foot'?"),
+        [N("8メートル", "8 metres"), N("80メートル", "80 metres"), N("800メートル", "800 metres")],
+        1,
+        N("5分なら 400メートルまで。あまりは 切り上げて 数えるよ。", "So 5 minutes is up to 400 metres. Any extra is rounded up."),
+      ),
+      Q(
+        N("「徒歩5分」に 入って いない ものは？", "What does '5 minutes on foot' leave out?"),
+        [N("赤信号で 待つ 時間", "Waiting at red lights"), N("道の 長さ", "The length of the road"), N("歩く 時間", "The walking")],
+        0,
+        N("坂や 信号は 数えないよ。本当に 歩いて みると、もう少し かかる かもね。", "Hills and lights are not counted. Try the walk yourself and it may take a little longer."),
+      ),
+      Q(
+        N("「1LDK」の K は 何の こと？", "What is the K in '1LDK'?"),
+        [N("キノコ", "Kinoko (a mushroom)"), N("カーテン", "Curtain"), N("キッチン", "Kitchen")],
+        2,
+        N("Lは リビング、Dは ダイニング、Kは キッチン だよ。", "L is living, D is dining, K is kitchen."),
+      ),
+      Q(
+        N("アメリカの 広告の「おふろ 1.5こ」。0.5の 部屋に ない ものは？", "An American ad says '1.5 baths'. What is missing from the .5?"),
+        [N("トイレ", "The toilet"), N("おふろ", "The bathtub"), N("手あらい", "The sink")],
+        1,
+        N("トイレと 手あらい だけの 部屋。「ハーフ バス」と いうよ。", "It has only a toilet and a sink. It is called a half bath."),
+      ),
+      Q(
+        N("だれが はかっても 同じに なるのは どれ？", "Which one comes out the same, whoever checks?"),
+        [N("いごこち ばつぐん", "So cozy"), N("伝説の 家", "A legendary home"), N("階だん 312だん", "312 stairs")],
+        2,
+        N("数字は たしかめられる。言葉は 気持ち。どちらも あって いい けれど、べつの ものだよ。", "A number can be checked. A word is a feeling. Both are fine, but they are not the same thing."),
+      ),
+    ],
+  },
 ]);
 
 export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));

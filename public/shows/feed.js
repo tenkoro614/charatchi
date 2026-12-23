@@ -1845,6 +1845,60 @@ export const FEED = Object.freeze([
       N("ぼくは もち。…たぶんね。", "I am a mochi. ...Perhaps."),
     ],
   },
+  // The scene's other pieces: the map spot `mushroom` (the show home), the lesson `home-ads`, the badge praise-writer, and the
+  // posts sunflower-skylife, sushi-tub-dinner and whale-seafront.
+  {
+    id: "mansion-poem",
+    channel: { handle: "@mushroom.homes", name: N("キノコ不動産", "Mushroom Homes"), by: "mushroom" },
+    about: "a video by Mushroom Mochi, the forest's estate agent, about the grand words used to sell homes: in Japan they are whispered as a poem about destiny, in America they are shouted, both say nothing about the home, and those who want to be admired dance to either",
+    title: N("ポエムに おどらされて", "Dancing to the Brochure"),
+    caption: N("日本は ささやく。アメリカは さけぶ。部屋の 数は、どちらも 言わない。", "Japan whispers it. America shouts it. Neither one says how many rooms."),
+    released: "2026-12-23",
+    likes: 1204,
+    facts: [
+      "On a black screen, in gold letters, Mushroom Mochi whispers: \"The forest has chosen. In all the world, only you.\" In tiny print underneath: sent to everybody. Sunflower Mochi and Toro Mochi start dancing at once.",
+      "In Japan the brochure is a poem, and the small print is the truth. \"At the summit of the heavens, a king awakens\" is 312 stairs and no elevator. \"Rain. It is a letter to you, from heaven\" is a leaking roof, and the two dance with buckets on their heads.",
+      "\"Even the sun holds back before you\" means there is no sunlight. Sunflower dances hardest of all to that one, and then stops: \"...Wait.\" \"Time itself kneels before you\" means the station is 5 minutes away, if you are Rocket Mochi, who shoots past.",
+      "In America Peacock Mochi shouts it instead. \"So cozy!\": the door hits the bed. \"Open concept!\": the bathtub is in the kitchen, with Toro in it. \"Steps from the park!\": 4,000 of them. \"Tons of character!\": everything is crooked. They dance to every one, and post it with a hashtag.",
+      "Then Hedgehog Mochi asks, \"Um... how many rooms is it?\" and the music stops. \"A legend has no number of rooms,\" whispers Mushroom. \"It's not a room, it's a LIFESTYLE!\" shouts Peacock.",
+      "It was the same log all along: Mushroom had the front door and Peacock had the back door. It has one room.",
+      "All five squeeze into it and post \"We live in a legend\". It gets 2 likes, from each other. Mushroom holds up a cardboard box: \"Four walls. Infinite universe.\" And their feet start dancing again.",
+    ],
+    reactions: [
+      R(1, "excited", "ぼく、えらばれたの！？", "I've been chosen!?"),
+      R(3.2, "happy", "みんなにも 来てた…", "Oh. Everybody got one..."),
+      R(6.3, "surprised", "312だん！？", "312 stairs!?"),
+      R(9.6, "happy", "バケツ、にあってる！", "The buckets suit them!"),
+      R(13.6, "surprised", "ひまわりもち、気づいた！", "Sunflower noticed!"),
+      R(16.3, "excited", "ロケットもち、速い！", "Rocket is so fast!"),
+      R(19.6, "happy", "アメリカは 声が 大きい！", "America is LOUD!"),
+      R(23, "surprised", "台所に おふろ！？", "A bath in the kitchen!?"),
+      R(26.4, "worried", "4,000歩は「数歩」…？", "4,000 is 'steps from'...?"),
+      R(29.6, "happy", "ころがる〜！", "It's rolling away!"),
+      R(31.8, "curious", "それ、ぼくも 聞きたかった", "I wanted to ask that too"),
+      R(36.2, "surprised", "同じ 家じゃん！", "It's the SAME house!"),
+      R(39.4, "happy", "ぎゅうぎゅう だ！", "They're all squashed in!"),
+      R(42.8, "excited", "ぼくの 足も うごいてる！", "My feet are moving too!"),
+    ],
+    comments: [
+      C("sunflower", 512, "日当たり なし、と 先に 言って ほしかった。大きな 字で。", "I would have liked to know about the sunlight. In big letters."),
+      C("mushroom", 388, "書いて あります。下に。昨日 までは ありませんでしたが。", "It is written there. At the bottom. It was not there yesterday."),
+      C("hedgehog", 467, "ぼくの 家も キノコさんの しょうかい です。1部屋 です。大好きです。", "Mushroom found me my home as well. It's one room. I love it."),
+      C("peacock", 420, "うら口から 買った 方には、もう 一つ うら口が つきます！", "Buy the back door today and get a second back door!"),
+      C("owl", 355, "細かい 字が 8こ。全部 読みました。いい 作品 です。", "Eight pieces of small print. I read them all. A fine work."),
+      C("sloth", 301, "部屋を 申しこみました。返事は 春で いいです。", "I've applied for the room. Spring is fine for an answer."),
+    ],
+    notes: [
+      N("「きみを えらんだ」って 言われて、本気で うれしかった。みんなにも 来てた けど、まだ ちょっと うれしい。", "When it said 'only you' I was honestly happy. Everybody got one, and I'm still a little bit happy."),
+      N("ポエムの 意味は 分からないのに、足が おどってた。ぼくも だまされやすい のかな。", "I didn't understand one word of the poem, and my feet were dancing. Maybe I'm easy to fool too."),
+      N("ハリネズミもちみたいに、分からない ときは「何部屋ですか」って 聞ける ぼくに なりたい。", "I want to be like Hedgehog Mochi, and just ask 'how many rooms?' when I don't understand."),
+    ],
+    remarks: [
+      N("ぼくの 家も、伝説。1部屋 だけど。", "My home is a legend too. It's one room."),
+      N("おどるの、楽しそう だったな。", "The dancing did look fun, though."),
+      N("数字を 聞くのって、ゆうきが いるね。", "It takes courage to ask for the number."),
+    ],
+  },
 ]);
 
 export const SHOW_IDS = Object.freeze(FEED.map((episode) => episode.id));

@@ -1051,6 +1051,71 @@ export const PICTURES = {
     });
     for (const [x, y, r] of [[70, 90, 20], [116, 220, 13], [48, 300, 11], [466, 84, 17], [420, 196, 12], [492, 262, 20]]) twinkle(g, x, y, r, "#fff", INK);
   },
+
+  // ------------------------------------------------------------------ 2026-12-23, the scene "mansion-poem"
+  "sunflower-skylife": (g, t) => {
+    g.sky("#8fd0ff", "#eaf7ff");
+    cloud(g, 86, 92, 0.8);
+    cloud(g, 214, 52, 0.6);
+    // the log, and its stairs
+    g.rr(300, -20, 260, 520, 0, "#c79a6b", INK, 5);
+    for (let i = 0; i < 6; i++) g.line(330 + i * 40, 0, 334 + i * 40, 480, "rgba(90,58,44,0.25)", 5);
+    ground(g, 462, "#a9d98f");
+    for (let i = 0; i < 4; i++) { g.path([[60 + i * 64, 494 - i * 26], [560, 494 - i * 26], [560, 520 - i * 26], [60 + i * 64, 520 - i * 26]]); g.paint(i % 2 ? "#e9c79c" : "#f0d4ad", INK, 4); }
+    g.mochi("sunflower", "win", 372, 420, 290);
+    // a cloud, on a stick, in somebody's hand
+    g.line(150, 470, 150, 300, "#b98a5e", 11);
+    cloud(g, 150, 262, 1.55);
+    g.at(150, 470, {}, () => { g.oval(0, 0, 25, 21, "#f7c9a4", INK, 4); g.path([[-20, 14], [20, 14], [34, 90], [-34, 90]]); g.paint("#ff9f8a", INK, 4); for (const y of [32, 56]) g.line(-26, y, 26, y, "#ffd9c0", 6); });
+    // the number of the stair
+    board(g, 452, 482, "4 / 312", { size: 32, fill: "#ffe14d" });
+    twinkles(g, 9, 6, { fill: "#fff", stroke: INK, x0: 230, y0: 60, y1: 260, size: 15 });
+    for (let i = 0; i < 9; i++) { const x = 14 + i * 12; g.line(x, 534, x - 4 + (i % 3) * 4, 508, "#6fae5a", 5); }
+  },
+
+  "sushi-tub-dinner": (g, t) => {
+    g.fill("#f3dcbc");
+    for (let i = 0; i < 7; i++) { g.c.beginPath(); g.c.ellipse(330, 230, 50 + i * 62, 60 + i * 66, 0, 0, TAU); g.paint(null, "rgba(199,154,107,0.4)", 6); }
+    ground(g, 436, "#b98a5e");
+    // the cooker, at its elbow
+    g.rr(14, 300, 164, 190, 12, "#dfe7f0", INK, 5);
+    g.rr(36, 378, 120, 76, 10, "#59606d", INK, 4);
+    for (const x of [52, 96, 140]) g.oval(x, 340, 11, 11, "#fffdf6", INK, 3.5);
+    g.rr(44, 240, 104, 58, 12, "#ff9a8a", INK, 5);
+    g.rr(36, 232, 120, 16, 8, "#ffb9a8", INK, 4);
+    steam(g, 76, 222, 60, PAPER);
+    steam(g, 116, 216, 74, PAPER);
+    // a drip, and what catches it
+    for (const y of [26, 78]) { g.path([[366, y - 16], [375, y + 4], [366, y + 14], [357, y + 4]]); g.paint("#8fd3ff", INK, 3); }
+    g.mochi("sushi", "idle", 366, 440, 280);
+    g.path([[316, 108], [416, 108], [400, 176], [332, 176]]);
+    g.paint("#7fc4f0", INK, 5);
+    g.oval(366, 108, 50, 12, "#d7f0ff", INK, 4);
+    // the bath
+    g.c.beginPath(); g.c.roundRect(204, 366, 324, 148, [16, 16, 72, 72]); g.paint(PAPER, INK, 6);
+    g.rr(190, 350, 352, 28, 14, PAPER, INK, 5);
+    for (let i = 0; i < 11; i++) g.oval(214 + i * 31, 346 - (i % 2) * 15, 22, 20, "#eaf7ff", INK, 3);
+    g.line(500, 340, 526, 232, "#aab4c2", 13); // the ladle, in the bath
+    g.path([[330, 312], [402, 312], [366, 352]]); // its napkin
+    g.paint(PAPER, INK, 3.5);
+    g.path([[230, 262], [270, 262], [262, 300], [238, 300]]);
+    g.paint("#ffd1e0", INK, 4);
+    g.line(250, 300, 250, 330, INK, 5);
+    g.chip(t("台所", "KITCHEN"), 92, 520, { size: 21, fill: "#ffe14d", align: "center" });
+  },
+
+  "whale-seafront": (g) => {
+    g.sky("#3d4a8a", "#ffb98a", 330);
+    for (let i = 0; i < 16; i++) twinkle(g, rnd(i) * S, rnd(i + 20) * 150, 4 + rnd(i + 3) * 5, "rgba(255,255,255,0.85)");
+    g.oval(400, 330, 66, 66, "#ffe08a", null, 0);
+    g.c.fillStyle = "#4f7fc0";
+    g.c.fillRect(0, 326, S, S - 326);
+    for (let i = 0; i < 9; i++) g.rr(400 - (74 - i * 3) + (i % 2) * 10, 340 + i * 22, 148 - i * 6, 6, 3, "rgba(255,224,138,0.75)", null, 0);
+    for (let i = 0; i < 18; i++) { const x = rnd(i + 7) * S, y = 350 + rnd(i + 17) * 170; g.line(x - 20, y, x + 20, y, "rgba(255,255,255,0.35)", 3.5); }
+    g.mochi("whale", "idle", 150, 424, 116);
+    g.oval(150, 424, 78, 15, "#4f7fc0", null, 0);
+    g.line(82, 420, 218, 420, "rgba(255,255,255,0.75)", 4);
+  },
 };
 
 // ------------------------------------------------------------------ drawing one

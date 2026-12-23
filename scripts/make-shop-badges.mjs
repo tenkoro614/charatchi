@@ -479,5 +479,13 @@ D["tong-clicker"] = () =>
     + `<g transform="rotate(38 48 48)">${fillInk(rrect(38, 27, 6.5, 43, 3), "#cdd5e0", 2.6)}${fillInk(rrect(51.5, 27, 6.5, 43, 3), "#cdd5e0", 2.6)}${fillInk(rrect(35.5, 22, 10, 12, 4), "#aab4c2", 2.6)}${fillInk(rrect(50.5, 22, 10, 12, 4), "#aab4c2", 2.6)}${fillInk(circle(48, 70, 6), C.gold, 2.6)}</g>`
     + line("M62 23l4-5M69 30l6-3M57 19l1-6", 2.6, C.red) + sparkle(31, 34, 4.4) + shine("M24 40q3-9 10-13", 2.6);
 
+// 34 何でも ほめる 詩人 — writes a grand poem about anything (Piñata: 31 trailers, and none of them about the spoon)
+D["praise-writer"] = () =>
+  plate(scallop(48, 48, 39, 12, 1.1), C.night) + face(circle(48, 48, 31), "#2a2546", 2.2)
+    + line("M30 62L38 52M66 62L58 52M48 66V54", 3, C.gold) // the light it stands in
+    + fillInk("M48 19Q61 19 61 33Q61 45 51.500 47V72Q51.500 76 48 76Q44.500 76 44.500 72V47Q35 45 35 33Q35 19 48 19Z", "#e6ebf2", 2.8)
+    + eyes(43.5, 52.5, 32, 1.8) + line("M45.6 37q2.4 2.4 4.8 0", 1.8) + cheeks(39.5, 56.5, 36.5)
+    + sparkle(27, 34, 5) + sparkle(69, 38, 4.4) + sparkle(64, 22, 3.4) + shine("M39 28q2-5 6-6", 2.2);
+
 for (const [id, draw] of Object.entries(D)) fs.writeFileSync(path.join(OUT, `${id}.svg`), svg(draw()));
 console.log("wrote", Object.keys(D).length, "badges to", OUT);
