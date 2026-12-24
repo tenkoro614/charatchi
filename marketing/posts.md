@@ -224,7 +224,7 @@ As posted: YouTube as above. On TikTok the caption is one paragraph that starts 
 
 ## N. YouTube Shorts and TikTok — `show-what-is-bread-ja.mp4` / `show-what-is-bread-en.mp4` (posted 2026-12-21; links in PLAN.md)
 
-(Section M is the manju episode's, in its own notes pull request.)
+(Section M was the manju episode's, in a notes pull request that was closed: tenkoro614/charatchi#75.)
 
 Japanese title / caption:
 
@@ -253,5 +253,35 @@ https://charatchi.web.app/?ref=shorts-en
 #bread #japan #charatchi #virtualpet #indiedev
 
 As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title, has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`. The English one there reads "One trip to an American supermarket, 48 kinds, and the only fresh one comes out of your toaster."
+
+Cover: the title card at 0:03 (TikTok, set by dragging the frame picker; YouTube picked its own frame).
+
+## O. YouTube Shorts and TikTok — `show-horror-live-ja.mp4` / `show-horror-live-en.mp4` (posted 2026-12-23; links in PLAN.md)
+
+Japanese title / caption:
+
+いつも 3週間 後に 返事する 友だちが、すぐ 返事した【ホラーゲーム 実況・キャラっち】 #shorts
+
+うわさの こわい ゲームを、ナマケモノもちと 実況。返事は いつも 3週間 後。
+…の はずが、電気が 消えて、「いるよ。」だけ すぐに 返って きた。
+となりに いるのは、本物ですか。
+音つき ホラー ノベル「しわよせ」は、写真を食べて育つ ブラウザのペット「キャラっち」の 中で 読めます。むりょう、結末は 10こ。
+https://charatchi.web.app/?ref=shorts-ja
+
+#ホラーゲーム #ゲーム実況 #キャラっち #バーチャルペット #個人開発
+
+English title / caption:
+
+My friend always replies 3 weeks late. Not this time. | Horror game stream, Charatchi #shorts
+
+Playing the scary game everyone's talking about, with a sloth who answers everything three weeks late.
+Then the light went out, and one reply came straight back: "I'm here."
+Is the one beside you the real one?
+Shiwayose is a horror sound novel you can read inside Charatchi, a browser pet that eats your photos. Free, 10 endings.
+https://charatchi.web.app/?ref=shorts-en
+
+#horrorgame #visualnovel #charatchi #virtualpet #indiedev
+
+As posted: YouTube as above. On TikTok the caption is one paragraph that starts with the title as a sentence, has `charatchi.web.app` in place of the link, and carries only the hashtags `#キャラっち #バーチャルペット #個人開発` / `#charatchi #virtualpet #indiedev`.
 
 Cover: the title card at 0:03 (TikTok, set by dragging the frame picker; YouTube picked its own frame).
