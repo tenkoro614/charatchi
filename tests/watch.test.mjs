@@ -12,6 +12,9 @@ import { cleanComment, COMMENT_LIMITS } from "../server/shows.mjs";
 import { FEED, MOCHI, SHOW_IDS, episodeOf, playlist, likesAt, compact } from "../public/shows/feed.js";
 import { startApp, settle, tempDir, fakeLlm } from "./helpers.mjs";
 
+/** The journal's memories of one kind of activity (server/activities.mjs). */
+const ofKind = (journal, kind) => journal.activities.filter((a) => a.kind === kind);
+
 const FIREBASE = { projectId: "demo", apiKey: "k", authDomain: "demo.firebaseapp.com", sdkVersion: "12.18.0" };
 
 async function withApp(options, fn) {
@@ -152,9 +155,9 @@ test("watching lifts the mood up to a cap per hour, and one episode is one memor
 
     await settle(ctx);
     const journal = (await ctx.get("/api/journal")).body;
-    assert.deepEqual(journal.watches.map((w) => [w.show, w.count]), [["usa-day", 1], [UK, 2]], "newest first, one card per episode");
-    assert.equal(journal.watches[1].title.en, "I tried ONE day in the UK");
-    assert.equal(journal.watches[1].written, true);
+    assert.deepEqual(ofKind(journal, "videos").map((w) => [w.show, w.count]), [["usa-day", 1], [UK, 2]], "newest first, one card per episode");
+    assert.equal(ofKind(journal, "videos")[1].title.en, "I tried ONE day in the UK");
+    assert.equal(ofKind(journal, "videos")[1].written, true);
     assert.deepEqual((await ctx.get("/api/shows")).body.watched, { [UK]: 2, "usa-day": 1 });
 
     // The next hour it cheers the pet up again.
@@ -185,8 +188,8 @@ test("the pet writes its memory from its own life and its public comment from th
     assert.match(remark.system, /It is public/);
 
     const journal = (await ctx.get("/api/journal", alice)).body;
-    assert.equal(journal.watches[0].note.en, "Losing stung! But it was fun."); // what the stand-in AI writes
-    assert.equal(journal.watches[0].mood, "proud");
+    assert.equal(ofKind(journal, "videos")[0].note.en, "Losing stung! But it was fun."); // what the stand-in AI writes
+    assert.equal(ofKind(journal, "videos")[0].mood, "proud");
 
     // The pet is told about the video when the player talks to it later.
     await ctx.post("/api/chat", { text: "イギリスの どうが どうだった？", lang: "ja" }, alice);
@@ -292,9 +295,9 @@ test("a comment the AI gets wrong is replaced by a stock line; a guest's pet rem
     assert.equal(forGuest.filter((c) => c.mine).length, 0);
     assert.equal(forGuest.filter((c) => !c.world).length, 1, "it still reads the others'");
     const journal = (await ctx.get("/api/journal", guest)).body;
-    assert.equal(journal.watches.length, 1);
-    assert.equal(journal.watches[0].written, false);
-    assert.ok(journal.watches[0].note.ja);
+    assert.equal(ofKind(journal, "videos").length, 1);
+    assert.equal(ofKind(journal, "videos")[0].written, false);
+    assert.ok(ofKind(journal, "videos")[0].note.ja);
   }));
 
 test("without the AI the memory and the comment are stock lines of the episode", () =>
@@ -304,7 +307,7 @@ test("without the AI the memory and the comment are stock lines of the episode",
     await settle(ctx);
     const episode = FEED[0];
     const journal = (await ctx.get("/api/journal")).body;
-    assert.ok(episode.notes.some((n) => n.en === journal.watches[0].note.en));
+    assert.ok(episode.notes.some((n) => n.en === ofKind(journal, "videos")[0].note.en));
     const comments = (await ctx.get("/api/shows/comments?show=japan-company")).body.comments;
     assert.equal(comments[0].mine, true);
     assert.ok(episode.remarks.some((r) => r.en === comments[0].text.en));

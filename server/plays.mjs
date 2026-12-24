@@ -16,11 +16,13 @@ export const GAME_NAMES = Object.freeze({
   mochifight: N("もちもちファイト", "Mochi Fight"),
   mochirace: N("もちもちレース", "Mochi Race"),
   mochibaseball: N("もちもちベースボール", "Mochi Baseball"),
+  mochibottle: N("もちもちボトル", "Mochi Bottle"),
+  mochirail: N("レールつなぎ", "Link the Rails"),
 });
 
 /** The ten mochi, named as in public/games/fight.js. */
 export const MOCHI_NAMES = Object.freeze({
-  mochi: N("しろもち", "Plain Mochi"), rocket: N("ロケットもち", "Rocket Mochi"), peacock: N("くじゃくもち", "Peacock Mochi"),
+  mochi: N("よもぎもち", "Yomogi Mochi"), rocket: N("ロケットもち", "Rocket Mochi"), peacock: N("くじゃくもち", "Peacock Mochi"),
   pizza: N("ピザもち", "Pizza Mochi"), carnival: N("カーニバルもち", "Carnival Mochi"), panda: N("パンダもち", "Panda Mochi"),
   cuckoo: N("はとどけいもち", "Cuckoo Mochi"), pinata: N("ピニャータもち", "Piñata Mochi"), pyramid: N("ピラミッドもち", "Pyramid Mochi"),
   balloon: N("ききゅうもち", "Balloon Mochi"),
@@ -51,14 +53,14 @@ function tell(e, who) {
     case "acchimuite": {
       const [a, b] = [num(e.player), num(e.pet)];
       return e.won
-        ? { outcome: "player", result: N(`${a}-${b}で きみの かち！`, `${S} won ${a}–${b}.`) }
-        : { outcome: "pet", result: N(`${b}-${a}で ぼくの かち！`, `I won ${b}–${a}.`) };
+        ? { outcome: "player", result: N(`${a}-${b}で きみの 勝ち！`, `${S} won ${a}–${b}.`) }
+        : { outcome: "pet", result: N(`${b}-${a}で ぼくの 勝ち！`, `I won ${b}–${a}.`) };
     }
     case "watch2048":
       return {
         outcome: "team",
-        result: N(`いっしょに ${num(e.best)}まで いけたよ！`, `We made the ${num(e.best)} tile together.`),
-        detail: N(`スコアは ${num(e.score)}てん。`, `Our score was ${num(e.score)}.`),
+        result: N(`いっしょに ${num(e.best)}まで 行けたよ！`, `We made the ${num(e.best)} tile together.`),
+        detail: N(`スコアは ${num(e.score)}点。`, `Our score was ${num(e.score)}.`),
       };
     case "nekojarashi": {
       const n = num(e.dodged);
@@ -66,25 +68,25 @@ function tell(e, who) {
       if (e.won) {
         return {
           outcome: "player", level,
-          result: N("ねこじゃらしを まもりきって きみの かち！", `${S} kept the teaser away from me to the end.`),
-          detail: n > 0 ? N(`ぼくは ${n}かい とびついたのに、ぜんぶ よけられちゃった。`, `I pounced ${times(n)} and missed every time.`) : null,
+          result: N("ねこじゃらしを 守りきって きみの 勝ち！", `${S} kept the teaser away from me to the end.`),
+          detail: n > 0 ? N(`ぼくは ${n}回 飛びついたのに、全部 よけられちゃった。`, `I pounced ${times(n)} and missed every time.`) : null,
         };
       }
       return {
         outcome: "pet", level,
         result: N("ぼくが ねこじゃらしを つかまえた！", "I caught the teaser!"),
-        detail: n > 0 ? N(`その まえに ${n}かい よけられたよ。`, `${S} dodged me ${times(n)} before that.`) : null,
+        detail: n > 0 ? N(`その 前に ${n}回 よけられたよ。`, `${S} dodged me ${times(n)} before that.`) : null,
       };
     }
     case "mochifight": {
       const [a, b] = [num(e.rounds), num(e.lost)];
       const mine = mochi(e.rival);
       const theirs = mochi(e.fighter);
-      const detail = N(`きみは ${theirs.ja}、ぼくは ${mine.ja}を そうさしたよ。`, `${S} fought as ${theirs.en}; I fought as ${mine.en}.`);
+      const detail = N(`きみは ${theirs.ja}、ぼくは ${mine.ja}を 操作したよ。`, `${S} fought as ${theirs.en}; I fought as ${mine.en}.`);
       const level = LEVELS[e.level] ?? null;
-      if (e.won) return { outcome: "player", level, detail, result: N(`${a}-${b}で きみの かち！`, `${S} won ${a}–${b}.`) };
-      if (b > a) return { outcome: "pet", level, detail, result: N(`${b}-${a}で ぼくの かち！`, `I won ${b}–${a}.`) };
-      return { outcome: "draw", level, detail, result: N(`${a}-${b}で ひきわけ！`, `A draw, ${a}–${b}.`) };
+      if (e.won) return { outcome: "player", level, detail, result: N(`${a}-${b}で きみの 勝ち！`, `${S} won ${a}–${b}.`) };
+      if (b > a) return { outcome: "pet", level, detail, result: N(`${b}-${a}で ぼくの 勝ち！`, `I won ${b}–${a}.`) };
+      return { outcome: "draw", level, detail, result: N(`${a}-${b}で 引き分け！`, `A draw, ${a}–${b}.`) };
     }
     case "mochirace": {
       const [a, b] = [num(e.place), num(e.petPlace)];
@@ -94,9 +96,9 @@ function tell(e, who) {
       return {
         outcome: a < b ? "player" : "pet",
         level: LEVELS[e.level] ?? null,
-        result: N(`きみは ${a}い、ぼくは ${b}い！`, `${S} finished ${nth(a)} and I finished ${nth(b)}, out of four.`),
+        result: N(`きみは ${a}位、ぼくは ${b}位！`, `${S} finished ${nth(a)} and I finished ${nth(b)}, out of four.`),
         detail: N(
-          `${course.ja}を はしったよ。きみは ${theirs.ja}、ぼくは ${mine.ja}に のった。`,
+          `${course.ja}を 走ったよ。きみは ${theirs.ja}、ぼくは ${mine.ja}に 乗った。`,
           `We raced on ${course.en}: ${s} rode ${theirs.en}; I rode ${mine.en}.`,
         ),
       };
@@ -111,9 +113,32 @@ function tell(e, who) {
         `${h > 0 ? `${S} hit ${h} home run${h === 1 ? "" : "s"}. ` : ""}${P} captain was ${theirs.en}; mine was ${mine.en}.`,
       );
       const level = LEVELS[e.level] ?? null;
-      if (e.won) return { outcome: "player", level, detail, result: N(`${a}-${b}で きみの チームの かち！`, `${P} team won ${a}–${b}.`) };
-      if (b > a) return { outcome: "pet", level, detail, result: N(`${b}-${a}で ぼくの チームの かち！`, `My team won ${b}–${a}.`) };
-      return { outcome: "draw", level, detail, result: N(`${a}-${b}で ひきわけ！`, `A draw, ${a}–${b}.`) };
+      if (e.won) return { outcome: "player", level, detail, result: N(`${a}-${b}で きみの チームの 勝ち！`, `${P} team won ${a}–${b}.`) };
+      if (b > a) return { outcome: "pet", level, detail, result: N(`${b}-${a}で ぼくの チームの 勝ち！`, `My team won ${b}–${a}.`) };
+      return { outcome: "draw", level, detail, result: N(`${a}-${b}で 引き分け！`, `A draw, ${a}–${b}.`) };
+    }
+    case "mochibottle": {
+      const [n, c] = [num(e.popped), num(e.chain)];
+      const detail = n > 0
+        ? N(`きみは もちを ${n}こ 消したよ${c >= 2 ? `。最大 ${c}れんさ` : ""}。`, `${S} popped ${n} mochi${c >= 2 ? `, with a best chain of ${c}` : ""}.`)
+        : null;
+      const level = LEVELS[e.level] ?? null;
+      return e.won
+        ? { outcome: "player", level, detail, result: N("きみの 勝ち！ ぼくの びんが 先に いっぱいに なっちゃった。", `${S} won: my bottle filled up first.`) }
+        : { outcome: "pet", level, detail, result: N("ぼくの 勝ち！ きみの びんが 先に いっぱいに なったよ。", `I won: ${P.toLowerCase()} bottle filled up first.`) };
+    }
+    case "mochirail": {
+      // A puzzle nobody loses: the player joined the toy rails, and the pet watched the train run.
+      const [n, k, sec] = [num(e.pieces), num(e.turns), num(e.time)];
+      return {
+        outcome: "team",
+        level: TEASER_LEVELS[e.level] ?? null,
+        result: N(`レールが ${n}こ つながって、電車が 駅まで 走ったよ！`, `${S} linked ${n} rails and the train ran all the way to the station.`),
+        detail: N(
+          `きみが ${k}回 回して、${sec}秒で できた。ぼくは ゆかに ねそべって 見てたよ。`,
+          `It took ${s} ${k} turn${k === 1 ? "" : "s"} and ${sec} second${sec === 1 ? "" : "s"}. I lay on the floor to watch it go by.`,
+        ),
+      };
     }
     default: {
       // Star Catch, and anything older this file doesn't know: the score is all there is.
@@ -121,8 +146,8 @@ function tell(e, who) {
       return {
         outcome: "solo",
         result: Number.isFinite(e.caught)
-          ? N(`ほしを ${n}こ キャッチして ${num(e.score)}てん！`, `${S} caught ${n} star${n === 1 ? "" : "s"} and scored ${num(e.score)}.`)
-          : N(`${num(e.score)}てん！`, `${S} scored ${num(e.score)}.`),
+          ? N(`星を ${n}こ キャッチして ${num(e.score)}点！`, `${S} caught ${n} star${n === 1 ? "" : "s"} and scored ${num(e.score)}.`)
+          : N(`${num(e.score)}点！`, `${S} scored ${num(e.score)}.`),
       };
     }
   }
@@ -133,32 +158,39 @@ const titleOf = (e) => GAME_NAMES[e.game] ?? GAME_NAMES.starcatch;
 // How a game felt, when the pet hasn't written its own note: by game and by how it ended for the pet.
 const FEELINGS = {
   acchimuite: {
-    pet: N("やった、ぼくの かち！ きみが つられて むいた しゅんかん、にやにや しちゃった。", "I won! The moment you looked the way I pointed, I couldn't stop grinning."),
-    player: N("つられちゃって くやしい〜！ でも わらいすぎて おなかが いたいよ。", "You got me, and it stung! But I laughed so hard my tummy hurts."),
+    pet: N("やった、ぼくの 勝ち！ きみが つられて 向いた しゅんかん、にやにや しちゃった。", "I won! The moment you looked the way I pointed, I couldn't stop grinning."),
+    player: N("つられちゃって くやしい〜！ でも 笑いすぎて おなかが 痛いよ。", "You got me, and it stung! But I laughed so hard my tummy hurts."),
   },
   starcatch: {
-    solo: N("きみが ほしを つぎつぎ とるのを みて、わくわく したよ。きらきらで きれいだったなあ。", "Watching you catch star after star made my heart race. They sparkled so prettily."),
+    solo: N("きみが 星を 次々 取るのを 見て、わくわく したよ。きらきらで きれいだったなあ。", "Watching you catch star after star made my heart race. They sparkled so prettily."),
   },
   watch2048: {
-    team: N("きみと ちからを あわせるの、だいすき。おおきな かずが できたとき、むねが ぽかぽか したよ。", "I love working things out with you. When the big number appeared, I felt warm and proud inside."),
+    team: N("きみと 力を 合わせるの、大好き。大きな 数が できたとき、胸が ぽかぽか したよ。", "I love working things out with you. When the big number appeared, I felt warm and proud inside."),
   },
   nekojarashi: {
-    pet: N("つかまえた しゅんかん、うれしくて ぴょんと はねちゃった。ふわふわで きもちよかった〜。", "The moment I caught it I hopped for joy. It was so soft and fluffy."),
-    player: N("ぜんぜん つかまえられなくて くやしい〜！ でも むちゅうで とびついて、すごく たのしかった。", "I couldn't catch it at all, and that stung! But pouncing after it was the most fun."),
+    pet: N("つかまえた しゅんかん、うれしくて ぴょんと はねちゃった。ふわふわで 気持ちよかった〜。", "The moment I caught it I hopped for joy. It was so soft and fluffy."),
+    player: N("ぜんぜん つかまえられなくて くやしい〜！ でも 夢中で 飛びついて、すごく 楽しかった。", "I couldn't catch it at all, and that stung! But pouncing after it was the most fun."),
   },
   mochifight: {
-    pet: N("かてて うれしい！ ぼくの そうさ、なかなか でしょ。えっへん。", "I won and I'm so happy! I'm pretty good at this, aren't I? Ta-da."),
-    player: N("まけちゃって くやしい〜！ きみ、ほんとに つよいなあ。つぎは ぜったい かつぞ。", "I lost, and it stung! You really are strong. Next time I'm going to win."),
-    draw: N("ひきわけで どきどき した！ さいごまで わからなくて たのしかったなあ。", "A draw, and my heart was pounding! Not knowing who'd win until the end was the fun part."),
+    pet: N("勝てて うれしい！ ぼくの 操作、なかなか でしょ。えっへん。", "I won and I'm so happy! I'm pretty good at this, aren't I? Ta-da."),
+    player: N("負けちゃって くやしい〜！ きみ、ほんとに 強いなあ。次は 絶対 勝つぞ。", "I lost, and it stung! You really are strong. Next time I'm going to win."),
+    draw: N("引き分けで どきどき した！ 最後まで 分からなくて 楽しかったなあ。", "A draw, and my heart was pounding! Not knowing who'd win until the end was the fun part."),
   },
   mochirace: {
-    pet: N("きみより さきに ゴールできて、うれしくて さけんじゃった。かぜに なった きぶん！", "I crossed the line ahead of you and shouted for joy. I felt like the wind!"),
-    player: N("きみが はやくて おいつけなかった、くやしい〜！ でも かぜが きもちよかったよ。", "You were so fast I couldn't catch up, and that stung! But the wind felt lovely."),
+    pet: N("きみより 先に ゴールできて、うれしくて さけんじゃった。風に なった 気分！", "I crossed the line ahead of you and shouted for joy. I felt like the wind!"),
+    player: N("きみが 速くて 追いつけなかった、くやしい〜！ でも 風が 気持ちよかったよ。", "You were so fast I couldn't catch up, and that stung! But the wind felt lovely."),
   },
   mochibaseball: {
-    pet: N("ぼくの チームが かって、うれしくて とびはねたよ。もう いっかい やりたいなあ。", "My team won and I jumped for joy. I want to play again already."),
-    player: N("まけちゃって くやしい〜！ きみの チーム、よく うつなあ。つぎは ぜったい おさえるぞ。", "We lost, and it stung! Your team can really hit. Next time I'll shut you down."),
-    draw: N("ひきわけ！ さいごまで どきどきで、てに あせ にぎっちゃった。つぎで きめよう。", "A draw! I was on edge to the very last out. Let's settle it next time."),
+    pet: N("ぼくの チームが 勝って、うれしくて 飛びはねたよ。もう 一回 やりたいなあ。", "My team won and I jumped for joy. I want to play again already."),
+    player: N("負けちゃって くやしい〜！ きみの チーム、よく 打つなあ。次は 絶対 おさえるぞ。", "We lost, and it stung! Your team can really hit. Next time I'll shut you down."),
+    draw: N("引き分け！ 最後まで どきどきで、手に あせ にぎっちゃった。次で 決めよう。", "A draw! I was on edge to the very last out. Let's settle it next time."),
+  },
+  mochibottle: {
+    pet: N("勝てた！ かちかちもちを どさっと 送るの、ちょっと 悪い 顔に なっちゃった。えへへ。", "I won! Sending you a pile of rock-hard mochi made me grin a slightly wicked grin. Hee hee."),
+    player: N("ぼくの びんが ぎゅうぎゅうで くやしい〜！ もちなのに もちに 負けるなんて。次は れんさで 返すぞ。", "My bottle got packed tight, and it stung! A mochi, beaten by mochi. Next time I'll answer with a chain."),
+  },
+  mochirail: {
+    team: N("レールが かちっと つながる たびに、胸が わくわく したよ。ゆかに ほっぺを つけて 見る 電車、本物みたいだったなあ。", "Every time a rail clicked into place, my heart skipped. With my cheek on the floor, the little train looked like a real one."),
   },
 };
 const feelingOf = (e, outcome) => (FEELINGS[e.game] ?? FEELINGS.starcatch)[outcome] ?? FEELINGS.starcatch.solo;
@@ -216,9 +248,88 @@ export function playRecord(events) {
     if (outcome === "player") row.playerBeatMe = (row.playerBeatMe ?? 0) + 1;
     else if (outcome === "pet") row.iBeatThePlayer = (row.iBeatThePlayer ?? 0) + 1;
     else if (outcome === "draw") row.draws = (row.draws ?? 0) + 1;
+    else if (e.game === "mochirail") row.longestCourse = Math.max(row.longestCourse ?? 0, num(e.pieces));
     else if (outcome === "team") row.bestTile = Math.max(row.bestTile ?? 0, num(e.best));
     else row.bestScore = Math.max(row.bestScore ?? 0, num(e.score));
     byGame.set(name, row);
   }
   return [...byGame.values()].sort((a, b) => b.played - a.played);
+}
+
+// ---------------------------------------------------------------- a play, told to the AI in full
+
+// The ten mochi of the fight, race and baseball games, as the diary names them.
+const FIGHTER_NAMES = {
+  mochi: "Yomogi Mochi (Japan)", rocket: "Rocket Mochi (USA)", peacock: "Peacock Mochi (India)", pizza: "Pizza Mochi (Italy)",
+  carnival: "Carnival Mochi (Brazil)", panda: "Panda Mochi (China)", cuckoo: "Cuckoo Mochi (Germany)", pinata: "Piñata Mochi (Mexico)",
+  pyramid: "Pyramid Mochi (Egypt)", balloon: "Balloon Mochi (Turkey)",
+};
+
+export function describeGame(event, lang = "en") {
+  if (event.game === "acchimuite") {
+    return {
+      game: "Acchi Muite Hoi (look-that-way game)",
+      winner: event.won ? "the player" : "me",
+      score: `${event.player}-${event.pet}`,
+    };
+  }
+  if (event.game === "watch2048") {
+    return { game: "2048, the number puzzle: the player and I played as a team, taking turns to move the tiles", biggestTile: event.best, score: event.score };
+  }
+  if (event.game === "nekojarashi") {
+    return {
+      game: `Nekojarashi (the player swung a fluffy cat-teaser toy and I tried to pounce on it), on ${{ easy: "easy", super: "super hard" }[event.level] ?? "hard"}`,
+      result: event.won ? "the player kept it away from me the whole time" : "I caught it",
+      timesIMissed: event.dodged,
+    };
+  }
+  if (event.game === "mochifight") {
+    return {
+      game: `Mochi Fight (a friendly play-fighting video game between little mochi from around the world; we each operated one), on ${{ easy: "easy", hard: "hard", veryhard: "very hard" }[event.level] ?? "normal"}`,
+      playersFighter: FIGHTER_NAMES[event.fighter] ?? event.fighter,
+      myFighter: FIGHTER_NAMES[event.rival] ?? event.rival,
+      winner: event.won ? "the player" : event.lost > event.rounds ? "me" : "nobody (a draw)",
+      roundsPlayerVsMe: `${event.rounds}-${event.lost}`,
+    };
+  }
+  if (event.game === "mochirace") {
+    const nth = (n) => ({ 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" })[n] ?? String(n);
+    return {
+      game: `Mochi Race (a video game: four little mochi from around the world race three laps on flying cushions; the player rode one and I rode another), on ${{ easy: "easy", hard: "hard" }[event.level] ?? "normal"}`,
+      course: { meadow: "Yomogi Meadow (green fields)", dunes: "Kinako Dunes (a sandy desert)", night: "Sakura Night (cherry blossom and lanterns)" }[event.course] ?? event.course,
+      playersRider: FIGHTER_NAMES[event.rider] ?? event.rider,
+      myRider: FIGHTER_NAMES[event.rival] ?? event.rival,
+      playerFinished: `${nth(event.place)} of 4`,
+      iFinished: `${nth(event.petPlace)} of 4`,
+      aheadOfTheOther: event.place < event.petPlace ? "the player" : "me",
+    };
+  }
+  if (event.game === "mochibaseball") {
+    return {
+      game: `Mochi Baseball (a video game: two teams of little mochi from around the world play three innings of baseball; the player batted and pitched for one team and I ran the other), on ${{ easy: "easy", hard: "hard" }[event.level] ?? "normal"}`,
+      playersCaptain: FIGHTER_NAMES[event.captain] ?? event.captain,
+      myCaptain: FIGHTER_NAMES[event.rival] ?? event.rival,
+      scorePlayerVsMe: `${event.runs}-${event.petRuns}`,
+      winner: event.won ? "the player" : event.petRuns > event.runs ? "me" : "nobody (a draw)",
+      playersHomeRuns: event.homers,
+    };
+  }
+  if (event.game === "mochibottle") {
+    return {
+      game: `Mochi Bottle (a falling-puzzle battle video game: the player and I each had a glass bottle that pairs of little coloured mochi dropped into; four of one colour touching pop, and popping sends rock-hard mochi into the other's bottle; whoever's bottle fills up first loses), on ${{ easy: "easy", hard: "hard" }[event.level] ?? "normal"}`,
+      winner: event.won ? "the player" : "me",
+      playersScore: event.score,
+      playersMochiPopped: event.popped,
+      playersLongestChain: event.chain,
+    };
+  }
+  if (event.game === "mochirail") {
+    return {
+      game: `Link the Rails (a puzzle with a toy train set: wooden rail pieces lay on the floor of the room, and the player turned them one by one until the track joined the tunnel to the station; then the toy train ran the whole way while I lay on the floor to watch it go by), on ${{ easy: "easy", super: "super hard" }[event.level] ?? "hard"}`,
+      railsLinked: event.pieces,
+      turnsItTook: event.turns,
+      seconds: event.time,
+    };
+  }
+  return { game: "Star Catch (catching falling stars)", score: event.score };
 }

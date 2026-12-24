@@ -15,14 +15,18 @@
 <canvas id="stage"></canvas>
 <div id="hint">click: play / pause · ← →: one second · 0: start</div>
 <script type="module">
-  // Plays a show in the page (?show=japan-company&lang=ja), with its sound. With &render it draws nothing until
+  // Plays a show in the page (?show=japan-company&lang=ja), or a lesson as a video (?lesson=edo-history), with its sound. With &render it draws nothing until
   // asked: scripts/make-show-video.mjs calls renderAt(seconds) for every frame of the movie.
   import { W, H, createPen } from "./stage.js";
 
   const query = new URLSearchParams(location.search);
   const lang = query.get("lang") ?? "ja";
   const scale = Number(query.get("scale") ?? 2);
-  const { show } = await import(`./${(query.get("show") ?? "japan-company").replace(/[^a-z0-9-]/g, "")}.js`);
+  // ?lesson=<id> plays a lesson of the Study tab as its own video (study-video.js) instead of a show.
+  const lessonId = query.get("lesson")?.replace(/[^a-z0-9-]/g, "");
+  const show = lessonId
+    ? (await import("./study-video.js")).lessonVideo((await import(`../study/${lessonId}.js`)).show)
+    : (await import(`./${(query.get("show") ?? "japan-company").replace(/[^a-z0-9-]/g, "")}.js`)).show;
 
   const canvas = document.getElementById("stage");
   canvas.width = W * scale;

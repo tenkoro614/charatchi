@@ -1,0 +1,35 @@
+/* The page sw.js shows when there is no connection (offline.html). Kept apart from styles.css so that it is small
+   enough to keep on the device. */
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  place-items: center;
+  background: #fff3e4;
+  color: #5a3a2c;
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+.offline {
+  box-sizing: border-box;
+  max-width: 22rem;
+  padding: 1.5rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.offline img { border-radius: 28%; opacity: 0.9; }
+.offline h1 { margin: 1rem 0 0.5rem; font-size: 1.3rem; }
+.offline p { margin: 0.5rem 0; line-height: 1.7; }
+.offline .en { font-size: 0.85rem; opacity: 0.75; }
+.retry {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  border: 3px solid #5a3a2c;
+  background: #f59bb0;
+  box-shadow: 0 4px 0 #5a3a2c;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgba(90, 58, 44, 0.35);
+}

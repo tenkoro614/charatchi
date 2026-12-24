@@ -6,8 +6,12 @@ import { gameTime } from "./clock.mjs";
 import { stageForAge, RULES } from "./rules.mjs";
 import { AppError, errorCode } from "./errors.mjs";
 import { currentForm, careSummary, addForm, pushEvent, roomOf, firstMemoryIds } from "./sim.mjs";
-import { personaContext, describeGame, L } from "./context.mjs";
+import { personaContext, L } from "./context.mjs";
+import { activitiesOfDay } from "./activities.mjs";
+import { petPlanBrief, applyPetPlans } from "./plans.mjs";
+import { earn, wishable, applyWish } from "./shop.mjs";
 import { episodeOf } from "../public/shows/feed.js";
+import { topicOf } from "../public/study/topics.js";
 import {
   DIARY_SCHEMA, diarySystem, diaryUser, readDiary, evolutionPrompt, roomPrompt, FIRST_SCHEMA, firstSystem, firstUser, readFirst,
 } from "./prompts.mjs";
@@ -144,7 +148,7 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
       photoCount: 1,
       visual: job.plan.visual,
       // A newborn that has just had its first meal: bright and well.
-      care: { hungryHours: 0, boredHours: 0, averageFullness: 80, averageHappiness: 80 },
+      care: { boredHours: 0, averageHappiness: 80 },
       stage,
     });
     const sheetPng = await fal.editImage({
@@ -212,13 +216,16 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
             playerNote: m.caption || null,
             motif: m.motif,
           })),
-          games: day.events.filter((e) => e.type === "play").map((e) => describeGame(e)),
-          // New episodes of Mochi TV the pet watched with the player that day (public/shows/feed.js).
-          videosWatched: day.events.filter((e) => e.type === "watch").map((e) => episodeOf(e.show)?.title.en).filter(Boolean),
+          // The day's games, videos and study, each as its activity tells a day (activities.mjs).
+          ...activitiesOfDay(state, day),
           conversations: chats.map((e) => ({ player: e.text, me: e.reply })),
           pats: day.care.pats,
           care: careSummary(day),
         },
+        // The pet's own calendar and what it may plan tonight (plans.mjs).
+        calendar: petPlanBrief(state, day.key),
+        // What the pet may wish for from the shop (shop.mjs): only what the catalogue sells.
+        shop: { canWishFor: wishable(state, gameTime(state.clock, now())) },
       };
       const raw = await llm.json({
         system: diarySystem({ name: state.pet.name, form, age: day.age, stage }),
@@ -230,10 +237,14 @@ export function createJobRunner({ getState, store, llm, fal, assetsDir, now = Da
         timeoutMs: 120_000,
       });
       if (getState() !== state) return;
-      const { diary, plan } = readDiary(raw);
+      const { diary, plan, calendar, wish } = readDiary(raw);
       day.diary = diary;
       day.plan = plan;
+      // The pet's calendar changes with the diary, once (a diary written again changes nothing more).
+      day.planChanges ??= applyPetPlans(state, day.key, calendar, gameTime(state.clock, now()));
+      if (!day.wished) day.wished = Boolean(applyWish(state, wish, gameTime(state.clock, now()))) || true; // once per diary
       day.diaryStatus = "done";
+      earn(state, "diary", gameTime(state.clock, now()), { key: day.key }); // the diary coming out earns a はなまる (shop.mjs)
       // On an evolving day the diary is announced later, together with the new form (see revealForm).
       if (!job.evolve) pushEvent(state, { type: "diary", at: gameTime(state.clock, now()), dayKey: day.key });
       await store.save(state, { immediate: true });

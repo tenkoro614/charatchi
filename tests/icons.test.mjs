@@ -16,13 +16,14 @@ test("every game has its own drawn icon", () => {
   assert.equal(new Set(Object.values(GAME_ICONS)).size, GAMES.length);
 });
 
-test("the game list shows drawn icons, never a platform emoji", () => {
+test("the game list shows a drawn picture for each game, never a platform emoji", () => {
   const html = read("index.html");
   const picker = html.slice(html.indexOf('class="game-picker"'));
   const cards = [...picker.matchAll(/<button[^>]*class="game-card"[^>]*data-game="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
   assert.deepEqual(cards.map((c) => c[1]).sort(), [...GAMES].sort());
   for (const [, game, body] of cards) {
     assert.doesNotMatch(body, /\p{Extended_Pictographic}/u, `${game} still shows an emoji`);
-    assert.ok(body.includes(`/assets/icons.svg#${GAME_ICONS[game]}"`), `${game} does not use its icon`);
+    assert.ok(body.includes(`/assets/games/${game}.svg"`), `${game} does not show its picture`);
+    assert.match(read(`assets/games/${game}.svg`), /^<svg /, `${game} has no picture file`);
   }
 });

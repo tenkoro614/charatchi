@@ -1,7 +1,7 @@
-// "Mochi Truth Files": a CONSPIRACY video. A dark room, one desk lamp, a corkboard of blurry photos joined with red
+// "Yomogi Truth Files": a CONSPIRACY video. A dark room, one desk lamp, a corkboard of blurry photos joined with red
 // string, captions that say THEY don't want you to know, a report with black bars, a whiteboard of arrows that goes
 // round in a circle, an anonymous source behind a screen with his voice disguised, and a drone that never stops
-// building. Plain Mochi, very earnest, in a little headlamp, asks the one question: does the fridge light REALLY go
+// building. Yomogi Mochi, very earnest, in a little headlamp, asks the one question: does the fridge light REALLY go
 // out when the door closes? He leaves a tiny camera on a stand inside (he waits outside), shuts the door, and we
 // watch THE FOOTAGE: the light goes out. Then it comes back on: Panda Mochi, a midnight snack, staring into the lens.
 // Tempo: 90 BPM, slow holds and sudden snap zooms on a "dun dun DUN", 75 beats (50 s), then the card for the game.
@@ -12,15 +12,15 @@ import { note } from "../sound.js";
 
 const BPM = 90;
 const HOST = "mochi";
-const RED = "#e23d3d";
-const CORK = "#b9834f";
-const PAPER = "#fbf6ea";
+export const RED = "#e23d3d";
+export const CORK = "#b9834f";
+export const PAPER = "#fbf6ea";
 const NIGHT = "#15131d";
 
 const TEXT = {
   ja: {
-    channel: "モチの しんじつ ファイル", file: "ファイル 047",
-    title: "れいぞうこの でんき\nほんとうに きえてる？", hi: "こんばんは。\nもち です。", truth: "しんじつは れいぞうこの なか",
+    channel: "よもぎの しんじつ ファイル", file: "ファイル 047",
+    title: "れいぞうこの でんき\nほんとうに きえてる？", hi: "こんばんは。\nよもぎ です。", truth: "しんじつは れいぞうこの なか",
     labels: ["れいぞうこ", "でんき", "サンド"], exA: "しょうこ A：れいぞうこ", exB: "しょうこ B：でんきゅう", exC: "しょうこ C：サンドイッチ",
     why: "…なぜ サンドイッチ？", lunch: "（おひるの のこり）",
     they: "かれらは\nかくしている", whoThey: "（かれら ＝ れいぞうこ）",
@@ -30,14 +30,14 @@ const TEXT = {
     connects: "ぜんぶ つながってる", circle: "（ぐるっと いっしゅう）",
     anon: "とくめいの じょうほうげん", disguised: "※こえは かえて います", sub1: "なかを… みたことが ある", ask: "いつ？",
     sub2: "まいばん。よなかに。", sub3: "…とくに りゆうは ない", ears: "（みみ みえてる）",
-    exp: "じっけん", step: "カメラを いれて、しめる", safe: "（もちは そとで まつ）", shut: "バタン",
+    exp: "じっけん", step: "カメラを いれて、しめる", safe: "（よもぎは そとで まつ）", shut: "バタン",
     footage: "きろく えいぞう", cam: "CAM 1 ・ れいぞうこ", out: "…きえた。", hum: "（ブーン…）",
     theory: "（あたらしい せつ：パンダ）",
     ctaLine: "でんきは きえる。あそぶのは むりょう", next: "つぎ：トーストは なぜ うらで おちる？",
   },
   en: {
-    channel: "Mochi Truth Files", file: "FILE #047",
-    title: "Does the fridge light\nREALLY go out?", hi: "Good evening.\nMochi here.", truth: "The truth is in the FRIDGE.",
+    channel: "Yomogi Truth Files", file: "FILE #047",
+    title: "Does the fridge light\nREALLY go out?", hi: "Good evening.\nYomogi here.", truth: "The truth is in the FRIDGE.",
     labels: ["FRIDGE", "LIGHT", "SANDWICH"], exA: "EXHIBIT A: a fridge", exB: "EXHIBIT B: a lightbulb", exC: "EXHIBIT C: a sandwich",
     why: "...why a SANDWICH?", lunch: "(leftover lunch)",
     they: "THEY don't want\nyou to know.", whoThey: "(they = the fridge)",
@@ -47,7 +47,7 @@ const TEXT = {
     connects: "It all CONNECTS.", circle: "(in a circle)",
     anon: "ANONYMOUS SOURCE", disguised: "*voice disguised", sub1: "I have... seen inside.", ask: "When?",
     sub2: "Every night. At midnight.", sub3: "...No reason.", ears: "(ears visible)",
-    exp: "THE EXPERIMENT", step: "Camera in. Door shut.", safe: "(Mochi waits OUTSIDE)", shut: "THUMP",
+    exp: "THE EXPERIMENT", step: "Camera in. Door shut.", safe: "(Yomogi waits OUTSIDE)", shut: "THUMP",
     footage: "THE FOOTAGE", cam: "CAM 1 · FRIDGE", out: "...it goes OUT.", hum: "(hmmmmm...)",
     theory: "(new theory: Panda)",
     ctaLine: "The light goes out. The game is FREE.", next: "Next: why does toast land face DOWN?",
@@ -57,9 +57,9 @@ const TEXT = {
 // ------------------------------------------------------------------ the camera
 
 /** Runs `draw` with the picture scaled by z about (cx, cy). */
-const zoomed = (g, z, cx, cy, draw) => g.at(cx, cy, { scale: z }, () => g.at(-cx, -cy, {}, draw));
+export const zoomed = (g, z, cx, cy, draw) => g.at(cx, cy, { scale: z }, () => g.at(-cx, -cy, {}, draw));
 /** The snap zoom of a "dun dun DUN" at beat `at`: three jumps, half a beat apart; let go at `release` (if given). */
-const dun = (b, at, k = 0.12, release = Infinity) => {
+export const dun = (b, at, k = 0.12, release = Infinity) => {
   let z = 0;
   for (let i = 0; i < 3; i++) z += (i === 2 ? 1.6 : 1) * k * ease.out(seg(b, at + i * 0.5, at + i * 0.5 + 0.08));
   return 1 + z * (release < Infinity ? 1 - ease.inOut(seg(b, release, release + 0.8)) : 1);
@@ -74,9 +74,9 @@ const headlamp = (g, { mid, head, back }) => {
   g.oval(mid, head.brim + 2, 15, 12, "#fff3a0", INK, 3);
   g.oval(mid - 4, head.brim - 1, 4, 3, "#fff", null, 0);
 };
-const LAMP = [headlamp];
+export const LAMP = [headlamp];
 
-function darkRoom(g, t) {
+export function darkRoom(g, t) {
   g.sky("#191626", "#2a2236", 860);
   g.c.fillStyle = "#1d1820";
   g.c.fillRect(0, 860, W, H - 860);
@@ -87,12 +87,12 @@ function darkRoom(g, t) {
 }
 
 /** A soft round light: rings of a warm colour, each a little fainter. */
-function glow(g, x, y, r, a, colour = "255,226,150") {
+export function glow(g, x, y, r, a, colour = "255,226,150") {
   for (let i = 5; i >= 1; i--) g.oval(x, y, (r * i) / 5, (r * i) / 5, `rgba(${colour},${a})`, null, 0);
 }
 
 /** Drawn three times, a little apart: a photo nobody held still for. */
-function blurry(g, draw) {
+export function blurry(g, draw) {
   for (const [dx, dy, a] of [[-5, 1, 0.3], [5, -2, 0.3], [0, 0, 0.55]]) g.at(dx, dy, { alpha: a }, draw);
 }
 
@@ -138,7 +138,7 @@ function photo(g, x, y, rot, kind, label, { scale = 1 } = {}) {
 }
 
 /** Red string between pins, sagging a little and swinging very slightly. */
-function string(g, points, t) {
+export function string(g, points, t) {
   const c = g.c;
   c.save();
   c.strokeStyle = RED;
@@ -188,7 +188,7 @@ function corkboard(g, ox, oy, s, T, t) {
   });
 }
 
-function desk(g, t) {
+export function desk(g, t) {
   g.rr(-20, 772, W + 40, 220, 8, "#5b3d2b", INK, 5);
   g.rr(-20, 772, W + 40, 22, 6, "#7a5238", INK, 4);
   // the desk lamp
@@ -280,7 +280,7 @@ function camera(g, x, y, s = 1, t = 0) {
 }
 
 /** A line under the picture, in white letters on a dark band, as on a documentary. */
-function subtitle(g, str, y, scale, fill = "#fff") {
+export function subtitle(g, str, y, scale, fill = "#fff") {
   if (scale <= 0) return;
   g.at(W / 2, y, { scale }, () => {
     g.font(30, 800);
@@ -290,8 +290,8 @@ function subtitle(g, str, y, scale, fill = "#fff") {
   });
 }
 
-const caption = (g, str, y, size, scale, fill = "#fff") => g.telop(str, W / 2, y, size, { fill, scale, max: W - 60 });
-const aside = (g, str, x, y, scale) => g.chip(str, x, y, { size: 22, fill: "#e9e4ff", align: "center", scale });
+export const caption = (g, str, y, size, scale, fill = "#fff") => g.telop(str, W / 2, y, size, { fill, scale, max: W - 60 });
+export const aside = (g, str, x, y, scale) => g.chip(str, x, y, { size: 22, fill: "#e9e4ff", align: "center", scale });
 
 // ------------------------------------------------------------------ the scenes
 
@@ -654,7 +654,7 @@ function insideFridge(g, s, { cover = 0, lit = true, outside }) {
   g.paint("rgba(200,230,245,0.75)", INK, 4);
 }
 
-function grain(g, t, strength) {
+export function grain(g, t, strength) {
   for (let i = 0; i < 40; i++) {
     const k = i + Math.floor(t * 24) * 41;
     g.oval(rnd(k) * W, rnd(k + 0.5) * H, 1.5, 1.5, `rgba(255,255,255,${strength * rnd(k + 0.3)})`, null, 0);
@@ -743,12 +743,12 @@ const T_FILE = { ja: TEXT.ja.file, en: TEXT.en.file };
 // Written in the band's own beats (0.4 s); makeShow plays them at 90 BPM.
 
 const BB = 0.4;
-const held = (w, f, beats, v, extra = {}) => [{ w, f, t: 0, d: beats * BB, v, env: "hold", ...extra }];
+export const held = (w, f, beats, v, extra = {}) => [{ w, f, t: 0, d: beats * BB, v, env: "hold", ...extra }];
 /** The drone: a low note and its fifth, a hair out of tune, so it beats. */
-const drone = (beats, root, v) => [...held("soft", note(root), beats, v), ...held("soft", note(root) * 1.503, beats, v * 0.6), ...held("tri", note(root) / 2, beats, v * 0.5)];
+export const drone = (beats, root, v) => [...held("soft", note(root), beats, v), ...held("soft", note(root) * 1.503, beats, v * 0.6), ...held("tri", note(root) / 2, beats, v * 0.5)];
 /** A heart, two kicks a bar. */
-const pulse = (beats, chords, extra = {}) => band(beats, { chords, drums: "kk..h...", bass: 0.28, arp: 0.035, ...extra });
-const DUN = {
+export const pulse = (beats, chords, extra = {}) => band(beats, { chords, drums: "kk..h...", bass: 0.28, arp: 0.035, ...extra });
+export const DUN = {
   voices: [
     { w: "tri", f: note("E3"), t: 0, d: 0.12, v: 0.9 }, { w: "p50", f: note("E3"), t: 0, d: 0.12, v: 0.25 },
     { w: "tri", f: note("E3"), t: 0.2, d: 0.12, v: 0.9 }, { w: "p50", f: note("E3"), t: 0.2, d: 0.12, v: 0.25 },
@@ -756,12 +756,12 @@ const DUN = {
     { w: "tri", f: note("C2"), t: 0.4, d: 0.8, v: 0.8 }, { w: "noise", f: 2400, f2: 200, t: 0.4, d: 0.5, v: 0.4 },
   ],
 };
-const TYPE = { voices: [0, 0.05, 0.13, 0.2, 0.26, 0.37].map((t, i) => ({ w: "noise", f: 5000 + i * 300, f2: 3000, t, d: 0.02, v: 0.35 })) };
+export const TYPE = { voices: [0, 0.05, 0.13, 0.2, 0.26, 0.37].map((t, i) => ({ w: "noise", f: 5000 + i * 300, f2: 3000, t, d: 0.02, v: 0.35 })) };
 /** The disguised voice: a wobbling hum, nothing anyone could understand. */
-const wobble = (n) => ({
+export const wobble = (n) => ({
   voices: Array.from({ length: n }, (_, i) => ({ w: "soft", f: 150 * (1 + 0.25 * Math.sin(i * 1.7)), f2: 150 * (1 + 0.25 * Math.sin(i * 1.7 + 1)), t: i * 0.09, d: 0.1, v: 0.55, env: "soft" })),
 });
-const click = { voices: [{ w: "noise", f: 7000, f2: 5000, t: 0, d: 0.015, v: 0.3 }, { w: "tri", f: 1500, t: 0, d: 0.012, v: 0.2 }] };
+export const click = { voices: [{ w: "noise", f: 7000, f2: 5000, t: 0, d: 0.015, v: 0.3 }, { w: "tri", f: 1500, t: 0, d: 0.012, v: 0.2 }] };
 
 const MUSIC = {
   cold: () => [...drone(7, "A2", 0.12), ...shifted(pulse(5, ["Am", "F"]), 2)],

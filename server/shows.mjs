@@ -110,6 +110,7 @@ export function createShows({ dir, now = Date.now, log = console } = {}) {
     const world = episode.comments.map((c, i) => ({
       id: `world-${i}`,
       name: MOCHI[c.by],
+      cast: c.by, // its face opens its page in みんな
       avatar: `/fighters/${c.by}/win.webp`,
       text: { ja: c.ja, en: c.en },
       likes: c.likes,

@@ -4,7 +4,7 @@
 // cannot move in, one sock is found (the other is a legend), the coffee costs nearly all the gold, Rocket joins the
 // party and has already left for work, the packed train has 9999 HP, and the last boss is the boss, who falls to one
 // item: an apology. EXP +1, Monday becomes Tuesday, and the game cannot be quit.
-// The hero is Plain Mochi, seen from behind in every fight, who only ever says "...".
+// The hero is Yomogi Mochi, seen from behind in every fight, who only ever says "...".
 //   node scripts/make-show-video.mjs monday-quest ja
 import { W, H, clamp, lerp, seg, rnd, ease, pop, slam } from "./stage.js";
 import { BEAT, frac, hop, bob, within, shaken, jolt, lunge, ctaScene, band, shifted, tone, makeShow } from "./trip.js";
@@ -18,39 +18,39 @@ const GOLD = "#ffd23f";
 
 const TEXT = {
   ja: {
-    channel: "もちクエスト", cps: 13, hero: "モチ",
-    logo: "もちクエスト", sub: "〜 月よう日の あさ 〜", press: "PRESS START", file: "ぼうけんのしょ 1", fileInfo: "モチ  Lv 1  ねむい",
+    channel: "もちクエスト", cps: 13, hero: "よもぎ",
+    logo: "もちクエスト", sub: "〜 月よう日の あさ 〜", press: "PRESS START", file: "ぼうけんのしょ 1", fileInfo: "よもぎ  Lv 1  ねむい",
     fight: "たたかう", snooze: "スヌーズ", run: "にげる", item: "どうぐ", sigh: "ためいき",
-    lAlarm: "AM 7:00 じたく", clock: "めざましどけい", angryClock: "おこった めざましどけい", a1: "めざましどけいが あらわれた！", a2: "モチは スヌーズを おした。", a3: "モチは 10ぷん うしなった。", a4: "…おや？\nめざましどけいの ようすが…",
-    a5: "おこった めざましどけいに\nしんか した！", a6: "モチは にげだした！", minus: "−10ぷん", evolved: "しんか！",
-    lFuton: "ダンジョン「ふとん」", f1: "あたたかい。\nモチは うごけない。", comfy: "ぬくぬく", f2: "モチは MPを ぜんぶ つかって\nぬけだした！", f3: "ふとんは さびしそうに\nこちらを みている。",
-    lSock: "たからばこ", k1: "モチは くつした（かたほう）を\nてに いれた！", k2: "もう かたほうは\nでんせつに なっている。", legend: "でんせつの くつした",
-    lShop: "コンビニ", p1: "いらっしゃい！\nなにを かう？", goods: ["コーヒー", "やくそう", "でんせつの くつした"], p2: "モチは コーヒーを かった！", p3: "モチの ゴールドは\n20に なった。",
-    p4: "モチの HPは\nかわらなかった。", p5: "かわった きが した。", feel: "きのせい",
+    lAlarm: "AM 7:00 じたく", clock: "めざましどけい", angryClock: "おこった めざましどけい", a1: "めざましどけいが あらわれた！", a2: "よもぎは スヌーズを おした。", a3: "よもぎは 10ぷん うしなった。", a4: "…おや？\nめざましどけいの ようすが…",
+    a5: "おこった めざましどけいに\nしんか した！", a6: "よもぎは にげだした！", minus: "−10ぷん", evolved: "しんか！",
+    lFuton: "ダンジョン「ふとん」", f1: "あたたかい。\nよもぎは うごけない。", comfy: "ぬくぬく", f2: "よもぎは MPを ぜんぶ つかって\nぬけだした！", f3: "ふとんは さびしそうに\nこちらを みている。",
+    lSock: "たからばこ", k1: "よもぎは くつした（かたほう）を\nてに いれた！", k2: "もう かたほうは\nでんせつに なっている。", legend: "でんせつの くつした",
+    lShop: "コンビニ", p1: "いらっしゃい！\nなにを かう？", goods: ["コーヒー", "やくそう", "でんせつの くつした"], p2: "よもぎは コーヒーを かった！", p3: "よもぎの ゴールドは\n20に なった。",
+    p4: "よもぎの HPは\nかわらなかった。", p5: "かわった きが した。", feel: "きのせい",
     lRoad: "かいしゃへの みち", r1: "ロケットが なかまに なった！", r2: "ロケットは パーティを\nはなれた。", r3: "（もう しゅっしゃ している）", party: "パーティ", rocket: "ロケット", office: "かいしゃ",
-    lTrain: "AM 8:20 えき", t1: "まんいんでんしゃが あらわれた！", train: "まんいんでんしゃ", t2: "モチの こうげき！", t3: "1の ダメージ！", t4: "モチは ためいきを ついた。", t5: "なにも おこらなかった。",
-    t6: "ぜんいんが ためいきを ついた。", t7: "モチは でんしゃに\nのみこまれた。", haa: "はぁ…",
-    lBoss: "AM 9:01 かいしゃ", b1: "ラスボス「ぶちょう」が\nあらわれた！", boss: "ぶちょう", b2: "ぶちょう「1ぷん ちこく だね」", b3: "モチは こころに\n11の ダメージ！", bag: ["くつした（かたほう）", "おわび"],
-    b4: "モチは おわびを つかった！", sorry: "もうしわけ\nございません", b5: "かいしんの いちげき！！", b6: "ぶちょうは ゆるして くれた！", b7: "けいけんち ＋1\nゴールド −500（ひるごはん）", b8: "レベルアップ！",
+    lTrain: "AM 8:20 えき", t1: "まんいんでんしゃが あらわれた！", train: "まんいんでんしゃ", t2: "よもぎの こうげき！", t3: "1の ダメージ！", t4: "よもぎは ためいきを ついた。", t5: "なにも おこらなかった。",
+    t6: "ぜんいんが ためいきを ついた。", t7: "よもぎは でんしゃに\nのみこまれた。", haa: "はぁ…",
+    lBoss: "AM 9:01 かいしゃ", b1: "ラスボス「ぶちょう」が\nあらわれた！", boss: "ぶちょう", b2: "ぶちょう「1ぷん ちこく だね」", b3: "よもぎは こころに\n11の ダメージ！", bag: ["くつした（かたほう）", "おわび"],
+    b4: "よもぎは おわびを つかった！", sorry: "もうしわけ\nございません", b5: "かいしんの いちげき！！", b6: "ぶちょうは ゆるして くれた！", b7: "けいけんち ＋1\nゴールド −500（ひるごはん）", b8: "レベルアップ！",
     b9: "月よう日は 火よう日に\nなった。", days: ["月よう日", "火よう日"],
     s1: "つづく…", s2: "（あと 4日）", s3: "セーブ しますか？", yes: "はい", s4: "この ゲームは\nやめられません。",
     ctaLine: "こっちの ゲームは いつでも やめられます", next: "つぎは 火よう日（Lv 2）",
   },
   en: {
-    channel: "Mochi Quest", cps: 24, hero: "MOCHI",
-    logo: "MOCHI QUEST", sub: "~ Monday Morning ~", press: "PRESS START", file: "SAVE FILE 1", fileInfo: "MOCHI  Lv 1  Sleepy",
+    channel: "Mochi Quest", cps: 24, hero: "YOMOGI",
+    logo: "MOCHI QUEST", sub: "~ Monday Morning ~", press: "PRESS START", file: "SAVE FILE 1", fileInfo: "YOMOGI  Lv 1  Sleepy",
     fight: "Fight", snooze: "Snooze", run: "Run", item: "Item", sigh: "Sigh",
-    lAlarm: "7:00 AM Home", clock: "ALARM CLOCK", angryClock: "ANGRY ALARM CLOCK", a1: "An ALARM CLOCK appeared!", a2: "MOCHI pressed Snooze.", a3: "MOCHI lost 10 minutes.", a4: "...Oh?\nSomething is happening\nto ALARM CLOCK...",
-    a5: "It evolved into\nANGRY ALARM CLOCK!", a6: "MOCHI ran away!", minus: "-10 min", evolved: "EVOLVED!",
-    lFuton: "Dungeon: THE FUTON", f1: "It is warm.\nMOCHI cannot move.", comfy: "COMFY", f2: "MOCHI used ALL its MP\nto get out!", f3: "The futon looks at you.\nIt seems lonely.",
-    lSock: "Treasure", k1: "MOCHI found ONE SOCK!", k2: "The other one\nis a legend.", legend: "Legendary Sock",
-    lShop: "Corner shop", p1: "Welcome!\nWhat will you buy?", goods: ["Coffee", "Herb", "Legendary Sock"], p2: "MOCHI bought a COFFEE!", p3: "MOCHI's Gold\nfell to 20.",
-    p4: "MOCHI's HP\ndid not change.", p5: "MOCHI felt like it did.", feel: "Placebo",
+    lAlarm: "7:00 AM Home", clock: "ALARM CLOCK", angryClock: "ANGRY ALARM CLOCK", a1: "An ALARM CLOCK appeared!", a2: "YOMOGI pressed Snooze.", a3: "YOMOGI lost 10 minutes.", a4: "...Oh?\nSomething is happening\nto ALARM CLOCK...",
+    a5: "It evolved into\nANGRY ALARM CLOCK!", a6: "YOMOGI ran away!", minus: "-10 min", evolved: "EVOLVED!",
+    lFuton: "Dungeon: THE FUTON", f1: "It is warm.\nYOMOGI cannot move.", comfy: "COMFY", f2: "YOMOGI used ALL its MP\nto get out!", f3: "The futon looks at you.\nIt seems lonely.",
+    lSock: "Treasure", k1: "YOMOGI found ONE SOCK!", k2: "The other one\nis a legend.", legend: "Legendary Sock",
+    lShop: "Corner shop", p1: "Welcome!\nWhat will you buy?", goods: ["Coffee", "Herb", "Legendary Sock"], p2: "YOMOGI bought a COFFEE!", p3: "YOMOGI's Gold\nfell to 20.",
+    p4: "YOMOGI's HP\ndid not change.", p5: "YOMOGI felt like it did.", feel: "Placebo",
     lRoad: "The road to work", r1: "ROCKET joined the party!", r2: "ROCKET left the party.", r3: "(Already at work.)", party: "PARTY", rocket: "ROCKET", office: "WORK",
-    lTrain: "8:20 AM Station", t1: "PACKED TRAIN appeared!", train: "PACKED TRAIN", t2: "MOCHI attacks!", t3: "1 damage!", t4: "MOCHI used SIGH.", t5: "Nothing happened.",
-    t6: "Everybody else\nsighed too.", t7: "MOCHI was swallowed\nby the train.", haa: "sigh...",
-    lBoss: "9:01 AM The office", b1: "Final boss THE BOSS\nappeared!", boss: "THE BOSS", b2: "THE BOSS: \"You are\nONE minute late.\"", b3: "MOCHI's heart took\n11 damage!", bag: ["One Sock", "Apology"],
-    b4: "MOCHI used APOLOGY!", sorry: "I am\nSO sorry", b5: "A CRITICAL HIT!!", b6: "THE BOSS forgave you!", b7: "EXP +1\nGold -500 (lunch)", b8: "LEVEL UP!",
+    lTrain: "8:20 AM Station", t1: "PACKED TRAIN appeared!", train: "PACKED TRAIN", t2: "YOMOGI attacks!", t3: "1 damage!", t4: "YOMOGI used SIGH.", t5: "Nothing happened.",
+    t6: "Everybody else\nsighed too.", t7: "YOMOGI was swallowed\nby the train.", haa: "sigh...",
+    lBoss: "9:01 AM The office", b1: "Final boss THE BOSS\nappeared!", boss: "THE BOSS", b2: "THE BOSS: \"You are\nONE minute late.\"", b3: "YOMOGI's heart took\n11 damage!", bag: ["One Sock", "Apology"],
+    b4: "YOMOGI used APOLOGY!", sorry: "I am\nSO sorry", b5: "A CRITICAL HIT!!", b6: "THE BOSS forgave you!", b7: "EXP +1\nGold -500 (lunch)", b8: "LEVEL UP!",
     b9: "Monday became\nTuesday.", days: ["MONDAY", "TUESDAY"],
     s1: "To be continued...", s2: "(4 more days)", s3: "Save your game?", yes: "Yes", s4: "You cannot quit\nthis game.",
     ctaLine: "THIS game you can quit. Free to play", next: "Next: Tuesday (Lv 2)",

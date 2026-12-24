@@ -1,0 +1,6 @@
+/* The contact sheet of もちグラム's pictures (preview.html). */
+body { margin: 0; padding: 12px; background: #15110f; color: #fff; font: 13px/1.4 sans-serif; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+figure { margin: 0; }
+canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; background: #fff; }
+figcaption { padding: 4px 2px; opacity: 0.8; }

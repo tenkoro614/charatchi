@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><path id="f" d="M0 0q10-10 22-4-8 12-22 4z"/></defs>
+<rect width="400" height="300" fill="#cdeedb"/>
+<path d="M0 190V120q30-26 60-6 30-30 66-4 34-24 70 0 30-26 66-2 34-26 70 0 36-20 68 6v76z" fill="#b3e2c2"/>
+<path d="M170 190v-70M260 190v-64M330 190v-76" fill="none" stroke="#a6d9b8" stroke-width="12"/>
+<path d="M0 184q200-10 400 0v116H0z" fill="#b9e6a8"/>
+<ellipse cx="200" cy="234" rx="92" ry="30" fill="#cbefb8"/>
+<path d="M150 284l4-8 4 8M262 282l4-8 4 8M270 214l4-8 4 8" fill="none" stroke="#8fd19e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- hanging vines -->
+<path d="M160 94q-8 40 4 72M204 94q8 28-2 50M240 94q-6 44 6 84M374 90q8 60-4 124M312 92q6 14 0 26" fill="none" stroke-width="7.5"/>
+<path d="M160 94q-8 40 4 72M204 94q8 28-2 50M240 94q-6 44 6 84M374 90q8 60-4 124M312 92q6 14 0 26" fill="none" stroke="#6bb47a" stroke-width="3"/>
+<g fill="#8fd19e" stroke-width="2.5">
+<use href="#f" x="158" y="124"/><use href="#f" transform="translate(160 150) scale(-1 1)"/><use href="#f" x="206" y="120"/><use href="#f" transform="translate(238 130) scale(-1 1)"/><use href="#f" x="242" y="158"/><use href="#f" transform="translate(376 130) scale(-1 1)"/><use href="#f" transform="translate(374 176) scale(-1 1)"/><use href="#f" x="374" y="152"/>
+</g>
+<!-- tiny hammock -->
+<path d="M268 93l6 20M352 91l-6 22" fill="none" stroke-width="2.5"/>
+<path d="M270 111q40 38 80 0-40 14-80 0z" fill="#ffe08a" stroke-width="3"/>
+<path d="M290 119q4 8 8 12M310 121v14M330 119q-4 8-8 12" fill="none" stroke="#f59bb0" stroke-width="3"/>
+<!-- trunk and the sturdy branch -->
+<path d="M18 304q14-150 6-314h80q-4 40 6 68 150-8 304-4v36q-154-2-290 8-10 100 0 206z" fill="#c08a64"/>
+<path d="M50 20q6 60-2 120M80 110q-6 60 0 130M44 180q-4 50-2 100M150 76q60-6 120-4M300 80q40-2 80 0" fill="none" stroke="#9c6b4c" stroke-width="3"/>
+<path d="M150 56q18-12 38-2 18-10 36 0 16-8 30 2-14 8-30 2-18 8-38 0-18 6-36-2z" fill="#8fd19e" stroke-width="3"/>
+<!-- big leaves -->
+<g fill="#8fd19e">
+<path d="M404 304q-96-8-112-104 84 6 112 104z"/><path d="M408 252q-64-36-54-92 54 22 54 92z" fill="#7cc88f"/>
+<path d="M-6 304q8-84 92-92-8 84-92 92z"/><path d="M96 304q4-50 44-62 6 44-44 62z" fill="#7cc88f"/>
+<path d="M-6 44q50-14 70 20-44 14-70-20z" fill="#7cc88f"/><path d="M404 30q-56-14-78 22 50 14 78-22z"/>
+</g>
+<path d="M400 300q-60-44-98-92M404 244q-30-36-46-76M-2 300q30-50 80-82M100 300q14-34 38-54M0 46q30 0 58 16M400 32q-34 2-68 20" fill="none" stroke-width="2.5"/>
+<!-- flowers -->
+<g stroke-width="2.5" fill="#f59bb0"><circle cx="300" cy="230" r="6"/><circle cx="120" cy="236" r="6"/></g>
+<g fill="#ffe08a" stroke="none"><circle cx="300" cy="230" r="2.2"/><circle cx="120" cy="236" r="2.2"/></g>
+</g>
+</svg>

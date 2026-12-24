@@ -5,20 +5,24 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { RULES, DAY, stageForAge } from "./rules.mjs";
-import { gameTime, setSpeed, settleTurbo, nextChange, cleanTz } from "./clock.mjs";
+import { gameTime, setSpeed, settleTurbo, catchUpTarget, nextChange, cleanTz } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
 import {
-  createSave, advance, publicState, journalView, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch,
+  createSave, advance, settleTrips, publicState, journalView, readDiary as markDiaryRead, openWatch, cleanName, applyFeed, applyChat, applyPlay, applyPat, applyWatch, applyStudy,
   assertCanFeed, assertAwake, nextId, currentForm, petAge, memoryView, tzOf, liveDayKey, queueFirstEvolution, INTRO_STEPS,
 } from "./sim.mjs";
 import { createStore } from "./store.mjs";
 import { createJobRunner } from "./jobs.mjs";
 import { decodeDataUrl, preparePhoto } from "./images.mjs";
 import { personaContext, describeGame } from "./context.mjs";
+import { addPlan, editPlan, removePlan, plansView, planView, askStop, plansAfter, markLater, markSeen, mayReact, whenFrom } from "./plans.mjs";
 import { playRecord, playNames } from "./plays.mjs";
+import { earn, shopView, placeOrder, cancelOrder, openOrder, setThing } from "./shop.mjs";
+import { startTrip, callBack, markTripSeen, readTrips } from "./map.mjs";
 import {
   FEED_SCHEMA, feedSystem, feedUser, readFeed, CHAT_SCHEMA, chatSystem, chatUser, readChat,
   PLAY_SCHEMA, playSystem, playUser, readPlayNote,
+  PLAN_REACT_SCHEMA, planReactSystem, planReactUser, readPlanReact,
   WATCH_SCHEMA, watchSystem, watchUser, readWatchNote, REMARK_SCHEMA, remarkSystem, remarkUser,
 } from "./prompts.mjs";
 import { playerDirName } from "./auth.mjs";
@@ -27,6 +31,8 @@ import { createTally } from "./tally.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import sharp from "sharp";
 import { cleanSubscription } from "./push.mjs";
+import { markMet, FIRSTS } from "./firsts.mjs";
+import { readSns, likePost } from "./sns.mjs";
 import { pushState, addDevice, removeDevice, collectNotices, wordNotice } from "./notify.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -197,13 +203,24 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     const realNow = now();
     // A page holding /api/wait open is still here, however long its answer takes: turbo keeps running for it.
     if (player.waiting > 0) state.clock.seen = realNow;
-    settleTurbo(state.clock, realNow);
+    const settled = settleTurbo(state.clock, realNow);
     if (visit) state.clock.seen = realNow;
     const target = gameTime(state.clock, realNow);
     advance(state, target);
+    if (visit) earn(state, "welcome", state.sim.t); // opening the game earns a はなまる, once a day (shop.mjs)
+    if (settled) catchUp(state, realNow); // turbo stopped by itself: back to the real time of day
     if (player.jobs.hasQueued()) player.jobs.kick();
     announce(player);
     player.store.save(state);
+  }
+
+  /** Skips the game ahead (meters frozen, as a turbo jump does) until its clock reads the real hour again. */
+  function catchUp(state, realNow) {
+    const target = catchUpTarget(state.clock, realNow);
+    if (target == null) return;
+    advance(state, target, { frozen: true });
+    state.clock.anchorGame = target;
+    state.clock.anchorReal = realNow;
   }
 
   // ------------------------------------------------------------ notifications
@@ -315,6 +332,12 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
   }
 
   const view = (player) => publicState(player.state, now(), providers());
+  /** The pet's plan that what was just done together fulfils, if it had one for now (plans.mjs), as the page gets it. */
+  const planDone = (state, type, ref = null) => {
+    const plan = plansAfter(state, state.sim.t, { type, ref });
+    if (plan) earn(state, "plan", state.sim.t); // a plan kept together earns a はなまる for the shop (shop.mjs)
+    return plan ? { planDone: planView(state, plan, state.sim.t) } : {};
+  };
   /** Every episode as the phone lists it: likes and comments (shows.mjs), and how often it has been watched. */
   async function showList(player) {
     const plays = await tally.of("shows");
@@ -532,6 +555,15 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, view(player));
       }
 
+      // The player opened an app for the first time, or the pet explained はなまる (firsts.mjs).
+      case "POST /api/met": {
+        const state = requireState(player);
+        if (!FIRSTS.includes(body.what)) throw new AppError("invalid");
+        markMet(state, body.what);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, view(player));
+      }
+
       case "POST /api/feed":
         return send(res, 200, await feed(player, body));
 
@@ -541,10 +573,11 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       case "POST /api/play": {
         const state = requireState(player);
         const { delta, event } = applyPlay(state, state.sim.t, body.game, body.result);
+        const kept = planDone(state, "game", event.game);
         await player.store.save(state, { immediate: true });
         await tally.add("games", event.game);
         notePlay(player, state, event);
-        return send(res, 200, { delta, state: view(player) });
+        return send(res, 200, { delta, ...kept, state: view(player) });
       }
 
       // Mochi TV: the pet watches an episode on its phone (public/shows/, public/watch.js).
@@ -565,13 +598,150 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { comments: await shows.comments(String(url.searchParams.get("show")), player.key) });
       }
 
+      // A video started playing: the number on the どうが icon no longer counts it.
+      case "POST /api/watch/start": {
+        const state = requireState(player);
+        openWatch(state, body.show);
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
+      }
+
       case "POST /api/watch": {
         const state = requireState(player);
         const { delta, first, enough, seen } = applyWatch(state, state.sim.t, body.show);
+        const kept = planDone(state, "video");
         await player.store.save(state, { immediate: true });
         await tally.add("shows", seen.show);
         if (first) noteWatch(player, state, seen, user);
-        return send(res, 200, { delta, first, enough, state: view(player) });
+        return send(res, 200, { delta, first, enough, ...kept, state: view(player) });
+      }
+
+      // カレンダー: the calendar (server/plans.mjs, public/plans.js).
+      case "GET /api/plans": {
+        const state = requireState(player);
+        return send(res, 200, plansView(state, state.sim.t, url.searchParams.get("from"), url.searchParams.get("to")));
+      }
+
+      case "POST /api/plans": {
+        const state = requireState(player);
+        const plan = addPlan(state, state.sim.t, body, { guest: user.guest === true });
+        notePlan(player, state, plan);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/plans/edit": {
+        const state = requireState(player);
+        const plan = editPlan(state, state.sim.t, body.id, body);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
+      // The player asks the pet to drop one of its own plans; it lets it go in tonight's diary.
+      case "POST /api/plans/stop": {
+        const state = requireState(player);
+        const plan = askStop(state, state.sim.t, body.id);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { plan: planView(state, plan, state.sim.t), state: view(player) });
+      }
+
+      // The page showed the day's greeting, or asked how a plan went: it is not said twice.
+      case "POST /api/plans/seen": {
+        const state = requireState(player);
+        markSeen(state, state.sim.t, { greet: body.greet === true, ask: body.ask ?? null });
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
+      }
+
+      // あとでね: the invitation's ticket folds away (it can still be taken up from the calendar or the app itself).
+      case "POST /api/plans/later": {
+        const state = requireState(player);
+        markLater(state, state.sim.t, body.id);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
+      }
+
+      case "POST /api/plans/delete": {
+        const state = requireState(player);
+        removePlan(state, body.id);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
+      }
+
+      // おかいもの (shop.mjs): the shop, an order, a cancellation, opening a box, wearing or placing a thing.
+      case "GET /api/shop": {
+        const state = requireState(player);
+        return send(res, 200, shopView(state, state.sim.t));
+      }
+
+      case "POST /api/shop/order": {
+        const state = requireState(player);
+        assertAwake(state, state.sim.t);
+        const { order } = placeOrder(state, state.sim.t, body.item);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { order: { order: order.id, item: order.item, dayKey: order.dayKey }, shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/shop/cancel": {
+        const state = requireState(player);
+        cancelOrder(state, state.sim.t, body.order);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/shop/open": {
+        const state = requireState(player);
+        assertAwake(state, state.sim.t);
+        const opened = openOrder(state, state.sim.t, body.order);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { opened, shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
+      case "POST /api/shop/thing": {
+        const state = requireState(player);
+        assertAwake(state, state.sim.t);
+        setThing(state, body.item, { worn: body.worn });
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { shop: shopView(state, state.sim.t), state: view(player) });
+      }
+
+      // マップ (map.mjs, public/map.js): the pet leaves for a spot, is called back, and its homecoming was shown.
+      case "POST /api/map/go": {
+        const state = requireState(player);
+        const trip = startTrip(state, state.sim.t, body.to);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { trip: trip.id, state: view(player) });
+      }
+
+      case "POST /api/map/back": {
+        const state = requireState(player);
+        const trip = callBack(state, state.sim.t);
+        settleTrips(state, state.sim.t);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { trip: trip.id, reached: trip.reached, state: view(player) });
+      }
+
+      case "POST /api/map/seen": {
+        const state = requireState(player);
+        markTripSeen(state, body.trip);
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { state: view(player) });
+      }
+
+      // Study: a lesson to watch and an exam to sit, per topic (public/study/, public/study.js).
+      case "GET /api/study": {
+        const state = requireState(player);
+        return send(res, 200, { study: state.study ?? {} });
+      }
+
+      case "POST /api/study": {
+        const state = requireState(player);
+        const passedBefore = state.study?.[String(body.topic)]?.passed === true;
+        const { delta, result, progress, enough } = applyStudy(state, state.sim.t, String(body.topic), { lesson: body.lesson === true, answers: body.answers });
+        if (result?.passed && !passedBefore) earn(state, "exam", state.sim.t); // the first pass of a topic earns はなまる (shop.mjs)
+        const kept = planDone(state, "study", String(body.topic));
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { delta, result, progress, enough, ...kept, study: state.study, state: view(player) });
       }
 
       case "POST /api/shows/like": {
@@ -607,11 +777,36 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
           const speed = Number(body.speed);
           if (!RULES.speeds.includes(speed)) throw new AppError("speed");
           setSpeed(state.clock, speed, realNow);
+          if (speed === 1) catchUp(state, realNow); // normal speed again: the pet keeps the player's own day and night
         }
         state.clock.seen = realNow;
         if (player.jobs.hasQueued()) player.jobs.kick();
         await player.store.save(state, { immediate: true });
         return send(res, 200, view(player));
+      }
+
+      // The diary was opened: its badge on the home screen goes back to 0.
+      case "POST /api/diary/read": {
+        const state = requireState(player);
+        markDiaryRead(state);
+        readTrips(state, state.sim.t); // and the outings that came home (map.mjs)
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
+      }
+
+      // もちグラム (sns.mjs): opening it reads what is out; a heart on a post is kept, or taken off again.
+      case "POST /api/sns/read": {
+        const state = requireState(player);
+        readSns(state, now());
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
+      }
+
+      case "POST /api/sns/like": {
+        const state = requireState(player);
+        likePost(state, body.post, body.on !== false);
+        await player.store.save(state);
+        return send(res, 200, { state: view(player) });
       }
 
       case "GET /api/journal": {
@@ -649,6 +844,14 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         return send(res, 200, { ok: true, devices: state.push?.subs.length ?? 0 });
       }
 
+      // よていの おしらせ: the calendar's reminders can be switched off by themselves.
+      case "POST /api/push/plans": {
+        const state = requireState(player);
+        pushState(state).plans = body.on !== false;
+        await player.store.save(state, { immediate: true });
+        return send(res, 200, { ok: true, state: view(player) });
+      }
+
       default:
         throw new AppError("notFound");
     }
@@ -684,9 +887,10 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       const memoryId = nextId(state, "m");
       await player.store.writeMemory(memoryId, photo.full, photo.thumb);
       const { memory, delta } = applyFeed(state, state.sim.t, { memoryId, caption, taste });
+      const kept = planDone(state, "snack");
       if (fal.configured && queueFirstEvolution(state, state.sim.t, memoryId)) player.jobs.kick();
       await player.store.save(state, { immediate: true });
-      return { memory: memoryView(state, memory), mood: memory.mood, delta, state: view(player) };
+      return { memory: memoryView(state, memory), mood: memory.mood, delta, ...kept, state: view(player) };
     } finally {
       player.feeding = false;
     }
@@ -722,8 +926,9 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
       sync(player);
       assertAwake(state, state.sim.t);
       const { delta } = applyChat(state, state.sim.t, { text, reply, mood });
+      const kept = planDone(state, "talk");
       player.store.save(state);
-      return { reply, mood, delta, state: view(player) };
+      return { reply, mood, delta, ...kept, state: view(player) };
     } finally {
       player.chats -= 1;
     }
@@ -768,6 +973,41 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
         player.store.save(state);
       })
       .catch((error) => log.warn("play note failed:", error?.code ?? error?.message ?? error))
+      .finally(() => {
+        player.noting -= 1;
+        notes.delete(task);
+        player.notes.delete(task);
+      });
+    notes.add(task);
+    (player.notes ??= new Set()).add(task);
+  }
+
+  // ------------------------------------------------------------ a new plan, answered
+
+  /**
+   * The pet says something of its own about a plan the player just added (plan.reaction). The page has a stock line
+   * meanwhile, and asks /api/wait to hear when this one is written. A few a day; none without the AI.
+   */
+  function notePlan(player, state, plan) {
+    if (!llm.configured || (player.noting ?? 0) >= 3 || !mayReact(state, state.sim.t)) return;
+    player.noting = (player.noting ?? 0) + 1;
+    const context = personaContext(state, state.sim.t, "en");
+    const task = llm
+      .json({
+        system: planReactSystem({ name: state.pet.name, form: currentForm(state), stage: context.stage }),
+        text: planReactUser({ plan, when: whenFrom(state, state.sim.t, plan) }),
+        schema: PLAN_REACT_SCHEMA,
+        maxTokens: 1024,
+        effort: "low",
+        timeoutMs: 30_000,
+      })
+      .then((raw) => {
+        const reaction = readPlanReact(raw);
+        if (player.state !== state || !state.plans?.includes(plan)) return; // reset, or the plan was deleted meanwhile
+        plan.reaction = reaction;
+        player.store.save(state);
+      })
+      .catch((error) => log.warn("plan reaction failed:", error?.code ?? error?.message ?? error))
       .finally(() => {
         player.noting -= 1;
         notes.delete(task);

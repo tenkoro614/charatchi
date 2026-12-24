@@ -15,7 +15,9 @@ npm test
 
 Node.js 22.9 or newer. The artwork (`public/assets/`) and sample photos (`public/samples/`) are committed, so there is
 nothing else to import. `npm run assets <zip or folder>` re-imports them from the replication kit or the original
-asset pack if you ever need to.
+asset pack if you ever need to. The sample photos, for feeding without a photo of your own, come in five kinds
+(real, animals and things in the app's own style, original chibi anime characters, and felt-and-paper oddities);
+`npm run samples` draws any that `scripts/generate-samples.mjs` lists and that are missing (each one is paid for).
 
 ## AI providers
 
@@ -65,10 +67,34 @@ is woken with a tap, asks for a name, then asks to be patted, fed a photo, and p
 evolve within a minute or so, while the player is still there (a job of kind `first`: one small Claude call for the
 plan, one fal image; no diary, and the room stays as it is). The photo is not used again that night. Only after the
 player has seen the evolution does the pet explain the nightly diary, ask a guest to save it with Google, and ask
-about notifications. A pet born during sleeping hours stays up for 40 minutes to meet its player. Where the guide has
+about notifications. The last thing it asks for is its first outing on the map (below). A pet born during sleeping hours stays up for 40 minutes to meet its player. Where the guide has
 got to is kept in the save (`intro`, moved on with `POST /api/intro`), so a reload picks up where it left off; pets
 created through the API without `intro: true`, and pets started over, skip it. Without `FAL_KEY` the pet says it will
 evolve tonight instead.
+
+The guide asks for one thing at a time, so everything else waits. While it runs, the apps it does not ask for
+(どうが, もちグラム, べんきょう, フリマ, カレンダー, みんな, and マップ until the last step) are pale and answer a tap with "that's for
+later", and the icons wear no numbers. The guide's bar (how far it has got, the answer to what the pet asks, the way
+out) lies over the app icons, see-through, and slides clear of the one the guide is pointing at; the icons under it
+show through and wait: above the pet there is only room for its words. Afterwards those apps are met a little at a time (`server/firsts.mjs` keeps what a player has met in
+`state.met`; the page is told what is left in `firsts`, and reports with `POST /api/met`):
+
+- an app never opened wears a NEW mark, and on each later visit the pet brings up one of them, once a day;
+- the first はなまる earned after the guide makes the pet say what it is and where it is spent (help lists how it is
+  earned);
+- the pet's **first outing is the guide's last step, and nobody has to wait for it**. The pet asks to go out and
+  points at the map; once it is out (the room is empty, most apps are locked), the guide's bar says that よびもどす
+  brings it straight home and points at that button. Called back at any moment, even before it has arrived, a first
+  outing counts in full: the memory, the review, the はなまる of a first visit. Waiting works as well: the pet
+  runs, so the whole trip takes a tenth of the usual time (5 to 14 minutes instead of 40 to 140) at the same price,
+  and it comes home by itself, also while the page is closed. Either way the guide ends when it is home and has told
+  of its outing, with a line saying that from now on it walks. A player who skips the guide gets the same quick
+  first outing later, without the pointing. A pet kept up on its first night can go too, as long as it is home
+  before it falls asleep; a pet whose first evolution is on its way stays in until it has been seen.
+
+A new pet has enough of everything else to try each app on its first day: ごきげん 45 (the farthest spot needs 20),
+4 はなまる (3 to start with and 1 for the day's visit; 12 of the 22 things at the フリマ cost 4 or less, and no
+spot costs more than 2), and nothing else is asked for.
 
 No service account or Admin SDK is needed: the browser signs in with Firebase, sends the ID token once, and the server
 checks it against Google's public keys and issues its own HttpOnly session cookie (`SESSION_SECRET`, or a random
@@ -100,7 +126,7 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
   the moment it finishes.
 - The session cookie is named `__session` because Firebase Hosting forwards no other cookie.
 - **Notifications** need no setup: the server makes its Web Push keys on first start and keeps them in the saves
-  folder (`.push-keys.json`). They are sent from the same scheduled tick, so "hungry" and "bored" can arrive up to
+  folder (`.push-keys.json`). They are sent from the same scheduled tick, so "bored" can arrive up to
   half an hour late.
 
 ## Layout
@@ -109,6 +135,7 @@ Cloud Run service (Tokyo, 0–1 instances), then deploys Firebase Hosting, which
 server/   index (entry) · app (HTTP, routes, per-player games) · rules · clock · sim · context · prompts
           plays (a game that was played, as a memory: the facts, and how it felt to the pet)
           llm (Claude) · fal (GPT Image) · images (sharp) · jobs (diary → evolution) · store · auth · errors
+          firsts (what a player has met once: the apps the guide leaves out, はなまる, the first outing)
           notify (what to tell an absent player, and when) · push (Web Push: VAPID + encryption, node:crypto only)
 public/   index.html + styles.css (verbatim from the kit) · app.js · api.js · i18n.js · character.js · fx.js · sound.js (retro sound effects, the pet's babbling voice, and the mini-games' music, all synthesized; switch in settings)
           coach.js (the pet's own introduction) · login.js (Firebase, loaded only when login is on) · games/acchimuite.js · games/starcatch.js
@@ -119,12 +146,21 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           the pet's riding, with no drawing)
           games/mochibaseball.js (the baseball game: screen, mouse, keyboard, touch pad) · games/baseball.js (its rules:
           the pitches, the bat on the ball, the field, and the pet's team, with no drawing)
-          push.js (the notifications switch) · sw.js (service worker: shows notifications, caches nothing)
+          games/mochibottle.js (the bottle puzzle battle: screen, keyboard, buttons, touch) · games/bottle.js (its rules,
+          the hard mochi and the pet's play, with no drawing)
+          games/mochirail.js (the toy-rail puzzle: screen, touch, mouse, keyboard) · games/rail.js (its rules: the
+          pieces, the puzzles of three levels, the joined track and the hint, with no drawing)
+          push.js (the notifications switch) · install.js (the offer to put the game on the home screen)
+          sw.js (service worker: shows notifications, and offline.html when there is no connection; the game
+          itself is never cached) · manifest.webmanifest (name, colours and icons of the installed app)
 tests/    sim, images, server (API with fake Claude/fal, login isolation), guest (guests, moving a pet to an
           account, the first evolution), plays (games as memories, and what the AI is told of them)
 public/shows/  stage.js (the drawing kit for animated episodes) · trip.js (what the episodes of "Pizza Mochi's World
           Trip" share) · japan-company.js · usa-day.js · uk-day.js (the episodes) · preview.html
           feed.js (Mochi TV: titles, the pet's reactions, the world's comments) · ../watch.js (the phone that plays them)
+public/sns/    posts.js (もちグラム: every post, its comments, the pet's remark) · pictures.js (each post's picture, drawn
+          in code) · preview.html (all the pictures on one sheet) · ../sns.js (the app) · server/sns.mjs (what is kept)
+public/everyone.js  みんな (the cast's app, and castLink for the other apps) · everyone/chart.js (who feels what, in three layers)
 scripts/  import-assets.mjs · generate-samples.mjs · make-*.mjs (marketing images and videos)
           generate-fight-art.mjs (country photos and stages) · make-fighters.mjs (fighter pictures from grown pets)
           make-rider-backs.mjs (the riders' back views for the race, from those pictures)
@@ -137,11 +173,25 @@ who does not have the page open:
 
 - when it has **evolved** (in the morning, one notice for the new form and its diary),
 - when it has **written its diary** on a day without an evolution (that night),
-- when it gets **hungry** or **bored** (a meter under 30; once per dip, never while it sleeps).
+- when it gets **bored** (ごきげん, its one meter, under 30; once per dip, never while it sleeps). It says what it would
+  like: anything that lifts the meter, one thing at a time (`server/wish.mjs`: a photo, a game, a video, a lesson, a chat,
+  a pat, a box to open). On the home screen its words and the icon that hops ask for the same thing, and so does the chat.
 
 Nothing is sent while the page is open on any of the player's devices. On iPhone and iPad the page must first be
 added to the Home Screen and opened from there. `CHARATCHI_PUSH=off` removes the feature; `VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` replace the keys the server makes for itself.
+
+## Installing it as an app (Android)
+
+The game is a web app that can be installed: `manifest.webmanifest` names it and lists its icons, and `sw.js` gives
+it a page of its own for when there is no connection. Chrome on Android (and the other browsers that offer
+installing) hand the page an install prompt, which `install.js` keeps. The pet asks for it once, as the very last
+thing of its introduction, after its first outing: 「ぼくを ホームがめんに おいて くれる？」. Whoever says "later"
+finds **Add to home screen** in Settings for as long as the browser offers it. Nothing is shown on iPhone and iPad,
+where Safari has no such prompt (Share → Add to Home Screen still works), or once the game is installed.
+
+Android cuts home-screen icons to the launcher's shape, so the manifest also lists "maskable" icons with the pet
+drawn smaller: `node scripts/make-pwa-icons.mjs` makes them from `public/assets/icon-512.png`.
 
 ## 2048 with Mochi
 
@@ -202,6 +252,44 @@ On a computer it is played with the mouse (or ← → ↑ ↓ and Space; 1 2 3 p
 stick and one button, or a finger on the picture. The rules are in `public/games/baseball.js`, with no drawing, so
 the tests play whole games. The teams, the rules, the pictures and the music are this game's own.
 
+## Mochi Bottle
+
+Mochi Bottle (もちもちボトル) is a falling-puzzle battle: the player has one glass bottle and the pet another, and
+whoever's bottle fills up first loses. The player picks how strong the pet is (easy, normal, hard).
+
+- Little mochi of four flavours (sakura, matcha, kinako, grape; each has its own mark as well as its colour) drop
+  in pairs through the bottle's narrow neck into its wide body. Slide a pair left and right, turn it, hurry it
+  or drop it: arrow keys, Z to turn the other way and Space to drop; the four buttons under the bottle; or a
+  finger on the bottle itself (slide, pull down, flick down, tap to turn). In the neck a pair cannot slide.
+- Mochi are soft: when a pair lands, each half falls on by itself. Faint marks show where the halves will rest.
+- Four or more of one flavour touching stick together and pop. What rested on them falls, and another four from
+  that is a chain, worth more each time. Emptying the bottle is a bonus.
+- Popping sends rock-hard mochi (かちかちもち) to the other bottle: one for each 40 points of a pop, so more for
+  a chain, and three more for an empty bottle. They wait over the bottle and fall in, six at most at once, when
+  its next pair lands without a pop; a pop of one's own first cancels the ones waiting. A hard mochi has no
+  flavour, and goes only when something pops right beside it.
+- The pairs fall faster every eight pairs. A bottle is lost when a mochi is left stuck in its neck.
+
+The pet plays its bottle through the same moves a player has (`choose` and `steer` in `games/bottle.js`): it looks
+at every place its pair could go and takes the best, slipping more often on an easier level; on hard it also looks
+a pair ahead and drops at once. Both bottles get the same pairs. The server checks a result (`validatePlay`): the
+level, who won, and a score that the mochi popped could have earned. Winning is worth more happiness on a harder
+level. The game, its pieces and its music are this game's own.
+
+## Link the Rails
+
+Link the Rails (レールつなぎ) is a puzzle with a toy train set: wooden rails lie on the rug, turned the wrong way, and
+a tap turns one a quarter. Join the tunnel to the station by any track and the train runs the whole way while the
+pet lies down low to watch. It cannot be lost.
+
+- Three levels (easy 4×4, hard 5×5, super hard 5×6 with bridges, where the track crosses itself). Every puzzle is
+  made from a seed and can be solved; spare rails that lead nowhere fill the other squares.
+- After a while without a turn, one rail that is out of place rocks, as a hint.
+- Touch or mouse on the rug; on a keyboard the arrow keys move and Space or Enter turns.
+
+The rules are in `public/games/rail.js`, with no drawing, so the tests make and solve hundreds of puzzles. It came
+out with the episode about watching trains (`public/shows/train-watching.js`), whose toy rails these are.
+
 ## Games as memories
 
 Every game played is kept with its day, and the pet remembers it. A moment after a game ends the pet writes a line
@@ -245,7 +333,7 @@ habits played completely straight over something silly.
 | Episode | Channel (host) | Kind of video |
 |---|---|---|
 | `mochi-news` | Mochi News 7 (Cuckoo) | Breaking news, with a ticker, a live reporter, an expert and the weather: the office printer is jammed. It is fixed by turning it off and on; then the cyan runs out |
-| `monday-quest` | Mochi Quest (Plain Mochi) | An old role-playing game: message windows, command menus, HP and Gold. The quest is getting to work on a Monday; the alarm clock is the first monster and "Save? Yes / Yes" the end |
+| `monday-quest` | Mochi Quest (Yomogi Mochi) | An old role-playing game: message windows, command menus, HP and Gold. The quest is getting to work on a Monday; the alarm clock is the first monster and "Save? Yes / Yes" the end |
 | `wild-sunday` | Mochi Planet (Pyramid, narrating) | A solemn nature documentary, subtitles under a letterboxed picture: the Panda Mochi's Sunday. The hunt (a cake in the fridge), the great migration (three metres to the sofa), its one predator (Monday) |
 | `balloon-love` | Balloon Pictures (Balloon) | A sepia silent film told in intertitle cards, with a piano: a balloon in love with a cactus, a villain with a pin, "POP.", and bubble wrap |
 | `pinata-trailer` | Piñata Studios (Piñata) | A trailer for an action film, in black cards and booms: "In a world where every party ends the same way, one piñata has had enough." Then he sneezes |
@@ -264,7 +352,13 @@ Those all run a minute at 150 beats a minute. Eight more are short-video formats
 | `pizza-speedrun` | Pizza Mochi Speedruns (Pizza) | A speedrun of making a pizza, with a split timer and a glitch through the oven door. World record; the pizza is plain dough | 200 BPM, 40 s |
 | `peacock-utattemita` | Peacock Sings (Tried It) (Peacock) | 歌ってみた, a cover upload: karaoke lyrics over a flattering illustration, self-harmony in four windows, a high note that cracks the glass. Nobody sings or speaks: the voice is the game's sound effects tuned to the notes | 140 BPM, 45 s |
 | `rocket-mindset` | Rocket's Mindset (Rocket) | 意識高い系, the high achiever's 4 AM routine: thin captions, a cold shower, a habit tracker, buzzwords. Everything is done by 6:30; at 7:00, when the day begins, Rocket falls asleep standing | 120 BPM, 40 s |
-| `mochi-conspiracy` | Mochi Truth Files (Plain Mochi) | A conspiracy video, entirely invented: does the fridge light really go out? Red string, a redacted report, an anonymous source with panda ears. The camera in the fridge says yes; then Panda opens it for a snack | 90 BPM, 50 s |
+| `mochi-conspiracy` | Yomogi Truth Files (Yomogi Mochi) | A conspiracy video, entirely invented: does the fridge light really go out? Red string, a redacted report, an anonymous source with panda ears. The camera in the fridge says yes; then Panda opens it for a snack | 90 BPM, 50 s |
+| `mochi-buttons` | Yomogi Truth Files (Yomogi Mochi) | File #048, the one that goes too far: does the elevator's close button do anything? 47 presses or none, 4 s either way; a montage of the crosswalk ×200, the thermostat ×999 and a dead remote ×10,000, all SAME; red string over the whole room, the moon is a button and the sun a timer; the source is a cuckoo clock; a DO NOT PRESS button seems to black out everything (it was Panda at the breaker); and the like count goes down | 90 BPM, 66 s |
+| `carnival-supermarket` | Carnival's Healthy Haul (Carnival Mochi) | A samba parade through the local supermarket: every food rolls down the aisle on a float with a wildly exaggerated health claim and three judges hold up score cards. Broccoli scores an 11, a carrot gives X-ray eyes (Panda caught with ice cream), natto ties up the jury, candy sends them hyper then asleep, water makes them cry a flood; the manager stops it all, everyone congas out, and the prize goes to a cabbage that never paraded. The sound is a samba school (surdo, tamborim, agogô, cuíca, apito, brass) | 100 BPM, 48 s |
+| `balloon-utattemita` | Balloon Sings (Balloon Mochi) | 歌ってみた, pattern 1: the channel's own idol-pop song "Fluffy Flight" on a pink stage, a crowd with penlights calling HEY!, the words lighting up karaoke-style (shared kit: `sing.js`) | 140 BPM, 30 s |
+| `rocket-utattemita` | Rocket Sings (Rocket Mochi) | 歌ってみた, pattern 2: the channel's own fast rock song "Rocket Before Dawn" as a lyric video, every word slammed huge onto a black screen; he is asleep by the end | 176 BPM, 25 s |
+| `panda-utattemita` | Panda's Enka (Panda Mochi) | 歌ってみた, pattern 3: the channel's own enka "Rain on Bamboo Hill", sung very seriously in front of a gold screen in the rain, the words written downwards, long notes with kobushi | 84 BPM, 46 s |
+| `donut-kinkyu` | Donut Mochi's Emergency Video (Donut Mochi) | 「緊急で動画を回しています」: a siren, a red strip, a face too close to the camera. There is a HOLE in his belly and you can see through it. A ball, a paper plane and Cactus Mochi fly through it; Chef Mochi mends it with cream and nobody knows who he is any more; Moonlight Mochi points out that a donut has a hole. Then Toro Mochi's own emergency: a fish on his head. The whole cast is the newer mochi (`scripts/cast.mjs`, `scripts/make-cast.mjs`) | 120 BPM, 31 s |
 
 A show is plain code with no AI and nothing left to chance:
 
@@ -286,6 +380,8 @@ node scripts/make-show-video.mjs japan-company en
 node scripts/make-show-video.mjs usa-day ja              # and uk-day; each in ja and en
 node scripts/make-show-video.mjs japan-company ja still 12.5 frame.jpg   # one frame
 node scripts/make-show-video.mjs japan-company ja sheet sheet.jpg        # three frames of every scene on one sheet
+node scripts/make-study-promo.mjs ja                     # → marketing/assets/study-promo-ja.mp4: the Study tab promotion (public/shows/study-promo.js)
+node scripts/make-study-video.mjs matcha-history ja      # → marketing/assets/study-matcha-history-ja.mp4: one lesson as its own video (public/shows/study-video.js)
 ```
 
 The movie is framed for TikTok and YouTube Shorts: the whole stage sits in the part of the picture every phone shows
@@ -333,6 +429,50 @@ has played. A new game needs its line in `GAME_RELEASED` (a test checks every ga
   `... delete <id>` removes it (restart the server afterwards).
 - The store is one file per episode held in memory, which fits the single server instance `deploy.sh` runs. More
   instances would need a database.
+
+## もちグラム
+
+The cast's photo app (`public/sns.js`), next to しんか on the home screen: a feed of square pictures with captions,
+hashtags, hearts and comments, in which the forty predefined mochi show off to each other. It is the one part of
+the game that is not peaceful, on purpose. A post is a sparkling life whether or not it is true (Toro Mochi's "top
+shelf" lunch has a half-price sticker on it and the clock says 20:03), or a hint at somebody special that turns out
+innocent (the second cup was for the wind); the comments are where it comes apart: the rival's compliment with a
+hook in it, the one who was there, the one who counts. They are vain, envious and petty with each other as equals,
+the joke is on the one showing off, and nobody is mocked for what they cannot help.
+
+- `public/sns/posts.js` holds every post (its header comment is the specification): who posted it and when, the
+  caption, the hashtags, `about` (what the picture shows and what is really going on), the comments with their
+  replies, and `remark`: what the pet feels as it looks, which it says from the corner of the screen once the post
+  has been in view for a moment. Each of the forty has a handle in `ACCOUNTS`. The app opened with 30 posts by 30
+  different mochi; the other ten are in the comments.
+- `public/sns/pictures.js` draws each post's picture on a square with the kit of the shows (`public/shows/stage.js`),
+  from the cast's own sprites and the map's spots; nothing is generated. `/sns/preview.html` shows them all
+  (`?lang=en`, `?only=<post id>`).
+- A post appears on its `released` day (UTC, as Mochi TV does). The icon's number is the posts that came out since
+  the app was last opened (`POST /api/sns/read`), and a heart is kept in the save (`POST /api/sns/like`):
+  `state.sns = { read, liked }`.
+- New posts are a content type of the content-creation skill (`.claude/skills/content-creation`), usually one or
+  two with each scene; whatever a post newly shows about a character goes into `public/cast.js`.
+
+## みんな
+
+The forty predefined mochi are the same in every app, so they have an app of their own (`public/everyone.js`), open
+even while the pet is asleep or out. All its words about them come from `public/cast.js`.
+
+- Everybody is seen from the player's pet, in three layers (`public/everyone/chart.js`, all the words in `CIRCLES`),
+  a card each with everything on it in view:
+  1. the pet and each of the two beside it, face to face: what each says, and what each thinks;
+  2. the ten who know one of the three directly: how, and a rumour that is mostly true;
+  3. the other 28, who have only seen the pet with one of the two from far away: how they misunderstood it, and what it
+     really was.
+- What the characters are to each other is not shown to players: `BONDS` is for whoever writes the cast.
+- The main character is the player's own pet (`PET`), with the name and the look it has now. The white mochi is only
+  ever the player's: the character that used to look and be called like it is よもぎもち (Yomogi Mochi, id `mochi`; its
+  pictures are made by `scripts/make-yomogi.mjs` from `scripts/white-mochi/`). In a chat the pet knows its friends
+  (`FRIENDS` in `server/prompts.mjs`), and says no more of what it feels than it shows them.
+- A tap on a face opens its page: its picture, its catchphrase (`catch`), who it is (`brief`) and its card.
+- A face in another app opens the same page over that app (`castLink`): who posts and comments in もちグラム, who sells
+  and reviews in フリマ, who reviews and lives in マップ, and the cast's comments under どうが (the video waits).
 
 ## License
 

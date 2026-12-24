@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><g id="t"><rect x="-6" y="-8" width="12" height="26" fill="#c08a64"/><path d="M-40 0L0-58 40 0z" fill="#7fbf9f"/><path d="M-32-38L0-92 32-38z" fill="#7fbf9f"/><path d="M-24-76L0-122 24-76z" fill="#7fbf9f"/><g fill="#fff" stroke-width="3"><path d="M-13-97L0-122 13-97q-6.5 6-13 0t-13 0z"/><path d="M-16-65L0-92 16-65q-8 6-16 0t-16 0z"/><path d="M-19-30L0-58 19-30q-9.5 6-19 0t-19 0z"/></g></g></defs>
+<rect width="400" height="300" fill="#d6ebfb"/>
+<path d="M0 132q80-50 170-12 60-30 120-2 60-22 110 6v60H0z" fill="#ecf5fd"/>
+<path d="M0 158q200-12 400 0v142H0z" fill="#f9fcff"/>
+<g fill="#fff"><circle cx="70" cy="28" r="3"/><circle cx="128" cy="50" r="2.5"/><circle cx="196" cy="24" r="2.5"/><circle cx="262" cy="46" r="3"/><circle cx="330" cy="26" r="2.5"/><circle cx="12" cy="74" r="2.5"/><circle cx="388" cy="70" r="2.5"/></g>
+<path d="M100 17v10M95.7 19.5l8.7 5M95.7 24.5l8.7-5M296 17v10M291.6 19.5l8.7 5M291.6 24.5l8.7-5M228 36v8M224.5 38l7 4M224.5 42l7-4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<use href="#t" transform="translate(78 164) scale(.8)"/><use href="#t" transform="translate(330 162) scale(.8)"/>
+<use href="#t" transform="translate(132 156) scale(.5)"/><use href="#t" transform="translate(276 156) scale(.5)"/>
+<!-- flags -->
+<path d="M30 200V56M370 200V56" fill="none" stroke-width="5"/>
+<path d="M30 60Q200 108 370 60" fill="none" stroke-width="2.5"/>
+<g stroke-width="2.5"><path d="M62.5 70.5h20l-10 18z" fill="#f59bb0"/><path d="M105 78h20l-10 18z" fill="#ffe08a"/><path d="M147.5 82.5h20l-10 18z" fill="#8fc4f0"/><path d="M190 84h20l-10 18z" fill="#a9dfc4"/><path d="M232.5 82.5h20l-10 18z" fill="#f28b8b"/><path d="M275 78h20l-10 18z" fill="#ffe08a"/><path d="M317.5 70.5h20l-10 18z" fill="#8fc4f0"/></g>
+<!-- fence round the back -->
+<path d="M14 208A186 60 0 0 1 386 208V238H14z" fill="#e9b98b"/>
+<path d="M44 175.3v30M76 163.3v30M108 155.9v30M140 151.2v30M170 148.8v30M200 148v30M230 148.8v30M260 151.2v30M292 155.9v30M324 163.3v30M356 175.3v30" fill="none" stroke="#c98f62" stroke-width="3"/>
+<path d="M70 164.5A186 60 0 0 1 330 164.5" fill="none" stroke-width="10"/><path d="M70 164.5A186 60 0 0 1 330 164.5" fill="none" stroke="#fff" stroke-width="4"/>
+<!-- ice -->
+<ellipse cx="200" cy="238" rx="186" ry="60" fill="#d9effb"/>
+<path d="M44 240q30-22 58-8t42 0M262 222q30 14 58 2t42-6M112 286q40 10 78 0M262 276q22-18 46-6" fill="none" stroke="#fff" stroke-width="3.5"/>
+<path d="M60 262h26M300 250h30M96 214h20" fill="none" stroke="#c3e2f6" stroke-width="3"/>
+<!-- snow mounds, skates -->
+<path d="M-12 304q6-46 52-46t56 46z" fill="#fff"/>
+<path d="M312 304q6-38 48-38t48 38z" fill="#fff"/>
+<g stroke-width="3"><path d="M52 262v-24h13v11q13 2 15 13z" fill="#fffdf8"/><path d="M48 269h36" fill="none"/>
+<path d="M24 268v-24h13v11q13 2 15 13z" fill="#f59bb0"/><path d="M20 275h36" fill="none"/><path d="M27 251h7M27 257h7" fill="none" stroke-width="2"/></g>
+<g stroke-width="3"><circle cx="356" cy="262" r="15" fill="#8fd19e"/><path d="M342 257a15 15 0 0 1 28 0q-7 6-14 0t-14 0z" fill="#fff"/></g>
+</g>
+</svg>

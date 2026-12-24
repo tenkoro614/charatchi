@@ -6,13 +6,22 @@ import {
   newClock, gameTime, dayKey, hourOf, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
 } from "./clock.mjs";
 import { AppError } from "./errors.mjs";
-import { playMemory } from "./plays.mjs";
+import { ACTIVITIES, activityCards, playViews } from "./activities.mjs";
+import { syncPlans, prunePlans, homePlans } from "./plans.mjs";
+
+export { playViews, watchViews } from "./activities.mjs";
 import { episodeOf } from "../public/shows/feed.js";
 import { whatsNew } from "../public/news.js";
+import { topicOf, mark } from "../public/study/topics.js";
+import { badgeCounts } from "./badges.mjs";
+import { syncOrders, pruneOrders, homeShop } from "./shop.mjs";
+import { wishOf } from "./wish.mjs";
+import { syncTrips, pruneTrips, mapView, awayAt, awayUntil, unreadTrips } from "./map.mjs";
+import { FIRSTS, metOf } from "./firsts.mjs";
+import { snsView } from "./sns.mjs";
 
 export const SAVE_VERSION = 2;
 /** How many games the Memories tab lists at most (the newest). */
-const PLAYS_SHOWN = 120;
 
 // ---------------------------------------------------------------- creation
 
@@ -27,10 +36,10 @@ export function cleanName(name) {
 export const tzOf = (state) => state.clock.tz;
 
 /** The steps of the first minutes with a new pet, in order (see public/intro.js). */
-export const INTRO_STEPS = Object.freeze(["pat", "feed", "play", "wait", "evolved", "save", "notify"]);
+export const INTRO_STEPS = Object.freeze(["pat", "feed", "play", "wait", "evolved", "save", "notify", "outing"]);
 
 /**
- * intro: the pet walks its new player through the first minutes. It starts a little hungry, stays up for a while if
+ * intro: the pet walks its new player through the first minutes. It starts not quite cheerful, stays up for a while if
  * it is born at night, and its first photo makes it evolve within minutes instead of overnight.
  */
 export function createSave({ name, realNow, tz, intro = false }) {
@@ -46,8 +55,7 @@ export function createSave({ name, realNow, tz, intro = false }) {
       name: cleanName(name),
       bornAt: t,
       bornKey: dayKey(t, clock.tz),
-      fullness: intro ? RULES.intro.fullness : RULES.startStats.fullness,
-      happiness: RULES.startStats.happiness,
+      happiness: intro ? RULES.intro.happiness : RULES.startStats.happiness,
       formId: 0,
       pendingFormId: null,
       gains: { hour: null, chat: 0, pat: 0 },
@@ -59,6 +67,7 @@ export function createSave({ name, realNow, tz, intro = false }) {
     chat: [],
     jobs: [],
     events: [],
+    met: {}, // nothing met yet (firsts.mjs)
   };
   if (intro) {
     state.intro = { step: INTRO_STEPS[0], done: false, first: null };
@@ -94,7 +103,7 @@ export function ensureDay(state, key) {
       key,
       age: ageOn(state.pet.bornKey, key),
       events: [],
-      care: { minutes: 0, fullness: 0, happiness: 0, hungry: 0, bored: 0, pats: 0 },
+      care: { minutes: 0, happiness: 0, bored: 0, pats: 0 },
       closed: false,
       diaryStatus: "open",
       diary: null,
@@ -109,16 +118,12 @@ export function ensureDay(state, key) {
 
 export function petStatus(pet, t, tz) {
   if (isAsleep(t, tz) && !(pet.awakeUntil > t)) return "asleep";
-  const hungry = pet.fullness < RULES.low;
-  const bored = pet.happiness < RULES.low;
-  if (hungry && bored) return "both";
-  if (hungry) return "hungry";
-  if (bored) return "bored";
-  if (pet.fullness >= RULES.high && pet.happiness >= RULES.high) return "happy";
+  if (pet.happiness < RULES.low) return "bored";
+  if (pet.happiness >= RULES.high) return "happy";
   return "ok";
 }
 
-const BASE_MOOD = { asleep: "in-bed", both: "hungry", hungry: "hungry", bored: "sad", happy: "happy", ok: "neutral" };
+const BASE_MOOD = { asleep: "in-bed", bored: "sad", happy: "happy", ok: "neutral" };
 
 export function baseMood(status) {
   return BASE_MOOD[status] ?? "neutral";
@@ -135,7 +140,6 @@ export function currentForm(state) {
 // ---------------------------------------------------------------- simulation
 
 function clampMeters(pet) {
-  pet.fullness = clamp(pet.fullness, 0, 100);
   pet.happiness = clamp(pet.happiness, 0, 100);
 }
 
@@ -147,25 +151,27 @@ function clampMeters(pet) {
 export function advance(state, target, { frozen = false } = {}) {
   const result = { closed: [], revealed: null };
   const pet = state.pet;
+  state.diaryRead ??= diaryKeys(state).at(-1) ?? ""; // a save from before the diary counted what is unread: all read
+  delete pet.fullness; // a save from when the pet had an おなか meter as well: ごきげん is the only one now
   const tz = tzOf(state);
   while (state.sim.t < target) {
     const from = state.sim.t;
-    const to = Math.min(target, from + RULES.step, nextBoundary(from, tz));
+    // While the pet is out on the map (map.mjs) its meters stand still, and the step ends where its trip does.
+    const homeAt = awayUntil(state, from);
+    const to = Math.min(target, from + RULES.step, nextBoundary(from, tz), homeAt ?? Infinity);
     const minutes = (to - from) / MINUTE;
-    if (!frozen && !isAsleep(from, tz)) {
+    if (!frozen && !isAsleep(from, tz) && homeAt == null) {
       const hours = minutes / 60;
       const day = ensureDay(state, dayKey(from, tz));
       // Care tracking uses the meters at the start of the step.
       day.care.minutes += minutes;
-      day.care.fullness += pet.fullness * minutes;
       day.care.happiness += pet.happiness * minutes;
-      if (pet.fullness < RULES.low) day.care.hungry += minutes;
       if (pet.happiness < RULES.low) day.care.bored += minutes;
-      pet.fullness -= RULES.decay.fullness * hours;
       pet.happiness -= RULES.decay.happiness * hours;
       clampMeters(pet);
     }
     state.sim.t = to;
+    if (homeAt != null) settleTrips(state, to);
     if (to === atHour(to, RULES.sleepHour, 0, tz)) {
       if (closeDay(state, dayKey(to, tz), to)) result.closed.push(dayKey(to, tz));
     } else if (to === atHour(to, RULES.wakeHour, 0, tz)) {
@@ -173,7 +179,18 @@ export function advance(state, target, { frozen = false } = {}) {
       if (revealed != null) result.revealed = revealed;
     }
   }
+  settleTrips(state, state.sim.t); // the map: a trip whose time is up ends; before the calendar, which it changes (map.mjs)
+  syncPlans(state, state.sim.t); // the calendar: what the clock has passed is settled (plans.mjs)
+  syncOrders(state, state.sim.t); // the shop: an order whose moment has come is a box at home (shop.mjs)
   return result;
+}
+
+/**
+ * The map (map.mjs): a trip whose time is up ends, and the day remembers the outing (so the diary is written that
+ * night even if nothing else happened). Also called right after the player calls the pet back.
+ */
+export function settleTrips(state, t) {
+  for (const trip of syncTrips(state, t)) ensureDay(state, trip.dayKey).events.push({ type: "trip", id: trip.id, at: trip.homeAt, to: trip.to });
 }
 
 function dayCounts(day) {
@@ -192,6 +209,9 @@ export function closeDay(state, key, t) {
   if (day.closed) return false;
   day.closed = true;
   day.closedAt = t;
+  prunePlans(state, t);
+  pruneOrders(state, t);
+  pruneTrips(state);
   const active = day.care.pats > 0 || day.events.length > 0;
   if (!active) {
     day.diaryStatus = "none";
@@ -281,18 +301,20 @@ export function addForm(state, form, t) {
 
 // ---------------------------------------------------------------- actions
 
+/** Everything the player does with the pet needs it awake, and at home: not out on the map (map.mjs). */
 export function assertAwake(state, t) {
   if (asleepAt(state, t)) throw new AppError("sleeping");
+  if (awayAt(state, t)) throw new AppError("away");
 }
 
 function rollGainWindow(pet, t) {
   const hour = Math.floor(t / HOUR);
-  if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0, watch: 0 };
+  if (pet.gains.hour !== hour) pet.gains = { hour, chat: 0, pat: 0, watch: 0, study: 0 };
 }
 
+/** A photo is never refused for the pet's sake: photos are what it grows from. */
 export function assertCanFeed(state, t) {
   assertAwake(state, t);
-  if (state.pet.fullness >= RULES.fullAt) throw new AppError("full");
 }
 
 export function clampNutrition(n) {
@@ -306,8 +328,8 @@ export function applyFeed(state, t, { memoryId, caption, taste }) {
   assertCanFeed(state, t);
   const pet = state.pet;
   const nutrition = clampNutrition(taste.nutrition);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
-  pet.fullness += nutrition;
+  const before = { happiness: pet.happiness };
+  pet.happiness += nutrition;
   clampMeters(pet);
   const key = liveDayKey(state, t);
   const memory = {
@@ -328,10 +350,7 @@ export function applyFeed(state, t, { memoryId, caption, taste }) {
 }
 
 function deltaOf(before, pet) {
-  return {
-    fullness: Math.round(pet.fullness) - Math.round(before.fullness),
-    happiness: Math.round(pet.happiness) - Math.round(before.happiness),
-  };
+  return { happiness: Math.round(pet.happiness) - Math.round(before.happiness) };
 }
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -403,6 +422,34 @@ export function validatePlay(game, result) {
     }
     return { gain: clamp(12 + 2 * Math.min(runs, 5) + (won ? prize : runs === petRuns ? 2 : 0), 12, 35), summary: { level, captain, rival, runs, petRuns, hits, homers, won } };
   }
+  if (game === "mochibottle") {
+    // A falling-puzzle battle, the player's bottle against the pet's: `won` if the pet's filled first. The player
+    // popped `popped` mochi in groups of four or more, each worth ten points times the chain it popped in
+    // (`chain` is the longest); an emptied bottle is a bonus of 100.
+    const { level, won, score, popped, chain } = result;
+    const prize = { easy: 3, normal: 7, hard: 12 }[level];
+    if (
+      prize === undefined || typeof won !== "boolean" ||
+      !isInt(score, 0, 99_990) || !isInt(popped, 0, 9999) || !isInt(chain, 0, 18) || score % 10 !== 0 ||
+      (popped === 0) !== (chain === 0) || (popped > 0 && popped < 4) ||
+      score < 10 * popped || score > 10 * popped * chain + 100 * Math.floor(popped / 4)
+    ) {
+      throw new AppError("invalid");
+    }
+    return { gain: clamp(12 + Math.min(8, Math.floor(popped / 4)) + 2 * Math.max(0, chain - 1) + (won ? prize : 0), 12, 35), summary: { level, won, score, popped, chain } };
+  }
+  if (game === "mochirail") {
+    // A puzzle the player solved while the pet watched: the pieces of a toy train set, turned until the rails
+    // joined the tunnel to the station (public/games/rail.js). `pieces` is how many rails the toy train then ran
+    // over (the grid is 4 x 4, 5 x 5 or 5 x 6 squares, two of them the tunnel and the station), `turns` how many
+    // quarter turns it took and `time` how many seconds. It cannot be lost; a longer course on a harder level is
+    // worth more.
+    const { level, pieces, turns, time } = result;
+    const prize = { easy: 3, hard: 7, super: 12 }[level];
+    const most = { easy: 14, hard: 23, super: 28 }[level];
+    if (prize === undefined || !isInt(pieces, 2, most) || !isInt(turns, 1, 999) || !isInt(time, 1, 3599)) throw new AppError("invalid");
+    return { gain: clamp(12 + prize + Math.floor(pieces / 4), 12, 35), summary: { level, pieces, turns, time } };
+  }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");
   return { gain: clamp(12 + Math.floor(score / 2), 12, 35), summary: { score, caught } };
@@ -412,7 +459,7 @@ export function applyPlay(state, t, game, result) {
   assertAwake(state, t);
   const { gain, summary } = validatePlay(game, result);
   const pet = state.pet;
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   pet.happiness += gain;
   clampMeters(pet);
   // The play is kept with its day: the diary reads it that night, and it stays as a memory (plays.mjs).
@@ -427,7 +474,7 @@ export function applyChat(state, t, { text, reply, mood }) {
   assertAwake(state, t);
   const pet = state.pet;
   rollGainWindow(pet, t);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   const gain = Math.min(RULES.chat.gain, RULES.chat.capPerHour - pet.gains.chat);
   if (gain > 0) {
     pet.gains.chat += gain;
@@ -453,7 +500,7 @@ export function applyPat(state, t, realNow) {
   if (realNow - pet.lastPatReal < RULES.pat.cooldownMs) throw new AppError("cooldown");
   pet.lastPatReal = realNow;
   rollGainWindow(pet, t);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   const gain = Math.min(RULES.pat.gain, RULES.pat.capPerHour - pet.gains.pat);
   if (gain > 0) {
     pet.gains.pat += gain;
@@ -469,12 +516,18 @@ export function applyPat(state, t, realNow) {
  * hour. The first time it sees an episode that becomes a memory, kept in state.watched and as an event of the day
  * (for the diary); seeing it again only counts up, so one episode is never two memories.
  */
+/** A video started playing: for the number on the どうが icon it is seen from now on (badges.mjs). */
+export function openWatch(state, show) {
+  if (!episodeOf(show)) throw new AppError("invalid");
+  (state.opened ??= {})[show] = true;
+}
+
 export function applyWatch(state, t, show) {
   assertAwake(state, t);
   if (!episodeOf(show)) throw new AppError("invalid");
   const pet = state.pet;
   rollGainWindow(pet, t);
-  const before = { fullness: pet.fullness, happiness: pet.happiness };
+  const before = { happiness: pet.happiness };
   const gain = Math.max(0, Math.min(RULES.watch.gain, RULES.watch.capPerHour - (pet.gains.watch ?? 0)));
   if (gain > 0) {
     pet.gains.watch = (pet.gains.watch ?? 0) + gain;
@@ -491,23 +544,50 @@ export function applyWatch(state, t, show) {
   return { delta: deltaOf(before, pet), first, enough: gain < RULES.watch.gain, seen };
 }
 
-/** The episodes the pet has watched, as memories, newest first: { id, show, at, dayKey, count, title, note, written, mood }. */
-export function watchViews(state) {
-  return Object.values(state.watched ?? {})
-    .reverse() // two seen at the same minute: the later one first
-    .map((seen) => {
-      const episode = episodeOf(seen.show);
-      if (!episode) return null;
-      const written = Boolean(seen.note?.ja && seen.note?.en);
-      return {
-        id: `w-${seen.show}`, show: seen.show, at: seen.at, dayKey: seen.dayKey, count: seen.count, title: episode.title,
-        note: written ? seen.note : episode.notes[Math.floor(seen.at / 60_000) % episode.notes.length],
-        written,
-        mood: written ? seen.mood ?? null : null,
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.at - a.at);
+/**
+ * The pet studied a topic (public/study/topics.js) with the player: it watched the lesson to the end
+ * (`{ lesson: true }`) or sat the exam (`{ answers }`, one choice per question). Either cheers it up, an exam
+ * passed the most, up to a cap per hour. What it knows is kept per topic in state.study, and the day keeps one
+ * event per topic for the diary, however often the exam is tried.
+ */
+export function applyStudy(state, t, id, { lesson = false, answers = null } = {}) {
+  assertAwake(state, t);
+  const topic = topicOf(id);
+  if (!topic) throw new AppError("invalid");
+  const exam = !lesson;
+  if (exam && !(Array.isArray(answers) && answers.length === topic.exam.length && answers.every((a, i) => isInt(a, 0, topic.exam[i].choices.length - 1)))) {
+    throw new AppError("invalid");
+  }
+  const result = exam ? mark(topic, answers) : null;
+  const pet = state.pet;
+  rollGainWindow(pet, t);
+  const before = { happiness: pet.happiness };
+  const wanted = exam ? (result.passed ? RULES.study.pass : RULES.study.tried) : RULES.study.lesson;
+  const gain = Math.max(0, Math.min(wanted, RULES.study.capPerHour - (pet.gains.study ?? 0)));
+  if (gain > 0) {
+    pet.gains.study = (pet.gains.study ?? 0) + gain;
+    pet.happiness += gain;
+    clampMeters(pet);
+  }
+  const key = liveDayKey(state, t);
+  state.study ??= {};
+  const progress = (state.study[id] ??= { topic: id, at: t, dayKey: key, lessons: 0, tries: 0, best: null, passed: false, last: t });
+  progress.last = t;
+  const day = ensureDay(state, key);
+  let event = day.events.find((e) => e.type === "study" && e.topic === id);
+  if (!event) day.events.push((event = { type: "study", id: nextId(state, "s"), at: t, topic: id, lesson: false, tries: 0, score: null, total: topic.exam.length, passed: false }));
+  if (exam) {
+    progress.tries += 1;
+    progress.best = Math.max(progress.best ?? 0, result.score);
+    progress.passed ||= result.passed;
+    event.tries += 1;
+    event.score = Math.max(event.score ?? 0, result.score);
+    event.passed ||= result.passed;
+  } else {
+    progress.lessons += 1;
+    event.lesson = true;
+  }
+  return { delta: deltaOf(before, pet), result, progress, enough: gain < wanted };
 }
 
 // ---------------------------------------------------------------- care summary
@@ -516,9 +596,7 @@ export function careSummary(day) {
   const c = day.care;
   const minutes = c.minutes || 0;
   return {
-    averageFullness: minutes ? Math.round(c.fullness / minutes) : null,
     averageHappiness: minutes ? Math.round(c.happiness / minutes) : null,
-    hungryHours: Math.round((c.hungry / 60) * 10) / 10,
     boredHours: Math.round((c.bored / 60) * 10) / 10,
     pats: c.pats,
   };
@@ -580,13 +658,6 @@ export function memoryView(state, memory) {
   };
 }
 
-/** The games of a day as memories, in the order they were played. */
-export function playViews(day) {
-  return day.events
-    .map((e, i) => (e.type === "play" ? { id: e.id ?? `p${e.at}-${i}`, at: e.at, dayKey: day.key, ...playMemory(e) } : null))
-    .filter(Boolean);
-}
-
 /** `plays`: with the day's games as memories (the journal wants them; the state sent on every poll does not). */
 export function dayView(state, day, { plays = false } = {}) {
   const ids = new Set(day.events.filter((e) => e.type === "feed").map((e) => e.memoryId));
@@ -605,6 +676,8 @@ export function dayView(state, day, { plays = false } = {}) {
       : null,
     care: careSummary(day),
     counts: dayCounts(day),
+    // What the pet changed on its own calendar that night (plans.mjs): [{ op: "add" | "change" | "cancel", title }].
+    planChanges: (day.planChanges ?? []).map((c) => ({ op: c.op, title: c.title })),
     memories: state.memories.filter((m) => ids.has(m.id)).map((m) => memoryView(state, m)),
     ...(plays ? { plays: playViews(day) } : {}),
   };
@@ -623,13 +696,17 @@ export function publicState(state, realNow, providers) {
   const now = Math.max(t, state.sim.t);
   const pet = state.pet;
   const tz = tzOf(state);
-  const status = petStatus(pet, now, tz);
+  const away = awayAt(state, now); // out on the map (map.mjs): never while asleep, a trip is home by 21:00
+  const status = away ? "away" : petStatus(pet, now, tz);
   const age = petAge(state, now);
   const today = ensureDay(state, liveDayKey(state, now));
   const upLate = pet.awakeUntil > now && isAsleep(now, tz);
   const evolutionWaiting =
     pet.pendingFormId != null ||
     Object.values(state.days).some((d) => d.evolution && ["queued", "drawing"].includes(d.evolution.status));
+  const plans = homePlans(state, now);
+  const shop = homeShop(state, now);
+  const wish = status === "bored" && !away ? wishOf(state, now) : null;
   return {
     realNow,
     gameNow: now,
@@ -643,18 +720,18 @@ export function publicState(state, realNow, providers) {
     },
     providers,
     // The games and episodes that came out in the last few days and the player has not tried yet (public/news.js).
-    whatsNew: whatsNew({ played: playedGames(state), watched: state.watched ?? {} }, realNow),
+    whatsNew: whatsNew({ played: playedGames(state), watched: state.watched ?? {}, studied: state.study ?? {} }, realNow),
     pet: {
       id: state.createdAt,
       name: pet.name,
       age,
       stage: stageForAge(age),
-      fullness: Math.round(pet.fullness),
       happiness: Math.round(pet.happiness),
       asleep: status === "asleep",
+      away,
       status,
       mood: baseMood(status),
-      full: pet.fullness >= RULES.fullAt,
+      wish, // what it asks for while its ごきげん is low (wish.mjs), else null
       // Pats lift the mood only so far in one hour; after that the page has the pet say it has had plenty.
       pattedEnough: pet.gains?.hour === Math.floor(now / HOUR) && pet.gains.pat >= RULES.pat.capPerHour,
       watchedEnough: pet.gains?.hour === Math.floor(now / HOUR) && (pet.gains.watch ?? 0) >= RULES.watch.capPerHour,
@@ -662,6 +739,8 @@ export function publicState(state, realNow, providers) {
       upLate,
     },
     intro: state.intro ? { step: state.intro.step, done: state.intro.done, first: state.intro.first ?? null } : null,
+    // What this player has not met yet: an app never opened wears a NEW mark, and the pet speaks of it (firsts.mjs).
+    firsts: FIRSTS.filter((what) => !metOf(state)[what]),
     form: formView(state, currentForm(state)),
     today: dayView(state, today),
     jobs: state.jobs
@@ -669,10 +748,21 @@ export function publicState(state, realNow, providers) {
       .map((j) => ({ id: j.id, kind: j.kind ?? "night", dayKey: j.dayKey, status: j.status, step: j.step, error: j.error ?? null })),
     events: state.events.slice(-20),
     chat: state.chat.slice(-40),
+    // カレンダー: today's plans and the next one coming up (plans.mjs); the calendar sheet asks /api/plans for the rest.
+    plans: { ...plans, push: state.push?.plans !== false },
+    // おかいもの: the wallet, the boxes waiting, what is on the way, what is worn, out, and beside the bed (shop.mjs).
+    shop,
+    // マップ: the trip the pet is on, the one it just came home from, where it has been (map.mjs).
+    map: mapView(state, now),
+    // もちグラム: the day it was last opened and the posts the player gave a heart (sns.mjs).
+    sns: snsView(state),
+    // The number each app's icon wears (badges.mjs).
+    // The games this player has never played: their cards wear a red dot (public/app.js renderGameCards).
+    unplayed: GAMES.filter((game) => !playedGames(state)[game]),
+    badges: badgeCounts(state, { played: playedGames(state), diaryKeys: diaryKeys(state), plansToday: plans.today, boxes: shop.boxes, trips: unreadTrips(state), now: realNow, wish }, { asleep: status === "asleep" || away }),
     rules: {
       low: RULES.low,
       high: RULES.high,
-      fullAt: RULES.fullAt,
       decay: { ...RULES.decay },
       sleepHour: RULES.sleepHour,
       wakeHour: RULES.wakeHour,
@@ -692,6 +782,19 @@ function diaryHeldBack(state, day) {
   return evo.status === "done" && evo.formId != null && evo.formId === state.pet.pendingFormId;
 }
 
+/** The days whose diary the player can read, oldest first. */
+function diaryKeys(state) {
+  return Object.values(state.days)
+    .filter((d) => d.closed && d.diaryStatus !== "none" && d.diary && !diaryHeldBack(state, d))
+    .map((d) => d.key)
+    .sort();
+}
+
+/** The player opened the diary: everything that is out has been read. */
+export function readDiary(state) {
+  state.diaryRead = diaryKeys(state).at(-1) ?? state.diaryRead ?? "";
+}
+
 export function journalView(state) {
   const days = Object.values(state.days)
     .filter((d) => d.closed && d.diaryStatus !== "none" && !diaryHeldBack(state, d))
@@ -702,13 +805,12 @@ export function journalView(state) {
     .sort((a, b) => b.id - a.id)
     .map((f) => formView(state, f));
   const memories = [...state.memories].sort((a, b) => b.at - a.at).map((m) => memoryView(state, m));
-  // Every game played, newest first: today's and those of a day whose diary isn't out yet too.
-  const plays = Object.values(state.days)
-    .sort((a, b) => (a.key < b.key ? 1 : -1))
-    .flatMap((d) => playViews(d).reverse())
-    .slice(0, PLAYS_SHOWN);
   const today = state.days[liveDayKey(state, state.sim.t)];
-  return { days, forms, memories, plays, watches: watchViews(state), todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId };
+  // `activities`: the games, videos and study it remembers, as cards (activities.mjs); `activityKinds` names the kinds.
+  return {
+    days, forms, memories, activities: activityCards(state), activityKinds: ACTIVITIES.filter((a) => a.memories !== false).map((a) => a.id),
+    todayPlays: today ? playViews(today) : [], currentFormId: state.pet.formId,
+  };
 }
 
 // ---------------------------------------------------------------- migration
@@ -742,7 +844,7 @@ export function migrate(save, realNow) {
       key,
       age: 1,
       events: [],
-      care: { minutes: 0, fullness: 0, happiness: 0, hungry: 0, bored: 0, pats: 0 },
+      care: { minutes: 0, happiness: 0, bored: 0, pats: 0 },
       closed: true,
       closedAt: day.closedAt ?? now,
       diaryStatus: "done",

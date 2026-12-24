@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><path id="a" d="M0 0h30v14a15 7 0 0 1-30 0z"/><g id="t"><rect x="-6" y="-8" width="12" height="26" fill="#c08a64"/><path d="M-40 0L0-58 40 0z" fill="#7fbf9f"/><path d="M-32-38L0-92 32-38z" fill="#7fbf9f"/><path d="M-24-76L0-122 24-76z" fill="#7fbf9f"/><g fill="#fff" stroke-width="3"><path d="M-13-97L0-122 13-97q-6.5 6-13 0t-13 0z"/><path d="M-16-65L0-92 16-65q-8 6-16 0t-16 0z"/><path d="M-19-30L0-58 19-30q-9.5 6-19 0t-19 0z"/></g></g></defs>
+<rect width="400" height="300" fill="#d9edfb"/>
+<path d="M0 148q70-40 150-8 70-34 130-4 60-24 120 2v60H0z" fill="#ecf5fd"/>
+<path d="M0 184q200-10 400 0v116H0z" fill="#f9fcff"/>
+<ellipse cx="200" cy="238" rx="120" ry="28" fill="#eef5fc"/>
+<path d="M18 252q12-6 24 0t24 0M306 272q12-6 24 0t24 0M92 286q12-6 24 0t24 0" fill="none" stroke="#dfeaf6" stroke-width="3" stroke-linecap="round"/>
+<g fill="#fff"><circle cx="24" cy="30" r="3"/><circle cx="92" cy="58" r="2.5"/><circle cx="118" cy="22" r="2.5"/><circle cx="286" cy="26" r="3"/><circle cx="334" cy="64" r="2.5"/><circle cx="262" cy="70" r="2.5"/><circle cx="150" cy="62" r="2"/><circle cx="380" cy="24" r="2.5"/></g>
+<path d="M64 18v12M58.8 21l10.4 6M58.8 27l10.4-6M312 34v12M306.8 37l10.4 6M306.8 43l10.4-6M134 39v10M129.7 41.5l8.7 5M129.7 46.5l8.7-5M368 91v10M363.6 93.5l8.7 5M363.6 98.5l8.7-5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<use href="#t" x="44" y="186"/><use href="#t" x="358" y="190"/>
+<use href="#t" transform="translate(96 180) scale(.6)"/>
+<!-- the big cone sign -->
+<path d="M178 46h44l-22 46z" fill="#e9b98b"/>
+<path d="M186 52l22 18M196 48l18 14M214 52l-22 18M204 48l-18 14" fill="none" stroke="#c98f62" stroke-width="2.5"/>
+<circle cx="200" cy="32" r="22" fill="#f59bb0"/>
+<path d="M188 24q4-8 12-9" fill="none" stroke="#fff" stroke-width="4"/>
+<!-- the stand -->
+<rect x="118" y="98" width="164" height="88" fill="#fffdf8"/>
+<rect x="134" y="118" width="132" height="36" rx="6" fill="#fff3d6"/>
+<g stroke-width="2.5"><path d="M156 134h16l-8 17z" fill="#e9b98b"/><circle cx="164" cy="129" r="9" fill="#f59bb0"/><path d="M192 134h16l-8 17z" fill="#e9b98b"/><circle cx="200" cy="129" r="9" fill="#a9dfc4"/><path d="M228 134h16l-8 17z" fill="#e9b98b"/><circle cx="236" cy="129" r="9" fill="#ffe08a"/></g>
+<rect x="126" y="150" width="148" height="10" rx="4" fill="#e9b98b"/>
+<path d="M122 173h156" fill="none" stroke="#8fc4f0" stroke-width="8" stroke-linecap="butt"/>
+<use href="#a" x="110" y="98" fill="#8fc4f0"/><use href="#a" x="140" y="98" fill="#fffdf8"/><use href="#a" x="170" y="98" fill="#8fc4f0"/><use href="#a" x="200" y="98" fill="#fffdf8"/><use href="#a" x="230" y="98" fill="#8fc4f0"/><use href="#a" x="260" y="98" fill="#fffdf8"/>
+<path d="M104 98q0-22 24-22h144q24 0 24 22-8 10-16 0t-16 0-16 0-16 0-16 0-16 0-16 0-16 0-16 0-16 0-16 0-16 0z" fill="#fff"/>
+<!-- snowdrifts and snowy bushes -->
+<path d="M82 192q4-24 27-24t27 24z" fill="#fff"/><path d="M264 192q4-24 27-24t27 24z" fill="#fff"/>
+<g stroke-width="3"><circle cx="52" cy="234" r="17" fill="#8fd19e"/><path d="M36 229a17 17 0 0 1 32 0q-8 6-16 0t-16 0z" fill="#fff"/>
+<circle cx="346" cy="240" r="15" fill="#8fd19e"/><path d="M332 235a15 15 0 0 1 28 0q-7 6-14 0t-14 0z" fill="#fff"/></g>
+</g>
+</svg>

@@ -13,7 +13,8 @@ import { icon } from "./icons.js";
 import { el, reducedMotion } from "./fx.js";
 import { W, H, createPen } from "./shows/stage.js";
 import { FEED, episodeOf, playlist, compact } from "./shows/feed.js";
-import { isRecent } from "./news.js";
+import { castLink } from "./everyone.js";
+import { isRecent, newFirst } from "./news.js";
 
 const $ = (id) => document.getElementById(id);
 const NEXT_AFTER = 3200; // how long the "up next" card stays before the next episode starts by itself
@@ -119,6 +120,7 @@ function pause() {
 
 async function play() {
   if (!show || playing) return;
+  started();
   clearTimeout(nextTimer);
   if (ended || at >= length() - 0.05) {
     at = 0;
@@ -253,6 +255,15 @@ function react(r) {
   bubble(r[lang()] ?? r.ja);
 }
 
+const opened = new Set(); // the episodes this page has already told the server it started
+/** The episode starts playing: from now on the number on the どうが icon does not count it. */
+function started() {
+  const id = episode().id;
+  if (seen[id] || opened.has(id)) return;
+  opened.add(id);
+  api("/api/watch/start", { show: id }).then((result) => host.onStarted?.(result)).catch(() => opened.delete(id));
+}
+
 /** Half of the episode has played: tell the server, which lifts the pet's mood and keeps the memory. */
 async function watched() {
   credited = true;
@@ -343,7 +354,10 @@ function commentRow(c, showId) {
   if (c.creator) head.append(el("span", "badge-tag", t("watch.creator")));
   if (c.mine) head.append(el("span", "badge-tag", t("watch.mine")));
   body.append(head, el("p", "", local(c.text)));
-  row.append(face, body);
+  // The video waits while the page of one of the cast is open, and goes on if it was playing.
+  let was = false;
+  const look = { opened: () => ((was = playing), pause()), closed: () => was && open && play() };
+  row.append(c.cast ? castLink(c.cast, face, look) : face, body);
   if (c.world) {
     const likes = el("span", "watch-comment-likes");
     likes.append(icon("heart"), el("small", "", compact(c.likes)));
@@ -445,7 +459,10 @@ export function openWatch(id = null, { autoplay = true } = {}) {
   view.setMood("curious");
   $("watch-bubble").hidden = true;
   closeSheet();
-  order = playlist(seen, { first: id });
+  // New episodes not watched yet come first, newest on top (an episode asked for by a link still comes before them).
+  const fresh = (e) => !seen[e] && e !== id && isRecent(episodeOf(e).released, Date.now());
+  const shuffled = playlist(seen, { first: id });
+  order = id && shuffled[0] === id ? [id, ...newFirst(shuffled.slice(1), fresh, (e) => episodeOf(e).released)] : newFirst(shuffled, fresh, (e) => episodeOf(e).released);
   load(0, { autoplay });
   refresh();
   cancelAnimationFrame(frameId);

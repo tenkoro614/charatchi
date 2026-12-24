@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#dff3cf"/>
+<path d="M30 60v130M80 70v116M330 64v124M372 60v130" fill="none" stroke="#c0dcae" stroke-width="14"/>
+<path d="M0 0h400v70q-30 20-60 0-30 22-60 2-30 18-60-2-30 20-60 0-30 22-60 2-30 18-60-2-10 6-40 0z" fill="#b3dfb8"/>
+<path d="M0 184q200-12 400 0v116H0z" fill="#c2e9ac"/>
+<ellipse cx="200" cy="236" rx="112" ry="36" fill="#d9f2bd"/>
+<path d="M60 250l4-8 4 8M330 280l4-8 4 8M110 284l4-8 4 8M300 216l4-8 4 8" fill="none" stroke="#8fd19e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- trunk and roots -->
+<path d="M112 196q40-6 54-46 6-26 2-56h64q-4 30 2 56 14 40 54 46-22 2-40-6-10 6-24 0-12 5-24 0-10 6-24 0-30 10-64 6z" fill="#c98f62"/>
+<path d="M186 112q-4 30 2 58M214 118q4 26-2 50M150 184q16-8 22-24M250 184q-16-8-22-24" fill="none" stroke="#a8714a" stroke-width="3"/>
+<path d="M192 150a8 10 0 0 1 16 0 8 10 0 0 1-16 0z" fill="#8d5f44" stroke-width="3"/>
+<!-- crown -->
+<path d="M100 110a36 36 0 0 1-26-56 44 44 0 0 1 56-58 50 50 0 0 1 90-6 50 50 0 0 1 84 40 40 40 0 0 1 4 76 30 30 0 0 1-50 8 34 34 0 0 1-58-2 34 34 0 0 1-56 2 30 30 0 0 1-44-4z" fill="#8fd19e"/>
+<path d="M96 60q8-24 32-32M170 22q18-14 40-8M262 38q18 4 26 20" fill="none" stroke="#c4eeb4" stroke-width="5"/>
+<path d="M130 84q14 12 32 6M220 78q16 12 36 4M176 56q10 8 24 4" fill="none" stroke="#6fbf86" stroke-width="4"/>
+<!-- bushes -->
+<path d="M-10 214a20 20 0 0 1 14-34 22 22 0 0 1 40 2 18 18 0 0 1 14 32z" fill="#8fd19e"/>
+<path d="M410 214a20 20 0 0 0-14-34 22 22 0 0 0-40 2 18 18 0 0 0-14 32z" fill="#8fd19e"/>
+<!-- mushrooms and flowers -->
+<g stroke-width="3">
+<path d="M330 248v-12h8v12z" fill="#fff7ec"/><path d="M322 238a12 11 0 0 1 24 0z" fill="#f59bb0"/>
+<path d="M88 232v-10h7v10z" fill="#fff7ec"/><path d="M81 223a10.5 9 0 0 1 21 0z" fill="#ffe08a"/>
+</g>
+<path d="M56 268v-12M364 262v-12" fill="none" stroke="#6bb47a" stroke-width="3"/>
+<g stroke-width="2.5" fill="#fffdf8"><circle cx="56" cy="254" r="5"/><circle cx="364" cy="248" r="5"/></g>
+</g>
+</svg>

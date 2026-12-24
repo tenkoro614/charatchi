@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><path id="f" d="M0 0q8-14 20-6-4 14-20 6zM0 0l14-5"/></defs>
+<rect width="400" height="300" fill="#fdecc8"/>
+<path d="M36 190V20M110 190V30M300 190V24M368 190V34" fill="none" stroke="#ecd2a6" stroke-width="16"/>
+<path d="M0 0h400v54q-26 18-52 0-26 20-52 2-24 16-48-2-26 18-52 0-26 20-52 2-24 16-48-2-26 18-52 0-18 12-44 0z" fill="#f8c98a"/>
+<path d="M0 0h400v30q-30 16-60 0-36 16-70 0-30 14-62 0-34 16-70 0-34 14-68 0-30 12-70 0z" fill="#f6b26b" opacity=".6"/>
+<path d="M0 184q200-10 400 0v116H0z" fill="#e9dca4"/>
+<ellipse cx="200" cy="234" rx="100" ry="30" fill="#f1e6b6"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- chimney and smoke -->
+<g fill="#fffdf8" stroke="none"><circle cx="296" cy="56" r="7"/><circle cx="306" cy="42" r="5"/></g>
+<path d="M284 100V74h18v26z" fill="#cbc6d9"/><rect x="280" y="68" width="26" height="9" rx="3" fill="#aaa4c0"/>
+<!-- the log -->
+<path d="M72 96h246a46 46 0 0 1 0 92H72z" fill="#c98f62"/>
+<path d="M120 116h60M210 108h70M300 150h40M110 170h36M250 176h60" fill="none" stroke="#a8714a" stroke-width="3"/>
+<path d="M104 98q20-18 44-6 22-14 44 0 20-10 36 6-14 12-32 4-20 12-42 2-24 10-50-6z" fill="#8fd19e"/>
+<ellipse cx="72" cy="142" rx="23" ry="46" fill="#f3d9a8"/>
+<ellipse cx="72" cy="142" rx="13" ry="28" fill="none" stroke="#d9a273" stroke-width="3"/>
+<ellipse cx="72" cy="142" rx="4" ry="9" fill="none" stroke="#d9a273" stroke-width="3"/>
+<!-- round door -->
+<circle cx="200" cy="148" r="30" fill="#e9b98b"/>
+<circle cx="200" cy="148" r="23" fill="#8fd19e" stroke-width="3"/>
+<path d="M190 128v40M210 128v40" fill="none" stroke="#6bb47a" stroke-width="2.5"/>
+<circle cx="214" cy="150" r="3.5" fill="#ffe08a" stroke-width="2.5"/>
+<!-- window -->
+<circle cx="286" cy="138" r="14" fill="#ffe08a"/><path d="M286 124v28M272 138h28" fill="none" stroke-width="3"/>
+<!-- red mushroom -->
+<g stroke-width="3"><path d="M243 188v-14h10v14z" fill="#fff7ec"/><path d="M234 176a14 13 0 0 1 28 0z" fill="#f0586a"/></g>
+<g fill="#fffdf8" stroke="none"><circle cx="243" cy="170" r="2.2"/><circle cx="252" cy="169" r="2"/><circle cx="248" cy="165" r="1.5"/></g>
+<!-- leaf piles -->
+<path d="M10 240a16 16 0 0 1 16-24 22 22 0 0 1 40-8 20 20 0 0 1 36 10 14 14 0 0 1 10 22z" fill="#f6b26b"/>
+<path d="M390 244a16 16 0 0 0-16-24 22 22 0 0 0-40-8 20 20 0 0 0-36 10 14 14 0 0 0-10 22z" fill="#f8c66a"/>
+<g stroke-width="2.5">
+<use href="#f" x="26" y="232" fill="#f0586a"/><use href="#f" x="62" y="224" fill="#ffe08a"/><use href="#f" transform="translate(96 236) rotate(-40)" fill="#f28b5c"/>
+<use href="#f" x="310" y="236" fill="#f0586a"/><use href="#f" transform="translate(350 228) rotate(-50)" fill="#f6b26b"/><use href="#f" x="356" y="240" fill="#ffe08a"/>
+<use href="#f" transform="translate(130 266) rotate(20)" fill="#f6b26b"/><use href="#f" transform="translate(280 274) rotate(-20)" fill="#f0586a"/><use href="#f" transform="translate(40 276) rotate(-30)" fill="#ffe08a"/>
+<use href="#f" transform="translate(150 60) rotate(30)" fill="#f6b26b"/><use href="#f" transform="translate(236 78) rotate(-60)" fill="#f0586a"/><use href="#f" transform="translate(340 96) rotate(10)" fill="#ffe08a"/>
+</g>
+</g>
+</svg>

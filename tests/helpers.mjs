@@ -41,8 +41,8 @@ export async function tinyJpegDataUrl({ exif = false } = {}) {
   return { buffer: buf, dataUrl: `data:image/jpeg;base64,${buf.toString("base64")}` };
 }
 
-/** Fake Claude client: answers by schema (feed / chat / a game's note / diary). */
-export function fakeLlm({ fail = null } = {}) {
+/** Fake Claude client: answers by schema (feed / chat / a game's note / diary). `plans`: the diary's calendar answer, or a function of the call that gives it. */
+export function fakeLlm({ fail = null, plans = [] } = {}) {
   const calls = [];
   return {
     configured: true,
@@ -63,6 +63,7 @@ export function fakeLlm({ fail = null } = {}) {
         };
       }
       if (keys.includes("reply")) return { reply: "わーい！", mood: "happy" };
+      if (keys.includes("line")) return { line: { ja: "わあ、たのしみだね！ あとで おしえてね。", en: "Ooh, how fun! Tell me about it later." }, mood: "excited" };
       if (keys.includes("comment")) return { comment: text.includes("LEAK") ? { ja: "ここに きてね https://example.com", en: "Visit https://example.com" } : { ja: "ぺったんこで わらった。", en: "Flat mochi got me." } };
       if (keys.includes("note")) return { note: { ja: "まけて くやしい〜！ でも たのしかった。", en: "Losing stung! But it was fun." }, mood: "proud" };
       const plan = {
@@ -90,6 +91,7 @@ export function fakeLlm({ fail = null } = {}) {
         title: { ja: "たのしい日", en: "A fun day" },
         body: { ja: "ケーキを たべたよ。", en: "I ate cake." },
         mood: "happy",
+        plans: typeof plans === "function" ? plans({ system, text }) : plans,
         evolution: {
           ...plan,
           room: {

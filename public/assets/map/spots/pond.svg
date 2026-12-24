@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><g id="p"><ellipse rx="17" ry="8"/><path d="M0 0l12-6" fill="none"/></g></defs>
+<rect width="400" height="300" fill="#cdeefb"/>
+<path d="M0 104V74q30-20 60-4 30-22 64-2 36-18 70 2 30-20 64-2 34-20 70 0 36-16 72 4v32z" fill="#a9dfc4"/>
+<path d="M0 98h400v202H0z" fill="#c2e9ac"/>
+<path d="M0 196q200-12 400 0v104H0z" fill="#b5e3a0"/>
+<path d="M130 232l4-8 4 8M262 284l4-8 4 8M100 280l4-8 4 8M290 226l4-8 4 8" fill="none" stroke="#8fd19e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M70 50a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z" fill="#fffdf8" stroke-width="3"/>
+<path d="M286 40a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z" fill="#fffdf8" stroke-width="3"/>
+<!-- pond -->
+<path d="M40 150c0-30 70-42 160-42s164 10 164 40-60 38-160 38S40 180 40 150z" fill="#9fd8f2"/>
+<path d="M76 160q10-4 20 0M222 172q12-4 24 0M316 136q10-4 20 0M140 124q10-4 20 0" fill="none" stroke="#d6f0fb" stroke-width="3"/>
+<g stroke-width="3" fill="#7cc88f"><use href="#p" x="112" y="146"/><use href="#p" x="164" y="170"/><use href="#p" x="252" y="138"/><use href="#p" x="308" y="162"/><use href="#p" x="198" y="128"/></g>
+<!-- lily flower -->
+<g stroke-width="2.5" fill="#f9b7c6"><path d="M252 136q-15-4-13-17 11 2 13 17zM252 136q15-4 13-17-11 2-13 17z"/><path d="M252 136q-9-11 0-22 9 11 0 22z" fill="#fde1e8"/></g>
+<!-- tiny frog -->
+<g stroke-width="2.5"><ellipse cx="112" cy="139" rx="10" ry="7" fill="#b6e37a"/><circle cx="107" cy="132" r="3.5" fill="#fffdf8"/><circle cx="117" cy="132" r="3.5" fill="#fffdf8"/><path d="M109 141q3 2 6 0" fill="none" stroke-width="1.5"/></g>
+<g fill="#5a3a2c" stroke="none"><circle cx="107" cy="132" r="1.3"/><circle cx="117" cy="132" r="1.3"/></g>
+<!-- reeds -->
+<path d="M26 262V132M44 268V156M12 258V170M374 262V128M356 268V152M390 258V166" fill="none" stroke="#6bb47a" stroke-width="4"/>
+<g stroke-width="3" fill="#8fd19e"><path d="M38 268q-22-34-30-66 34 22 30 66z"/><path d="M362 268q22-34 30-66-34 22-30 66z"/></g>
+<g stroke-width="3" fill="#a8714a"><rect x="22" y="118" width="8" height="26" rx="4"/><rect x="40" y="142" width="8" height="24" rx="4"/><rect x="370" y="114" width="8" height="26" rx="4"/><rect x="352" y="138" width="8" height="24" rx="4"/></g>
+<!-- stones -->
+<g stroke-width="3" fill="#d2cedd"><path d="M58 200q-2-16 13-16t15 16z"/><path d="M320 204q-2-14 12-14t14 14z"/></g>
+</g>
+</svg>

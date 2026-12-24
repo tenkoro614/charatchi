@@ -11,11 +11,22 @@ import { startNekojarashi } from "./games/nekojarashi.js";
 import { startMochifight } from "./games/mochifight.js";
 import { startMochirace } from "./games/mochirace.js";
 import { startMochibaseball } from "./games/mochibaseball.js";
+import { startMochibottle } from "./games/mochibottle.js";
+import { startMochirail } from "./games/mochirail.js";
 import { initWatch, openWatch } from "./watch.js";
+import { initStudy, openStudy, closeStudy } from "./study.js";
+import { initSns, openSns } from "./sns.js";
+import { initEveryone, openEveryone } from "./everyone.js";
+import { initPlans, openPlans, closePlans, wordPlanTimes, timeText } from "./plans.js";
+import { initInvite, renderInvite, planKept, acceptInvite } from "./invite.js";
+import { initShop, openShop, closeShop, renderShopHome, renderThings } from "./shop.js";
+import { initMap, openMap, renderMapHome, snapshot } from "./map.js";
+import { byNewest, GAME_RELEASED } from "./news.js";
 import { compact } from "./shows/feed.js";
 import { play, speak, hush, music, voicePitch, unlockSound, soundOn, setSound } from "./sound.js";
 import { setPushKey, pushStatus, enablePush, disablePush, syncPush, needsHomeScreen } from "./push.js";
 import { createCoach } from "./coach.js";
+import { initInstall, canInstall, install, onInstallChange } from "./install.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -38,14 +49,18 @@ let shownForm = null; // the form on screen: the old one until its evolution has
 let tapIndex = -1;
 let samplesLoaded = false;
 let samples = [];
+// The kinds of sample photo, in the order they are offered (scripts/generate-samples.mjs draws each in its own way).
+const SAMPLE_KINDS = ["real", "animal", "anime", "object", "unique"];
+let sampleKind = SAMPLE_KINDS[0];
 let feedPhoto = null;
 let selectedSample = null;
 let pendingStageReaction = null;
 let gameAbort = null;
 let currentGame = null;
 let journalTab = "diary";
-let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos", "games" or "videos"
+let memoryFilter = "all"; // which memories the Memories tab lists: "all", "photos" or a kind of activity ("games", "videos", "study")
 let wantedShow = new URLSearchParams(location.search).get("show"); // a shared link to an episode of Mochi TV
+let wantedTest = new URLSearchParams(location.search).get("test"); // a shared link straight to a Study exam
 let journalData = null;
 
 const petView = new CharacterView($("character-view"));
@@ -220,6 +235,7 @@ const faceFx = (face) => FACE_FX[face] ?? ["hop", ["💗", "💕"]];
 // ------------------------------------------------------------------ boot + login
 
 async function boot() {
+  initInstall(); // first: the browser's offer to install can come at any moment
   watchIcons();
   applyStatic();
   initMotion();
@@ -271,6 +287,10 @@ async function startGame() {
   }
   schedulePoll();
   if (state?.pet) syncPush();
+  if (state?.pet && location.hash === "#plans") {
+    history.replaceState(null, "", location.pathname); // a tapped reminder brought the player here
+    openPlans();
+  }
   warmLogin();
   setTimeout(() => askSave({ gentle: true }), 6000);
   const warm = () => state?.form && CharacterView.warm(state.form, ["happy", "hungry", "sleepy", "in-bed", "excited", "surprised"]);
@@ -500,6 +520,7 @@ function apply(data) {
   lastPetId = data.pet.id;
   lastAsleep = data.pet.asleep;
   queueMicrotask(followShowLink);
+  queueMicrotask(followTestLink);
   storyStep = null;
   // News first: an evolution that is about to be shown keeps the old form on screen until then.
   handleEvents(data.events ?? []);
@@ -650,9 +671,37 @@ function renderClock() {
   stage.dataset.time = timeOfDay(hour);
 }
 
-/** The pet's room (redrawn at every evolution) is the backdrop of the stage and the mini-games. */
+/**
+ * The pet's room (redrawn at every evolution) is the wallpaper of the home screen, the pet standing on its floor,
+ * and the backdrop of the mini-games. Below the picture the floor goes on in its own colour (--floor), taken
+ * from the bottom of the picture, so a redrawn room of any colour reaches the bottom of the screen.
+ */
+let roomSrc = null;
 function setRoom(form) {
-  document.documentElement.style.setProperty("--room", `url("${form?.room?.image ?? "/assets/room.svg"}")`);
+  const src = form?.room?.image ?? "/assets/room.svg";
+  if (src === roomSrc) return;
+  roomSrc = src;
+  const root = document.documentElement.style;
+  root.setProperty("--room", `url("${src}")`);
+  if (src.endsWith(".svg")) return root.setProperty("--floor", "#f4cfa6");
+  const img = new Image();
+  img.addEventListener("load", () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 32;
+      canvas.height = 4;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, img.naturalHeight * 0.96, img.naturalWidth, img.naturalHeight * 0.04, 0, 0, 32, 4);
+      const px = ctx.getImageData(0, 0, 32, 4).data;
+      const sum = [0, 0, 0];
+      for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c += 1) sum[c] += px[i + c];
+      const n = px.length / 4;
+      if (roomSrc === src) root.setProperty("--floor", `rgb(${sum.map((v) => Math.round(v / n)).join(",")})`);
+    } catch {
+      /* keep the last floor colour */
+    }
+  });
+  img.src = src;
 }
 
 function untilText(ms) {
@@ -660,27 +709,145 @@ function untilText(ms) {
   return t("time.until", { h: Math.floor(minutes / 60), m: minutes % 60 });
 }
 
-function renderStatusLine() {
-  const line = $("status-line");
-  const pet = state.pet;
-  const rules = state.rules;
-  if (pet.asleep) {
-    let text = t("line.asleep", { wake: rules.wakeHour, until: untilText(state.clock.nextChangeAt - gameNow()) });
-    if (pet.evolutionWaiting) text += ` ${t("line.evolveMorning")}`;
-    line.textContent = text;
-    line.classList.add("asleep");
+/** The home screen with nothing over it and nothing going on: the pet may speak up or show its ticket. */
+const roomIsBare = () =>
+  !$("home").hidden && !busy && !cutscenePlaying && !document.querySelector("dialog[open]") && !$("home").classList.contains("talking");
+const homeIsBare = () => roomIsBare() && !coach.running();
+/** The guide's last step is the pet's first outing: there the map is the guide's own, not something that waits. */
+const outingStep = () => coach.step() === "outing";
+
+/** The icon that answers each of the pet's wishes (server/wish.mjs). A pat has none: that is the pet itself. */
+const WISH_ICONS = { photo: "feed-btn", play: "play-btn", watch: "watch-btn", study: "study-btn", talk: "talk-btn", box: "shop-btn" };
+
+/** The number each app's icon wears, as on a phone: what is waiting there (server/badges.mjs). Nothing at 0. */
+const BADGE_APPS = ["feed", "play", "watch", "study", "diary", "plans", "shop", "sns"];
+function renderBadges() {
+  const guiding = guideOn(); // one thing at a time: the numbers wait until the pet has finished asking
+  for (const app of BADGE_APPS) {
+    const n = state.badges?.[app] ?? 0;
+    const mark = $(`badge-${app}`);
+    mark.textContent = n > 99 ? "99+" : String(n);
+    mark.hidden = guiding || n <= 0;
+  }
+}
+
+/** The first minutes' guide is still going (by the save, so it is true before the coach has caught up). */
+const guideOn = () => Boolean(state?.intro && !state.intro.done);
+
+/** The apps the guide leaves out, by the name the server knows them by (server/sim.mjs FIRSTS) and their icon. */
+const LATER_APPS = { map: "map-btn", watch: "watch-btn", study: "study-btn", shop: "shop-btn", plans: "plans-btn", sns: "sns-btn", everyone: "everyone-btn" };
+
+/**
+ * During the guide those apps wait ("later"); after it, one the player has never opened wears a NEW mark.
+ */
+function renderFirsts() {
+  const guiding = guideOn();
+  const fresh = state.firsts ?? [];
+  for (const [app, id] of Object.entries(LATER_APPS)) {
+    $(id).classList.toggle("later", guiding && !(app === "map" && outingStep()));
+    $(id).classList.toggle("is-new", !guiding && fresh.includes(app));
+  }
+}
+
+/** A tap on an app that waits during the guide: the pet says so, then goes back to what it was asking for. */
+function notYet(app) {
+  if (!coach.running() || (app === "map" && outingStep())) return false;
+  say(t("coach.later"), { ms: 2400 });
+  petView.react("happy", 1400);
+  return true;
+}
+
+/** The player has met one of the server's FIRSTS (opened an app for the first time, heard about はなまる). */
+function meet(what) {
+  if (!(state?.firsts ?? []).includes(what)) return;
+  state.firsts = state.firsts.filter((one) => one !== what);
+  renderFirsts();
+  api("/api/met", { what }).catch(() => {});
+}
+
+const APP_SPOKEN_KEY = "charatchi.appSpoken";
+let appSpoken = false; // the pet has spoken of an app on this visit
+let guidedHere = false; // the guide ran on this visit: its last line was enough for today
+let walletSeen = null; // はなまる as last seen, to notice the first one earned
+let walletRose = false;
+/**
+ * After the guide the pet brings up what it left out, a little at a time, on the bare home screen:
+ * the first はなまる earned since (what it is, what it is for), and on each visit one app never opened.
+ */
+function speakOfFirsts() {
+  const fresh = state.firsts ?? [];
+  const wallet = state.shop?.hanamaru ?? null;
+  if (walletSeen !== null && wallet !== null && wallet > walletSeen) walletRose = true;
+  walletSeen = wallet;
+  if (guideOn()) return void (guidedHere = true);
+  // Not while it is out, nor before it has walked back in and told of its outing (map.js): then the room is its own.
+  if (!fresh.length || state.pet.asleep || state.pet.away || state.map?.back || state.plans?.invitation || !homeIsBare() || !$("bubble").hidden) return;
+  if (walletRose && fresh.includes("hanamaru")) {
+    walletRose = false;
+    say(t("first.hanamaru"), { ms: 7000 });
+    petView.react("excited", 3000);
+    replay($("home-hanamaru"), "bump");
+    meet("hanamaru");
     return;
   }
-  line.classList.remove("asleep");
-  const counts = state.today.counts;
-  const fresh = state.today.fresh ?? counts.feeds; // photos that will count tonight (not the one it evolved from already)
-  let tonight;
-  if (fresh > 0) tonight = t("line.evolveTonight", { n: fresh, sleep: rules.sleepHour });
-  else if (counts.feeds > 0) tonight = t(state.intro?.first === "queued" ? "line.firstSoon" : "line.firstDone");
-  else if (counts.plays > 0 || counts.chats > 0 || (state.today.care?.pats ?? 0) > 0) tonight = t("line.diaryTonight", { sleep: rules.sleepHour });
-  else tonight = t("line.nothingYet");
-  const upLate = pet.upLate ? `${t("line.upLate", { until: untilText(state.clock.nextChangeAt - gameNow()) })} ` : "";
-  line.textContent = `${upLate}${t(`line.${pet.status}`)} ${tonight}`;
+  const app = fresh.find((one) => LATER_APPS[one]);
+  if (!app || appSpoken || guidedHere || performance.now() < 9000 || localStorage.getItem(APP_SPOKEN_KEY) === todayKey()) return;
+  appSpoken = true;
+  localStorage.setItem(APP_SPOKEN_KEY, todayKey());
+  say(t(`first.${app}`), { ms: 6500 });
+  petView.react("curious", 3000);
+  replay($(LATER_APPS[app]), "attention-once");
+}
+
+/** カレンダー on the home screen: the icon shows today's date. */
+function renderPlans() {
+  const dayNum = Number(new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(8, 10));
+  $("plans-daynum").textContent = String(dayNum);
+}
+
+const COUNTDOWN_KEY = "charatchi.countdown";
+const todayKey = () => new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(0, 10);
+let planSpoken = 0; // when the pet last said something about the calendar by itself (real time)
+/**
+ * On the bare home screen the pet speaks of the calendar by itself: once a day what today holds, and later how a
+ * plan that is over went (the talk icon hops: the answer is an ordinary chat). The server is told, so neither repeats.
+ */
+function speakOfPlans() {
+  const plans = state.plans;
+  if (!plans || state.pet.asleep || state.pet.away || plans.invitation || !homeIsBare() || Date.now() - planSpoken < 20_000) return;
+  if (plans.greet) {
+    planSpoken = Date.now();
+    const { count, title } = plans.greet;
+    say(t(count > 1 ? "plans.greet.many" : "plans.greet.one", { n: count, title: local(title) }), { ms: 6500 });
+    petView.react("excited", 3000);
+    api("/api/plans/seen", { greet: true }).then((result) => apply(result.state)).catch(() => {});
+  } else if (plans.next && $("bubble").hidden && localStorage.getItem(COUNTDOWN_KEY) !== todayKey()) {
+    // Something of the player's is a few days away: the pet counts the days, once a day.
+    planSpoken = Date.now();
+    localStorage.setItem(COUNTDOWN_KEY, todayKey());
+    say(t("plans.countdown", { title: local(plans.next.title), n: plans.next.inDays }), { ms: 6000 });
+  } else if (plans.ask && $("bubble").hidden) { // it does not talk over what it is already saying
+    planSpoken = Date.now();
+    say(pick("plans.ask", { title: local(plans.ask.title) }), { ms: 8000 });
+    petView.react("curious", 3000);
+    replay($("talk-btn"), "attention-once");
+    api("/api/plans/seen", { ask: plans.ask.id }).then((result) => apply(result.state)).catch(() => {});
+  }
+}
+
+let planChecked = null; // the game time up to which reminders have been looked at
+/** A reminder that comes due while the page is open: the pet says it here (nothing is pushed to a page on screen). */
+function remindPlans() {
+  const now = gameNow();
+  const since = planChecked ?? now;
+  planChecked = now;
+  if (state.pet.asleep || state.pet.away) return;
+  const due = (state.plans?.today ?? []).find((p) => p.remindAt != null && p.remindAt > since && p.remindAt <= now);
+  if (!due) return;
+  // A plan of the pet's own that it does by itself, or its cheer, is said in its own words.
+  say(due.owner === "pet" ? local(due.now) : t(due.remind === "before30" ? "plans.soon.before" : "plans.soon.at", { title: local(due.title) }), { ms: 8000 });
+  petView.react("excited", 3000);
+  replay($("plans-btn"), "attention-once");
 }
 
 function renderMeter(id, value) {
@@ -689,33 +856,37 @@ function renderMeter(id, value) {
   const filled = Math.ceil(value / 25);
   hearts.replaceChildren(...[0, 1, 2, 3].map((i) => (i < filled ? el("span", "", "♥") : el("span", "off", "♡"))));
   const bar = meter.querySelector(".meter-bar");
-  const label = t(id === "meter-fullness" ? "stat.fullness" : "stat.happiness");
+  const label = t("stat.happiness");
   bar.setAttribute("aria-valuenow", String(value));
   bar.setAttribute("aria-label", `${label} ${value}/100`);
   meter.querySelector(".meter-fill").style.width = `${value}%`;
   meter.classList.toggle("low", value < state.rules.low);
 }
 
-function renderChips() {
-  const pet = state.pet;
-  const chips = [];
-  if (pet.asleep) chips.push(el("span", "chip", t("status.asleep")));
-  else {
-    if (pet.status === "hungry" || pet.status === "both") chips.push(el("span", "chip warn", t("status.hungry")));
-    if (pet.status === "bored" || pet.status === "both") chips.push(el("span", "chip warn", t("status.bored")));
-    if (pet.full) chips.push(el("span", "chip", t("status.full")));
-  }
-  $("status-chips").replaceChildren(...chips);
-}
+let evolveHintUntil = 0; // the pill says "it will evolve tonight" for a little while after a photo is eaten
+let freshSeen = null;
 
+/**
+ * The small pill above the icons says the one thing worth knowing right now, or nothing: the diary being written
+ * or the evolution being drawn, when a sleeping pet wakes, and, just after a photo, that it will evolve tonight.
+ */
 function renderHint() {
   const hint = $("stage-hint");
+  const pet = state.pet;
   const jobs = state.jobs ?? [];
   const active = jobs.find((j) => j.status === "running" || j.status === "queued");
   const failed = jobs.find((j) => j.status === "failed");
+  const fresh = state.today.fresh ?? state.today.counts.feeds; // photos that will count tonight
+  if (freshSeen != null && fresh > freshSeen) evolveHintUntil = Date.now() + 20_000;
+  freshSeen = fresh;
+  const until = () => untilText(state.clock.nextChangeAt - gameNow());
   let text = "";
   if (active) text = t(active.step === "drawing" ? "hint.drawing" : active.kind === "first" ? "hint.first" : "hint.writing");
   else if (failed) text = t("hint.failed");
+  else if (pet.asleep) text = t(pet.evolutionWaiting ? "hint.asleepEvolve" : "hint.asleep", { wake: state.rules.wakeHour, until: until() });
+  else if (pet.away && state.map?.out) text = t("hint.away", { time: fmtTime(state.map.out.homeAt).split(" ")[1] });
+  else if (pet.upLate) text = t("hint.upLate", { until: until() });
+  else if (fresh > 0 && Date.now() < evolveHintUntil) text = t("hint.evolveTonight", { n: fresh, sleep: state.rules.sleepHour });
   hint.textContent = text;
   hint.hidden = !text;
 }
@@ -730,38 +901,46 @@ function render() {
   $("character-label").textContent = `${pet.name} (${local(form.name)})`;
   $("day-label").textContent = t("day.label", { n: pet.age });
   renderClock();
-  renderMeter("meter-fullness", pet.fullness);
   renderMeter("meter-happiness", pet.happiness);
-  renderChips();
-  renderStatusLine();
   $("stage").classList.toggle("asleep", pet.asleep);
   petView.setForm(form);
   setRoom(form);
   petView.setMood(pet.mood);
 
+  renderPlans();
+  remindPlans();
+  renderInvite();
+  renderShopHome();
+  renderMapHome();
+  speakOfPlans();
+  renderFirsts();
+  speakOfFirsts();
   const feedBtn = $("feed-btn");
   const playBtn = $("play-btn");
-  for (const btn of [feedBtn, playBtn, $("watch-btn")]) {
-    btn.classList.toggle("locked", pet.asleep);
-    btn.disabled = pet.asleep;
+  // What needs the pet is locked while it sleeps, and while it is out on the map (public/map.js).
+  const gone = pet.asleep || pet.away;
+  for (const btn of [$("talk-btn"), feedBtn, playBtn, $("watch-btn"), $("study-btn"), $("shop-btn"), $("sns-btn")]) {
+    btn.classList.toggle("locked", gone);
+    btn.disabled = gone;
   }
-  feedBtn.classList.toggle("attention", !pet.asleep && (pet.status === "hungry" || pet.status === "both"));
-  playBtn.classList.toggle("attention", !pet.asleep && (pet.status === "bored" || pet.status === "both"));
+  if (gone) setTalking(false);
+  // A pet whose ごきげん is low asks for one thing at a time (server/wish.mjs), and the icon for it hops.
+  for (const [wish, id] of Object.entries(WISH_ICONS)) $(id).classList.toggle("attention", !gone && pet.wish === wish);
   // A game or an episode that came out in the last three days and has not been tried yet (public/news.js).
-  $("play-new").hidden = pet.asleep || !state.whatsNew?.games.length;
-  $("tv-new").hidden = pet.asleep || !state.whatsNew?.shows.length;
+  renderBadges();
 
   const input = $("chat-input");
   input._i18nParams = { name: pet.name };
-  input.disabled = pet.asleep || busy;
-  $("chat-send").disabled = pet.asleep || busy;
-  const placeholder = pet.asleep ? t("chat.asleep", { name: pet.name }) : t("chat.placeholder", { name: pet.name });
+  input.disabled = gone || busy;
+  $("chat-send").disabled = gone || busy;
+  const placeholder = pet.asleep ? t("chat.asleep", { name: pet.name }) : pet.away ? t("chat.away", { name: pet.name }) : t("chat.placeholder", { name: pet.name });
   input.placeholder = placeholder;
   input.setAttribute("aria-label", placeholder);
 
   const turbo = $("turbo-btn");
   turbo.hidden = !state.providers.turbo;
   turbo.classList.toggle("on", state.clock.speed > 1);
+  $("settings-btn").classList.toggle("on", state.clock.speed > 1); // the gear glows while time runs fast
   $("turbo-tag").hidden = state.clock.speed <= 1;
   $("turbo-tag").textContent = `×${state.clock.speed}`;
 
@@ -769,6 +948,9 @@ function render() {
   if (pet.asleep) {
     if ($("feed-dialog").open) $("feed-dialog").close();
     if ($("play-dialog").open) $("play-dialog").close();
+    closeStudy();
+    closePlans();
+    closeShop();
   }
   if ($("turbo-dialog").open) renderTurbo();
   if ($("chat-dialog").open) renderChatLog();
@@ -804,10 +986,17 @@ async function poll(quick = false) {
 }
 
 let changeRefreshAt = 0;
+let tripRefreshAt = 0;
 setInterval(() => {
   if (!state?.pet || $("home").hidden) return;
   renderClock();
-  if (state.pet.asleep || state.pet.upLate) renderStatusLine();
+  // The pet's outing is over: ask at once, so it walks in on time.
+  const homeAt = state.map?.out?.homeAt;
+  if (homeAt && gameNow() >= homeAt && tripRefreshAt !== homeAt && !busy) {
+    tripRefreshAt = homeAt;
+    poll(true);
+  }
+  if (state.pet.asleep || state.pet.upLate) renderHint(); // it counts down to waking (or to bed)
   if (gameNow() >= state.clock.nextChangeAt && changeRefreshAt !== state.clock.nextChangeAt && !busy) {
     changeRefreshAt = state.clock.nextChangeAt;
     poll(true);
@@ -855,7 +1044,6 @@ function handleEvents(events) {
     } else if (event.type === "diary") {
       toast(t("toast.diary"));
       play("diary");
-      $("diary-dot").hidden = false;
       $("diary-btn").classList.add("attention");
       setTimeout(() => $("diary-btn").classList.remove("attention"), 6000);
     }
@@ -871,7 +1059,7 @@ function tapLines() {
 }
 
 async function onTap() {
-  if (!state?.pet || busy || cutscenePlaying) return;
+  if (!state?.pet || busy || cutscenePlaying || state.pet.away) return;
   lastInteraction = Date.now();
   if (state.pet.asleep) {
     burst(["💤"], { count: 2 });
@@ -906,7 +1094,7 @@ async function onTap() {
 // ------------------------------------------------------------------ idle chatter
 
 setInterval(() => {
-  if (!state?.pet || busy || cutscenePlaying || document.hidden || $("home").hidden) return;
+  if (!state?.pet || busy || cutscenePlaying || document.hidden || $("home").hidden || state.pet.away) return;
   if (coach.running() || barOwner) return; // the pet is in the middle of asking for something
   if (document.querySelector("dialog[open]")) return;
   if (Date.now() - lastInteraction < 25_000) return;
@@ -918,12 +1106,37 @@ setInterval(() => {
   if ((status === "ok" || status === "happy") && Array.isArray(own) && own.length) {
     text = local(own[Math.floor(Math.random() * own.length)]);
   } else {
-    text = pick(`idle.${status}`);
+    text = pick(state.pet.wish ? `wish.${state.pet.wish}` : `idle.${status}`);
+    if (state.pet.wish === "pat") motion("wiggle", 650); // no icon to hop: it is the pet itself that is to be tapped
   }
   say(text, { ms: 4200 });
 }, 9000);
 
 // ------------------------------------------------------------------ chat
+
+/** おはなし: the app icons make way for the message box, and come back when it is closed. */
+function setTalking(on) {
+  const home = $("home");
+  if (home.classList.contains("talking") === on) return;
+  home.classList.toggle("talking", on);
+  if (on) $("chat-input").focus({ preventScroll: true });
+  placeBar();
+}
+
+/** Stands the pet (and its hill) just above the app icons, however many rows of them there are. */
+function watchIconHeight() {
+  const home = $("home");
+  const icons = $("actions");
+  const measure = () => {
+    if (!icons.offsetParent) return; // another screen is showing: keep the last height
+    // 40px more than the icons: room for the hint, which sits right above them.
+    const feet = home.getBoundingClientRect().bottom - icons.getBoundingClientRect().top + 40;
+    home.style.setProperty("--feet", `${Math.round(feet)}px`);
+    placeBar();
+  };
+  new ResizeObserver(measure).observe(icons);
+  addEventListener("resize", measure);
+}
 
 async function onChat(event) {
   event.preventDefault();
@@ -943,6 +1156,7 @@ async function onChat(event) {
     const result = await api("/api/chat", { text, lang: lang() });
     busy = false;
     apply(result.state);
+    planKept(result.planDone);
     petView.react(result.mood, 5000);
     play("reply");
     say(result.reply, { ms: 6000 });
@@ -1017,8 +1231,29 @@ async function loadSamples() {
 function renderSamples() {
   const grid = $("sample-grid");
   $("feed-samples").hidden = !samples.length;
+  const kindOf = (s) => (SAMPLE_KINDS.includes(s.category) ? s.category : SAMPLE_KINDS[0]);
+  const kinds = SAMPLE_KINDS.filter((k) => samples.some((s) => kindOf(s) === k));
+  if (!kinds.includes(sampleKind)) sampleKind = kinds[0];
+  // One row of kinds over the row of pictures; with a single kind there is nothing to choose.
+  $("sample-kinds").hidden = kinds.length < 2;
+  $("sample-kinds").replaceChildren(
+    ...kinds.map((k) => {
+      const b = el("button", "", t(`feed.kind.${k}`));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(k === sampleKind));
+      b.addEventListener("click", () => {
+        if (k === sampleKind) return;
+        sampleKind = k;
+        play("select");
+        renderSamples();
+        grid.scrollLeft = 0;
+      });
+      return b;
+    }),
+  );
   grid.replaceChildren(
-    ...samples.map((s) => {
+    ...samples.filter((s) => kindOf(s) === sampleKind).map((s) => {
       const b = el("button", "sample");
       b.type = "button";
       b.dataset.id = s.id;
@@ -1091,13 +1326,6 @@ async function chooseSample(sample) {
 function openFeed() {
   if (!state?.pet || state.pet.asleep || busy) return;
   lastInteraction = Date.now();
-  if (state.pet.full) {
-    petView.react("proud", 2200);
-    motion("shake", 600);
-    play("full");
-    say(t("feed.full"), { ms: 2600 });
-    return;
-  }
   resetFeedForm();
   $("feed-coach").hidden = !coach.running();
   $("feed-dialog").showModal();
@@ -1165,13 +1393,14 @@ async function onFeedSubmit(event) {
     stopMunching();
     busy = false;
     apply(result.state);
+    planKept(result.planDone);
     petView.react(result.mood, 7000);
     motion("hop", 600);
     play("yum");
     burst(["😋", "✨", "💛"]);
-    replay($("meter-fullness"), "bump");
+    replay($("meter-happiness"), "bump");
     hideBubble();
-    showMemoryCard(result.memory);
+    showMemoryCard(result.memory, result.delta?.happiness);
   } catch (error) {
     stopMunching();
     busy = false;
@@ -1184,7 +1413,8 @@ async function onFeedSubmit(event) {
   }
 }
 
-function showMemoryCard(memory) {
+// `gain`: what the meter really rose by, which is less than the photo's own score when ごきげん was nearly full.
+function showMemoryCard(memory, gain = memory.nutrition) {
   const card = el("div", "memory-pop");
   card.setAttribute("role", "status");
   card.tabIndex = 0;
@@ -1195,7 +1425,7 @@ function showMemoryCard(memory) {
   const tags = el("div", "tags");
   tags.append(
     el("span", "tag", t("feed.flavor", { flavor: t(`flavor.${memory.flavor}`) })),
-    el("span", "tag tummy", t("delta.fullness", { n: `+${memory.nutrition}` })),
+    el("span", "tag gain", t("delta.happiness", { n: gain > 0 ? `+${gain}` : t("reward.max") })),
   );
   const taste = local(memory.taste);
   info.append(el("small", "", t("feed.ate")), el("h3", "", local(memory.title)), tags, el("p", "", taste));
@@ -1225,8 +1455,10 @@ function showMemoryCard(memory) {
 // ------------------------------------------------------------------ watch (Mochi TV, public/watch.js)
 
 function openTv(id = null, options) {
-  if (!state?.pet || state.pet.asleep || busy || coach.running()) return;
+  if (!state?.pet || state.pet.asleep || busy) return;
+  if (notYet()) return;
   lastInteraction = Date.now();
+  meet("watch");
   openWatch(id, options);
 }
 
@@ -1237,6 +1469,16 @@ function followShowLink() {
   wantedShow = null;
   history.replaceState(null, "", location.pathname);
   openTv(id, { autoplay: false }); // the browser plays no sound before the first tap
+}
+
+/** A shared link (/?test=matcha-history) opens the Study sheet on that topic's exam, once the pet is there and awake. */
+function followTestLink() {
+  if (!wantedTest || !state?.pet || state.pet.asleep || busy || coach.running()) return;
+  const id = wantedTest;
+  wantedTest = null;
+  history.replaceState(null, "", location.pathname);
+  lastInteraction = Date.now();
+  openStudy({ test: id });
 }
 
 // ------------------------------------------------------------------ play
@@ -1251,13 +1493,16 @@ function openPlay() {
 
 let gamePlays = {}; // how many times each game has been played, by everybody (GET /api/games)
 
-/** Each game's card says how often everybody has played it, and wears NEW while it is new to this player. */
+/** Each game's card says how often everybody has played it, and wears a red dot until this player has played it. */
 function renderGameCards() {
+  // The newest game is first; games that came out the same day keep the page's order.
+  const picker = $("game-picker");
+  picker.append(...byNewest([...picker.querySelectorAll(".game-card")], (card) => GAME_RELEASED[card.dataset.game] ?? ""));
   for (const card of document.querySelectorAll("#game-picker .game-card")) {
     const id = card.dataset.game;
-    let tag = card.querySelector(".new-tag");
-    if (!tag) card.append((tag = el("b", "new-tag", "NEW")));
-    tag.hidden = !state?.whatsNew?.games.includes(id);
+    let dot = card.querySelector(".todo-dot");
+    if (!dot) card.append((dot = el("i", "todo-dot")));
+    dot.hidden = !state?.unplayed?.includes(id);
     let plays = card.querySelector(".game-plays");
     if (!plays) card.append((plays = el("small", "game-plays")));
     const n = gamePlays[id] ?? 0;
@@ -1298,7 +1543,7 @@ function gameContext(signal) {
   };
 }
 
-const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight, mochirace: startMochirace, mochibaseball: startMochibaseball };
+const GAME_STARTERS = { acchimuite: startAcchimuite, starcatch: startStarcatch, watch2048: startWatch2048, nekojarashi: startNekojarashi, mochifight: startMochifight, mochirace: startMochirace, mochibaseball: startMochibaseball, mochibottle: startMochibottle, mochirail: startMochirail };
 
 async function runGame(game) {
   gameAbort?.abort();
@@ -1330,6 +1575,7 @@ async function runGame(game) {
     area.append(el("p", "error", error.message));
     return;
   }
+  planKept(response.planDone);
   // The pet now writes down how the game felt. Holding this request open keeps the server at it until the note
   // is saved (a host that pauses between requests would otherwise stop halfway); nothing here waits for it.
   api("/api/wait").catch(() => {});
@@ -1342,7 +1588,7 @@ function showReward(game, result, before, response) {
   const area = $("game-area");
   $("play-title").textContent = t("play.resultTitle");
   const after = response.state.pet;
-  const petWon = (game === "acchimuite" && result.player < 3) || (game === "nekojarashi" && result.caught) || (game === "mochifight" && result.lost > result.rounds) || (game === "mochirace" && result.petPlace < result.place) || (game === "mochibaseball" && result.petRuns > result.runs);
+  const petWon = (game === "acchimuite" && result.player < 3) || (game === "nekojarashi" && result.caught) || (game === "mochifight" && result.lost > result.rounds) || (game === "mochirace" && result.petPlace < result.place) || (game === "mochibaseball" && result.petRuns > result.runs) || (game === "mochibottle" && !result.won);
   const mood = petWon || game === "watch2048" ? "proud" : "excited";
   let line;
   if (game === "acchimuite") line = t(petWon ? "react.acchimuite.lose" : "react.acchimuite.win");
@@ -1351,6 +1597,8 @@ function showReward(game, result, before, response) {
   else if (game === "mochifight") line = t(result.won ? "react.mochifight.win" : petWon ? "react.mochifight.lose" : "react.mochifight.draw");
   else if (game === "mochirace") line = t(result.place === 1 ? "react.mochirace.win" : petWon ? "react.mochirace.lose" : "react.mochirace.ahead");
   else if (game === "mochibaseball") line = t(result.won ? "react.mochibaseball.win" : petWon ? "react.mochibaseball.lose" : "react.mochibaseball.draw");
+  else if (game === "mochibottle") line = t(result.won ? "react.mochibottle.win" : "react.mochibottle.lose");
+  else if (game === "mochirail") line = t(result.time <= 20 ? "react.mochirail.quick" : result.level === "super" ? "react.mochirail.big" : "react.mochirail.done", { n: result.pieces });
   else line = t(result.score >= 30 ? "react.starcatch.great" : "react.starcatch.ok", { n: result.score });
   pendingStageReaction = { mood, line };
 
@@ -1378,7 +1626,6 @@ function showReward(game, result, before, response) {
     else if (to < 100) num.textContent = "+0";
   };
   addRow("mood", t("stat.happiness"), before.happiness, after.happiness);
-  if (after.fullness !== before.fullness) addRow("tummy", t("stat.fullness"), before.fullness, after.fullness);
   const buttons = el("div", "row");
   const again = el("button", "ghost-btn", t("play.again"));
   again.type = "button";
@@ -1413,7 +1660,7 @@ function onPlayClosed() {
 // ------------------------------------------------------------------ journal
 
 async function openJournal() {
-  $("diary-dot").hidden = true;
+  if (state?.badges?.diary) api("/api/diary/read", {}).then((result) => apply(result.state)).catch(() => {});
   $("diary-btn").classList.remove("attention");
   journalData = null;
   $("journal").replaceChildren();
@@ -1489,34 +1736,24 @@ function photoCard(m) {
   return card;
 }
 
-/** An episode of Mochi TV the pet watched, as a card of the Memories tab: how it felt to the pet, and how often it has seen it. */
-function watchCard(w) {
-  const card = el("article", "memory-card play watch");
-  const sign = el("span", "play-tile");
-  sign.append(icon("phone"));
+/**
+ * Something the pet did with the player (a game, a video, a lesson), as a card of the Memories tab. Every kind is
+ * drawn the same way from the card the server makes (server/activities.mjs): its sign, its title, the day and a short
+ * label, how it felt to the pet, then what happened.
+ */
+function activityCard(a) {
+  const card = el("article", `memory-card play ${a.tone ?? ""}`);
+  card.dataset.kind = a.kind;
+  // An outing's memory is a snapshot: the spot's picture with the pet in it, as it looked that day (public/map.js).
+  const sign = a.kind === "outings" ? snapshot({ photo: a.image, stand: a.stand, found: a.found }, journalData?.forms.find((f) => f.id === a.form) ?? state.form) : el("span", "play-tile");
+  if (a.kind !== "outings") sign.append(icon(a.icon ?? "star"));
   const body = el("div");
   body.append(
-    el("strong", "", local(w.title)),
-    el("small", "", fmtDayKey(w.dayKey)),
-    el("p", "", local(w.note)),
-    el("small", "play-facts", t("watch.memory", { n: w.count })),
+    el("strong", "", local(a.title)),
+    el("small", "", [fmtDayKey(a.dayKey), a.meta ? local(a.meta) : null].filter(Boolean).join(" · ")),
+    el("p", "", local(a.note)),
   );
-  card.append(sign, body);
-  return card;
-}
-
-/** A game the pet played, as a card of the Memories tab: how it felt to the pet, then what it was and how it went. */
-function playCard(p) {
-  const card = el("article", `memory-card play ${p.outcome}`);
-  const sign = el("span", "play-tile");
-  sign.append(gameIcon(p.game));
-  const body = el("div");
-  body.append(
-    el("strong", "", local(p.title)),
-    el("small", "", [fmtDayKey(p.dayKey), p.level ? local(p.level) : null].filter(Boolean).join(" · ")),
-    el("p", "", local(p.note)),
-    el("small", "play-facts", [local(p.result), p.detail ? local(p.detail) : null].filter(Boolean).join(" ")),
-  );
+  if (a.facts) body.append(el("small", "play-facts", local(a.facts)));
   card.append(sign, body);
   return card;
 }
@@ -1549,16 +1786,25 @@ function renderJournal() {
     for (const day of journalData.days) nodes.push(diaryEntry(day, formsById));
     if (!journalData.days.length) nodes.push(el("p", "empty", t("diary.empty", { sleep })));
     root.replaceChildren(...nodes);
+  } else if (journalTab === "things") {
+    // もちもの: everything the shop delivered and the pet kept (public/shop.js).
+    renderThings(root);
   } else if (journalTab === "memories") {
-    // Photos it ate and games it played, newest first; the buttons on top choose which.
-    const photos = journalData.memories.map((m) => ({ at: m.at, card: () => photoCard(m) }));
-    const games = (journalData.plays ?? []).map((p, i) => ({ at: p.at, order: -i, card: () => playCard(p) }));
-    const videos = (journalData.watches ?? []).map((w) => ({ at: w.at, card: () => watchCard(w) }));
-    const shown = (memoryFilter === "photos" ? photos : memoryFilter === "games" ? games : memoryFilter === "videos" ? videos : [...photos, ...games, ...videos])
+    // Photos it ate and everything it did with the player (games, videos, study…), newest first; the buttons on
+    // top choose which. The server says which kinds of activity there are, so a new kind needs nothing here.
+    const kinds = journalData.activityKinds ?? [];
+    const photos = journalData.memories.map((m) => ({ kind: "photos", at: m.at, card: () => photoCard(m) }));
+    const done = (journalData.activities ?? []).map((a, i) => ({ kind: a.kind, at: a.at, order: -i, card: () => activityCard(a) }));
+    const everything = [...photos, ...done];
+    if (memoryFilter !== "all" && memoryFilter !== "photos" && !kinds.includes(memoryFilter)) memoryFilter = "all";
+    const shown = everything
+      .filter((item) => memoryFilter === "all" || item.kind === memoryFilter)
       .sort((a, b) => b.at - a.at || (b.order ?? 0) - (a.order ?? 0));
+    const countOf = (id) => (id === "all" ? everything.length : everything.filter((item) => item.kind === id).length);
     const filter = el("div", "memory-filter");
     filter.setAttribute("role", "group");
-    for (const [id, count] of [["all", photos.length + games.length + videos.length], ["photos", photos.length], ["games", games.length], ["videos", videos.length]]) {
+    for (const id of ["all", "photos", ...kinds]) {
+      const count = countOf(id);
       const button = el("button", "", `${t(`memories.filter.${id}`)} ${count}`);
       button.type = "button";
       button.setAttribute("aria-pressed", String(memoryFilter === id));
@@ -1569,8 +1815,8 @@ function renderJournal() {
       filter.append(button);
     }
     if (!shown.length) {
-      const empty = el("p", "empty", t(memoryFilter === "games" ? "memories.noGames" : memoryFilter === "videos" ? "memories.noVideos" : "memories.empty"));
-      root.replaceChildren(...(photos.length + games.length + videos.length ? [filter, empty] : [empty]));
+      const empty = el("p", "empty", t(kinds.includes(memoryFilter) ? `memories.none.${memoryFilter}` : "memories.empty"));
+      root.replaceChildren(...(everything.length ? [filter, empty] : [empty]));
       return;
     }
     const grid = el("div", "memory-grid");
@@ -1609,6 +1855,12 @@ function diaryEntry(day, formsById) {
   card.append(head);
   if (day.diary) {
     card.append(el("h3", "", local(day.diary.title)), el("p", "", local(day.diary.body)));
+    // What the pet changed on its own calendar that night.
+    if (day.planChanges?.length) {
+      const list = el("ul", "diary-plans");
+      for (const change of day.planChanges) list.append(el("li", "", t(`plans.diary.${change.op}`, { title: local(change.title) })));
+      card.append(list);
+    }
   } else {
     card.append(el("p", "", t(`diary.status.${day.diaryStatus}`) || ""));
   }
@@ -1686,20 +1938,23 @@ async function turboAction(body, close = false) {
 }
 
 function renderHelp() {
-  const r = state?.rules ?? { decay: { fullness: 4, happiness: 3 }, low: 30, high: 70, sleepHour: 22, wakeHour: 7 };
+  const r = state?.rules ?? { decay: { happiness: 3 }, low: 30, high: 70, sleepHour: 22, wakeHour: 7 };
   const rows = [
-    ["🍙", t("help.feed", { n: r.decay.fullness })],
+    ["🍙", t("help.feed", { wake: r.wakeHour })],
     ["🎾", t("help.play", { n: r.decay.happiness })],
     ["😊", t("help.face", { low: r.low, high: r.high })],
     ["🌙", t("help.sleep", { sleep: r.sleepHour, wake: r.wakeHour })],
     ["📔", t("help.diary", { sleep: r.sleepHour })],
-    ["✨", t("help.evolve", { wake: r.wakeHour })],
+    [icon("hanamaru"), t("help.hanamaru")],
+    [icon("map"), t("help.map")],
+    [icon("phone"), t("help.apps")],
     ["⚡", t("help.turbo")],
   ];
   $("help-rules").replaceChildren(
-    ...rows.map(([icon, text]) => {
+    ...rows.map(([mark, text]) => {
       const li = el("li");
-      const i = el("span", "", icon);
+      const i = el("span");
+      i.append(mark); // an emoji of the first game, or a drawn icon
       i.setAttribute("aria-hidden", "true");
       li.append(i, el("span", "", text));
       return li;
@@ -1720,11 +1975,17 @@ async function renderNotify(problem) {
   const hint = $("notify-hint");
   const status = state?.pet ? await pushStatus() : "off";
   button.hidden = hint.hidden = status === "off";
+  if (status === "off") $("plan-notify-btn").hidden = true;
   if (status === "off") return;
   const on = status === "on";
   button.setAttribute("aria-pressed", String(on));
   button.textContent = t(on ? "settings.notifyOn" : "settings.notifyOff");
   button.disabled = status === "unsupported";
+  const plans = $("plan-notify-btn");
+  const plansOn = state?.plans?.push !== false;
+  plans.hidden = !on;
+  plans.setAttribute("aria-pressed", String(plansOn));
+  plans.textContent = t(plansOn ? "settings.planNotifyOn" : "settings.planNotifyOff");
   if (problem) hint.textContent = t(problem);
   else if (status === "blocked") hint.textContent = t("settings.notifyBlocked");
   else if (status === "unsupported") hint.textContent = t(needsHomeScreen() ? "settings.notifyHomeScreen" : "settings.notifyUnsupported");
@@ -1746,9 +2007,15 @@ async function toggleNotify() {
   renderNotify(problem);
 }
 
+/** "Add to home screen" shows only while the browser is offering it (install.js): not on iPhone, not once installed. */
+function renderInstall() {
+  $("install-btn").hidden = !state?.pet || !canInstall();
+}
+
 function renderSettings() {
   renderSound();
   renderNotify();
+  renderInstall();
   if (!state?.pet) return;
   if (authConfig.enabled && user) {
     if (!accountBlock) {
@@ -1782,8 +2049,28 @@ function renderSettings() {
 
 let barOwner = null; // "coach" | "ask"
 
-/** The strip under the stage: how far the introduction has got, and the answers to what the pet is asking. */
-function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null } = {}) {
+/**
+ * Lays the guide's bar over the app icons, clear of the one the guide is pointing at (or of the message box, once
+ * おはなし is open); the icons under it show through, and wait. Above the pet there is only room for its words.
+ */
+function placeBar() {
+  const bar = $("coach-bar");
+  const dock = bar.parentElement;
+  const overlap = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
+  const showing = !bar.hidden && Boolean(bar.offsetParent);
+  const from = dock.getBoundingClientRect().top;
+  // Worked out, not measured: the bar slides to its place (styles.css), so its box on screen is still on the way.
+  const at = (top) => ({ top: from + top, bottom: from + top + bar.offsetHeight });
+  const keep = showing ? dock.querySelector(".coach-target") : null;
+  let top = 4;
+  if (keep && overlap(at(top), keep.getBoundingClientRect())) top = Math.round(keep.getBoundingClientRect().bottom - from + 6);
+  bar.style.top = `${top}px`;
+  const box = showing ? at(top) : null;
+  for (const icon of $("actions").children) icon.classList.toggle("covered", Boolean(box) && overlap(box, icon.getBoundingClientRect()));
+}
+
+/** The guide's bar, over the app icons: how far the introduction has got, and the answers to what the pet is asking. */
+function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null, note = "" } = {}) {
   barOwner = owner;
   const steps = $("coach-steps");
   steps.hidden = !dots;
@@ -1796,11 +2083,14 @@ function showBar(owner, { dots = 0, filled = 0, buttons = [], skip = null } = {}
       return b;
     }),
   );
+  $("coach-note").textContent = note;
+  $("coach-note").hidden = !note;
   const skipBtn = $("coach-skip");
   skipBtn.hidden = !skip;
   skipBtn.onclick = skip;
   $("coach-bar").hidden = false;
   $("home").classList.add("coaching");
+  placeBar();
 }
 
 function hideBar(owner) {
@@ -1808,6 +2098,7 @@ function hideBar(owner) {
   barOwner = null;
   $("coach-bar").hidden = true;
   $("home").classList.remove("coaching");
+  placeBar();
 }
 
 const cheer = () => {
@@ -1873,7 +2164,12 @@ const coach = createCoach({
   canNotify: async () => (await pushStatus()) === "ready",
   enablePush,
   saveWithGoogle,
+  canInstall,
+  install,
   cutscenePending: () => cutscenePlaying || cutsceneQueue.length > 0,
+  signDown: () => !$("away").hidden && !$("away-buttons").hidden,
+  stepped: () => state?.pet && renderFirsts(),
+  marked: placeBar,
 });
 
 // ------------------------------------------------------------------ evolution cutscene
@@ -2026,8 +2322,25 @@ function bindUi() {
     renderSound();
   });
   $("notify-btn").addEventListener("click", toggleNotify);
+  $("install-btn").addEventListener("click", async () => {
+    if ((await install()) === "accepted") toast(t("settings.installed"));
+  });
+  onInstallChange(renderInstall);
+  $("plan-notify-btn").addEventListener("click", async () => {
+    try {
+      apply((await api("/api/push/plans", { on: state?.plans?.push === false })).state);
+    } catch (error) {
+      toast(error.message);
+    }
+    renderNotify();
+  });
+  // A tapped reminder opens the calendar: from the service worker when the page is open, by the address when not.
+  navigator.serviceWorker?.addEventListener("message", (event) => {
+    if (event.data?.open === "plans" && state?.pet) openPlans();
+  });
   for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => setLang(b.dataset.lang));
   onLangChange(() => {
+    wordPlanTimes();
     if (loginSection) applyStatic(loginSection);
     if (state?.pet && !resetMode) render();
     if (state?.pet) syncPush(); // notifications follow the language
@@ -2046,6 +2359,12 @@ function bindUi() {
 
   $("character").addEventListener("click", onTap);
   $("chat-form").addEventListener("submit", onChat);
+  $("talk-btn").addEventListener("click", () => setTalking(true));
+  $("chat-close").addEventListener("click", () => setTalking(false));
+  $("chat-input").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setTalking(false);
+  });
+  watchIconHeight();
   $("chat-log-btn").addEventListener("click", () => {
     renderChatLog();
     $("chat-dialog").showModal();
@@ -2056,9 +2375,139 @@ function bindUi() {
   initWatch({
     form: () => shownForm ?? state.form,
     guest: () => Boolean(user?.guest),
+    onStarted: (result) => apply(result.state),
     onWatched: (result) => {
       apply(result.state);
+      planKept(result.planDone);
       journalData = null; // the memory of it is new
+    },
+  });
+  $("study-btn").addEventListener("click", () => {
+    if (!state?.pet || state.pet.asleep || busy) return;
+    if (notYet()) return;
+    lastInteraction = Date.now();
+    meet("study");
+    openStudy();
+  });
+  // もちグラム: the photo app of the mochi (sns.js)
+  $("sns-btn").addEventListener("click", () => {
+    if (!state?.pet || state.pet.asleep || busy) return;
+    if (notYet()) return;
+    lastInteraction = Date.now();
+    meet("sns");
+    openSns();
+  });
+  initSns({
+    form: () => shownForm ?? state.form,
+    sns: () => state.sns,
+    onChanged: (result) => apply(result.state),
+  });
+  // みんな: the cast and who feels what about whom (everyone.js). It is there while the pet sleeps or is out, too.
+  $("everyone-btn").addEventListener("click", () => {
+    if (!state?.pet || busy) return;
+    if (notYet()) return;
+    lastInteraction = Date.now();
+    openEveryone();
+  });
+  initEveryone({
+    name: () => state.pet.name,
+    form: () => shownForm ?? state.form,
+    here: () => !state.pet.asleep && !state.pet.away,
+    onOpen: () => meet("everyone"), // from its icon or from a face in another app
+  });
+  initStudy({
+    form: () => shownForm ?? state.form,
+    onStudied: (result) => {
+      apply(result.state);
+      planKept(result.planDone);
+    },
+  });
+  $("plans-btn").addEventListener("click", () => {
+    if (!state?.pet || busy) return;
+    if (notYet()) return;
+    lastInteraction = Date.now();
+    meet("plans");
+    openPlans();
+  });
+  // The wallet on the home screen opens the shop too (shop.js); it counts as a first visit all the same.
+  $("home-hanamaru").addEventListener("click", () => {
+    if (state?.pet && !state.pet.asleep && !state.pet.away && !busy && !notYet()) meet("shop");
+  });
+  $("shop-btn").addEventListener("click", () => {
+    if (!state?.pet || state.pet.asleep || busy) return;
+    if (notYet()) return;
+    lastInteraction = Date.now();
+    meet("shop");
+    openShop();
+  });
+  initShop({
+    state: () => state,
+    bare: homeIsBare,
+    busy: () => busy || coach.running(),
+    say: (text, ms) => say(text, { ms }),
+    react: (mood) => petView.react(mood, 3500),
+    hop: () => motion("hop", 600),
+    onState: (next) => apply(next),
+  });
+  $("map-btn").addEventListener("click", () => {
+    if (!state?.pet || busy) return;
+    if (notYet("map")) return;
+    lastInteraction = Date.now();
+    meet("map");
+    openMap();
+  });
+  initMap({
+    state: () => state,
+    now: gameNow,
+    form: () => shownForm ?? state.form,
+    // The guide's last step is this very outing: there the pet may leave, and come home, while the guide runs.
+    bare: () => roomIsBare() && (!coach.running() || outingStep()),
+    busy: () => busy || (coach.running() && !outingStep()) || cutscenePlaying,
+    say: (text, ms) => say(text, { ms }),
+    react: (mood) => petView.react(mood, 3500),
+    hop: () => motion("hop", 600),
+    toast,
+    delta: floatDelta,
+    onState: (next) => apply(next),
+    stale: () => (journalData = null), // an outing's memory is new
+  });
+  initPlans({
+    form: () => shownForm ?? state.form,
+    name: () => state.pet.name,
+    firstDay: () => state.pet.age <= 1,
+    today: () => new Date(gameNow() + state.clock.tzOffsetMin * 60_000).toISOString().slice(0, 10),
+    todayPlans: () => state.plans?.today ?? [],
+    invitation: () => (state.pet.asleep ? null : state.plans?.invitation ?? null),
+    join: (plan) => acceptInvite(plan),
+    // An outing on the map: its row opens the map.
+    outing: () => {
+      closePlans();
+      openMap();
+    },
+    // A delivery of the shop: its row opens the order there.
+    delivery: (plan) => {
+      closePlans();
+      const order = [...(state.shop?.onTheWay ?? []), ...(state.shop?.boxes ?? [])].find((o) => o.order === plan.order);
+      if (order && !state.pet.asleep) openShop({ item: order.item });
+    },
+    onChanged: (next) => apply(next),
+  });
+  wordPlanTimes();
+  initInvite({
+    state: () => state,
+    bare: homeIsBare,
+    say: (text, ms) => say(text, { ms }),
+    react: (mood) => petView.react(mood, 3500),
+    hop: () => motion("hop", 600),
+    onState: (next) => apply(next),
+    // いいよ！: the app the plan is about opens, on the very game or lesson when it names one.
+    start(type, ref) {
+      lastInteraction = Date.now();
+      if (type === "game") {
+        openPlay();
+        document.querySelector(`#game-picker .game-card[data-game="${ref}"]`)?.click();
+      } else if (type === "study") openStudy({ topic: ref });
+      else $({ video: "watch-btn", snack: "feed-btn", talk: "talk-btn" }[type]).click();
     },
   });
   $("diary-btn").addEventListener("click", openJournal);
@@ -2095,6 +2544,7 @@ function bindUi() {
 
   // Turbo
   $("turbo-btn").addEventListener("click", () => {
+    $("settings-dialog").close(); // it lives in Settings now
     renderTurbo();
     $("turbo-error").hidden = true;
     $("turbo-dialog").showModal();
@@ -2106,6 +2556,7 @@ function bindUi() {
 
   // Help & settings
   $("help-btn").addEventListener("click", () => {
+    $("settings-dialog").close();
     renderHelp();
     $("help-dialog").showModal();
   });

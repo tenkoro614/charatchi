@@ -8,6 +8,13 @@ Conventions: "game time" is the simulated clock (it can run faster than real tim
 **local time of the server machine**. `{ja, en}` means an object with a Japanese and an English string.
 Code-like names (`RULES.decay`, `petStatus`) refer to the reference implementation and are suggestions, not requirements.
 
+> **This is the specification of the first version of the game, kept as it was written.** The game has moved on
+> since, and where the two disagree the code, `README.md` and the documents in `docs/` are right. The largest
+> differences: the pet has **one meter, ごきげん** (the second one, おなか, is gone: feeding a photo lifts ごきげん by
+> its 15…40 and is never refused, there is no hungry, both or full state, and an outing asks for ごきげん); the text
+> model is Claude, not Gemini; icons are drawn, not emoji; Japanese text uses everyday kanji; and there are apps
+> this document never mentions (the map, the フリマ, Study, Mochi TV, もちグラム, the calendar, more games).
+
 ### Replication kit (images, styles, screenshots)
 This spec ships in a kit folder (`replication-kit/`, also zipped as `charatchi-replication-kit.zip`) together with
 everything that is not code:
@@ -16,7 +23,7 @@ everything that is not code:
 |---|---|---|
 | `SPEC.md` | this document | the behavior to implement |
 | `assets/` | all character artwork: 24 expressions × (animated GIF + PNG), `badges/` (9 diary stickers), `neutral-foreground-mask.png`, `game-neutral-base.png`, `character-layout.json`, app icons (32/180/192/512), `imported.json` | copy as-is to `public/assets/` (replaces the import step, §4.4) |
-| `samples/` | the 9 realistic sample photos, their thumbnails, `samples.json` | copy as-is to `public/samples/` (no need to regenerate, §4.5) |
+| `samples/` | the 39 sample photos of five kinds, their thumbnails, `samples.json` | copy as-is to `public/samples/` (no need to regenerate, §4.5) |
 | `design/index.html` | the complete page markup: every screen and dialog with ids, classes, and i18n attributes | use verbatim as `public/index.html` |
 | `design/styles.css` | the complete stylesheet: palette, layout, every component, all keyframe animations, the CSS-drawn scenery | use verbatim as `public/styles.css` |
 | `design/manifest.webmanifest` | PWA manifest | use verbatim as `public/manifest.webmanifest` |
@@ -71,7 +78,7 @@ cocoa-brown outline. Default name: **モチ** (Mochi).
 
 | Action | UI | Effect |
 |---|---|---|
-| 🍙 ごはん / Feed | Share a photo (own upload or one of 9 bundled realistic sample photos) | It *eats the memory*: Gemini looks at the photo and returns a memory title, a taste comment, a flavor, and how filling it was → **fullness +15…+40** |
+| 🍙 ごはん / Feed | Share a photo (own upload or one of the 39 bundled sample photos, in five kinds) | It *eats the memory*: Gemini looks at the photo and returns a memory title, a taste comment, a flavor, and how filling it was → **fullness +15…+40** |
 | 🎾 あそぶ / Play | Mini-game: あっちむいてホイ (Look That Way!) or ほしキャッチ (Star Catch) | **happiness +12…+35** |
 | 💬 Chat | Text box under the meters (Gemini) | happiness +2 per message (max +10 per game hour) |
 | 👆 Tap the character | Click/tap | A random reaction (line + face + motion + effect); happiness +2 (max +10 per game hour) |
@@ -160,7 +167,8 @@ charatchi-foster/
 
 ### 4.2 npm scripts
 - `npm run assets -- [zip or folder]` — import the character artwork (§4.4).
-- `npm run samples` — generate the 9 sample photos with fal (§4.5); keeps existing files.
+- `npm run samples` — generate the sample photos with fal (§4.5); keeps existing files. `-- --list` only rewrites
+  `samples.json` and spends nothing; `-- <id> …` draws only those.
 - `npm start` — `node --env-file-if-exists=.env server/index.mjs`.
 - `npm test` — `node --test "tests/*.test.mjs"`.
 
@@ -200,14 +208,25 @@ Asset facts the renderer depends on:
 
 ### 4.5 Sample photos (`scripts/generate-samples.mjs`)
 The replication kit's `samples/` folder contains the generated photos; the script is only needed to make new ones.
-Nine realistic photos for players without their own, generated once with fal text-to-image
+Thirty-nine pictures for players without a photo of their own, in five kinds, generated with fal text-to-image
 (`openai/gpt-image-2.6/flare/text-to-image`, 1024×768, quality `medium`, reasoning `medium`, background `opaque`,
 `output_format: jpeg`, `num_images: 1`, `sync_mode: true`), 3 in parallel, skipping files that already exist.
 Saved as `public/samples/<id>.jpg` (fit inside 1024², JPEG q86 mozjpeg) and `<id>_t.jpg` (320×240 cover, q80), and
-`samples.json` = `[{id, title:{ja,en}, image:"/samples/<id>.jpg", thumb:"/samples/<id>_t.jpg"}]`.
+`samples.json` = `[{id, category, title:{ja,en}, image:"/samples/<id>.jpg", thumb:"/samples/<id>_t.jpg"}]`, listing
+only the pictures that exist.
 
-Prompt = style line + "\n" + subject. Style: *"A realistic, candid smartphone photo with natural light, true-to-life
-colors, and gentle depth of field. No people, no faces, no hands, no text, no logos, no watermark."*
+Prompt = the kind's style line + "\n" + subject (the script's `CATEGORIES` and `SAMPLES`). Every subject is a
+one-of-a-kind sight, except the anime characters, who are the familiar kinds of hero; there is a cat in every kind.
+
+| `category` | In the app | Drawn as |
+|---|---|---|
+| `real` (15) | リアル / Real | a realistic, candid smartphone photo; no people |
+| `animal` (6) | どうぶつ / Animals | the app's own sticker style: thick cocoa-brown outlines, flat pastels, dot eyes, pink cheeks |
+| `anime` (6) | アニメ / Anime | one original super-deformed (chibi) character, about two heads tall; "does not resemble any existing anime, manga or game character" |
+| `object` (6) | もの / Things | the app's own sticker style, an everyday object |
+| `unique` (6) | へんてこ / Oddities | a close-up photo of a tiny felt, clay and paper diorama |
+
+Every style line ends with "No text, no letters, no logos, no watermark."
 
 | id | title ja / en | subject prompt |
 |---|---|---|
@@ -837,6 +856,14 @@ burst ✨💖🌟.
 6. **Action buttons** (3 columns): 🍙 ごはん (light orange), 🎾 あそぶ (light mint), 📔 にっき (light lilac, red dot when a
    new diary exists).
 
+### 13.4 The first minutes, and what is met later
+This section of the original specification predates the guide. A player's first pet introduces itself
+(`public/coach.js`: pat, photo, game, a word, the first evolution, saving, notifications, its first outing), and what the guide leaves
+out is met afterwards, a little at a time (`server/firsts.mjs`, `public/app.js` `renderFirsts` / `speakOfFirsts`):
+the apps that wait during the guide and wear a NEW mark until first opened, the pet's line about はなまる, and its
+quick first outing on the map. The README's "The first minutes" describes all of it; `docs/map-spec.md` §6.1 and
+§6.7 have the first outing's times.
+
 ---
 
 ## 14. Stage and character
@@ -959,8 +986,10 @@ the chat log (§18.2).
    Otherwise open the **feed sheet** (reset form) and load `/samples/samples.json` once (hidden if empty).
 2. Feed sheet: title おもいでを あげる; a 4:3 dashed drop zone (click to choose a file via `<input type=file
    accept=image/*>` covering it, or drag & drop; shows a preview; after choosing, the label becomes a small chip
-   「ほかの写真にする」); "サンプル写真から えらぶ" horizontal scroll-snap strip of 104 px cards (4:3 thumbnail + localized
-   title, selected card pink-outlined, `aria-pressed`); caption field ひとこと（なくてもOK）(≤ 80, placeholder どんな
+   「ほかの写真にする」); "サンプル写真から えらぶ": a row of the kinds (リアル / どうぶつ / アニメ / もの / へんてこ, pill tabs, the chosen one
+   lilac; hidden with fewer than two kinds; a picture without a `category` counts as `real`) over a horizontal
+   scroll-snap strip of 104 px cards of the chosen kind (4:3 thumbnail + localized title, selected card
+   pink-outlined, `aria-pressed`); caption field ひとこと（なくてもOK）(≤ 80, placeholder どんな
    おもいで？); error area; **食べさせる** (disabled until a photo is ready); privacy fine print.
 3. Client photo preparation: reject files > 25 MB (`feed.tooBig`); `createImageBitmap(file, {imageOrientation:
    "from-image"})` (failure → `feed.unreadable`); scale so the longest side ≤ 1280 px; draw on white; JPEG quality 0.88
@@ -1302,7 +1331,7 @@ Screenshot key screens for visual review. Note: あっちむいてホイ takes ~
 ---
 
 ## 23. Acceptance checklist
-- [ ] `npm run assets` imports the art; `npm run samples` creates 9 sample photos; `npm start` serves on 127.0.0.1:4321.
+- [ ] `npm run assets` imports the art; `npm run samples` creates the sample photos; `npm start` serves on 127.0.0.1:4321.
 - [ ] Without keys: the game runs; feeding/chat show the localized "key not set" message; evolution art shows `noFal`.
 - [ ] New pet: 80/80, original form, Day 1, baby voice; Japanese UI by default; EN switch translates everything.
 - [ ] Meters fall 4/h and 3/h only while awake; faces/chips/status line always match the rules in §5.3.
@@ -1447,6 +1476,8 @@ Generated from `public/i18n.js`. `{param}` placeholders are filled by `t()`. Cel
 | `feed.tooBig` | 写真が 大きすぎるよ（25MBまで）。 | That photo is too large (25 MB max). |
 | `feed.flavor` | {flavor}あじ | {flavor} flavor |
 | `feed.samples` | サンプル写真から えらぶ | Or pick a sample photo |
+| `feed.kinds` | サンプル写真の しゅるい | Kinds of sample photo |
+| `feed.kind.real` / `.animal` / `.anime` / `.object` / `.unique` | リアル / どうぶつ / アニメ / もの / へんてこ | Real / Animals / Anime / Things / Oddities |
 | `feed.ate` | たべた おもいで | Memory eaten |
 | `feed.thanks` | ごちそうさま！<br>おいしかった〜！<br>おなか ぽかぽか〜 | Thanks for the meal!<br>That was yummy!<br>My tummy feels warm~ |
 | `feed.munch` | もぐ<br>もぐもぐ<br>ぱくっ<br>むしゃ | munch<br>nom nom<br>chomp<br>crunch |

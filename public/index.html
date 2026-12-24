@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>キャラっち — おもいでを食べて そだつ、ふしぎな ともだち</title>
-  <meta name="description" content="写真（おもいで）をごはんにして育てる、ウェブのバーチャルペット。まいばん日記を書いて、ねているあいだに あなただけの すがたに しんかします。A virtual pet that eats your photo memories, writes a diary every night, and evolves while you sleep.">
+  <title>キャラっち — おもいでを食べて 育つ、ふしぎな 友だち</title>
+  <meta name="description" content="写真（おもいで）をごはんにして育てる、ウェブのバーチャルペット。毎晩日記を書いて、ねているあいだに あなただけの 姿に しんかします。A virtual pet that eats your photo memories, writes a diary every night, and evolves while you sleep.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="キャラっち Charatchi">
-  <meta property="og:title" content="キャラっち — おもいでを食べて そだつ、ふしぎな ともだち">
-  <meta property="og:description" content="写真をあげると「おもいで」を食べて、ねているあいだに あなただけの すがたに しんか。A little friend that grows by eating your photo memories.">
+  <meta property="og:title" content="キャラっち — おもいでを食べて 育つ、ふしぎな 友だち">
+  <meta property="og:description" content="写真をあげると「おもいで」を食べて、ねているあいだに あなただけの 姿に しんか。A little friend that grows by eating your photo memories.">
   <meta property="og:url" content="https://charatchi.web.app/">
   <meta property="og:image" content="https://charatchi.web.app/share.png">
   <meta property="og:image:width" content="1200">
@@ -24,28 +24,6 @@
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <img src="/assets/icon-32.png" alt="" width="28" height="28">
-        <span data-i18n="app.title">キャラっち</span>
-      </div>
-      <div class="top-actions">
-        <div class="lang-switch" role="group" aria-label="Language / 言語">
-          <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <button type="button" class="icon-btn turbo-btn" id="turbo-btn" data-i18n-attr="aria-label:turbo.title" hidden>
-          <span aria-hidden="true">⚡</span><span class="turbo-tag" id="turbo-tag" hidden></span>
-        </button>
-        <button type="button" class="icon-btn" id="help-btn" data-i18n-attr="aria-label:help.title" hidden>
-          <span aria-hidden="true">？</span>
-        </button>
-        <button type="button" class="icon-btn" id="settings-btn" data-i18n-attr="aria-label:settings.title" hidden>
-          <span aria-hidden="true">⚙️</span>
-        </button>
-      </div>
-    </header>
-
     <main class="home" id="home" hidden>
       <section class="info-row">
         <div class="pet-id">
@@ -58,58 +36,125 @@
         </div>
       </section>
 
+      <div class="widgets">
+        <section class="meters" data-i18n-attr="aria-label:widget.mood">
+          <div class="meter" id="meter-happiness">
+            <span class="meter-label"><span aria-hidden="true">🎈</span><span data-i18n="stat.happiness">ごきげん</span></span>
+            <span class="hearts" aria-hidden="true"></span>
+            <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
+          </div>
+          <button type="button" class="meter meter-wallet" id="home-hanamaru" data-i18n-attr="aria-label:shop.wallet">
+            <span class="meter-label"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg><span data-i18n="shop.hanamaru">はなまる</span></span>
+            <b class="wallet-n" id="home-hanamaru-n">0</b>
+          </button>
+        </section>
+      </div>
+
+      <div class="hint" id="stage-hint" role="status" hidden></div>
+
+      <div class="ticket" id="ticket" role="group" aria-labelledby="ticket-from ticket-title" hidden>
+        <span class="ticket-icon" id="ticket-icon" aria-hidden="true"></span>
+        <div class="ticket-text">
+          <small id="ticket-from"></small>
+          <strong id="ticket-title"></strong>
+        </div>
+        <span class="ticket-stamp" id="ticket-stamp" aria-hidden="true" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg></span>
+        <div class="ticket-buttons" id="ticket-buttons">
+          <button type="button" class="pill-btn ticket-yes" id="ticket-yes" data-i18n="invite.yes">いいよ！</button>
+          <button type="button" class="pill-btn" id="ticket-later" data-i18n="invite.later">あとでね</button>
+        </div>
+      </div>
+
+      <div class="ticket parcel" id="parcel" role="group" aria-labelledby="parcel-from parcel-title" hidden>
+        <span class="ticket-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#box"/></svg></span>
+        <div class="ticket-text">
+          <small id="parcel-from" data-i18n="shop.arrived">荷物が 届いたよ！</small>
+          <strong id="parcel-title"></strong>
+        </div>
+        <div class="ticket-buttons">
+          <button type="button" class="pill-btn ticket-yes" id="parcel-open" data-i18n="shop.open">あける</button>
+          <button type="button" class="pill-btn" id="parcel-later" data-i18n="shop.later">あとで</button>
+        </div>
+      </div>
+
       <section class="stage" id="stage" data-time="day">
         <div class="room-light" aria-hidden="true"></div>
         <div class="bubble" id="bubble" hidden aria-hidden="true"><p id="bubble-text"></p></div>
         <p class="visually-hidden" id="speech-live" aria-live="polite"></p>
         <button type="button" class="character" id="character">
           <span class="visually-hidden" id="character-label"></span>
-          <div class="character-motion" id="character-motion"><div id="character-view"></div></div>
+          <div class="character-motion" id="character-motion"><div id="character-view"></div><img class="worn" id="stage-worn" alt="" hidden></div>
           <span class="zzz" aria-hidden="true"><span>Z</span><span>z</span><span>z</span></span>
+          <span class="trip-prop" id="trip-prop" aria-hidden="true" hidden></span>
+          <span class="trip-map" id="trip-map" aria-hidden="true" hidden></span>
         </button>
-        <div class="stage-footer">
-          <div class="status-chips" id="status-chips" aria-live="polite"></div>
-          <div class="hint" id="stage-hint" role="status" hidden></div>
+        <!-- マップ: the empty room while the pet is out (public/map.js): its signboard, the note it left, its footprints. -->
+        <div class="away" id="away" hidden>
+          <div class="away-note" id="away-note"><p id="away-note-1"></p><p id="away-note-2" hidden></p></div>
+          <button type="button" class="away-sign" id="away-sign">
+            <small id="away-title" data-i18n="map.sign.out">おでかけちゅう</small>
+            <strong id="away-spot"></strong>
+            <span id="away-time"></span>
+          </button>
+          <div class="away-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="away-buttons" id="away-buttons">
+            <button type="button" class="pill-btn" id="away-map" data-i18n="map.seeMap">マップで みる</button>
+            <button type="button" class="pill-btn" id="away-back" data-i18n="map.callBack">よびもどす</button>
+          </div>
         </div>
+        <div class="trip-snap" id="trip-snap" aria-hidden="true" hidden></div>
+        <img class="stage-bedside" id="stage-bedside" alt="" hidden>
+        <button type="button" class="stage-box" id="stage-box" hidden><img src="/assets/shop/box.svg" alt=""><span class="stage-box-count" id="stage-box-count" hidden></span><span class="visually-hidden" data-i18n="shop.box.open">荷物を 開ける</span></button>
+        <div class="unbox" id="unbox" aria-hidden="true" hidden><img id="unbox-item" alt=""><strong id="unbox-name"></strong></div>
         <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
       </section>
 
-      <div class="coach-bar" id="coach-bar" hidden>
-        <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
-        <div class="coach-buttons" id="coach-buttons"></div>
-        <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>
+
+      <div class="stage-footer">
       </div>
 
-      <section class="meters">
-        <div class="meter" id="meter-fullness">
-          <span class="meter-label"><span aria-hidden="true">🍙</span><span data-i18n="stat.fullness">おなか</span></span>
-          <span class="hearts" aria-hidden="true"></span>
-          <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
+      <div class="dock">
+        <!-- The guide's bar lies over the app icons (app.js placeBar): above the pet there is only room for its
+             words. It keeps clear of the icon the guide is pointing at. -->
+        <div class="coach-bar" id="coach-bar" hidden>
+          <div class="coach-steps" id="coach-steps" aria-hidden="true"></div>
+          <div class="coach-buttons" id="coach-buttons"></div>
+          <p class="coach-note" id="coach-note" hidden></p>
+          <button type="button" class="link-btn" id="coach-skip" data-i18n="coach.skip">スキップ</button>
         </div>
-        <div class="meter" id="meter-happiness">
-          <span class="meter-label"><span aria-hidden="true">🎈</span><span data-i18n="stat.happiness">ごきげん</span></span>
-          <span class="hearts" aria-hidden="true"></span>
-          <span class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="meter-fill"></span></span>
-        </div>
-      </section>
-      <p class="status-line" id="status-line" aria-live="polite"></p>
 
-      <form class="chat-bar" id="chat-form" autocomplete="off">
-        <button type="button" class="icon-btn small" id="chat-log-btn" data-i18n-attr="aria-label:chat.log"><span aria-hidden="true">💬</span></button>
-        <input id="chat-input" maxlength="200" enterkeyhint="send" data-i18n-attr="placeholder:chat.placeholder;aria-label:chat.placeholder">
-        <button type="submit" class="pill-btn" id="chat-send" data-i18n="chat.send">送る</button>
-      </form>
+        <form class="chat-bar" id="chat-form" autocomplete="off">
+          <button type="button" class="icon-btn small" id="chat-log-btn" data-i18n-attr="aria-label:chat.log"><span aria-hidden="true">💬</span></button>
+          <input id="chat-input" maxlength="200" enterkeyhint="send" data-i18n-attr="placeholder:chat.placeholder;aria-label:chat.placeholder">
+          <button type="submit" class="pill-btn" id="chat-send" data-i18n="chat.send">送る</button>
+          <button type="button" class="icon-btn small" id="chat-close" data-i18n-attr="aria-label:chat.close"><span aria-hidden="true">✕</span></button>
+        </form>
 
-      <nav class="actions">
-        <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">ごはん</span></button>
-        <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">あそぶ</span><span class="new-tag" id="play-new" hidden>NEW</span></button>
-        <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">みる</span><span class="new-tag" id="tv-new" hidden>NEW</span></button>
-        <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">にっき</span><span class="dot" id="diary-dot" hidden></span></button>
-      </nav>
+        <!-- The apps, as on a phone's home screen, in three rows: おはなし しんか もちグラム カレンダー,
+             then どうが ゲーム マップ フリマ, then べんきょう おもいで みんな せってい. -->
+        <nav class="actions" id="actions">
+            <button type="button" class="action" id="talk-btn"><span class="action-icon" aria-hidden="true">💬</span><span data-i18n="action.talk">おはなし</span></button>
+            <button type="button" class="action" id="feed-btn"><span class="action-icon" aria-hidden="true">🍙</span><span data-i18n="action.feed">しんか</span><span class="count" id="badge-feed" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="sns-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#gram"/></svg></span><span data-i18n="action.sns">もちグラム</span><span class="count" id="badge-sns" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="plans-btn"><span class="action-icon" aria-hidden="true"><span class="cal-page"><i></i><b id="plans-daynum"></b></span></span><span data-i18n="action.plans">カレンダー</span><span class="count" id="badge-plans" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="watch-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#phone"/></svg></span><span data-i18n="action.watch">どうが</span><span class="count" id="badge-watch" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="play-btn"><span class="action-icon" aria-hidden="true">🎾</span><span data-i18n="action.play">ゲーム</span><span class="count" id="badge-play" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="map-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><span data-i18n="action.map">マップ</span></button>
+            <button type="button" class="action" id="shop-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bag"/></svg></span><span data-i18n="action.shop">おかいもの</span><span class="count" id="badge-shop" aria-hidden="true" hidden></span><span class="sale-tag" id="shop-sale-tag" data-i18n="shop.sale.tag" hidden>セール</span><span class="earned" id="shop-earned" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="study-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book"/></svg></span><span data-i18n="action.study">べんきょう</span><span class="count" id="badge-study" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="diary-btn"><span class="action-icon" aria-hidden="true">📔</span><span data-i18n="action.diary">おもいで</span><span class="count" id="badge-diary" aria-hidden="true" hidden></span></button>
+            <button type="button" class="action" id="everyone-btn"><span class="action-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#everyone"/></svg></span><span data-i18n="action.everyone">みんな</span></button>
+            <button type="button" class="action" id="settings-btn"><span class="action-icon" aria-hidden="true">⚙️</span><span data-i18n="settings.title">せってい</span></button>
+        </nav>
+      </div>
     </main>
 
     <section class="welcome" id="welcome" hidden>
       <div class="welcome-card">
+        <div class="lang-switch" role="group" aria-label="Language / 言語">
+          <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
         <div class="story-stage" id="story-stage">
           <div class="bubble story-bubble" id="story-bubble" hidden><p id="story-text" aria-live="polite"></p></div>
           <button type="button" class="welcome-hero" id="story-char" data-i18n-attr="aria-label:story.charLabel">
@@ -129,14 +174,14 @@
           </ul>
         </div>
         <form id="welcome-form" class="welcome-form">
-          <label for="welcome-name" data-i18n="welcome.name">なまえを つけてね</label>
+          <label for="welcome-name" data-i18n="welcome.name">名前を つけてね</label>
           <input id="welcome-name" maxlength="12" required>
           <div class="row">
             <button type="button" class="ghost-btn" id="welcome-cancel" data-i18n="common.cancel" hidden>キャンセル</button>
             <button type="submit" class="primary-btn" data-i18n="welcome.start">そだてはじめる</button>
           </div>
         </form>
-        <button type="button" class="link-btn" id="welcome-login" data-i18n="story.login" hidden>まえに あそんだ ことが ある？ Google で ログイン</button>
+        <button type="button" class="link-btn" id="welcome-login" data-i18n="story.login" hidden>前に 遊んだ ことが ある？ Google で ログイン</button>
         <p class="providers" id="welcome-providers"></p>
       </div>
     </section>
@@ -144,7 +189,7 @@
 
   <dialog class="sheet" id="feed-dialog" aria-labelledby="feed-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="feed-title" data-i18n="feed.title">おもいでを あげる</h2>
+      <h2 id="feed-title" data-i18n="feed.title">写真を あげて しんか</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <form id="feed-form" class="feed-form">
@@ -152,10 +197,11 @@
       <label class="photo-drop" id="photo-drop">
         <input type="file" id="feed-file" accept="image/*">
         <img id="feed-preview" alt="" hidden>
-        <span class="photo-drop-label" id="feed-choose"><span aria-hidden="true">📷</span><span data-i18n="feed.choose">写真を えらぶ</span></span>
+        <span class="photo-drop-label" id="feed-choose"><span aria-hidden="true">📷</span><span data-i18n="feed.choose">写真を 選ぶ</span></span>
       </label>
       <div class="samples" id="feed-samples" hidden>
-        <p class="samples-label" data-i18n="feed.samples">サンプル写真から えらぶ</p>
+        <p class="samples-label" data-i18n="feed.samples">サンプル写真から 選ぶ</p>
+        <div class="sample-kinds" id="sample-kinds" role="tablist" data-i18n-attr="aria-label:feed.kinds"></div>
         <div class="sample-grid" id="sample-grid" role="group" data-i18n-attr="aria-label:feed.samples"></div>
       </div>
       <label for="feed-caption" data-i18n="feed.caption">ひとこと（なくてもOK）</label>
@@ -167,42 +213,52 @@
 
   <dialog class="sheet" id="play-dialog" aria-labelledby="play-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="play-title">なにして あそぶ？</h2>
+      <h2 id="play-title">何して 遊ぶ？</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <div class="game-picker" id="game-picker">
+      <button type="button" class="game-card" data-game="mochirail">
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/mochirail.svg" alt="" width="320" height="180" decoding="async"></span>
+        <strong data-i18n="play.mochirail"></strong>
+        <span data-i18n="play.mochirail.desc"></span>
+      </button>
+      <button type="button" class="game-card" data-game="mochibottle">
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/mochibottle.svg" alt="" width="320" height="180" decoding="async"></span>
+        <strong data-i18n="play.mochibottle"></strong>
+        <span data-i18n="play.mochibottle.desc"></span>
+      </button>
       <button type="button" class="game-card" data-game="watch2048">
-        <span class="game-emoji" aria-hidden="true"><svg class="ic"><use href="/assets/icons.svg#tiles"/></svg></span>
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/watch2048.svg" alt="" width="320" height="180" decoding="async"></span>
         <strong data-i18n="play.watch2048"></strong>
         <span data-i18n="play.watch2048.desc"></span>
       </button>
       <button type="button" class="game-card" data-game="mochifight">
-        <span class="game-emoji" aria-hidden="true"><svg class="ic"><use href="/assets/icons.svg#glove"/></svg></span>
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/mochifight.svg" alt="" width="320" height="180" decoding="async"></span>
         <strong data-i18n="play.mochifight"></strong>
         <span data-i18n="play.mochifight.desc"></span>
       </button>
       <button type="button" class="game-card" data-game="mochirace">
-        <span class="game-emoji" aria-hidden="true"><svg class="ic"><use href="/assets/icons.svg#flag"/></svg></span>
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/mochirace.svg" alt="" width="320" height="180" decoding="async"></span>
         <strong data-i18n="play.mochirace"></strong>
         <span data-i18n="play.mochirace.desc"></span>
       </button>
       <button type="button" class="game-card" data-game="mochibaseball">
-        <span class="game-emoji" aria-hidden="true"><svg class="ic"><use href="/assets/icons.svg#baseball"/></svg></span>
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/mochibaseball.svg" alt="" width="320" height="180" decoding="async"></span>
         <strong data-i18n="play.mochibaseball"></strong>
         <span data-i18n="play.mochibaseball.desc"></span>
       </button>
       <button type="button" class="game-card" data-game="nekojarashi">
-        <span class="game-emoji" aria-hidden="true"><svg class="ic"><use href="/assets/icons.svg#teaser"/></svg></span>
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/nekojarashi.svg" alt="" width="320" height="180" decoding="async"></span>
         <strong data-i18n="play.nekojarashi"></strong>
         <span data-i18n="play.nekojarashi.desc"></span>
       </button>
       <button type="button" class="game-card" data-game="acchimuite">
-        <span class="game-emoji" aria-hidden="true"><svg class="ic"><use href="/assets/icons.svg#point-right"/></svg></span>
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/acchimuite.svg" alt="" width="320" height="180" decoding="async"></span>
         <strong data-i18n="play.acchimuite"></strong>
         <span data-i18n="play.acchimuite.desc"></span>
       </button>
       <button type="button" class="game-card" data-game="starcatch">
-        <span class="game-emoji" aria-hidden="true"><svg class="ic"><use href="/assets/icons.svg#star"/></svg></span>
+        <span class="game-emoji" aria-hidden="true"><img src="/assets/games/starcatch.svg" alt="" width="320" height="180" decoding="async"></span>
         <strong data-i18n="play.starcatch"></strong>
         <span data-i18n="play.starcatch.desc"></span>
       </button>
@@ -256,14 +312,209 @@
     </div>
   </dialog>
 
+  <dialog class="sheet tall study" id="study-dialog" aria-labelledby="study-title">
+    <div class="sheet-head">
+      <button type="button" class="icon-btn small" id="study-back" data-i18n-attr="aria-label:study.back" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+      <h2 id="study-title" data-i18n="study.title">べんきょう</h2>
+      <button type="button" class="icon-btn small" id="study-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="study-body" id="study-body"></div>
+    <div class="study-pet">
+      <div class="study-char" id="study-char"></div>
+      <p class="watch-bubble" id="study-bubble" role="status" hidden></p>
+    </div>
+    <div class="fx-stage" id="study-fx"></div>
+  </dialog>
+
+  <!-- みんな: the forty mochi, and who feels what about whom (public/everyone.js) -->
+  <dialog class="sheet tall study sns" id="everyone-dialog" aria-labelledby="everyone-title">
+    <div class="sheet-head">
+      <button type="button" class="icon-btn small" id="everyone-back" data-i18n-attr="aria-label:everyone.back" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+      <h2 id="everyone-title"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#everyone"/></svg> <span data-i18n="action.everyone">みんな</span></h2>
+      <button type="button" class="icon-btn small" id="everyone-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="study-body sns-body" id="everyone-body"></div>
+    <div class="study-pet" id="everyone-pet">
+      <div class="study-char" id="everyone-char"></div>
+      <p class="watch-bubble" id="everyone-bubble" role="status" hidden></p>
+    </div>
+  </dialog>
+
+  <!-- もちグラム: the photo app of the mochi (public/sns.js) -->
+  <dialog class="sheet tall study sns" id="sns-dialog" aria-labelledby="sns-title">
+    <div class="sheet-head">
+      <h2 id="sns-title"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#gram"/></svg> <span data-i18n="sns.title">もちグラム</span></h2>
+      <button type="button" class="icon-btn small" id="sns-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="study-body sns-body" id="sns-body"></div>
+    <div class="study-pet">
+      <div class="study-char" id="sns-char"></div>
+      <p class="watch-bubble" id="sns-bubble" role="status" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet tall plans" id="plans-dialog" aria-labelledby="plans-title">
+    <div class="sheet-head">
+      <h2 id="plans-title" data-i18n="plans.title">カレンダー</h2>
+      <button type="button" class="icon-btn small" id="plans-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="plans-body">
+      <div class="plans-month-bar">
+        <button type="button" class="icon-btn small" id="plans-prev" data-i18n-attr="aria-label:plans.prev"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+        <strong id="plans-month" aria-live="polite"></strong>
+        <button type="button" class="icon-btn small" id="plans-next" data-i18n-attr="aria-label:plans.next"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></button>
+      </div>
+      <div class="plans-grid" id="plans-grid"></div>
+      <h3 class="plans-day-title" id="plans-day-title"></h3>
+      <div class="plans-list" id="plans-list"></div>
+      <button type="button" class="primary-btn wide" id="plans-add" data-i18n="plans.add">＋ 予定を 足す</button>
+      <p class="fineprint" id="plans-add-note" hidden></p>
+    </div>
+    <div class="study-pet">
+      <div class="study-char" id="plans-char"></div>
+      <p class="watch-bubble" id="plans-bubble" role="status" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="pet-plan-dialog" aria-labelledby="pet-plan-title">
+    <div class="sheet-head">
+      <h2 id="pet-plan-owner"></h2>
+      <button type="button" class="icon-btn small" id="pet-plan-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="pet-plan">
+      <div class="pet-plan-top">
+        <span class="pet-plan-icon" id="pet-plan-icon" aria-hidden="true"></span>
+        <div>
+          <strong id="pet-plan-title"></strong>
+          <small id="pet-plan-when"></small>
+        </div>
+      </div>
+      <p class="watch-bubble pet-plan-why" id="pet-plan-why"></p>
+      <p class="fineprint" id="pet-plan-state" hidden></p>
+      <button type="button" class="primary-btn wide" id="pet-plan-join" data-i18n="plans.pet.join" hidden>いっしょに やる！</button>
+      <button type="button" class="ghost-btn wide" id="pet-plan-stop" data-i18n="plans.pet.stop" hidden>やめてほしい</button>
+      <div class="plan-delete-ask" id="pet-plan-stop-ask" hidden>
+        <span id="pet-plan-stop-q"></span>
+        <button type="button" class="ghost-btn" id="pet-plan-stop-no" data-i18n="plans.form.cancel">やめる</button>
+        <button type="button" class="danger-btn" id="pet-plan-stop-yes" data-i18n="plans.pet.stopYes">おねがいする</button>
+      </div>
+      <p class="plan-error" id="pet-plan-error" role="alert" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="plan-dialog" aria-labelledby="plan-form-title">
+    <div class="sheet-head">
+      <h2 id="plan-form-title"></h2>
+      <button type="button" class="icon-btn small" id="plan-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <form id="plan-form" class="plan-form">
+      <label for="plan-title" data-i18n="plans.form.title">何を する？</label>
+      <input id="plan-title" maxlength="30" autocomplete="off" enterkeyhint="done" data-i18n-attr="placeholder:plans.form.titleHint">
+      <label for="plan-day" data-i18n="plans.form.day">いつ？</label>
+      <input id="plan-day" type="date" required>
+      <label class="plan-switch"><input type="checkbox" id="plan-timed"><span data-i18n="plans.form.timeOn">時間を 決める</span></label>
+      <select id="plan-time" data-i18n-attr="aria-label:plans.form.time" hidden></select>
+      <span class="plan-label" id="plan-remind-label" data-i18n="plans.form.remind">おしらせ</span>
+      <div class="plan-reminds" id="plan-reminds" role="group" aria-labelledby="plan-remind-label">
+        <button type="button" class="pill-btn" data-remind="none" data-i18n="plans.remind.none">なし</button>
+        <button type="button" class="pill-btn" data-remind="at" data-i18n="plans.remind.at">その じかんに</button>
+        <button type="button" class="pill-btn" data-remind="before30" data-i18n="plans.remind.before30">30ぷん まえ</button>
+        <button type="button" class="pill-btn" data-remind="morning" data-i18n="plans.remind.morning">あさ</button>
+      </div>
+      <label for="plan-note" data-i18n="plans.form.note">メモ（なくてもOK）</label>
+      <input id="plan-note" maxlength="60" autocomplete="off">
+      <p class="watch-bubble plan-reaction" id="plan-reaction" hidden></p>
+      <p class="plan-error" id="plan-error" role="alert" hidden></p>
+      <div class="plan-buttons">
+        <button type="button" class="ghost-btn" id="plan-delete" data-i18n="plans.form.delete" hidden>けす</button>
+        <button type="button" class="ghost-btn" id="plan-cancel" data-i18n="plans.form.cancel">やめる</button>
+        <button type="submit" class="primary-btn" id="plan-save" data-i18n="plans.form.save">きめる</button>
+      </div>
+      <div class="plan-delete-ask" id="plan-delete-ask" hidden>
+        <span data-i18n="plans.form.deleteAsk">本当に 消す？</span>
+        <button type="button" class="ghost-btn" id="plan-delete-no" data-i18n="plans.form.cancel">やめる</button>
+        <button type="button" class="danger-btn" id="plan-delete-yes" data-i18n="plans.form.delete">けす</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet tall shop" id="shop-dialog" aria-labelledby="shop-title">
+    <div class="sheet-head">
+      <button type="button" class="icon-btn small" id="shop-back" data-i18n-attr="aria-label:shop.back" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+      <h2 id="shop-title" data-i18n="shop.title">フリマ</h2>
+      <span class="wallet" id="shop-wallet"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#hanamaru"/></svg><b id="shop-hanamaru">0</b></span>
+      <button type="button" class="icon-btn small" id="shop-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="shop-body" id="shop-body"></div>
+  </dialog>
+
+  <!-- マップ (public/map.js): the map to drag and zoom, the search bar and chips over it, the sheet at the bottom. -->
+  <dialog class="mapapp" id="map-dialog" aria-labelledby="map-title">
+    <h2 class="visually-hidden" id="map-title" data-i18n="map.title">マップ</h2>
+    <div class="map-view" id="map-view" tabindex="0" role="application" data-i18n-attr="aria-label:map.view">
+      <div class="map-world" id="map-world">
+        <img class="map-ground" src="/assets/map/world.svg" alt="" draggable="false">
+        <svg class="map-roads" id="map-roads" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+        <div class="map-layer" id="map-life"></div>
+        <div class="map-layer" id="map-areas" aria-hidden="true"></div>
+        <div class="map-layer" id="map-pins"></div>
+        <div class="map-layer map-tint" aria-hidden="true"></div>
+        <div class="map-layer" id="map-glow" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="map-top" id="map-top">
+      <div class="map-search">
+        <button type="button" class="icon-btn small" id="map-close" data-i18n-attr="aria-label:common.close"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-left"/></svg></button>
+        <input id="map-search" type="search" maxlength="20" enterkeyhint="search" autocomplete="off" data-i18n-attr="placeholder:map.search;aria-label:map.search">
+        <button type="button" class="icon-btn small" id="map-clear" data-i18n-attr="aria-label:map.clear">✕</button>
+      </div>
+      <div class="map-chips" id="map-chips" role="group" data-i18n-attr="aria-label:map.chips"></div>
+      <p class="map-banner" id="map-banner" role="status" hidden></p>
+    </div>
+    <div class="map-tools">
+      <button type="button" id="map-zoom-in" data-i18n-attr="aria-label:map.zoomIn">＋</button>
+      <button type="button" id="map-zoom-out" data-i18n-attr="aria-label:map.zoomOut">−</button>
+      <button type="button" id="map-here" data-i18n-attr="aria-label:map.here"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#footprint"/></svg></button>
+    </div>
+    <section class="map-sheet" id="map-sheet"><div class="map-sheet-body" id="map-sheet-body"></div></section>
+  </dialog>
+
+  <dialog class="sheet" id="shop-confirm" aria-labelledby="shop-confirm-title">
+    <div class="shop-confirm">
+      <img id="shop-confirm-img" alt="">
+      <h2 id="shop-confirm-title"></h2>
+      <p id="shop-confirm-text"></p>
+      <p class="error" id="shop-confirm-error" role="alert" hidden></p>
+      <div class="shop-confirm-buttons">
+        <button type="button" class="primary-btn" id="shop-confirm-yes" data-i18n="shop.order">ちゅうもんする</button>
+        <button type="button" class="pill-btn" id="shop-confirm-no" data-i18n="shop.no">やめる</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="thing-dialog" aria-labelledby="thing-title">
+    <div class="sheet-head">
+      <h2 id="thing-title"></h2>
+      <button type="button" class="icon-btn small" id="thing-close" data-i18n-attr="aria-label:common.close">✕</button>
+    </div>
+    <div class="thing-card">
+      <img id="thing-img" alt="">
+      <small id="thing-day"></small>
+      <p id="thing-note"></p>
+      <p class="error" id="thing-error" role="alert" hidden></p>
+      <button type="button" class="primary-btn wide" id="thing-use"></button>
+    </div>
+  </dialog>
+
   <dialog class="sheet tall" id="diary-dialog" aria-labelledby="diary-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="diary-title" data-i18n="diary.title">にっき</h2>
+      <h2 id="diary-title" data-i18n="diary.title">おもいで</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="diary" aria-selected="true" data-i18n="diary.tab.diary">にっき</button>
       <button type="button" role="tab" data-tab="memories" aria-selected="false" data-i18n="diary.tab.memories">おもいで</button>
+      <button type="button" role="tab" data-tab="things" aria-selected="false" data-i18n="diary.tab.things">もちもの</button>
       <button type="button" role="tab" data-tab="forms" aria-selected="false" data-i18n="diary.tab.forms">しんか</button>
     </div>
     <div class="journal" id="journal" role="tabpanel"></div>
@@ -271,7 +522,7 @@
 
   <dialog class="sheet tall" id="chat-dialog" aria-labelledby="chat-title">
     <form method="dialog" class="sheet-head">
-      <h2 id="chat-title" data-i18n="chat.title">おしゃべりの きろく</h2>
+      <h2 id="chat-title" data-i18n="chat.title">おしゃべりの 記録</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
     <ol class="chat-log" id="chat-log"></ol>
@@ -290,7 +541,7 @@
       <button type="button" data-speed="360"><strong>×360</strong><span data-i18n="turbo.x360"></span></button>
       <button type="button" data-speed="1440"><strong>×1440</strong><span data-i18n="turbo.x1440"></span></button>
     </div>
-    <h3 data-i18n="turbo.jump">つぎの日へ とばす</h3>
+    <h3 data-i18n="turbo.jump">次の日へ 飛ばす</h3>
     <button type="button" class="primary-btn wide" id="jump-next-day" data-jump="nextDay"></button>
     <p class="fineprint" data-i18n="turbo.note"></p>
     <p class="error" id="turbo-error" role="alert" hidden></p>
@@ -301,10 +552,22 @@
       <h2 id="settings-title" data-i18n="settings.title">せってい</h2>
       <button class="icon-btn small" value="close" data-i18n-attr="aria-label:common.close">✕</button>
     </form>
+    <div class="lang-switch" role="group" aria-label="Language / 言語">
+      <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
     <button type="button" class="ghost-btn wide" id="sound-btn" aria-pressed="true" data-i18n="settings.soundOn">こうかおん：オン</button>
     <button type="button" class="ghost-btn wide" id="notify-btn" aria-pressed="false" hidden></button>
+    <button type="button" class="ghost-btn wide" id="plan-notify-btn" aria-pressed="true" hidden></button>
     <p class="fineprint" id="notify-hint" hidden></p>
-    <button type="button" class="danger-btn" id="reset-btn" data-i18n="settings.reset">さいしょから はじめる</button>
+    <button type="button" class="ghost-btn wide" id="install-btn" data-i18n="settings.install" hidden>ホーム画面に 置く</button>
+    <button type="button" class="ghost-btn wide turbo-btn" id="turbo-btn" hidden>
+      <span aria-hidden="true">⚡</span><span data-i18n="turbo.title">ターボモード</span><span class="turbo-tag" id="turbo-tag" hidden></span>
+    </button>
+    <button type="button" class="ghost-btn wide" id="help-btn" hidden>
+      <span aria-hidden="true">？</span><span data-i18n="help.title">あそびかた</span>
+    </button>
+    <button type="button" class="danger-btn" id="reset-btn" data-i18n="settings.reset">最初から 始める</button>
   </dialog>
 
   <dialog class="sheet" id="help-dialog" aria-labelledby="help-title">

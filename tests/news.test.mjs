@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { GAME_NAMES } from "../server/plays.mjs";
-import { GAME_RELEASED, isRecent, whatsNew } from "../public/news.js";
+import { GAME_RELEASED, isRecent, whatsNew, newFirst, byNewest } from "../public/news.js";
 import { FEED } from "../public/shows/feed.js";
 import { createAuth } from "../server/auth.mjs";
 import { AppError } from "../server/errors.mjs";
@@ -51,13 +51,13 @@ test("a game or an episode is new for three days from the day it came out, until
   assert.equal(isRecent("2026-12-05", from + 3 * DAY - 1), true);
   assert.equal(isRecent("2026-12-05", from + 3 * DAY), false);
   const now = NOON_JST(2026, 12, 6);
-  assert.deepEqual(whatsNew({}, now).games, ["mochirace", "mochibaseball"]);
-  assert.deepEqual(whatsNew({ played: { mochibaseball: 1 } }, now).games, ["mochirace"]);
+  assert.deepEqual(whatsNew({}, now).games, ["mochirace", "mochibaseball", "mochibottle", "mochirail"]);
+  assert.deepEqual(whatsNew({ played: { mochibaseball: 1 } }, now).games, ["mochirace", "mochibottle", "mochirail"]);
   const shows = whatsNew({}, now).shows;
   assert.ok(shows.includes("rocket-wait") && shows.includes("japan-company"));
   assert.ok(!whatsNew({}, NOON_JST(2026, 12, 9)).shows.includes("japan-company"), "out on the 5th, new no more on the 8th");
   assert.ok(!whatsNew({ watched: { "rocket-wait": { count: 1 } } }, now).shows.includes("rocket-wait"));
-  assert.deepEqual(whatsNew({}, NOON_JST(2027, 1, 1)), { games: [], shows: [] }, "a month on, nothing is new");
+  assert.deepEqual(whatsNew({}, NOON_JST(2027, 1, 1)), { games: [], shows: [], study: [] }, "a month on, nothing is new");
 });
 
 test("the NEW marks go when a player tries the thing, for that player only; plays and views are counted for everybody", async () => {
@@ -67,15 +67,15 @@ test("the NEW marks go when a player tries the thing, for that player only; play
     const bob = await signIn(ctx, "bob");
     let mine = (await ctx.post("/api/pet", { name: "アリスのペット" }, alice)).body.whatsNew;
     await ctx.post("/api/pet", { name: "ボブのペット" }, bob);
-    assert.deepEqual(mine.games, ["mochirace", "mochibaseball"]);
+    assert.deepEqual(mine.games, ["mochirace", "mochibaseball", "mochibottle", "mochirail"]);
     assert.ok(mine.shows.includes("rocket-wait"));
 
     mine = (await ctx.post("/api/play", { game: "mochibaseball", result: BASEBALL }, alice)).body.state.whatsNew;
-    assert.deepEqual(mine.games, ["mochirace"]);
+    assert.deepEqual(mine.games, ["mochirace", "mochibottle", "mochirail"]);
     mine = (await ctx.post("/api/watch", { show: "rocket-wait" }, alice)).body.state.whatsNew;
     assert.ok(!mine.shows.includes("rocket-wait"));
     const bobs = (await ctx.post("/api/play", { game: "watch2048", result: PUZZLE }, bob)).body.state.whatsNew;
-    assert.deepEqual(bobs.games, ["mochirace", "mochibaseball"], "Bob has not tried them");
+    assert.deepEqual(bobs.games, ["mochirace", "mochibaseball", "mochibottle", "mochirail"], "Bob has not tried them");
     assert.ok(bobs.shows.includes("rocket-wait"));
 
     await ctx.post("/api/play", { game: "mochibaseball", result: BASEBALL }, bob);
@@ -96,12 +96,12 @@ test("the NEW marks go when a player tries the thing, for that player only; play
   // Only the totals are kept, and they are still there when the server starts again.
   const saved = JSON.parse(await fs.readFile(path.join(dataDir, "tally.json"), "utf8"));
   assert.deepEqual(saved, { games: { mochibaseball: 2, watch2048: 1 }, shows: { "rocket-wait": 3 } });
-  await loginApp({ dataDir, now: NOON_JST(2026, 12, 20) }, async (ctx) => {
+  await loginApp({ dataDir, now: NOON_JST(2027, 1, 1) }, async (ctx) => {
     const alice = await signIn(ctx, "alice");
     assert.equal((await ctx.get("/api/games", alice)).body.plays.mochibaseball, 2);
     const res = await ctx.post("/api/play", { game: "mochirace", result: RACE }, alice);
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.state.whatsNew, { games: [], shows: [] }, "two weeks on, nothing is new");
+    assert.deepEqual(res.body.state.whatsNew, { games: [], shows: [], study: [] }, "a month on, nothing is new");
     assert.equal((await ctx.get("/api/games", alice)).body.plays.mochirace, 1);
   });
 });
@@ -123,6 +123,20 @@ test("an older save without state.played still knows which games the player has 
   await loginApp({ dataDir, now: NOON_JST(2026, 12, 6) + 60_000 }, async (ctx) => {
     const alice = await signIn(ctx, "alice");
     const news = (await ctx.get("/api/state", alice)).body.whatsNew;
-    assert.deepEqual(news.games, ["mochibaseball"], "mochirace was played: worked out from the day's events");
+    assert.deepEqual(news.games, ["mochibaseball", "mochibottle", "mochirail"], "mochirace was played: worked out from the day's events");
   });
+});
+
+test("new things go first, newest on top, and the rest keep their order", () => {
+  const items = [{ id: "a", d: "2026-11-29" }, { id: "b", d: "2026-12-08" }, { id: "c", d: "2026-12-01" }, { id: "d", d: "2026-12-09" }];
+  const order = newFirst(items, (x) => x.d >= "2026-12-08", (x) => x.d).map((x) => x.id);
+  assert.deepEqual(order, ["d", "b", "a", "c"]);
+  assert.deepEqual(newFirst(items, () => false, (x) => x.d), items);
+});
+
+test("byNewest puts the newest first, and settles a shared day by the list's order", () => {
+  const items = [{ id: "a", d: "2026-12-01" }, { id: "b", d: "2026-12-05" }, { id: "c", d: "2026-12-01" }, { id: "d", d: "2026-12-05" }];
+  assert.deepEqual(byNewest(items, (x) => x.d).map((x) => x.id), ["b", "d", "a", "c"]);
+  assert.deepEqual(byNewest(items, (x) => x.d, true).map((x) => x.id), ["d", "b", "c", "a"]);
+  assert.equal(items[0].id, "a", "the list itself is left alone");
 });

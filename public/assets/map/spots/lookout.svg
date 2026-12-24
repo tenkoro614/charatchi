@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs><g id="h"><rect x="-6" width="12" height="9"/><path d="M-8 0l8-7 8 7z" fill="#f08a7a"/></g></defs>
+<rect width="400" height="300" fill="#bfe6fa"/>
+<!-- sea far below -->
+<rect y="64" width="400" height="44" fill="#8fcdf2"/>
+<rect y="64" width="400" height="10" fill="#7bc0ec"/>
+<path d="M40 86q6-4 12 0t12 0M300 82q6-4 12 0t12 0M180 92q6-4 12 0t12 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<path d="M0 100q60-10 120-2t140 0 140-6v98H0z" fill="#c9ecb0"/>
+<path d="M0 128q80-10 150 4t250-6" fill="none" stroke="#f8e6c2" stroke-width="5"/>
+<g fill="#a9dfc4"><circle cx="30" cy="116" r="7"/><circle cx="150" cy="112" r="6"/><circle cx="236" cy="146" r="7"/><circle cx="330" cy="110" r="6"/><circle cx="376" cy="140" r="7"/><circle cx="96" cy="146" r="6"/></g>
+<!-- tiny roofs -->
+<g stroke="#5a3a2c" stroke-width="1.5" stroke-linejoin="round">
+<use href="#h" x="56" y="110" fill="#fff7ec"/><use href="#h" x="78" y="118" fill="#fde1e8"/><use href="#h" x="118" y="106" fill="#fff0c9"/><use href="#h" x="176" y="112" fill="#fff7ec"/><use href="#h" x="204" y="120" fill="#d8ecf7"/><use href="#h" x="262" y="108" fill="#fde1e8"/><use href="#h" x="290" y="118" fill="#fff0c9"/><use href="#h" x="352" y="116" fill="#fff7ec"/><use href="#h" x="130" y="136" fill="#d8ecf7"/><use href="#h" x="186" y="140" fill="#fde1e8"/><use href="#h" x="310" y="140" fill="#fff7ec"/><use href="#h" x="40" y="138" fill="#fff0c9"/>
+</g>
+<!-- hill top -->
+<path d="M0 172q200-34 400 0v128H0z" fill="#a5dd96"/>
+<path d="M60 230l4-8 4 8M130 268l4-8 4 8M262 208l4-8 4 8M350 262l4-8 4 8M200 286l4-8 4 8M24 280l4-8 4 8" fill="none" stroke="#7fcf8c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#fffdf8" stroke-width="3">
+<path d="M60 44a11 11 0 0 1 3-21 16 16 0 0 1 30-3 12 12 0 0 1 3 24z"/>
+<path d="M270 36a9 9 0 0 1 2-17 13 13 0 0 1 24-2 10 10 0 0 1 2 19z"/>
+</g>
+<!-- fence -->
+<path d="M-6 157q206-34 412 0M-6 168q206-34 412 0" fill="none" stroke-width="9"/>
+<path d="M-6 157q206-34 412 0M-6 168q206-34 412 0" fill="none" stroke="#e9b98b" stroke-width="4"/>
+<g fill="#d9a273"><rect x="15" y="145" width="10" height="34" rx="3"/><rect x="75" y="137" width="10" height="34" rx="3"/><rect x="135" y="133" width="10" height="34" rx="3"/><rect x="195" y="131" width="10" height="34" rx="3"/><rect x="255" y="133" width="10" height="34" rx="3"/><rect x="375" y="145" width="10" height="34" rx="3"/></g>
+<!-- telescope stand -->
+<path d="M318 214v-62" fill="none" stroke-width="12"/>
+<path d="M318 214v-62" fill="none" stroke="#f28b8b" stroke-width="6"/>
+<rect x="300" y="210" width="36" height="10" rx="5" fill="#f28b8b"/>
+<g transform="translate(318 142) rotate(-18)">
+<rect x="-26" y="-9" width="50" height="18" rx="6" fill="#a8c8f0"/>
+<rect x="20" y="-12" width="12" height="24" rx="4" fill="#fffdf8"/>
+<rect x="-34" y="-5" width="10" height="10" rx="3" fill="#5a3a2c"/>
+<path d="M-12-9v18" fill="none" stroke-width="3"/>
+</g>
+<circle cx="318" cy="150" r="5" fill="#ffe08a" stroke-width="3"/>
+<!-- flowers -->
+<path d="M44 256v-12M92 232v-12M372 236v-12" fill="none" stroke="#6bb47a" stroke-width="3"/>
+<g stroke-width="2.5"><circle cx="44" cy="242" r="5" fill="#fffdf8"/><circle cx="92" cy="218" r="5" fill="#f9b7c6"/><circle cx="372" cy="222" r="5" fill="#ffe08a"/></g>
+</g>
+</svg>

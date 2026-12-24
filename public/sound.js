@@ -48,7 +48,6 @@ export const SFX = {
     ...seq("p50", ["C5", "E5", "G5", "C6", "E6", "G6."], { step: 0.075, v: 0.42 }),
     ...seq("tri", ["C4", "-", "G4", "-", "C5."], { step: 0.075, v: 0.55 }),
   ],
-  full: [...seq("p50", ["E5", "C5"], { step: 0.11, v: 0.4 })],
   error: [...seq("p50", ["F#3", "C3."], { step: 0.13, v: 0.45, env: "hold" })],
   night: [...seq("tri", ["E5", "C5", "A4", "E4."], { step: 0.2, v: 0.7 })],
   morning: [
@@ -80,6 +79,18 @@ export const SFX = {
   // もちもちファイト: a swing, a pat landing, a big hit, a guard, a special move, a super move, a knock-out.
   swish: [slide("noise", 5000, 1500, 0, 0.06, 0.22)],
   hit: [slide("noise", 1800, 500, 0, 0.07, 0.5), slide("tri", 260, 130, 0, 0.07, 0.6)],
+  // もちもちボトル: a pair sliding, turning and landing, hard mochi falling in, and four popping, higher with each link of a chain.
+  slip: [slide("p25", 700, 620, 0, 0.03, 0.26)],
+  twirl: [slide("p25", 560, 840, 0, 0.05, 0.28)],
+  plop: [slide("tri", 300, 150, 0, 0.09, 0.62), slide("noise", 900, 300, 0, 0.05, 0.22)],
+  thud: [slide("tri", 180, 70, 0, 0.14, 0.7), slide("noise", 1200, 250, 0, 0.1, 0.4)],
+  pop1: [...seq("p50", ["E5", "A5."], { step: 0.055, v: 0.4 }), slide("noise", 4000, 1200, 0, 0.05, 0.2)],
+  pop2: [...seq("p50", ["G5", "C6."], { step: 0.055, v: 0.4 }), slide("noise", 4000, 1200, 0, 0.05, 0.2)],
+  pop3: [...seq("p50", ["B5", "E6."], { step: 0.055, v: 0.4 }), slide("noise", 4000, 1200, 0, 0.05, 0.2)],
+  pop4: [...seq("p50", ["D6", "G6", "B6."], { step: 0.05, v: 0.4 }), slide("noise", 5000, 1500, 0, 0.06, 0.2)],
+  // マップ: a knock at the door (とん、とん), and small feet walking off.
+  knock: [slide("tri", 210, 120, 0, 0.09, 0.75), slide("noise", 1400, 400, 0, 0.05, 0.3), slide("tri", 210, 120, 0.26, 0.09, 0.75), slide("noise", 1400, 400, 0.26, 0.05, 0.3)],
+  steps: [0, 0.2, 0.4, 0.6, 0.8, 1.0].flatMap((t, i) => [slide("tri", i % 2 ? 330 : 290, i % 2 ? 250 : 220, t, 0.07, 0.5), slide("noise", 2400, 900, t, 0.03, 0.14)]),
   // もちもちレース: a cushion caught in sticky mochi, and a lap done.
   sticky: [slide("tri", 240, 90, 0, 0.2, 0.65), slide("noise", 700, 300, 0.02, 0.16, 0.3)],
   lap: [...seq("p50", ["G5", "C6", "E6."], { step: 0.07, v: 0.4 })],
@@ -406,6 +417,38 @@ export const MUSIC = {
       ...["A4.", "E5", "C5", "A4", "C5", "E5", "-"],
       ...["F5", "E5", "F5", "A4", "C5.", "F5."],
       ...["G5.", "B4", "D5", "G5.", "-."],
+    ],
+  }),
+  // Mochi Bottle: plop, plop, plop down the scale, then a little climb back at the other bottle.
+  mochibottle: tune({
+    step: 0.17,
+    chords: ["C", "G", "Am", "F", "C", "G", "F", "C"],
+    beat: "k.hsk.h.",
+    lead: [
+      ...["G5", "E5", "C5", "-", "G5", "E5", "C5", "-"],
+      ...["G5", "D5", "B4", "-", "D5.", "G4."],
+      ...["E5", "C5", "A4", "-", "E5", "C5", "A4", "C5"],
+      ...["F5.", "A4", "C5", "F5.", "-."],
+      ...["C5", "E5", "G5", "E5", "C5", "E5", "G5."],
+      ...["B4", "D5", "G5", "D5", "B4.", "D5."],
+      ...["A4", "C5", "F5", "E5", "D5", "C5", "A4", "B4"],
+      ...["C5.", "G4", "C5", "E5.", "-."],
+    ],
+  }),
+  // Link the Rails: a little train clicking along its track.
+  mochirail: tune({
+    step: 0.16,
+    chords: ["C", "F", "C", "G", "Am", "F", "G", "C"],
+    beat: "kh.hkhsh",
+    lead: [
+      ...["E5", "G5", "E5", "C5", "E5.", "G5."],
+      ...["F5", "A4", "C5", "F5", "E5.", "C5."],
+      ...["E5", "E5", "G5", "E5", "C5.", "G4."],
+      ...["B4", "D5", "G5.", "D5", "B4", "-."],
+      ...["A4", "C5", "E5", "C5", "A4.", "E5."],
+      ...["F5.", "E5", "D5", "C5", "A4", "C5."],
+      ...["D5", "G4", "B4", "D5", "G5", "D5", "B4."],
+      ...["C5.", "E5", "G5", "C5.", "-."],
     ],
   }),
   // Acchi-muite-hoi: a cheeky back-and-forth.
