@@ -1051,6 +1051,108 @@ export const PICTURES = {
     });
     for (const [x, y, r] of [[70, 90, 20], [116, 220, 13], [48, 300, 11], [466, 84, 17], [420, 196, 12], [492, 262, 20]]) twinkle(g, x, y, r, "#fff", INK);
   },
+
+  // the horror sound novel everybody is talking about
+  "cuckoo-midnight": (g, t) => {
+    g.sky("#23264a", "#3a3a68");
+    ground(g, 408, "#4d4470");
+    g.oval(150, 330, 190, 150, "rgba(143,224,207,0.12)", null, 0); // the light of the screen
+    // the screen, with the novel's cover on it
+    g.rr(28, 150, 214, 150, 14, "#4a3a34", INK, 5);
+    g.rr(40, 162, 190, 126, 8, "#0b1022", null, 0);
+    for (let i = 0; i < 9; i++) g.oval(50 + rnd(i) * 170, 170 + rnd(i + 5) * 50, 2, 2, "#fff", null, 0);
+    g.oval(206, 254, 20, 20, "rgba(255,190,90,0.55)", null, 0);
+    g.text(t("しわよせ", "Shiwayose"), 135, 226, 34, { fill: "#f2ece0", max: 170 });
+    g.rr(118, 300, 34, 20, 0, "#4a3a34", INK, 4);
+    g.rr(20, 318, 236, 18, 6, "#b98a5e", INK, 4);
+    // the clock behind it: its own, with the bird still out
+    g.path([[330, 118], [410, 50], [490, 118]]);
+    g.paint("#a5644a", INK, 5);
+    g.rr(346, 116, 128, 150, 10, "#c98b5a", INK, 5);
+    g.oval(410, 204, 44, 44, PAPER, INK, 4);
+    g.line(410, 204, 410, 170, INK, 5);
+    g.line(410, 204, 410, 180, "#e8545f", 5);
+    g.rr(384, 122, 52, 34, 6, "#3a2a22", INK, 3.5);
+    g.line(410, 142, 330, 150, "#aab4c2", 6);
+    g.oval(316, 148, 24, 19, "#8fd3ff", INK, 4);
+    g.oval(308, 143, 3, 3, INK, null, 0);
+    g.path([[294, 146], [276, 152], [294, 156]]);
+    g.paint("#ffb52e", INK, 3);
+    g.telop(t("ポッポー！", "CUCKOO!"), 268, 88, 46, { fill: "#ffe14d", rot: -0.07, max: 230 });
+    digital(g, 424, 330, "0:00", 38);
+    g.mochi("cuckoo", "down", 268, 486, 226);
+    for (let i = 0; i < 4; i++) g.line(170 + i * 62, 300 - (i % 2) * 10, 160 + i * 66, 278 - (i % 2) * 12, "#fff", 5);
+  },
+
+  "painter-all-yes": (g, t) => {
+    g.sky("#8fd3ff", "#dff4ff");
+    sun(g, 462, 74, 34);
+    cloud(g, 96, 70, 0.8);
+    ground(g, 402, "#bfe39a");
+    g.mochi("pirate", "idle", 470, 404, 92, { flip: true }); // far behind, going the wrong way
+    const colours = ["#ff8fa3", "#ffb52e", "#ffe14d", "#8ed081", "#7fc4f0", "#8f87cf", "#d9a0e0"];
+    const umbrella = (x, y, k, rot, fill) => g.at(x, y, { scale: k, rot }, () => {
+      g.line(0, 0, 0, 62, INK, 5);
+      dome(g, 0, 6, 56, 50, fill);
+      for (const d of [-37, 0, 37]) g.oval(d, 6, 18.5, 7, fill, INK, 3);
+      g.line(0, -44, 0, -54, INK, 5);
+    });
+    for (let i = 0; i < 20; i++) if (i !== 8 && i !== 9) umbrella(34 + (i % 10) * 47, 372 - Math.floor(i / 10) * 74 - Math.sin(((i % 10) / 9) * Math.PI) * 78, 0.86, (rnd(i) - 0.5) * 0.7, colours[(i * 3) % 7]);
+    g.mochi("painter", "win", 262, 470, 268);
+    // what else was recommended: a salmon and a loaf
+    g.at(150, 414, { rot: -0.3 }, () => { g.oval(0, 0, 52, 21, "#ff9f7a", INK, 4); g.path([[44, 0], [76, -20], [76, 20]]); g.paint("#ff9f7a", INK, 4); g.oval(-32, -4, 4, 4, INK, null, 0); });
+    g.rr(338, 384, 84, 50, 18, "#d99a55", INK, 4);
+    for (let i = 0; i < 9; i++) umbrella(20 + i * 64, 494 + (i % 2) * 14, 0.8, (rnd(i + 30) - 0.5) * 0.8, colours[(i * 2 + 1) % 7]);
+    // one of them has somebody's name on it
+    g.line(404, 468, 424, 444, INK, 3);
+    g.at(462, 436, { rot: 0.08 }, () => { g.rr(-58, -20, 116, 40, 8, PAPER, INK, 3.5); g.text(t("ジェラートもち", "GELATO"), 0, 1, 17, { max: 104 }); });
+    sticker(g, 84, 154, 58, t("48本！", "×48"), { fill: "#ff5a6e", color: "#fff", rot: -0.14, size: 28 });
+  },
+
+  "sloth-replied": (g, t) => {
+    g.sky("#cdeccf", "#eaf8dc");
+    for (let i = 0; i < 9; i++) g.oval(rnd(i) * S, rnd(i + 3) * 160, 54, 34, i % 2 ? "#a9d99a" : "#b9e3a8", null, 0);
+    g.rr(-20, 60, 330, 30, 14, "#9a6b45", INK, 5); // its branch
+    g.mochi("sloth", "win", 138, 420, 300);
+    for (const x of [86, 192]) g.rr(x - 13, 74, 26, 34, 12, "#cbb79b", INK, 4);
+    // the telephone, held up to be read
+    g.at(384, 292, { rot: 0.05 }, () => {
+      g.rr(-134, -226, 268, 446, 34, "#3a2a22", INK, 6);
+      g.rr(-116, -196, 232, 384, 14, "#f3f7ea", null, 0);
+      g.rr(-116, -196, 232, 40, 0, "#ffe08a", null, 0);
+      g.text(t("ひまわりもち", "Sunflower Mochi"), 0, -175, 20, { max: 210 });
+      const line = (y, str, mine, when, fill) => {
+        g.text(when, 0, y - 36, 14, { fill: "#8a7a6c", weight: 700, max: 200 });
+        g.rr(mine ? -48 : -104, y - 22, 152, 46, 16, fill, INK, 3);
+        g.text(str, mine ? 28 : -28, y + 2, 21, { max: 138 });
+      };
+      line(-104, t("…いる？", "...You there?"), false, t("3週間 前 0:00", "3 weeks ago, 0:00"), PAPER);
+      line(-8, t("いるよ。", "I'm here."), true, t("3週間 前 0:00", "3 weeks ago, 0:00"), "#bfe8da");
+      line(102, t("うん、いるよ〜", "Yeees, I'm here"), true, t("今日", "today"), "#c8ecb0");
+      g.oval(0, 204, 9, 9, "#7a6a5e", null, 0);
+    });
+    g.c.save();
+    g.c.setLineDash([10, 8]);
+    g.oval(410, 294, 96, 33, null, "#ff5a6e", 5); // two answers: somebody ought to notice
+    g.c.restore();
+  },
+
+  "sunflower-not-scared": (g, t) => {
+    g.fill("#2a2740");
+    g.oval(230, 300, 330, 330, "#ffe07a", null, 0);
+    g.oval(230, 300, 270, 280, "#fff0a8", null, 0);
+    ground(g, 424, "#e9b968", null);
+    // the one corner no lamp reaches
+    g.path([[420, 0], [540, 0], [540, 540], [456, 540], [436, 300]]);
+    g.paint("#17152a", null, 0);
+    g.at(500, 452, {}, () => { g.oval(0, -238, 24, 28, "#000", null, 0); g.path([[-28, -204], [28, -204], [42, 0], [-42, 0]]); g.paint("#000", "#000", 12); });
+    const bulb = (x, y, r) => { for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; g.line(x + Math.cos(a) * r * 1.45, y + Math.sin(a) * r * 1.45, x + Math.cos(a) * r * 1.9, y + Math.sin(a) * r * 1.9, "#ffb52e", 4); } g.oval(x, y, r, r, "#fffbe0", INK, 4); };
+    for (const [x, len] of [[60, 60], [150, 34], [240, 54], [330, 32], [402, 66]]) { g.line(x, 0, x, len, INK, 4); bulb(x, len + 18, 17); }
+    for (const [x, y] of [[44, 300], [404, 306]]) { g.line(x, y + 22, x, 470, INK, 7); g.oval(x, 472, 30, 8, "#8a6a4e", INK, 4); g.path([[x - 24, y + 24], [x + 24, y + 24], [x + 15, y - 16], [x - 15, y - 16]]); g.paint("#ffcf6a", INK, 4); }
+    for (const [x, y] of [[88, 196], [372, 196], [30, 170]]) bulb(x, y, 13);
+    g.mochi("sunflower", "win", 228, 494, 300);
+    for (const [x, rot] of [[70, 0.5], [148, 0.25], [312, -0.25], [386, -0.5]]) g.at(x, 516, { rot }, () => { g.path([[-14, 0], [14, 0], [22, -34], [-22, -34]]); g.paint("#7fc4f0", INK, 4); g.oval(0, -35, 22, 7, "#fffbe0", INK, 3); }); // torches from below: fourteen in all
+  },
 };
 
 // ------------------------------------------------------------------ drawing one

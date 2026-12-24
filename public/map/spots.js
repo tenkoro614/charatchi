@@ -463,6 +463,30 @@ export const SPOTS = Object.freeze([
       E("still", N("風が なくて、二人で 静かに 座った。", "No wind today, so we sat quietly together."), N("何にも 話さなくても、となりに いるだけで ほっと した。", "We said nothing at all, and just sitting side by side felt safe."), N("今日は 風が なくて、静かに してきたよ。", "No wind today, so we had a quiet time."), 4),
     ],
   }),
+  // Amari House, from the sound novel "しわよせ" (public/games/shiwayose/): the house at the end of the road on the left,
+  // for everything and everybody that did not divide evenly. Here it is a cosy place, a little crooked. The episode is
+  // "horror-live" (public/shows/).
+  S("amari", "play", "forest", [58, 545], "forest4", 2, {
+    name: N("余りの 館", "Amari House"),
+    blurb: N("だれも えらばなかった 物が 集まる、かたむいた 館。", "A crooked house for all the things nobody chose."),
+    about: N("だれにも すすめられない、左の 道の 先。断られた かさ、片方だけの くつ下、半分の パンが 住んで いる。食堂では 火曜日から ずっと、カレーか 冷やし中華かを 相談 中。", "At the end of the road nobody recommends. Refused umbrellas, odd socks and half loaves live here. Since Tuesday, the dining room has been deciding: curry or cold noodles?"),
+    hours: N("4時 44分は、ちょっと しずか", "A little quiet at 4:44"),
+    reviews: [
+      V("mushroom", 5, "かたむき、味が あります。ヴィンテージ。昨日 までは ありました。今日も あります。", "The tilt has character. Vintage. It was here yesterday. It is here today."),
+      V("pirate", 5, "行き先を 断り つづけたら 着いた。人生で 初めて、迷わず 着いた！", "I refused every direction and arrived. The first time in my life I did not get lost!"),
+      V("wizard", 4, "館が まっすぐに なる じゅ文を かけた。明日 まっすぐに なる。…後半は 忘れた。", "I cast a spell to straighten the house. It will be straight tomorrow. ...I forgot the second half."),
+    ],
+    leave: [
+      N("左の 道が 気に なるんだ。ちょっと 行ってくる。…こわく ないよ。", "I keep thinking about the road on the left. Back soon. ...I'm not scared."),
+      N("余りの 館に 行ってくるね。夕飯までに 決まると いいな。", "Off to Amari House. I hope they decide by supper."),
+    ],
+    events: [
+      E("supper", N("カレーか 冷やし中華か、ぼくが 決める ことに なった。", "It fell to me to decide: curry or cold noodles."), N("みんなが ぼくを 見て、頭が 真っ白に なった。「半分ずつ」って 言ったら はくしゅが 起きて、むねが 熱く なった。", "Everybody looked at me and my mind went blank. I said 'half of each', and they clapped, and my chest went warm."), N("カレー 冷やし中華を 食べて きたよ。…おいしかった。", "I had curry cold noodles. ...They were good."), 5),
+      E("umbrella", N("かさ立ての かさを、1本ずつ 開いて みた。", "Opened the umbrellas in the stand, one by one."), N("だれにも えらばれなかった かさが、ぱっと 開いて うれしそう だった。ぼくまで うれしかった。", "The umbrellas nobody chose popped open, and they looked glad. It made me glad too."), N("かさ、48本 開いて きた！ うでが ぷるぷる する。", "I opened 48 umbrellas! My arms are wobbling."), 4, "note"),
+      E("door", N("2階の ろうかで、だれも いない 部屋の ドアが 開いた。", "Upstairs, the door of an empty room came open."), N("中に いたのは 風 だった。でも、手を つなげる だれかが いたら よかったな。", "It was only the wind in there. Still, I wished I'd had a hand to hold."), N("ただいま！ …ねえ、ちょっと 手 つないで。", "I'm home! ...Hey, hold my hand for a bit?"), 3, "feather"),
+      E("stars", N("石だんに すわって、星を 見た。", "Sat on the stone steps and looked at the stars."), N("だれにも すすめられて ないのに、きれいだった。自分で 見つけた 気が して、うれしかった。", "Nobody had recommended them, and they were lovely. It felt as if I'd found them myself."), N("すごい 星だったよ。きみにも 見せたかった。", "There were so many stars. I wanted to show you."), 5, "leaf"),
+    ],
+  }, { since: "2026-12-24" }),
   S("sloth", "friend", "forest", [150, 650], "forest3", 2, {
     name: N("あしたの あしたの き", "The Day-After-Tomorrow Tree"),
     blurb: N("ゆっくりが 一番の ナマケモノの 木。", "The tree of a sloth who takes its time."),

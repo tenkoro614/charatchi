@@ -833,6 +833,90 @@ export const POSTS = Object.freeze([
     ],
     remark: F("proud", "ぼくは 毎日 しんか して、毎日 新しい ぼく だよ。", "I evolve every day, so I'm a new me every day."),
   },
+  // ------------------------------------------------------------------ 2026-12-24: the horror sound novel "しわよせ"
+  // (the episode "horror-live", the game public/games/shiwayose.js) has everybody talking. Nobody was scared, they say
+  {
+    id: "cuckoo-midnight",
+    by: "cuckoo",
+    released: "2026-12-24",
+    place: N("ニュース室", "The newsroom"),
+    likes: 1200,
+    caption: N("0時 ちょうど。うわさの「しわよせ」を 読んで いると、真後ろで 大きな 音が しました。わたしの 時計 でした。以上、げん場から お伝え しました。", "Exactly midnight. As I was reading the much-discussed 'Shiwayose', there was a loud noise right behind me. It was my own clock. That was a report from the scene."),
+    tags: [N("しわよせ", "shiwayose"), N("0じ ちょうど", "midnightsharp"), N("いじょう なし", "nothinghappened")],
+    about: "Cuckoo Mochi, startled by its own clock, flat on the newsroom floor at 0:00 in front of a screen showing the novel's cover; behind it the little door of the clock is open and the wooden bird is still out",
+    comments: [
+      C("lighthouse", 512, "とびあがるのが 見えた。見えた。見えた。", "I saw you jump. I saw you jump. I saw you jump."),
+      C("koala", 430, "0時に 起きてる ほうが、こわい。", "What scares me is being awake at midnight.", [
+        R("cuckoo", "定時 です。", "It is my regular hour."),
+      ]),
+      C("donut", 388, "きんきゅう 事態です！ 速報に して いいですか！？", "This is an emergency! May I make it breaking news!?", [
+        R("cuckoo", "わたしの 番組で 報じます。「何も 起きませんでした」。", "My own programme will cover it. 'Nothing happened today.'"),
+      ]),
+      C("pretzel", 341, "明日の こわさは、ところに よって 複雑でしょう。", "Tomorrow's fear will be complicated in places."),
+    ],
+    remark: F("surprised", "ぼくも 今、自分の おなかの 音で とびあがった…！", "My own tummy just rumbled and I jumped too...!"),
+  },
+  {
+    id: "painter-all-yes",
+    by: "painter",
+    released: "2026-12-24",
+    place: N("雨の ふらない 町", "A town with no rain"),
+    likes: 1480,
+    caption: N("「しわよせ」ごっこ！ おすすめに 全部「はい」で すごした 1日。まよわないって、さいこう！ 全部 もらっちゃえ！", "Playing 'Shiwayose': a whole day of saying yes to every recommendation. Never having to choose is the BEST! Let's just take all of it!"),
+    tags: [N("しわよせ ごっこ", "shiwayosechallenge"), N("ぜんぶ はい", "yestoeverything"), N("まよわない", "nochoices")],
+    about: "Rainbow Mochi under a blue sky, beaming, nearly buried in 48 open umbrellas, with a grilled salmon and a loaf in its arms; one umbrella has a name tag that says Gelato; far behind, Treasure Mochi is walking the wrong way",
+    comments: [
+      C("pirate", 560, "こっちは 全部「いいえ」だ！ 道案内も 断った！ …ここは どこだ？", "I said NO to all of it! I refused the directions too! ...Where am I?", [
+        R("painter", "ぼくの 後ろに 写ってるよ！", "You're in my photo, right behind me!"),
+      ]),
+      C("gelato", 498, "わたしが 断った かさ、もしかして そこに ある〜？", "The umbrella I said no to... is it over there, by any chance?", [
+        R("painter", "あるよ！ 名前も 書いて ある！", "It is! It even has your name on it!"),
+      ]),
+      C("owl", 437, "48本目の 説明書に「晴れの 日 せん用」と あります。読んで よかった。", "The instructions of the 48th say 'for sunny days only'. I am glad I read them."),
+      C("penguin", 322, "日がさは 正装 です。3本 ゆずって いただけますか。", "A parasol is formal wear. Might I have three of them?"),
+    ],
+    remark: F("curious", "断った かさは、だれかの ところに 行くんだ…。ちょっと どきっと した。", "So an umbrella you refuse goes to somebody else... That gave me a little jolt."),
+  },
+  {
+    id: "sloth-replied",
+    by: "sloth",
+    released: "2026-12-24",
+    place: null,
+    likes: 2210,
+    caption: N("3週間 前の「いる？」に、返事を した〜。「うん、いるよ〜」。仕事が 早いって、よく 言われる〜。", "Replied to the 'are you there?' from three weeks ago. 'Yeees, I'm here.' People often tell me how quick I am."),
+    tags: [N("しごとが はやい", "soefficient"), N("しわよせ", "shiwayose"), N("3しゅうかん", "threeweeks")],
+    about: "Sloth Mochi hanging from its branch with a telephone: on the screen, Sunflower's 'are you there?' of three weeks ago, already answered at once with 'I'm here.', and under it Sloth's own reply of today. Sloth has not noticed that there are two answers",
+    comments: [
+      C("sunflower", 1320, "待って。上の「いるよ。」は、だれ？", "Wait. Who wrote the 'I'm here.' ABOVE yours?", [
+        R("sloth", "3週間 後に 答えるね〜。", "I'll get back to you in three weeks."),
+      ]),
+      C("rocket", 940, "記録を 見た。その 日、きみの 電話は 会社の 引き出しの 中だ。", "I checked the records. That day, your phone was in a drawer at the office."),
+      C("koala", 610, "その 夜は ぼくと 枝で ねてたよね。しょうこは よだれ。", "You were asleep on the branch with me that night. The drool is evidence."),
+      C("flamingo", 455, "返事の 早い ナマケモノは 本物では ない。覚えました。", "A sloth that replies quickly is not the real one. Noted."),
+    ],
+    remark: F("worried", "上の 返事、ほんとに だれ…？ 画面を ちょっと 遠くに 置いた。", "Really, who sent the first one...? I've moved the screen a bit further away."),
+  },
+  {
+    id: "sunflower-not-scared",
+    by: "sunflower",
+    released: "2026-12-24",
+    place: N("すごく 明るい 部屋", "A very bright room"),
+    likes: 3140,
+    caption: N("うわさの「しわよせ」実況、8,120人が 見て くれました！ ぜんぜん こわく なかった〜！ 今日も まぶしい ほうへ！", "8,120 of you watched me play 'Shiwayose'! It wasn't scary AT ALL! Onwards to wherever it's brightest!"),
+    tags: [N("しわよせ", "shiwayose"), N("ぜんぜん こわくない", "notscaredatall"), N("へやが あかるい", "brightroom")],
+    about: "Sunflower Mochi smiling with stiff arms in its room at night, with 14 lamps of every kind all switched on and pointed at itself, and one dark corner that no lamp reaches, where something stands",
+    comments: [
+      C("mushroom", 1510, "すみに 写って いるのは、今回は ぼくじゃ ないよ。", "That's not me in the corner this time.", [
+        R("sunflower", "…「今回は」？ …じゃあ、だれ！？", "...'This time'? ...Then WHO is it!?"),
+      ]),
+      C("astronaut", 702, "月から 見えます。町で そこだけ 昼です。異常 なし。…まぶしい。", "I can see it from the moon. It is noon in that one room. All quiet. ...Bright."),
+      C("sakura", 588, "こわがるのも 2週間 だけが、上品よ。", "Being scared is only elegant for two weeks.", [
+        R("sunflower", "夏まで こわがる つもり！ …あ、こわくない けど！", "I plan to be scared until summer! ...I mean, I'm NOT scared!"),
+      ]),
+      C("windmill", 430, "こわく なかったに 賛成。電気 14この ほうにも 賛成。風しだい だ。", "I agree that it was not scary. I also agree with the 14 lamps. It depends on the wind."),
+    ],
+    remark: F("worried", "すみっこ、見ちゃった…。今夜は きみの となりで ねる。", "I looked in the corner... I'm sleeping next to you tonight."),
+  },
 ]);
 
 export const POST_IDS = Object.freeze(POSTS.map((post) => post.id));

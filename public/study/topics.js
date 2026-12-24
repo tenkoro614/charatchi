@@ -648,6 +648,68 @@ export const TOPICS = Object.freeze([
       ),
     ],
   },
+  // "Why is being scared fun?" belongs to the scene of the horror sound novel everybody is talking about: the episode
+  // "horror-live" (public/shows/horror-live.js), the game しわよせ (public/games/shiwayose.js), the map spot `amari`,
+  // three tie-in badges (polite-refuser, real-one-checker, toilet-escort) and four posts on もちグラム.
+  // Every fact below was checked before it was written: Harvard Health ("Understanding the stress response", and its
+  // page for young people "Fight, Flight, or Freeze") for the alarm, adrenaline, heart and breath; Andersen et al. 2020
+  // (Psychological Science, "Playing With Fear") for the 110 visitors in Denmark and the upside-down U; Kerr et al. 2019
+  // (Emotion), as told by the Greater Good Science Center and the BPS Research Digest, for the 262 visitors in America
+  // (about half felt better, 33% the same, 17% worse) and for safety and control.
+  {
+    id: "why-scary-fun",
+    title: N("こわいのに 楽しい わけ", "Why Being Scared Is Fun"),
+    summary: N("ドキドキは 体の 警報（けいほう）。でも 安全だと 分かると、ワクワクに 変わる！", "A pounding heart is your body's alarm. But once you know you're safe, it can turn into fun!"),
+    subject: N("心と 体", "Mind and body"),
+    released: "2026-12-24",
+    teacher: "astronaut",
+    lesson: "why-scary-fun",
+    about: "why people enjoy being scared, taught by Moonlight Mochi (afraid of heights, and works on the moon) with Penguin Mochi as the pupil who says it is not frightened: when something is scary the brain sounds an alarm, adrenaline makes the heart pound and the breath quicken, and the body is ready to run; it can be fun when you know you are safe, chose it yourself and can stop at any time, as with a story; at a haunted house in Denmark 110 visitors wore heart monitors, and the most fun came with a medium amount of fear, while too little or too much was less fun (an upside-down U); at a haunted house in America 262 visitors were asked, and about half felt better afterwards than before they went in, a third felt the same and 17% felt worse; so when something is too scary it is fine to stop",
+    passAt: 4,
+    reactions: [
+      R(1.5, "curious", "こわいのに 楽しい…？", "Scary, but fun...?"),
+      R(6.8, "surprised", "わっ！ びっくり した！", "Eek! That made me jump!"),
+      R(10, "worried", "ぼくの 胸も ドキドキ", "My heart is pounding too"),
+      R(14.6, "happy", "なんだ、テレビ だった", "Oh, it was on a screen"),
+      R(18, "happy", "やめられるなら 安心", "If I can stop, I feel safe"),
+      R(24, "curious", "逆さまの 山 みたい", "It makes a hill"),
+      R(28, "excited", "中くらいが いい！", "Medium scary, please!"),
+      R(33.6, "curious", "すっきり する 人も いる", "Some people feel better"),
+      R(40, "proud", "こわすぎたら やめる！", "Too scary? I'll stop!"),
+    ],
+    exam: [
+      Q(
+        N("こわい とき、心臓（しんぞう）が ドキドキ するのは なぜ？", "Why does your heart pound when you are scared?"),
+        [N("おなかが すいたから", "Because you are hungry"), N("すぐ 走れる ように、体が 準備を するから", "Because your body gets ready to run"), N("ねむく なったから", "Because you are sleepy")],
+        1,
+        N("脳が 警報を 出すと、心臓と 息が 速く なって、すぐ 動ける 体に なるよ。", "When the brain sounds its alarm, heart and breath speed up, and your body is ready to move."),
+      ),
+      Q(
+        N("こわい お話を 楽しめるのは、どんな とき？", "When can a scary story be fun?"),
+        [N("安全だと 分かって いる とき", "When you know you are safe"), N("むりに 見せられた とき", "When you are made to watch it"), N("本当に 危ない とき", "When you are in real danger")],
+        0,
+        N("自分で えらんで、いつでも やめられる。そう 分かって いるのが 大事だよ。", "You chose it, and you can stop any time. Knowing that is what matters."),
+      ),
+      Q(
+        N("デンマークの お化けやしきで 調べたら、一番 楽しかったのは？", "At the haunted house in Denmark, when was it the most fun?"),
+        [N("全然 こわく ない とき", "When it was not scary at all"), N("ものすごく こわい とき", "When it was terribly scary"), N("こわさが 中くらいの とき", "When it was medium scary")],
+        2,
+        N("110人を 調べると、弱すぎても 強すぎても 楽しさは へったよ。", "Among 110 visitors, the fun went down when it was too mild and when it was too scary."),
+      ),
+      Q(
+        N("アメリカの お化けやしきを 出た 後、入る 前より いい 気分に なった 人は？", "In America, how many felt better after the haunted house than before?"),
+        [N("約 半分", "About half"), N("全員", "Everyone"), N("だれも いない", "Nobody")],
+        0,
+        N("262人の うち 約 半分。同じ 人も、いやな 気分に なった 人も いたよ。感じ方は 人それぞれ。", "About half of 262. Some felt the same and some felt worse. Everybody is different."),
+      ),
+      Q(
+        N("見て いて こわすぎたら、どう する？", "What should you do if it gets too scary?"),
+        [N("最後まで がまん する", "Put up with it to the end"), N("目を 開けた まま 息を 止める", "Hold your breath with your eyes open"), N("やめて いい", "It's fine to stop")],
+        2,
+        N("やめるのも、自分で えらべる こと。楽しく ない こわさは、がまん しなくて いいよ。", "Stopping is yours to choose as well. You never have to put up with a scare that isn't fun."),
+      ),
+    ],
+  },
 ]);
 
 export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));

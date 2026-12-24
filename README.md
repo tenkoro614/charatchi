@@ -150,6 +150,7 @@ public/   index.html + styles.css (verbatim from the kit) · app.js · api.js ·
           the hard mochi and the pet's play, with no drawing)
           games/mochirail.js (the toy-rail puzzle: screen, touch, mouse, keyboard) · games/rail.js (its rules: the
           pieces, the puzzles of three levels, the joined track and the hint, with no drawing)
+          games/shiwayose.js (the sound novel, whose own page is in games/shiwayose/)
           push.js (the notifications switch) · install.js (the offer to put the game on the home screen)
           sw.js (service worker: shows notifications, and offline.html when there is no connection; the game
           itself is never cached) · manifest.webmanifest (name, colours and icons of the installed app)
@@ -289,6 +290,22 @@ pet lies down low to watch. It cannot be lost.
 
 The rules are in `public/games/rail.js`, with no drawing, so the tests make and solve hundreds of puzzles. It came
 out with the episode about watching trains (`public/shows/train-watching.js`), whose toy rails these are.
+
+## Shiwayose
+
+しわよせ (Shiwayose) is a horror sound novel in Japanese and English with ten endings, read with the pet beside you. The
+novel has its own repository (tenkoro614/noveality) and is bundled here untouched, as a page of its own, in
+`public/games/shiwayose/`: change it there, then run `node scripts/sync-shiwayose.mjs`, which copies it.
+
+- `public/games/shiwayose.js` shows it over the whole screen. It opens in the pet's bright room with a music box; then the
+  light fails, the colour drains out, a voice recommends the story, and the dark tears open on the novel's cover. A tap
+  skips this, and with reduced motion it is not shown.
+- The pet sits in a bar above the novel and says how each scene feels. An ending is the result of the game, and becomes a
+  memory like any other; the novel keeps its own bookmark in the browser, so it can be closed halfway.
+- It is a little scary, for older children and grown-ups, and its cover says so before it starts.
+
+Its story text and name are not under the MIT License (`ASSETS-LICENSE.md`). It came out with the episode `horror-live`, in
+which Sunflower Mochi streams it.
 
 ## Games as memories
 

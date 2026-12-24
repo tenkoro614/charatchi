@@ -3,9 +3,12 @@
 // pet sits in the bar above it, sees what the reader sees (the novel's own window.__novel says which scene it is) and
 // says how that feels. Reaching one of the ten endings is the result of the game; the novel keeps its own bookmark in
 // the browser, so closing it halfway loses nothing.
-import { soundOn, play } from "../sound.js";
+// It opens as any other game does, in the pet's own bright room with a music-box tune, and then goes wrong: the light
+// fails, the tune stops, the colour drains, a voice nobody invited recommends the story, and the picture tears open on
+// the novel's cover (openInTheDark). A tap skips it.
+import { soundOn, play, music } from "../sound.js";
 import { t, lang } from "../i18n.js";
-import { el } from "../fx.js";
+import { el, wait, reducedMotion } from "../fx.js";
 import { CharacterView } from "../character.js";
 
 const PAGE = "/games/shiwayose/index.html";
@@ -40,6 +43,47 @@ function openNovel(frame, signal) {
     check();
     frame.src = PAGE;
   });
+}
+
+/**
+ * From the pet's peaceful room to the novel: calm → flicker → drain → voice → tear, each a step in the style sheet
+ * (.novel-shift[data-step]). `opened` is the novel, still loading underneath; its own chime and music take over in the dark.
+ */
+async function openInTheDark(screen, { form, signal, opened }) {
+  const veil = el("div", "novel-shift");
+  const room = el("div", "shift-room");
+  const petBox = el("div", "shift-pet");
+  const pet = new CharacterView(petBox);
+  pet.setForm(form);
+  pet.setMood("excited");
+  const said = el("p", "shift-say", t("novel.shift.calm"));
+  room.append(el("i", "shift-figure"), said, petBox); // the figure is there only once the colour has gone
+  const voice = el("p", "shift-voice", t("novel.shift.voice"));
+  veil.append(room, el("i", "shift-half up"), el("i", "shift-half down"), voice, el("small", "shift-skip", t("novel.shift.skip")));
+  screen.append(veil);
+  let skipped = reducedMotion();
+  const tapped = new Promise((done) => veil.addEventListener("click", () => { skipped = true; done(); }, { once: true }));
+  /** One step of it: how it looks, the pet's face and words, and how long it lasts (no time at all once skipped). */
+  const step = async (name, ms, mood, words) => {
+    if (skipped) return;
+    veil.dataset.step = name;
+    if (mood) pet.setMood(mood);
+    if (words) said.textContent = t(words);
+    await Promise.race([wait(ms, signal), tapped]);
+  };
+  await step("calm", 1700);
+  await step("flicker", 1000, "surprised", "novel.shift.flicker");
+  music(null);
+  await step("drain", 1700, "worried", "novel.shift.drain");
+  music(null);
+  const novel = await opened;
+  novel.Sound.start();
+  if (!skipped) setTimeout(() => novel.Sound.se("chime"), 250);
+  await step("voice", 2600);
+  veil.dataset.step = "tear";
+  if (!skipped) novel.Sound.se("cut");
+  await wait(reducedMotion() ? 0 : 900, signal);
+  veil.remove();
 }
 
 export function startShiwayose(area, { form, signal }) {
@@ -89,15 +133,20 @@ export function startShiwayose(area, { form, signal }) {
 
       let novel;
       try {
-        novel = await openNovel(frame, signal);
+        const opened = openNovel(frame, signal).then((view) => {
+          view.__novel.setLang(lang());
+          if (view.__novel.P.opt.mute !== !soundOn()) view.document.getElementById("b-mute").click(); // as loud, or as quiet, as the game around it
+          return view;
+        });
+        opened.catch(() => {}); // told below, when it is waited for
+        await openInTheDark(screen, { form, signal, opened });
+        novel = await opened;
       } catch (error) {
         if (signal.aborted) return;
         tidy();
         return reject(error);
       }
       const { __novel: book, document: page } = novel;
-      book.setLang(lang());
-      if (book.P.opt.mute !== !soundOn()) page.getElementById("b-mute").click(); // as loud, or as quiet, as the game around it
       frame.focus();
 
       const say = (key, mood) => {
