@@ -19,6 +19,7 @@ export const GAME_RELEASED = Object.freeze({
   mochibaseball: "2026-12-05",
   mochibottle: "2026-12-12",
   mochirail: "2026-12-20",
+  shiwayose: "2026-12-24",
 });
 
 /** Whether something released on `released` ("YYYY-MM-DD", UTC as for the likes in feed.js) is still new at `now`. */

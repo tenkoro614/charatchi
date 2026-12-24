@@ -1,6 +1,6 @@
 // Save model + pure rules: advance, actions, status, views, migration.
 import {
-  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, FIGHTERS, RACE_COURSES, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
+  RULES, HOUR, MINUTE, DEFAULT_NAME, GAMES, FIGHTERS, RACE_COURSES, NOVEL_ENDINGS, NOVEL_GOOD, ORIGINAL_FORM, DEFAULT_ROOM, FORM_CELLS, stageForAge, clamp,
 } from "./rules.mjs";
 import {
   newClock, gameTime, dayKey, hourOf, isAsleep, nextBoundary, nextChange, atHour, ageOn, tzOffsetMs, SERVER_TZ,
@@ -449,6 +449,13 @@ export function validatePlay(game, result) {
     const most = { easy: 14, hard: 23, super: 28 }[level];
     if (prize === undefined || !isInt(pieces, 2, most) || !isInt(turns, 1, 999) || !isInt(time, 1, 3599)) throw new AppError("invalid");
     return { gain: clamp(12 + prize + Math.floor(pieces / 4), 12, 35), summary: { level, pieces, turns, time } };
+  }
+  if (game === "shiwayose") {
+    // The sound novel, read to one of its ten endings with the pet beside the reader. `refused` and `followed` are
+    // how many of the voice's recommendations the reader turned down and took.
+    const { ending, refused, followed } = result;
+    if (!NOVEL_ENDINGS.includes(ending) || !isInt(refused, 0, 30) || !isInt(followed, 0, 30)) throw new AppError("invalid");
+    return { gain: NOVEL_GOOD.includes(ending) ? 30 : 24, summary: { ending, refused, followed } };
   }
   const { score, caught, missed } = result;
   if (!isInt(score, 0, 999) || !isInt(caught, 0, 999) || !isInt(missed, 0, 999)) throw new AppError("invalid");

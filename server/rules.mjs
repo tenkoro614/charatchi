@@ -72,7 +72,10 @@ export const FORM_CELLS = Object.freeze([
   "playing", "angry", "neutral",
 ]);
 
-export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight", "mochirace", "mochibaseball", "mochibottle", "mochirail"]);
+export const GAMES = Object.freeze(["acchimuite", "starcatch", "watch2048", "nekojarashi", "mochifight", "mochirace", "mochibaseball", "mochibottle", "mochirail", "shiwayose"]);
+/** The ten endings of the sound novel (the same list as in public/games/shiwayose.js), and the ones that end well. */
+export const NOVEL_ENDINGS = Object.freeze(["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10"]);
+export const NOVEL_GOOD = Object.freeze(["e4", "e7", "e8", "e9"]);
 /** The ten fighters of the mochifight game (the same list as in public/games/fight.js); they are the riders of mochirace and the players of mochibaseball too. */
 export const FIGHTERS = Object.freeze(["mochi", "rocket", "peacock", "pizza", "carnival", "panda", "cuckoo", "pinata", "pyramid", "balloon"]);
 

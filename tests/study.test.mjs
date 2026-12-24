@@ -86,7 +86,7 @@ test("every lesson is a short video that can be drawn from start to end, in both
         get(target, key) {
           if (key in target) return target[key];
           if (key === "measureText") return (text) => ({ width: [...String(text)].length * 9 });
-          if (key === "createLinearGradient") return () => ({ addColorStop() {} });
+          if (/^create(Linear|Radial)Gradient$/.test(String(key))) return () => ({ addColorStop() {} });
           return (...args) => {
             if (key in calls) calls[key] += 1;
             for (const value of args) if (typeof value === "number") assert.ok(Number.isFinite(value), `${String(key)} was given ${value}`);

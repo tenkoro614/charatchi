@@ -353,11 +353,13 @@ const VOICES = { host: note("F5"), staff: note("A4"), boss: note("D4"), local: n
  * `bar` is the colour of the line that shows how far through the video we are. A scene with `chips: false` has no
  * corner labels.
  *
+ * `pictures` are the episode's own pictures (name → path under public/), for g.image().
+ *
  * `bpm` is the episode's tempo (150 unless said): a beat lasts 60 / bpm seconds, so scenes, cues and `s.b` all follow
  * it, and the band, written at 150, is played at that tempo (its notes are moved and stretched, not re-pitched). The
  * length of an episode is the sum of its scenes' beats at that tempo.
  */
-export function makeShow({ id, text, scenes, music = {}, score = null, cues = {}, cast = [], voices = {}, host = HOST, blink = 0.6, finish = null, bar = "#ff4b4b", bpm = 150 }) {
+export function makeShow({ id, text, scenes, music = {}, score = null, cues = {}, cast = [], voices = {}, host = HOST, blink = 0.6, finish = null, bar = "#ff4b4b", bpm = 150, pictures = {} }) {
   const tidy = (seconds) => Math.round(seconds * 1000) / 1000; // 150 beats of 0.4 s is not quite 60 in floating point
   const TEXT = Object.fromEntries(Object.keys(SERIES).map((lang) => [lang, { ...SERIES[lang], ...text[lang] }]));
   const beat = 60 / bpm;
@@ -367,7 +369,7 @@ export function makeShow({ id, text, scenes, music = {}, score = null, cues = {}
   const MUSIC = { ...SERIES_MUSIC, ...music };
   const CUES = { ...SERIES_CUES, ...cues };
   const VOICE = { ...VOICES, ...voices };
-  const IMAGES = { "pet/happy": "assets/happy.png" };
+  const IMAGES = { "pet/happy": "assets/happy.png", ...pictures };
   // Only the ten fighters have back views (they race); the newer cast is seen from the front.
   for (const who of new Set([host, ...cast])) for (const pose of POSES) if (!pose.startsWith("back") || RIDERS.has(who)) IMAGES[`${who}/${pose}`] = `fighters/${who}/${pose}.webp`;
   for (const [who] of FRIENDS) IMAGES[`${who}/win`] = `fighters/${who}/win.webp`;

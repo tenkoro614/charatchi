@@ -479,5 +479,29 @@ D["tong-clicker"] = () =>
     + `<g transform="rotate(38 48 48)">${fillInk(rrect(38, 27, 6.5, 43, 3), "#cdd5e0", 2.6)}${fillInk(rrect(51.5, 27, 6.5, 43, 3), "#cdd5e0", 2.6)}${fillInk(rrect(35.5, 22, 10, 12, 4), "#aab4c2", 2.6)}${fillInk(rrect(50.5, 22, 10, 12, 4), "#aab4c2", 2.6)}${fillInk(circle(48, 70, 6), C.gold, 2.6)}</g>`
     + line("M62 23l4-5M69 30l6-3M57 19l1-6", 2.6, C.red) + sparkle(31, 34, 4.4) + shine("M24 40q3-9 10-13", 2.6);
 
+// 34 ていねいな おことわり係 — says no, with a bow (Panda: shook its head, and nobody's feelings were hurt); an umbrella, declined
+D["polite-refuser"] = () =>
+  plate(roundPoly([[48, 9], [84, 30], [78, 74], [48, 88], [18, 74], [12, 30]], 13), "#7f8bc0") + face(circle(48, 48, 29), C.sky, 2.2)
+    + line("M48 47v18q0 6 6 6t6-6", 3.2) + fillInk("M25 48Q27 26 48 25Q69 26 71 48q-5.800-5-11.500 0-5.800-5-11.500 0-5.800-5-11.500 0-5.700-5-11.500 0Z", "#5f6b9e", 2.8) + line("M48 25v-4", 2.8)
+    + `<g transform="rotate(-14 66 66)">${fillInk(rrect(52, 58, 28, 16, 6), C.cream, 2.6)}${eyes(61, 71, 65, 1.6)}${line("M63.600 69.400h4.800", 1.8)}</g>`
+    + line("M20 44q-3 4 0 8M76 44q3 4 0 8", 2.6, C.white) + shine("M26 32q5-7 13-10", 2.6);
+
+// 35 本物 見分け係 — tells the real one from the other (Piñata: a new look every week, stopped at its own door)
+D["real-one-checker"] = () =>
+  plate(rrect(11, 15, 74, 66, 18), "#5f6b9e") + face(rrect(18, 22, 60, 52, 12), "#dff3ec", 2.2)
+    + fillInk(bun(34, 58, 11), C.cream, 2.6) + dots([[30.5, 56], [37.5, 56]], C.ink, 1.7) + line("M32 60q2 1.800 4 0", 1.7)
+    + `<g opacity="0.45">${fillInk(bun(64, 58, 11), "#b8c4d8", 2.6)}</g>` + dots([[60.5, 56], [67.5, 56]], C.ink, 1.7) + line("M62 61h4", 1.7)
+    + line("M44 47l11 12", 5) + fillInk(circle(36, 38, 13), "rgba(191,227,247,0.75)", 3) + line("M31 38l4 4 7-8", 3, "#3fae8c")
+    + sparkle(66, 34, 4.6) + shine("M22 34q1-7 7-9", 2.6);
+
+// 36 夜の トイレ つきそい係 — comes along at night (Donut: still in the corridor); a door ajar, a lamp, two of them
+D["toilet-escort"] = () =>
+  plate(scallop(48, 48, 37, 8, 1.06, -67.5), C.night) + face(circle(48, 48, 29.5), "#efe6ff", 2.2)
+    + fillInk(rrect(50, 27, 22, 40, 3), "#c98b5a", 2.8) + fillInk("M50 27l-9 5v40l9-5z", "#ffe9a8", 2.6) + dots([[55, 48]], C.gold, 2)
+    + fillInk(circle(61, 38, 4.6), C.cream, 2.2) + line("M61 35.500v5M58.500 38h5", 1.6)
+    + fillInk(bun(32, 60, 10), C.pinkM, 2.6) + dots([[29, 58], [35, 58]], C.ink, 1.6) + line("M30.500 62q1.500 1.500 3 0", 1.6)
+    + fillInk(rrect(20, 45, 9, 11, 3), C.gold, 2.4) + line("M21.500 45q3-6 6 0", 2.2)
+    + sparkle(27, 34, 3.8) + shine("M23 40q3-9 10-12", 2.6);
+
 for (const [id, draw] of Object.entries(D)) fs.writeFileSync(path.join(OUT, `${id}.svg`), svg(draw()));
 console.log("wrote", Object.keys(D).length, "badges to", OUT);

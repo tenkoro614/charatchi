@@ -451,6 +451,22 @@ export const MUSIC = {
       ...["C5.", "E5", "G5", "C5.", "-."],
     ],
   }),
+  // Shiwayose: a music box at story time. It plays over the cover only, and stops when the light fails.
+  shiwayose: tune({
+    step: 0.24,
+    chords: ["C", "G", "Am", "F", "C", "G", "F", "C"],
+    beat: "h...h...",
+    lead: [
+      ...["G5.", "E5", "C5", "E5.", "G5."],
+      ...["D5.", "B4", "G4", "B4.", "D5."],
+      ...["E5.", "C5", "A4", "C5.", "E5."],
+      ...["F5.", "C5", "A4", "C5.", "-."],
+      ...["G5", "E5.", "C5", "E5.", "G5."],
+      ...["D5", "G5.", "D5", "B4.", "G4."],
+      ...["A4", "C5", "F5", "E5", "D5.", "A4."],
+      ...["C5.", "G4", "E5", "C5.", "-."],
+    ],
+  }),
   // Acchi-muite-hoi: a cheeky back-and-forth.
   acchimuite: tune({
     step: 0.18,

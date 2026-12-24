@@ -492,6 +492,9 @@ test("the pet's own 2048 session is rewarded, and the bundled game may only be f
     const game = await ctx.get("/games/2048/index.html");
     assert.equal(game.status, 200);
     assert.match(game.headers["content-security-policy"], /frame-ancestors 'self'/);
+    const novel = await ctx.get("/games/shiwayose/index.html");
+    assert.equal(novel.status, 200);
+    assert.match(novel.headers["content-security-policy"], /frame-ancestors 'self'/);
     const home = await ctx.get("/");
     assert.match(home.headers["content-security-policy"], /frame-ancestors 'none'/);
     assert.match((await ctx.get("/games/2048/style/fonts/ClearSans-Bold-webfont.woff")).headers["content-type"], /font\/woff/);

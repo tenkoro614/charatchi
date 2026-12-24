@@ -171,6 +171,15 @@ art.starcatch = wrap(`<rect width="320" height="180" fill="#3b4a8c"/><rect y="11
   <g transform="translate(160 142)"><path d="M-44,-10 h88 l-10,36 q-34,8 -68,0z" fill="#f2c078" ${S}/><path d="M-40,4 h80 M-36,16 h72" fill="none" ${fine}/>${star(-14, -12, 13, "#ffd34d", -14, thin)}${star(14, -14, 11, "#ffe98a", 18, thin)}</g>
   ${spark(30, 136, 7, "#fff3a8")}${spark(296, 140, 6, "#fff3a8")}`);
 
+// Shiwayose, the sound novel: a clear night, an umbrella nobody needs, one lit window too many, and Mochi peeping out from behind the book.
+art.shiwayose = wrap(`<rect width="320" height="180" fill="#1b2140"/><rect y="96" width="320" height="84" fill="#262d52"/>
+  <circle cx="262" cy="38" r="19" fill="#ffe9a8" ${thin}/><g fill="#fff" opacity="0.85"><circle cx="30" cy="26" r="2.4"/><circle cx="92" cy="16" r="1.8"/><circle cx="150" cy="34" r="2.2"/><circle cx="206" cy="18" r="1.8"/><circle cx="300" cy="78" r="2"/></g>
+  <path d="M0,180 v-86 h34 v-24 h44 v36 h30 v74z M320,180 v-70 h-30 v-26 h-44 v96z" fill="#12172e"/>
+  <g fill="#ffd77a"><rect x="44" y="82" width="9" height="11"/><rect x="60" y="82" width="9" height="11"/><rect x="12" y="108" width="9" height="11"/><rect x="258" y="98" width="9" height="11"/><rect x="300" y="122" width="9" height="11"/></g><rect x="274" y="98" width="9" height="11" fill="#8fe0cf"/>
+  <g transform="translate(76 122) rotate(-14)"><path d="M0,-6 v48 a9,9 0 0 0 18,0" fill="none" ${S}/><path d="M-50,0 a50,46 0 0 1 100,0 q-8,-9 -17,0 q-8,-9 -16,0 q-9,-9 -17,0 q-8,-9 -17,0 q-8,-9 -16,0 q-9,-9 -17,0z" fill="#5f6b9e" ${S}/><path d="M0,-46 v-9" ${S}/></g>
+  ${mochi({ x: 196, y: 100, s: 0.92, face: "wow", look: -1, arms: "none" })}
+  <path d="M196,128 q-26,-16 -62,-10 v50 q36,-6 62,10 q26,-16 62,-10 v-50 q-36,-6 -62,10z" fill="#fffdf8" ${S}/><path d="M196,128 v50" ${thin}/><path d="M146,132 q20,-2 38,5 M146,146 q20,-2 38,5 M208,137 q18,-7 38,-5 M208,151 q18,-7 38,-5" fill="none" stroke="#a9b3d9" stroke-width="4" stroke-linecap="round"/>`);
+
 for (const [id, svg] of Object.entries(art)) writeFileSync(`${out}/games/${id}.svg`, svg);
 
 // ------------------------------------------------------------------ the study list: one wide picture per lesson

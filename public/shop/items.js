@@ -22,7 +22,7 @@
 //              confession, a sales pitch, terms and conditions, a postcard, a repainted sign, a review that dozes
 //              off, an apology, a list of tries, a countdown, a signal to all ships, a night log, a fortune slip,
 //              an instruction manual, a property listing, a bus announcement, a menu, an interview, a live stream,
-//              a timetable, a point-and-call check, a forecast, a bill, a score sheet, a newspaper column, a flavour card, a stand-up routine, a week day by day): a new item takes a form
+//              a timetable, a point-and-call check, a forecast, a bill, a score sheet, a newspaper column, a flavour card, a stand-up routine, a week day by day, silent stage directions, a film trailer, one side of a phone call): a new item takes a form
 //              nobody has used. It holds every concrete fact that the item's reviews and feel lines rely on
 //   price      in はなまる, 2…8
 //   days       how long the delivery takes: 1, 2 or 3 days
@@ -51,6 +51,7 @@ const FIELD_DAY = "2026-12-18"; // the day of the scene "somewhere-field"
 const TRAIN_DAY = "2026-12-20"; // the day of the scene "train-watching"
 const FACE_DAY = "2026-12-21"; // the day of the scene "face-manju"
 const BREAD_DAY = "2026-12-22"; // the day of the scene "what-is-bread"
+const HORROR_DAY = "2026-12-24"; // the day of the scene "horror-live": the tie-in badges of the sound novel しわよせ
 
 export const CATEGORIES = Object.freeze(["sky", "night", "creature", "water", "fun"]);
 
@@ -833,6 +834,78 @@ export const ITEMS = Object.freeze([
       V("chef", 4, "わたしの ピンセットは 鳴らない。…1回だけ、カチと 言わせて みたい。ないしょだ。", "My tweezers make no sound. ...Just once, I would like them to click. Tell nobody."),
       V("penguin", 5, "2回 鳴らすのが 正式 です。月曜の 1回は 略式と みとめます。", "Two clicks is the formal number. I accept Monday's single click as semi-formal."),
       V("mushroom", 4, "夜中に 森で カチと 鳴らした。となりの キノコが 1本 ふえていた。", "I clicked once in the forest at night. There was one more mushroom beside me."),
+    ],
+  },
+  // ------------------------------------------------------------------ the scene "horror-live": tie-in goods of the sound
+  // novel "しわよせ" (the game public/games/shiwayose.js). What it leaves people needing: somebody to say no for them,
+  // somebody to tell the real one from the other, and somebody to come along to the toilet at night
+  {
+    id: "polite-refuser",
+    category: "fun",
+    name: N("ていねいな おことわり係", "Polite Refuser"),
+    maker: "panda",
+    blurb: N("【しわよせ コラボ】（かさを すすめられる）……（ゆっくり 首を 横に ふる）（もう一度 すすめられる）……（おじぎを して、首を 横に ふる）（相手も おじぎを する）（だれも きずつかなかった）……（うなずく）", "[Shiwayose tie-in] (Is recommended an umbrella.) ... (Slowly shakes its head.) (Is recommended it again.) ... (Bows, and shakes its head.) (The other one bows too.) (Nobody's feelings were hurt.) ... (Nods.)"),
+    price: 5,
+    mood: 24,
+    days: 2,
+    released: HORROR_DAY,
+    until: null,
+    icon: "shop/polite-refuser",
+    feel: [
+      N("ていねいな おことわり係の バッジを つけたら、「いいえ」が すっと 言えた。むねが 軽い。", "With the polite refuser's badge on, my 'no, thank you' came out easily. My chest feels light."),
+      N("おじぎを して 断ったら、相手も にこっと した。断るのって、こわく ないんだ。", "I bowed and said no, and they smiled back. Saying no isn't scary after all."),
+      N("でも きみの おすすめは、つい うなずいちゃう。", "But when it's you recommending, I can't help nodding."),
+    ],
+    reviews: [
+      V("carnival", 5, "あやしい！ 一言も しゃべらずに 断った！ わたしは 4秒で 鼻歌が 出た。買う！", "Suspicious! It refused without a single word! I was humming within four seconds. I'll take it!"),
+      V("chef", 4, "おじぎの 角度が かんぺき。わたしなら 断るまでに 14手順 かかる。", "The angle of the bow is perfect. It would take me 14 steps to refuse."),
+      V("peacock", 3, "番組で 使ったら、わたしの モップを みんな ていねいに 断ったわ。…モップ 41本目。", "I used it on my show, and everybody politely refused my mops. ...That makes 41 mops."),
+    ],
+  },
+  {
+    id: "real-one-checker",
+    category: "night",
+    name: N("本物 見分け係", "Real-One Checker"),
+    maker: "pinata",
+    blurb: N("【しわよせ コラボ】この 冬。毎週 大へんしん する かんとくが、自分の 会社で 止められた。「本物ですか？」…鏡にも 自信が ない。立ち上がれ、見分ける 係！ カミング・スーン！（バッジは ある。映画は まだ）", "[Shiwayose tie-in] This winter. A director who gets a new look every week is stopped at its own studio. 'Are you the real one?' ...Even the mirror is not sure. Rise, checker of the real! COMING SOON! (The badge is here. The film isn't.)"),
+    price: 6,
+    mood: 26,
+    days: 2,
+    released: HORROR_DAY,
+    until: null,
+    icon: "shop/real-one-checker",
+    feel: [
+      N("本物 見分け係に なって、まず 自分を 調べた。…本物！ ほっと した。", "I became the real-one checker and checked myself first. ...Real! What a relief."),
+      N("虫めがねで きみを 見た。1秒で 分かった。だれも まね できない。", "I looked at you through the magnifying glass. I knew in one second. Nobody could copy you."),
+      N("となりが 本物だと、暗い 夜も こわく ないね。", "When the one beside you is real, a dark night isn't scary."),
+    ],
+    reviews: [
+      V("painter", 5, "先週は 青、今週は 金色。でも 大声で 分かった。中身は 全部 本物！", "Blue last week, gold this week. But I knew it by the shouting. Inside, all of it is real!"),
+      V("mushroom", 4, "調べて もらった。「昨日 までは いなかった 本物」と いう 結果が 出た。", "I had myself checked. The result: 'a real one that was not here yesterday'."),
+      V("lighthouse", 5, "本物だよ。本物だよ。本物だよ。…3回 言うと、うそ みたいに 聞こえる。", "It's real. It's real. It's real. ...Said three times, it sounds like a lie."),
+    ],
+  },
+  {
+    id: "toilet-escort",
+    category: "night",
+    name: N("夜の トイレ つきそい係", "Midnight Toilet Escort"),
+    maker: "donut",
+    blurb: N("【しわよせ コラボ】もしもし、ゆきだるまもち！？ きんきゅう 事態です！ ゲームの 後、トイレに 行けません！ …え、つきそい？ それ、仕事に なるね！ バッジ 作った！ …うん、まだ 切らないで。まだ ろうか なの！", "[Shiwayose tie-in] Hello, Snowman Mochi!? This is an emergency! After that game I can't go to the toilet! ...What, an escort? That could be a job! I've made a badge! ...Yes, don't hang up yet. I'm still in the corridor!"),
+    price: 4,
+    mood: 21,
+    days: 1,
+    released: HORROR_DAY,
+    until: null,
+    icon: "shop/toilet-escort",
+    feel: [
+      N("夜の トイレ つきそい係に なった。ろうかを 歩く ぼく、なんだか たのもしい。", "I'm the midnight toilet escort now. Walking down the corridor, I feel rather dependable."),
+      N("ドアの 前で「いるよ〜」って 言う 係。ゆっくり 言うのが 大事。", "My job is to stand at the door and say 'I'm heeere'. The trick is to say it slowly."),
+      N("ほんとは ぼくも こわい。でも、2人だと 半分に なるんだ。", "I'm scared too, really. But with two of us, it's only half as much."),
+    ],
+    reviews: [
+      V("snowman", 5, "電話は 37分 続いた。トイレまでは 4歩 だった。ちゃんと だいじょうぶ だったよ。", "The call lasted 37 minutes. The toilet was 4 steps away. And it was all right, as I said."),
+      V("pizza", 4, "往復 41秒。切手を 買う 記録と 同じ だ！ …こわくて 走った わけでは ない。", "There and back in 41 seconds, the same as my record for buying stamps! ...I did not run because I was scared."),
+      V("gelato", 5, "ドアの 前で ずっと 待って くれたの。やさしくて、ろうかで とけちゃった〜。", "It waited outside the door the whole time. So kind that I melted in the corridor."),
     ],
   },
 ].map((item) => Object.freeze(item)));

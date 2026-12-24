@@ -18,6 +18,7 @@ export const GAME_NAMES = Object.freeze({
   mochibaseball: N("もちもちベースボール", "Mochi Baseball"),
   mochibottle: N("もちもちボトル", "Mochi Bottle"),
   mochirail: N("レールつなぎ", "Link the Rails"),
+  shiwayose: N("しわよせ", "Shiwayose"),
 });
 
 /** The ten mochi, named as in public/games/fight.js. */
@@ -27,6 +28,15 @@ export const MOCHI_NAMES = Object.freeze({
   cuckoo: N("はとどけいもち", "Cuckoo Mochi"), pinata: N("ピニャータもち", "Piñata Mochi"), pyramid: N("ピラミッドもち", "Pyramid Mochi"),
   balloon: N("ききゅうもち", "Balloon Mochi"),
 });
+
+/** The endings of the sound novel, named as in public/games/shiwayose/js/story.js and story.en.js. */
+export const ENDING_NAMES = Object.freeze({
+  e1: N("満点の夜", "The Night of the Perfect Score"), e2: N("元どおり", "As It Was"), e3: N("いつまで、僕で", "How Long, as Me"),
+  e4: N("余りの朝", "The Remainder’s Morning"), e5: N("ひとり余る", "Remainder of One"), e6: N("お待たせ", "Sorry to Keep You Waiting"),
+  e7: N("和", "A Sum"), e8: N("おすすめのない朝", "A Morning with No Recommendations"), e9: N("福々三代目", "Fukufuku, Third Generation"),
+  e10: N("零点の夜", "The Night of Zero"),
+});
+const endingOf = (e) => ENDING_NAMES[e.ending] ?? N(String(e.ending ?? "-"), String(e.ending ?? "-"));
 
 /** The race courses, named as in public/games/race.js. */
 export const COURSE_NAMES = Object.freeze({
@@ -140,6 +150,15 @@ function tell(e, who) {
         ),
       };
     }
+    case "shiwayose": {
+      // The sound novel: nobody wins, the two of them read it to one of its endings.
+      const [no, yes] = [num(e.refused), num(e.followed)];
+      return {
+        outcome: "team",
+        result: N(`結末「${endingOf(e).ja}」まで、いっしょに 読んだよ。`, `We read it together to the ending “${endingOf(e).en}”.`),
+        detail: N(`おすすめを ${no}回 断って、${yes}回 聞いた 夜 だった。`, `That night ${s} refused ${no} recommendation${no === 1 ? "" : "s"} and followed ${yes}.`),
+      };
+    }
     default: {
       // Star Catch, and anything older this file doesn't know: the score is all there is.
       const n = num(e.caught);
@@ -191,6 +210,9 @@ const FEELINGS = {
   },
   mochirail: {
     team: N("レールが かちっと つながる たびに、胸が わくわく したよ。ゆかに ほっぺを つけて 見る 電車、本物みたいだったなあ。", "Every time a rail clicked into place, my heart skipped. With my cheek on the floor, the little train looked like a real one."),
+  },
+  shiwayose: {
+    team: N("こわくて、きみの となりに ぎゅっと くっついてた。でも 続きが 気に なって、目は 閉じられなかったよ。", "I was so scared I squeezed right up beside you. But I had to know what came next, so I couldn't shut my eyes."),
   },
 };
 const feelingOf = (e, outcome) => (FEELINGS[e.game] ?? FEELINGS.starcatch)[outcome] ?? FEELINGS.starcatch.solo;
@@ -249,6 +271,7 @@ export function playRecord(events) {
     else if (outcome === "pet") row.iBeatThePlayer = (row.iBeatThePlayer ?? 0) + 1;
     else if (outcome === "draw") row.draws = (row.draws ?? 0) + 1;
     else if (e.game === "mochirail") row.longestCourse = Math.max(row.longestCourse ?? 0, num(e.pieces));
+    else if (e.game === "shiwayose") row.endingsWeReached = [...new Set([...(row.endingsWeReached ?? []), endingOf(e).en])];
     else if (outcome === "team") row.bestTile = Math.max(row.bestTile ?? 0, num(e.best));
     else row.bestScore = Math.max(row.bestScore ?? 0, num(e.score));
     byGame.set(name, row);
@@ -329,6 +352,14 @@ export function describeGame(event, lang = "en") {
       railsLinked: event.pieces,
       turnsItTook: event.turns,
       seconds: event.time,
+    };
+  }
+  if (event.game === "shiwayose") {
+    return {
+      game: "Shiwayose (a slightly scary sound novel the player and I read together: in a city where a voice called Shirube recommends everything to everybody, whatever you refuse is pushed onto somebody else, and the person beside you may be swapped for another; ten endings)",
+      endingWeReached: endingOf(event).en,
+      recommendationsThePlayerRefused: event.refused,
+      recommendationsThePlayerFollowed: event.followed,
     };
   }
   return { game: "Star Catch (catching falling stars)", score: event.score };

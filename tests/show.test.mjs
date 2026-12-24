@@ -19,7 +19,7 @@ function fakeContext() {
     get(target, key) {
       if (key in target) return target[key];
       if (key === "measureText") return (text) => ({ width: [...String(text)].length * Number(/(\d+(\.\d+)?)px/.exec(target.font)?.[1] ?? 10) * 0.9 });
-      if (key === "createLinearGradient") return () => ({ addColorStop() {} });
+      if (/^create(Linear|Radial)Gradient$/.test(String(key))) return () => ({ addColorStop() {} });
       return (...args) => {
         if (key in calls) calls[key] += 1;
         for (const value of args) if (typeof value === "number") assert.ok(Number.isFinite(value), `${String(key)} was given ${value}`);
@@ -73,7 +73,7 @@ for (const show of shows) {
       const log = [];
       const own = { font: "10px sans-serif" };
       const context = new Proxy(own, {
-        get: (target, key) => (key in target ? target[key] : key === "measureText" ? (text) => ({ width: String(text).length * 9 }) : key === "createLinearGradient" ? () => ({ addColorStop() {} }) : (...args) => void log.push([key, ...args.map((a) => (typeof a === "object" ? "·" : a))])),
+        get: (target, key) => (key in target ? target[key] : key === "measureText" ? (text) => ({ width: String(text).length * 9 }) : /^create(Linear|Radial)Gradient$/.test(String(key)) ? () => ({ addColorStop() {} }) : (...args) => void log.push([key, ...args.map((a) => (typeof a === "object" ? "·" : a))])),
         set: (target, key, value) => ((target[key] = value), log.push([key, typeof value === "object" ? "·" : value]), true),
       });
       show.draw(createPen(context, images, sprites), t, "ja");

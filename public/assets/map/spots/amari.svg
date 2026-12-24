@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3568"/><stop offset="1" stop-color="#7c72a8"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8f74"/><stop offset="1" stop-color="#4f7364"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#s)"/>
+<g fill="#fff6d2"><circle cx="24" cy="30" r="2"/><circle cx="62" cy="66" r="1.600"/><circle cx="96" cy="22" r="2.200"/><circle cx="134" cy="48" r="1.600"/><circle cx="286" cy="26" r="2"/><circle cx="318" cy="70" r="1.700"/><circle cx="376" cy="96" r="2"/><circle cx="40" cy="112" r="1.700"/><circle cx="252" cy="16" r="1.600"/></g>
+<circle cx="350" cy="42" r="21" fill="#ffe9a8" stroke="#5a3a2c" stroke-width="4"/>
+<path d="M0 176q70-34 150-16t250-12v152H0z" fill="#3f5b5e"/>
+<path d="M0 206q110-22 220-10t180-8v112H0z" fill="url(#g)"/>
+<path d="M176 206q-8 44-60 94h176q-46-52-56-94z" fill="#cdb48c"/>
+<g stroke="#5a3a2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- the house: added to again and again, every part of it leaning its own way -->
+<path d="M270 118l74-6 6 92-76 4z" fill="#a98cc0"/><path d="M260 122l44-44 50 32z" fill="#5f6b9e"/>
+<path d="M58 128l70-8 6 88-72 2z" fill="#c99a86"/><path d="M46 132l42-46 50 32z" fill="#8a5a6c"/>
+<path d="M122 92l152-8 6 122-152 4z" fill="#d9b79a"/><path d="M106 100l84-70 102 58z" fill="#7a5478"/>
+<path d="M232 44l2-28 20-2 2 42" fill="#c99a86"/>
+<path d="M150 112l30-2 2 32-30 2zM222 108l30-2 2 32-30 2zM76 146l26-2 2 28-26 2zM300 134l26-2 2 28-26 2z" fill="#ffe08a"/>
+<path d="M186 62l24-2 2 22-24 2z" fill="#4d4a70"/>
+<path d="M165 111l2 32M151 127l30-2M237 107l2 32M223 123l30-2M89 145l2 28M313 133l2 28" fill="none" stroke-width="3"/>
+<path d="M184 208v-42q0-20 20-21t22 20v43z" fill="#8a5a3c"/><circle cx="218" cy="182" r="3" fill="#ffd34d" stroke-width="2.400"/>
+<!-- the umbrellas nobody chose -->
+<path d="M322 232h42l-5 42h-32z" fill="#8fa3b8"/>
+<path d="M332 232l-8-40M344 232v-48M354 232l10-38" fill="none"/>
+<path d="M344 184l-7 34h14z" fill="#ff8fa3" stroke-width="3"/><path d="M324 192l-2 32 12-3z" fill="#7fc4f0" stroke-width="3"/><path d="M364 194l-12 28 13 4z" fill="#ffe08a" stroke-width="3"/>
+<!-- the blackboard: curry or cold noodles, and the votes are equal -->
+<path d="M28 274l8-62M104 274l-8-62" fill="none"/><path d="M24 196h84v52H24z" fill="#3f6a58"/>
+<path d="M34 220q0 11 13 11t13-11z" fill="#c98540" stroke-width="2.600"/><path d="M38 216q9-8 18 0" fill="none" stroke="#fffdf8" stroke-width="3"/>
+<path d="M72 220q0 11 13 11t13-11z" fill="#bfe3f7" stroke-width="2.600"/><path d="M75 217q3-6 5 0t5 0t5 0t5 0" fill="none" stroke="#ffe9a8" stroke-width="3"/>
+<path d="M66 202v40" fill="none" stroke="#fffdf8" stroke-width="2"/>
+<g stroke="#fffdf8" stroke-width="2.200"><path d="M38 236v7M43 236v7M48 236v7M53 236v7M77 236v7M82 236v7M87 236v7M92 236v7"/></g>
+</g>
+<!-- the yellow flowers at the mouth of the road -->
+<g stroke="#5a3a2c" stroke-width="2"><circle cx="126" cy="286" r="6" fill="#ffd34d"/><circle cx="142" cy="276" r="5" fill="#ffd34d"/><circle cx="292" cy="284" r="6" fill="#ffd34d"/><circle cx="306" cy="292" r="5" fill="#ffd34d"/></g>
+</svg>

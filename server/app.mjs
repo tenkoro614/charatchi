@@ -60,6 +60,9 @@ const SHOW_AVATAR = /^\/media\/shows\/(c[0-9a-f]{12})\.webp$/;
 const MEDIA = /^\/media\/(forms\/(\d{1,6})\/([a-z-]+)\.png|memories\/(m\d+)(_t)?\.jpg|forms\/(\d{1,6})\/room\.jpg)$/;
 const FORM_FILES = new Set(["happy", "sad", "sick", "sleepy", "in-bed", "hungry", "playing", "angry", "neutral", "sheet"]);
 
+/** The games that are a page of their own: 2048, and the sound novel. */
+const FRAMED_PAGES = new Set(["/games/2048/index.html", "/games/shiwayose/index.html"]);
+
 function csp(auth, { framedBySelf = false } = {}) {
   const fb = auth.enabled ? auth.clientConfig : null;
   const script = ["'self'", ...(fb ? ["https://www.gstatic.com", "https://apis.google.com"] : [])];
@@ -77,7 +80,7 @@ function csp(auth, { framedBySelf = false } = {}) {
     `connect-src ${connect.join(" ")}`,
     "object-src 'none'",
     "base-uri 'none'",
-    // Only the bundled 2048 page may be framed, and only by this site (the pet plays it in the Play sheet).
+    // Only the two bundled game pages may be framed, and only by this site (the Play sheet shows them).
     `frame-ancestors ${framedBySelf ? "'self'" : "'none'"}`,
     "form-action 'none'",
   ];
@@ -1121,7 +1124,7 @@ export function createApp({ config, llm, fal, auth, push = null, now = Date.now,
     if (!TYPES[ext]) throw new AppError("notFound");
     const headers = { "Content-Type": TYPES[ext], "Cache-Control": "no-cache" };
     if (ext === ".html") {
-      headers["Content-Security-Policy"] = csp(auth, { framedBySelf: rel === "/games/2048/index.html" });
+      headers["Content-Security-Policy"] = csp(auth, { framedBySelf: FRAMED_PAGES.has(rel) });
       headers["Referrer-Policy"] = "no-referrer";
     }
     return serveFile(req, res, file, headers);

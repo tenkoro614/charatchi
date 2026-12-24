@@ -23,7 +23,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 
 /** Serves public/ from this machine only, so the page can import the modules and load the pictures. */
-async function serve() {
+export async function serve() {
   const server = http.createServer(async (req, res) => {
     try {
       const file = path.join(root, "public", decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -42,7 +42,7 @@ async function serve() {
 }
 
 /** A minimal Chrome DevTools Protocol client over Node's built-in WebSocket. */
-async function startBrowser(tmp, children) {
+export async function startBrowser(tmp, children) {
   const debugPort = 9300 + Math.floor(Math.random() * 500);
   const chrome = spawn(CHROME, [
     "--headless=new", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${path.join(tmp, "chrome")}`, "--hide-scrollbars", "--mute-audio",
